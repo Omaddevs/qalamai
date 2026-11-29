@@ -114,6 +114,41 @@ test('a type button asks for the topic and answers with a Mini App button for th
   assert.equal(url.searchParams.get('lang'), 'ru')
 })
 
+test('menu has only what QalamAI makes: no diploma/dissertation/article; files, PNG and alphabet tools work', async () => {
+  const me = user(7001) // registered above, language ru
+  const menu = calls.filter((c) => c.method === 'sendMessage' && c.reply_markup?.keyboard).at(-1).reply_markup.keyboard.flat().map((b) => b.text)
+  assert.ok(!menu.some((t) => /Диплом|Диссертац|Статья/.test(t)), 'no types the site does not offer')
+  assert.ok(menu.includes(plain('ru', 'tool.files')) && menu.includes(plain('ru', 'tool.png')) && menu.includes(plain('ru', 'tool.alifbo')))
+
+  await say(me, { text: plain('ru', 'tool.files') })
+  const files = new URL(lastTo(7001).reply_markup.inline_keyboard[0][0].web_app.url)
+  assert.equal(files.searchParams.get('open'), 'files')
+
+  // image → PNG document
+  const sharp = (await import('sharp')).default
+  const jpeg = await sharp({ create: { width: 4, height: 3, channels: 3, background: '#C6F432' } }).jpeg().toBuffer()
+  const api = srv.app.ctx.botApi
+  api.download = async () => jpeg
+  const docs = []
+  api.sendDocument = async (chatId, bytes, name, extra) => docs.push({ chatId, bytes, name, extra })
+  await say(me, { text: plain('ru', 'tool.png') })
+  assert.match(lastTo(7001).text, /PNG/)
+  await say(me, { document: { file_id: 'f1', file_name: 'rasm.jpg', mime_type: 'image/jpeg', file_size: jpeg.length } })
+  assert.equal(docs.at(-1).name, 'rasm.png')
+  assert.equal((await sharp(docs.at(-1).bytes).metadata()).format, 'png')
+  api.download = async () => Buffer.from('not an image')
+  await say(me, { photo: [{ file_id: 'p1', width: 1, height: 1, file_size: 12 }] })
+  assert.equal(lastTo(7001).text, plain('ru', 'pngBad'))
+
+  // alphabet: Latin → Cyrillic, then a button switches to new Latin
+  await say(me, { text: plain('ru', 'tool.alifbo') })
+  await say(me, { text: 'Oʻzbekiston — sharq' })
+  const out = lastTo(7001)
+  assert.equal(out.text, 'Ўзбекистон — шарқ')
+  await press(me, 'ab:new')
+  assert.equal(lastTo(7001).text, 'Özbekiston — şarq')
+})
+
 test('invite link: a friend registers through t.me/<bot>?start=r_<code> → the inviter gets coins and a message', async () => {
   const inviter = await srv.app.ctx.db.query.users.findFirst({ where: (t, { eq }) => eq(t.telegramId, '7001') })
   const code = await srv.app.ctx.promos.state(inviter).then((s) => s.referral.code)

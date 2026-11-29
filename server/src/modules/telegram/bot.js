@@ -77,6 +77,39 @@ export function createBotApi(token, { apiUrl = 'https://api.telegram.org', apiIp
       return Buffer.from(await res.arrayBuffer())
     },
 
+    /** A file someone sent the bot, as bytes; null when it is over `maxBytes` (the Bot API serves up to 20 MB). */
+    async download(fileId, maxBytes = 20_000_000) {
+      const file = await call('getFile', { file_id: fileId })
+      if (!file.file_path || (file.file_size ?? 0) > maxBytes) return null
+      const res = await fetchFn(`${apiUrl}/file/bot${token}/${file.file_path}`, { signal: AbortSignal.timeout(60_000) })
+      if (!res.ok) throw new Error(`Telegram file download: ${res.status}`)
+      return Buffer.from(await res.arrayBuffer())
+    },
+
+    /** Sends `bytes` as a document named `filename` (multipart upload). */
+    async sendDocument(chatId, bytes, filename, extra = {}, { mime = 'application/octet-stream' } = {}) {
+      const boundary = `----qalam${Date.now().toString(16)}${Math.random().toString(16).slice(2)}`
+      const parts = []
+      const field = (name, value) => parts.push(Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="${name}"\r\n\r\n${value}\r\n`))
+      field('chat_id', String(chatId))
+      for (const [k, v] of Object.entries(extra)) field(k, typeof v === 'string' ? v : JSON.stringify(v))
+      const safeName = String(filename).replace(/["\r\n]/g, '_')
+      parts.push(Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="document"; filename="${safeName}"\r\nContent-Type: ${mime}\r\n\r\n`), bytes, Buffer.from(`\r\n--${boundary}--\r\n`))
+      const res = await fetchFn(`${base}/sendDocument`, {
+        method: 'POST',
+        headers: { 'content-type': `multipart/form-data; boundary=${boundary}` },
+        body: Buffer.concat(parts),
+        signal: AbortSignal.timeout(120_000),
+      })
+      const body = await res.json().catch(() => ({}))
+      if (!body.ok) {
+        const err = new Error(`Telegram sendDocument: ${body.description ?? res.status}`)
+        err.status = body.error_code ?? res.status
+        throw err
+      }
+      return body.result
+    },
+
     sendMessage: (chatId, text, extra = {}) => call('sendMessage', { chat_id: chatId, text, parse_mode: 'HTML', ...extra }),
 
     /** Read updates until stop() and hand each one to onUpdate. Errors back off and retry. */

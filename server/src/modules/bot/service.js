@@ -5,6 +5,9 @@
 //                       the site signs into with Telegram), welcome coins, the main menu.
 //   type buttons      → the topic → a button that opens the QalamAI Mini App with that type and topic; the
 //                       app signs in by itself (POST /auth/telegram/webapp) and the AI writes it there.
+//   Fayllar           → opens the app's file studio (PDF ⇄ Word, merge, compress …).
+//   Rasm → PNG        → any image sent to the bot (photo or file) comes back as a PNG document.
+//   Alifbo            → Uzbek text sent to the bot comes back in the other script; buttons switch script.
 //   Balans / Aksiyalar / Döstlarni taklif qiliş / Til
 //   Fridays           → everyone who has not taken the Juma sovğasi yet gets a reminder with a claim button.
 //   Notices           → coins credited, a friend signed up through your link … (from the notifier).
@@ -17,12 +20,14 @@ import { schema } from '../../db/index.js'
 import { COIN_COSTS, SIGNUP_BONUS } from '../../../../shared/coins.js'
 import { REF_CODE_RE, fridayWindow } from '../../../../shared/promos.js'
 import { LANGS, isLang } from '../../../../shared/i18n.js'
+import { convert as convertScript, detectScript } from '../../../../shared/alifbo.js'
+import sharp from 'sharp'
 import { ensureAvatar } from '../../lib/avatars.js'
 import { normalizePhone } from '../auth/service.js'
 import { broadcast } from './broadcast.js'
 import { createBotAdmin } from './admin.js'
 import { createChannels } from './channels.js'
-import { botType, buttonOf, dateIn, langFromTelegram, langKeyboard, mainKeyboard, plain, tx } from './texts.js'
+import { SCRIPT_BUTTONS, botType, buttonOf, dateIn, langFromTelegram, langKeyboard, mainKeyboard, plain, tx } from './texts.js'
 
 const { botUsers, users, adminSettings } = schema
 
@@ -30,6 +35,9 @@ const STATE_TTL_MS = 30 * 60_000
 const SETTINGS_KEY = 'bot'
 const TZ_MS = 5 * 3600_000
 const rowsOf = (r) => r.rows ?? r
+const MAX_IMAGE_BYTES = 20_000_000 // what the Bot API lets a bot download
+const MAX_TEXT = 3800 // longer results go back as a .txt file
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])
 
 /** Notice kinds the bot repeats in Telegram, and how. */
 const NOTICE_TEXT = {
@@ -229,6 +237,53 @@ export function createQalamBot({ db, api, auth, promos, config, storage, log }) 
     })
   }
 
+  /* ───────── free tools ───────── */
+
+  async function onTool(chatId, bu, lang, id) {
+    if (id === 'files') {
+      setState(bu.telegramId, null)
+      return send(chatId, tx(lang, 'filesText'), { reply_markup: { inline_keyboard: [[appButton(plain(lang, 'filesOpen'), lang, { open: 'files' })]] } })
+    }
+    if (id === 'png') {
+      setState(bu.telegramId, { await: 'image' })
+      return send(chatId, tx(lang, 'askImage'), { reply_markup: mainKeyboard(lang) })
+    }
+    setState(bu.telegramId, { await: 'alifbo' })
+    return send(chatId, tx(lang, 'askText'), { reply_markup: { inline_keyboard: [[appButton(plain(lang, 'alifboOpen'), lang, { open: 'alifbo' })]] } })
+  }
+
+  const filesRow = (lang) => ({ inline_keyboard: [[appButton(plain(lang, 'filesOpen'), lang, { open: 'files' })]] })
+
+  /** A photo or an image file → the same picture as a PNG document. */
+  async function onImage(msg, lang) {
+    const chatId = msg.chat.id
+    const doc = msg.document
+    const photo = msg.photo?.length ? msg.photo[msg.photo.length - 1] : null
+    const fileId = doc?.file_id ?? photo?.file_id
+    if ((doc?.file_size ?? photo?.file_size ?? 0) > MAX_IMAGE_BYTES) return send(chatId, tx(lang, 'pngBig'), { reply_markup: filesRow(lang) })
+    api.call('sendChatAction', { chat_id: chatId, action: 'upload_document' }).catch(() => {})
+    const bytes = await api.download(fileId, MAX_IMAGE_BYTES)
+    if (!bytes) return send(chatId, tx(lang, 'pngBig'), { reply_markup: filesRow(lang) })
+    let png
+    try {
+      png = await sharp(bytes, { limitInputPixels: 100_000_000 }).rotate().png({ compressionLevel: 9 }).toBuffer()
+    } catch {
+      return send(chatId, tx(lang, 'pngBad'), { reply_markup: filesRow(lang) })
+    }
+    const base = String(doc?.file_name ?? 'image').replace(/\.[^.]+$/, '').replace(/[^\p{L}\p{N}._ -]+/gu, '_').slice(0, 60) || 'image'
+    return api.sendDocument(chatId, png, `${base}.png`, { caption: plain(lang, 'pngDone') }, { mime: 'image/png' })
+  }
+
+  /** Uzbek text → the other script (Cyrillic ↔ new Latin), or `to` when a button asked for one. */
+  async function sendScript(chatId, lang, text, to = null) {
+    const from = detectScript(text)
+    const target = to ?? (from === 'cyr' ? 'new' : 'cyr')
+    const out = convertScript(text, from, target)
+    const reply_markup = { inline_keyboard: [SCRIPT_BUTTONS.filter((b) => b.id !== target).map((b) => ({ text: b.text, callback_data: `ab:${b.id}` }))] }
+    if (out.length > MAX_TEXT) return api.sendDocument(chatId, Buffer.from(out, 'utf8'), `alifbo-${target}.txt`, { reply_markup }, { mime: 'text/plain' })
+    return send(chatId, esc(out), { reply_markup })
+  }
+
   async function showBalance(chatId, account, lang) {
     return send(chatId, tx(lang, 'balance', { balance: account.coins ?? 0 }), { reply_markup: { inline_keyboard: [[appButton(plain(lang, 'buyBtn'), lang, { open: 'coins' })]] } })
   }
@@ -331,6 +386,13 @@ export function createQalamBot({ db, api, auth, promos, config, storage, log }) 
     }
     if (await gate(chatId, bu, lang)) return answer(q)
     if (data === 'friday') return claimFriday(q, account, lang)
+    if (data.startsWith('ab:')) {
+      const to = data.slice(3)
+      const st = getState(bu.telegramId)
+      await answer(q)
+      if (!SCRIPT_BUTTONS.some((b) => b.id === to) || !st?.text) return send(chatId, tx(lang, 'askText'))
+      return sendScript(chatId, lang, st.text, to)
+    }
     if (data === 'invite') {
       await answer(q)
       return showInvite(chatId, account, lang)
@@ -363,7 +425,12 @@ export function createQalamBot({ db, api, auth, promos, config, storage, log }) 
     // half-way through registration: the language is chosen, the number is not sent yet
     if (!account) return send(chatId, tx(lang, 'askPhone'), { reply_markup: contactKeyboard(lang) })
 
+    // pictures are turned into PNG whenever they come (the button only explains how)
+    const isImage = msg.photo?.length || (msg.document && (/^image\//.test(msg.document.mime_type ?? '') || /\.(jpe?g|png|webp|gif|bmp|tiff?|avif|heic|heif)$/i.test(msg.document.file_name ?? '')))
+    if (isImage) return onImage(msg, lang)
+
     const button = buttonOf(text)
+    if (button?.tool) return onTool(chatId, bu, lang, button.tool)
     if (button?.type) {
       setState(bu.telegramId, { await: 'topic', type: button.type })
       return send(chatId, tx(lang, 'askTopic', { type: plain(lang, `type.${button.type}`) }), { reply_markup: mainKeyboard(lang) })
@@ -375,6 +442,12 @@ export function createQalamBot({ db, api, auth, promos, config, storage, log }) 
 
     const st = getState(bu.telegramId)
     if (st?.await === 'topic' && text && !cmd) return onTopic(chatId, bu, account, lang, st.type, text)
+    if (st?.await === 'alifbo' && text && !cmd) {
+      const raw = String(msg.text).slice(0, 20_000)
+      setState(bu.telegramId, { await: 'alifbo', text: raw })
+      return sendScript(chatId, lang, raw)
+    }
+    if (st?.await === 'image' && msg.document) return send(chatId, tx(lang, 'pngBad'), { reply_markup: filesRow(lang) })
     return showMenu(chatId, lang)
   }
 

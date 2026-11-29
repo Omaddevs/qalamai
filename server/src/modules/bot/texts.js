@@ -22,33 +22,41 @@ export const BOT_TYPES = [
   { id: 'mustaqil', type: 'Mustaqil iş', action: 'mustaqil-ish' }, // i18n-ignore (type id)
   { id: 'referat', type: 'Referat', action: 'referat' },
   { id: 'prezentatsiya', type: 'Prezentatsiya', action: 'prezentatsiya' },
-  { id: 'diplom', type: 'Diplom işi', action: 'diplom' }, // i18n-ignore (type id)
-  { id: 'dissertatsiya', type: 'Dissertatsiya', action: 'dissertatsiya' },
-  { id: 'maqola', type: 'Maqola', action: 'maqola' },
 ]
 const TYPE_BY_ID = Object.fromEntries(BOT_TYPES.map((x) => [x.id, x]))
 export const botType = (id) => TYPE_BY_ID[id] ?? null
 
+/** The site's free tools behind the bot's buttons: the file studio, image → PNG, the alphabet converter. */
+export const BOT_TOOLS = ['files', 'png', 'alifbo']
+
 /** Menu buttons other than the types. */
 const MENU_KEYS = ['balanceBtn', 'promosBtn', 'inviteBtn', 'langBtn']
+
+/** Uzbek scripts for the alphabet buttons, each written in itself (the same in every language). */
+export const SCRIPT_BUTTONS = [
+  { id: 'cyr', text: 'Кирилл' }, // i18n-ignore (script name)
+  { id: 'new', text: 'Lotin: ö ğ ş ç' }, // i18n-ignore (script name)
+  { id: 'old', text: 'Lotin: oʻ gʻ sh ch' }, // i18n-ignore (script name)
+]
 
 /** Every language's label of every menu button → what it means. Old keyboards keep working after a language change. */
 const BUTTONS = new Map()
 for (const { id: lang } of LANGS) {
   for (const t of BOT_TYPES) BUTTONS.set(plain(lang, `type.${t.id}`), { type: t.id })
+  for (const id of BOT_TOOLS) BUTTONS.set(plain(lang, `tool.${id}`), { tool: id })
   for (const k of MENU_KEYS) BUTTONS.set(plain(lang, k), { action: k })
 }
 export const buttonOf = (text) => BUTTONS.get(String(text ?? '').trim()) ?? null
 
-/** The main reply keyboard (the screenshot layout: types two by two, then the account buttons). */
+/** The main reply keyboard (the AI types two by two, the free tools, then the account buttons). */
 export function mainKeyboard(lang) {
   const b = (key) => ({ text: plain(lang, key) })
   return {
     keyboard: [
       [b('type.kurs'), b('type.mustaqil')],
       [b('type.referat'), b('type.prezentatsiya')],
-      [b('type.diplom'), b('type.dissertatsiya')],
-      [b('type.maqola')],
+      [b('tool.files')],
+      [b('tool.png'), b('tool.alifbo')],
       [b('balanceBtn'), b('promosBtn')],
       [b('inviteBtn'), b('langBtn')],
     ],

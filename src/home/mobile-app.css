@@ -309,11 +309,12 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 4px;
-    min-height: 116px;
-    padding: 16px 14px 14px;
+    gap: 0;
+    min-height: 176px;
+    padding: 16px 16px 14px;
+    overflow: hidden;
     border: 0;
-    border-radius: 22px;
+    border-radius: 24px;
     background: #fff;
     color: var(--mx-ink);
     text-align: start;
@@ -324,45 +325,99 @@
   .mx-card:active {
     transform: scale(0.97);
   }
-  .mx-card-title {
-    padding-inline-end: 22px;
-    font-size: 15.5px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    line-height: 1.2;
+  div.mx-card:active {
+    transform: none;
   }
-  .mx-bar {
-    display: flex;
-    gap: 2px;
-    width: 100%;
-    height: 9px;
-    margin-top: auto;
-    overflow: hidden;
-    border-radius: 5px;
-    background: #ececf0;
-  }
-  .mx-bar i {
-    display: block;
-    min-width: 6px;
-    height: 100%;
-  }
-
-  .mx-card-big {
+  .mx-card-head {
     display: flex;
     align-items: center;
-    gap: 6px;
-    margin-top: 8px;
-    font-size: 19px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .mx-card-title {
+    font-size: 14.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    opacity: 0.85;
+  }
+  .mx-card-big {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 6px;
+    margin-top: 12px;
+    line-height: 1;
+  }
+  .mx-card-big strong {
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    font-variant-numeric: tabular-nums;
+  }
+  .mx-card-big small {
+    font-size: 13px;
+    font-weight: 500;
+    color: #4b4e57;
   }
   .mx-card-sub {
-    margin-top: 0;
-    margin-bottom: 10px;
-    color: var(--mx-muted);
+    margin-top: 6px;
+    color: rgba(11, 11, 13, 0.6);
     font-size: 12.5px;
+    font-weight: 500;
+  }
+
+  /* projects: little monthly bars + this-month pill */
+  .mx-spark {
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+    width: 100%;
+    height: 40px;
+    margin-top: auto;
+    padding-top: 12px;
+  }
+  .mx-spark i {
+    display: block;
+    flex: 1;
+    max-width: 16px;
+    border-radius: 5px;
+    background: #ececef;
+  }
+  .mx-spark i.prev {
+    background: var(--mx-ink);
+  }
+  .mx-spark i.now {
+    background: var(--brand);
+  }
+  .mx-pill {
+    margin-top: 10px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #eef9cf;
+    color: #3d4a10;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* QalamCoin: lime card with a soft ring */
+  .mx-card-coin {
+    background: var(--brand);
+    color: var(--brand-ink, #0b0b0d);
+  }
+  .mx-ring {
+    position: absolute;
+    inset-inline-end: -46px;
+    bottom: -40px;
+    width: 140px;
+    height: 140px;
+    border: 22px solid rgba(255, 255, 255, 0.22);
+    border-radius: 50%;
+    pointer-events: none;
   }
   .mx-card-main {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -373,13 +428,10 @@
     color: inherit;
     text-align: start;
   }
-  div.mx-card:active {
-    transform: none;
-  }
-
   .mx-chips {
+    position: relative;
     display: flex;
-    gap: 6px;
+    gap: 8px;
     margin-top: auto;
   }
   .mx-chip {
@@ -388,75 +440,18 @@
     padding: 0;
     border: 0;
     place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.42);
+    color: var(--mx-ink);
+  }
+  .mx-chip:active {
+    transform: scale(0.92);
   }
   .mx-chip.dark {
     background: var(--mx-ink);
     color: var(--brand);
-  }
-  .mx-chip.lime {
-    background: var(--brand);
-    color: var(--brand-ink);
-  }
-  .mx-chip.violet {
-    background: #ece8ff;
-    color: #5a3df0;
-  }
-
-  /* ── quick actions ── */
-  .mx-quick {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-    margin: 12px 14px 0;
-  }
-  .mx-q {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .mx-q-tile {
-    display: grid;
-    place-items: center;
-    width: 100%;
-    height: 54px;
-    border-radius: 18px;
-    background: #fff;
-    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
-    transition: transform 0.15s;
-  }
-  .mx-q:active .mx-q-tile {
-    transform: scale(0.93);
-  }
-  .mx-q-tile.lime {
-    background: var(--brand);
-    color: var(--brand-ink);
-  }
-  .mx-q-tile.violet {
-    color: #5a3df0;
-  }
-  .mx-q-tile.blue {
-    color: #2f7fe0;
-  }
-  .mx-q-tile.teal {
-    color: #0f8a7e;
-  }
-  .mx-q-label {
-    max-width: 100%;
-    overflow: hidden;
-    color: #3a3d45;
-    font-size: 11.5px;
-    font-weight: 500;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   /* ── bottom tab bar ── */

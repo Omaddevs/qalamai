@@ -126,5 +126,6 @@
   "mx.story.media": "图片和视频",
   "mx.count": {"other": "{n} 个项目"},
   "mx.month": "本月：+{n}",
+  "mx.decks": "≈ {n} 份演示文稿",
   "mx.menu": "菜单"
 }

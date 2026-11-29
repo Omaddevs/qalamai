@@ -134,5 +134,6 @@
   "mx.story.media": "Fotos y vídeo",
   "mx.count": {"one": "{n} proyecto", "many": "{n} de proyectos", "other": "{n} proyectos"},
   "mx.month": "Este mes: +{n}",
+  "mx.decks": {"one": "≈ {n} presentación", "many": "≈ {n} de presentaciones", "other": "≈ {n} presentaciones"},
   "mx.menu": "Menú"
 }

@@ -126,5 +126,6 @@
   "mx.story.media": "Fotos und Video",
   "mx.count": {"one": "{n} Projekt", "other": "{n} Projekte"},
   "mx.month": "Diesen Monat: +{n}",
+  "mx.decks": {"one": "≈ {n} Präsentation", "other": "≈ {n} Präsentationen"},
   "mx.menu": "Menü"
 }

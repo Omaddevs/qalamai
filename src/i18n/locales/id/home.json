@@ -126,5 +126,6 @@
   "mx.story.media": "Foto dan video",
   "mx.count": {"other": "{n} proyek"},
   "mx.month": "Bulan ini: +{n}",
+  "mx.decks": "≈ {n} presentasi",
   "mx.menu": "Menu"
 }

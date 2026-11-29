@@ -126,5 +126,6 @@
   "mx.story.media": "사진 및 동영상",
   "mx.count": {"other": "프로젝트 {n}개"},
   "mx.month": "이번 달: +{n}",
+  "mx.decks": "≈ 프레젠테이션 {n}개",
   "mx.menu": "메뉴"
 }

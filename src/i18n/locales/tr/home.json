@@ -126,5 +126,6 @@
   "mx.story.media": "Fotoğraf ve video",
   "mx.count": {"one": "{n} proje", "other": "{n} proje"},
   "mx.month": "Bu ay: +{n}",
+  "mx.decks": "≈ {n} sunum",
   "mx.menu": "Menü"
 }

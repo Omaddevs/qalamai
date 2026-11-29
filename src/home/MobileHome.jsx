@@ -1,12 +1,12 @@
 // Phones: the home tab as a mobile app screen — profile header, search, story tiles,
-// summary cards and quick actions — plus the bottom tab bar used on every tab.
+// summary cards — plus the bottom tab bar used on every tab.
 import { useEffect, useMemo, useState } from 'react'
 import {
-  MagnifyingGlass, Gift, Bell, CaretRight, MagicWand, TextAa, Layout, Users,
-  Plus, FileText, HouseSimple, FolderSimple, List, X,
+  MagnifyingGlass, Gift, Bell, CaretRight, Layout,
+  Plus, HouseSimple, FolderSimple, List, X, ArrowUpRight, UserPlus,
 } from '@phosphor-icons/react'
 import { CoinIcon } from '../components/Coins.jsx'
-import { som, useWallet } from '../coins.js'
+import { COIN_COSTS, som, useWallet } from '../coins.js'
 import { apiUrl } from '../api.js'
 import { initials } from '../profile.js'
 import { loadDocs } from '../docs.js'
@@ -46,8 +46,8 @@ const readSeen = () => {
   }
 }
 
-// colours of the project bar, one per kind (in order of how many there are)
-const BAR = ['#f2668b', '#3ec6d8', '#b79cf5', '#7b6cf6', '#c6f432', '#ffb547']
+// how many months the little activity chart on the projects card shows
+const MONTHS = 6
 
 export default function MobileHome({ me, profile, designs, gift, unread, search, onSearch, onTab, onCreate, onProfile, onCoins }) {
   const wallet = useWallet()
@@ -65,30 +65,35 @@ export default function MobileHome({ me, profile, designs, gift, unread, search,
 
   const name = profile.fullName.trim().split(/\s+/)[0] || t('hm.fillProfile')
 
-  // all the user's work: designs grouped by kind + documents
-  const { total, month, parts } = useMemo(() => {
+  // all the user's work (designs + documents): the total, this month, and per month for the chart
+  const { total, month, bars } = useMemo(() => {
     const docs = loadDocs()
-    const since = new Date()
-    since.setDate(1)
-    since.setHours(0, 0, 0, 0)
-    const counts = {}
-    for (const d of designs) counts[d.kind ?? 'other'] = (counts[d.kind ?? 'other'] ?? 0) + 1
-    if (docs.length) counts.docs = docs.length
-    const all = designs.length + docs.length
-    const list = Object.values(counts).sort((a, b) => b - a)
+    const now = new Date()
+    const starts = Array.from({ length: MONTHS }, (_, i) => new Date(now.getFullYear(), now.getMonth() - (MONTHS - 1 - i), 1).getTime())
+    const counts = Array(MONTHS).fill(0)
+    for (const at of [...designs.map((d) => d.updatedAt ?? 0), ...docs.map((d) => d.updatedAt ?? 0)]) {
+      for (let i = MONTHS - 1; i >= 0; i--) {
+        if (at >= starts[i]) {
+          counts[i]++
+          break
+        }
+      }
+    }
+    const top = Math.max(1, ...counts)
     return {
-      total: all,
-      month: designs.filter((d) => d.updatedAt >= since.getTime()).length + docs.filter((d) => (d.updatedAt ?? 0) >= since.getTime()).length,
-      parts: all ? list.map((n, i) => ({ w: (n / all) * 100, c: BAR[i % BAR.length] })) : [],
+      total: designs.length + docs.length,
+      month: counts[MONTHS - 1],
+      bars: counts.map((n) => 0.22 + 0.78 * (n / top)),
     }
   }, [designs])
 
-  const QUICK = [
-    { id: 'new', label: t('cs.new'), icon: Plus, tone: 'lime', onClick: onCreate },
-    { id: 'aideck', label: t('ad.rail'), icon: MagicWand, tone: 'violet', onClick: () => onTab('aideck') },
-    { id: 'files', label: t('hm.rail.files'), icon: FileText, tone: 'blue', onClick: () => onTab('files') },
-    { id: 'alifbo', label: t('hm.rail.alifbo'), icon: TextAa, tone: 'teal', onClick: () => onTab('alifbo') },
-  ]
+  // «19 ta loyiha» → big «19» + small «ta loyiha», whatever the language puts around the number
+  const countText = t('mx.count', { n: total })
+  const at = countText.indexOf(String(total))
+  const [before, after] = at < 0 ? ['', countText] : [countText.slice(0, at), countText.slice(at + String(total).length)]
+  const coins = wallet.ready ? wallet.coins : null
+  const deckCost = COIN_COSTS.prezentatsiya.cost
+
 
   return (
     <div className="mx">
@@ -160,44 +165,44 @@ export default function MobileHome({ me, profile, designs, gift, unread, search,
         <>
           <div className="mx-cards">
             <button type="button" className="mx-card" onClick={() => onTab('projects')}>
-              <b className="mx-card-title">{t('hm.rail.projects')}</b>
-              <span className="mx-card-big">{t('mx.count', { n: total })}</span>
-              <span className="mx-card-sub">{t('mx.month', { n: month })}</span>
-              <span className="mx-bar" aria-hidden="true">
-                {parts.map((p, i) => <i key={i} style={{ width: `${p.w}%`, background: p.c }} />)}
+              <span className="mx-card-head">
+                <b className="mx-card-title">{t('hm.rail.projects')}</b>
+                <ArrowUpRight size={17} weight="bold" />
               </span>
+              <span className="mx-card-big">
+                {before && <small>{before.trim()}</small>}
+                <strong>{total}</strong>
+                {after.trim() && <small>{after.trim()}</small>}
+              </span>
+              <span className="mx-spark" aria-hidden="true">
+                {bars.map((h, i) => (
+                  <i key={i} className={i === MONTHS - 1 ? 'now' : i === MONTHS - 2 ? 'prev' : ''} style={{ height: `${Math.round(h * 100)}%` }} />
+                ))}
+              </span>
+              <span className="mx-pill">{t('mx.month', { n: month }).replace(/:\s*/, ' ')}</span>
             </button>
-            <div className="mx-card">
+            <div className="mx-card mx-card-coin">
+              <span className="mx-ring" aria-hidden="true" />
               <button type="button" className="mx-card-main" onClick={onCoins} title={t('coin.chipTitle')}>
                 <b className="mx-card-title">QalamCoin</b>
                 <span className="mx-card-big">
-                  <CoinIcon size={20} /> {wallet.ready ? som(wallet.coins) : '—'}
+                  <strong>{coins == null ? '—' : som(coins)}</strong>
                 </span>
+                {coins != null && <span className="mx-card-sub">{t('mx.decks', { n: Math.floor(coins / deckCost) })}</span>}
               </button>
               <span className="mx-chips">
-                <button type="button" className="mx-chip lime" onClick={() => onTab('promos')} aria-label={t('ak.friday.name')} title={t('ak.friday.name')}>
-                  <Gift size={19} weight="fill" />
+                <button type="button" className="mx-chip" onClick={() => onTab('promos')} aria-label={t('ak.friday.name')} title={t('ak.friday.name')}>
+                  <Gift size={18} />
                   {gift?.canClaim && <span className="mx-dot" aria-hidden="true" />}
                 </button>
-                <button type="button" className="mx-chip violet" onClick={() => onTab('promos')} aria-label={t('ak.ref.name')} title={t('ak.ref.name')}>
-                  <Users size={19} weight="fill" />
+                <button type="button" className="mx-chip" onClick={() => onTab('promos')} aria-label={t('ak.ref.name')} title={t('ak.ref.name')}>
+                  <UserPlus size={18} />
                 </button>
                 <button type="button" className="mx-chip dark" onClick={onCoins} aria-label={t('coin.chipTitle')}>
                   <Plus size={18} weight="bold" />
                 </button>
               </span>
             </div>
-          </div>
-
-          <div className="mx-quick">
-            {QUICK.map(({ id, label, icon: Icon, tone, onClick }) => (
-              <button key={id} type="button" className="mx-q" onClick={onClick}>
-                <span className={`mx-q-tile ${tone}`}>
-                  <Icon size={24} weight={id === 'new' ? 'bold' : 'duotone'} />
-                </span>
-                <span className="mx-q-label">{label}</span>
-              </button>
-            ))}
           </div>
         </>
       )}

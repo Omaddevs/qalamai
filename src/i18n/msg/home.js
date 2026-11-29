@@ -47,6 +47,7 @@ export default {
   'mx.story.media': { uz: 'Rasm va video', ru: 'Фото и видео', en: 'Photos and video', kk: 'Сурет және видео', ky: 'Сүрөт жана видео', tg: 'Акс ва видео' },
   'mx.count': { uz: '{n} ta loyiha', ru: { one: '{n} проект', few: '{n} проекта', many: '{n} проектов', other: '{n} проекта' }, en: { one: '{n} project', other: '{n} projects' }, kk: '{n} жоба', ky: '{n} долбоор', tg: '{n} лоиҳа' },
   'mx.month': { uz: 'Şu oyda: +{n}', ru: 'В этом месяце: +{n}', en: 'This month: +{n}', kk: 'Осы айда: +{n}', ky: 'Ушул айда: +{n}', tg: 'Дар ин моҳ: +{n}' },
+  'mx.decks': { uz: '≈ {n} ta taqdimot', ru: { one: '≈ {n} презентация', few: '≈ {n} презентации', many: '≈ {n} презентаций', other: '≈ {n} презентации' }, en: { one: '≈ {n} deck', other: '≈ {n} decks' }, kk: '≈ {n} презентация', ky: '≈ {n} презентация', tg: '≈ {n} презентатсия' },
   'mx.menu': { uz: 'Menyu', ru: 'Меню', en: 'Menu', kk: 'Мәзір', ky: 'Меню', tg: 'Меню' },
   'hm.scrollPrev': { uz: 'Orqaga', ru: 'Назад', en: 'Previous', kk: 'Артқа', ky: 'Артка', tg: 'Ба қафо' },
   'hm.scrollNext': { uz: 'Oldinga', ru: 'Вперёд', en: 'Next', kk: 'Алға', ky: 'Алга', tg: 'Ба пеш' },

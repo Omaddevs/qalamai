@@ -130,5 +130,6 @@
   "mx.story.media": "Ảnh và video",
   "mx.count": {"other": "{n} dự án"},
   "mx.month": "Tháng này: +{n}",
+  "mx.decks": "≈ {n} bài thuyết trình",
   "mx.menu": "Menu"
 }

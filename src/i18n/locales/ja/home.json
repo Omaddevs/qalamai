@@ -126,5 +126,6 @@
   "mx.story.media": "写真と動画",
   "mx.count": {"other": "{n} 件のプロジェクト"},
   "mx.month": "今月：+{n}",
+  "mx.decks": "≈ {n} 件のプレゼン",
   "mx.menu": "メニュー"
 }

@@ -30,7 +30,7 @@ export const KIND_COLOR = {
 export function CatTile({ icon: Icon, color }) {
   const c = COLORS[color]
   return (
-    <span className="hm-cat-tile" style={{ background: c.to }}>
+    <span className="hm-cat-tile" style={{ background: c.to, '--from': c.from, '--to': c.to }}>
       <Icon size={28} weight="duotone" color="#fff" />
     </span>
   )

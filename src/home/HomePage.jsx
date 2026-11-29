@@ -81,13 +81,21 @@ function ToolTile({ icon: Icon, color }) {
  * The row of type and tool tiles: scrolls sideways when it doesn't fit, with arrows and faded
  * edges; centred when it does. `after` stays outside the scroller, so its menu isn't clipped.
  */
-function CatsCarousel({ children, after }) {
+function CatsCarousel({ children, after, title }) {
   const ref = useRef(null)
+  const wrap = useRef(null)
   const [edge, setEdge] = useState({ l: false, r: false })
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    const update = () => setEdge({ l: el.scrollLeft > 4, r: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 })
+    const update = () => {
+      setEdge({ l: el.scrollLeft > 4, r: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 })
+      // phones: the little scroll indicator under the grid (thumb size and position)
+      const max = el.scrollWidth - el.clientWidth
+      const w = wrap.current?.style
+      w?.setProperty('--cats-vis', String(Math.min(1, el.clientWidth / Math.max(1, el.scrollWidth))))
+      w?.setProperty('--cats-p', String(max > 0 ? Math.abs(el.scrollLeft) / max : 0))
+    }
     update()
     el.addEventListener('scroll', update, { passive: true })
     const ro = new ResizeObserver(update)
@@ -99,7 +107,8 @@ function CatsCarousel({ children, after }) {
   }, [])
   const go = (dir) => ref.current?.scrollBy({ left: dir * ref.current.clientWidth * 0.75, behavior: 'smooth' })
   return (
-    <div className={`hm-cats-wrap ${edge.l ? 'can-l' : ''} ${edge.r ? 'can-r' : ''}`}>
+    <div ref={wrap} className={`hm-cats-wrap ${edge.l ? 'can-l' : ''} ${edge.r ? 'can-r' : ''}`}>
+      {title && <h2 className="hm-cats-title">{title}</h2>}
       <div className="hm-cats-view">
         <button type="button" className="hm-cats-arrow prev" onClick={() => go(-1)} aria-label={t('hm.scrollPrev')} tabIndex={edge.l ? 0 : -1}>
           <CaretLeft size={16} weight="bold" />
@@ -112,6 +121,9 @@ function CatsCarousel({ children, after }) {
         </button>
       </div>
       {after && <div className="hm-cats-after">{after}</div>}
+      <span className="hm-cats-track" aria-hidden="true">
+        <i />
+      </span>
     </div>
   )
 }
@@ -560,6 +572,7 @@ export default function HomePage({
           ) : tab === 'home' ? (
             <>
               <CatsCarousel
+                title={t('hx.whatCreate')}
                 after={
                   <Dropdown
                     align="right"

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Cursor } from './ProductMock.jsx'
+import { Cursor } from './Cursor.jsx'
 
 /*
  * Three collaborators wander over the hero headline, the same way they do inside the editor mock:

@@ -4,7 +4,7 @@ import { CoinShopHost } from './components/Coins.jsx'
 import { openCoinShop } from './coins.js'
 import { APPS } from './data.js'
 import { onSynced } from './changes.js'
-import { deleteDesign, duplicateDesign, getDesign, loadDesigns, newDeck, saveDesign } from './store.js'
+import { deleteDesign, duplicateDesign, getDesign, loadDesigns, saveDesign } from './store.js'
 import { isKit } from './creators/kitTypes.js'
 import { t } from './i18n/index.js'
 import { kindLabel } from './i18n/kinds.js'
@@ -138,9 +138,11 @@ function Pages() {
   const onSave = useCallback((deck) => saveDesign(deck), [])
 
   // blank: opened from a type card (not a template) — an empty page, no template picked yet.
-  const create = ({ topic, templateId, kind, count, ai, slides, blank }) => {
+  const create = async ({ topic, templateId, kind, count, ai, slides, blank }) => {
     // a new invitation (not an AI-written one) opens the invitation website studio
     if (kind === 'Taklifnoma' && !ai && !slides) return createKit('invite')
+    // the template catalog loads on demand, so it stays out of the home page's first bundle
+    const { newDeck } = await import('./newDeck.js')
     const deck = newDeck({ topic, templateId, kind, count, slides, blank: blank && !ai })
     saveDesign(deck)
     setNextPanel(ai ? 'ai' : 'templates')

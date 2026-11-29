@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   Sparkle, ArrowRight, Play, Plus, List, X, PresentationChart, FileText, GraduationCap, Files, TextAa, Briefcase, TelegramLogo, InstagramLogo, YoutubeLogo, BookOpen, Books, ListNumbers, ChartLineUp, CurrencyCircleDollar, Heart, EnvelopeSimple, ChartBar, Quotes, Confetti,
 } from '@phosphor-icons/react'
@@ -16,14 +16,18 @@ import { ProductLanding } from './ProductPages.jsx'
 import { AboutMenu, AboutMobileGroup } from './about/AboutMenu.jsx'
 import { AboutSection } from './about/AboutPages.jsx'
 import '../editor/editor.css'
-import ProductMock from './ProductMock.jsx'
 import HeroCursors from './HeroCursors.jsx'
 import LangSwitch from './LangSwitch.jsx'
 import FeatureShowcase from './FeatureShowcase.jsx'
 import HowItWorks from './HowItWorks.jsx'
 import Facts from './Facts.jsx'
 import Pricing from './Pricing.jsx'
-import { TemplateShowcase, AudienceCards } from './TemplateShowcase.jsx'
+import AudienceCards from './AudienceCards.jsx'
+// The product mock and the template wall draw real slides, so they need the slide renderer and the
+// whole template catalog (~600 KB). They load on their own after the page is up, which keeps the
+// landing's first download small; the placeholders hold their place so nothing jumps.
+const ProductMock = lazy(() => import('./ProductMock.jsx'))
+const TemplateShowcase = lazy(() => import('./TemplateShowcase.jsx').then((m) => ({ default: m.TemplateShowcase })))
 import './landing.css'
 
 /* ───────────────────────── helpers ───────────────────────── */
@@ -80,10 +84,19 @@ function useReveal(root) {
       }),
       { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
     )
-    els.forEach((el) => { if (!el.closest('.lp-hero')) io.observe(el) })
+    const watch = (el) => { if (!el.closest('.lp-hero')) io.observe(el) }
+    els.forEach(watch)
+    // Sections that load later (lazy product mock, template wall) bring their own .lp-reveal elements.
+    const mo = new MutationObserver((muts) => muts.forEach((m) => m.addedNodes.forEach((n) => {
+      if (n.nodeType !== 1) return
+      const found = [...(n.matches('.lp-reveal') ? [n] : []), ...n.querySelectorAll('.lp-reveal')]
+      found.forEach((el) => (el.closest('.lp-hero') ? requestAnimationFrame(() => el.classList.add('in')) : watch(el)))
+    })))
+    if (root.current) mo.observe(root.current, { childList: true, subtree: true })
     return () => {
       cancelAnimationFrame(raf)
       io.disconnect()
+      mo.disconnect()
     }
   }, [root])
 }
@@ -294,7 +307,9 @@ function Hero({ onStart }) {
         </button>
       </div>
       <div className="lp-reveal lp-reveal-up">
-        <ProductMock />
+        <Suspense fallback={<div className="lp-mock-ph" aria-hidden="true" />}>
+          <ProductMock />
+        </Suspense>
       </div>
     </section>
   )
@@ -320,7 +335,9 @@ function Templates({ onStart }) {
         <h2 className="lp-h2">{t('lp.tpl.title1')} <em>{t('lp.tpl.titleEm')}</em> {t('lp.tpl.title2')}</h2>
         <p>{t('lp.tpl.lead')}</p>
       </div>
-      <TemplateShowcase onStart={onStart} />
+      <Suspense fallback={<div className="lp-tpl-ph" aria-hidden="true" />}>
+        <TemplateShowcase onStart={onStart} />
+      </Suspense>
     </section>
   )
 }

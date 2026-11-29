@@ -1,60 +1,10 @@
 // Designs persisted in localStorage (per browser). Seeded with examples on first run.
 import { convert } from './lib/alifbo.js'
-import { generateSlides, getTemplate, newId, templatePages } from './editor/templates.js'
-import { MOTIONS } from './editor/motion.js'
-import { authorLine } from './profile.js'
+import { newId } from './lib/newId.js'
 import { formatDate, t } from './i18n/index.js'
 import { markChanged } from './changes.js'
 
 const KEY = 'qalamai.designs.v1'
-
-export const KIND_BY_CAT = {
-  talim: 'Taqdimot',
-  ilmiy: 'Taqdimot',
-  biznes: 'Biznes taqdimot',
-  moliya: 'Biznes taqdimot',
-  marketing: 'Biznes taqdimot',
-  texno: 'Biznes taqdimot',
-  soha: 'Biznes taqdimot',
-  ijod: 'Portfolio',
-  taklifnoma: 'Taklifnoma',
-}
-
-export function newDeck({ topic, templateId = 'pitch', count = 6, kind, slides: outline, blank = false }) {
-  const tpl = getTemplate(blank ? 'blank' : templateId)
-  const name = topic?.trim() || t('design.untitled')
-  // A type blueprint (src/blueprints.js) may hand over its own structure.
-  const custom = outline?.length > 0
-  // Profile: credit the author on the first slide automatically.
-  const credit = topic?.trim() ? authorLine() : null
-  let slides
-  if (blank) {
-    // one empty page; the template picked in the editor fills the deck
-    slides = [{ id: newId('s'), type: 'title', title: '', subtitle: '', free: true, elements: [] }]
-  } else if (custom) {
-    slides = outline.map(({ bullets, ...s }) => ({ ...s, ...(bullets ? { bullets: [...bullets] } : {}), id: newId('s'), elements: [] }))
-  } else if (tpl.pages) {
-    // structured template: all of its pages, the topic on the cover
-    slides = templatePages(tpl, { title: topic?.trim() || undefined, ...(credit ? { subtitle: credit } : {}) })
-  } else {
-    slides = generateSlides(name, count)
-    if (!topic?.trim()) {
-      slides[0].title = tpl.sample.title
-      slides[0].subtitle = tpl.sample.subtitle
-    } else if (credit) slides[0].subtitle = credit
-  }
-  return {
-    id: newId('d'),
-    name: topic?.trim() ? name : tpl.sample.title,
-    kind: kind ?? KIND_BY_CAT[tpl.cat] ?? 'Taqdimot',
-    templateId: tpl.id,
-    accent: null,
-    // the design's motion preset and its page transition (Harakat panel, motion.js)
-    ...(tpl.motion ? { motion: tpl.motion, transition: MOTIONS[tpl.motion]?.transition } : {}),
-    slides,
-    updatedAt: Date.now(),
-  }
-}
 
 const MIN = 60_000 // used by timeAgo()
 

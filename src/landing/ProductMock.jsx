@@ -6,6 +6,7 @@ import {
   ArrowUp,
 } from '@phosphor-icons/react'
 import { QalamNib } from '../components/ui.jsx'
+import { Cursor } from './Cursor.jsx'
 import Slide from '../editor/Slide.jsx'
 import { getTemplate, generateSlides } from '../editor/templates.js'
 import './mock.css'
@@ -67,23 +68,6 @@ const finalState = () => ({
   active: TARGET,
   added: true,
 })
-
-export function Cursor({ who, name, c }) {
-  if (!c.show || c.x == null) return null
-  return (
-    <span className={`mk-cursor ${who} ${c.press ? 'press' : ''}`} style={{ transform: `translate(${c.x}px, ${c.y}px)` }} aria-hidden="true">
-      <svg width="18" height="18" viewBox="0 0 18 18">
-        <path d="M2 1.5l12.5 6.2-5.4 1.6-2.2 5.3z" />
-      </svg>
-      <span className="mk-cursor-name">{name}</span>
-      {c.drag && (
-        <span className="mk-ghost">
-          <ListBullets size={12} weight="bold" /> {t('pm.el.list')}
-        </span>
-      )}
-    </span>
-  )
-}
 
 export default function ProductMock() {
   const root = useRef(null)

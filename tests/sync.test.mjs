@@ -44,7 +44,7 @@ before(async () => {
   vite = await createServer({ root: new URL('..', import.meta.url).pathname, server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' })
   const load = (p) => vite.ssrLoadModule(p)
   api = await load('/src/api.js')
-  store = await load('/src/store.js')
+  store = { ...(await load('/src/store.js')), ...(await load('/src/newDeck.js')) }
   docs = await load('/src/docs.js')
   profile = await load('/src/profile.js')
   sync = await load('/src/sync.js')

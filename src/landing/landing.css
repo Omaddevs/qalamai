@@ -1182,3 +1182,24 @@
   .lp-footer-cols { gap: 28px 40px; }
   .lp-tg { width: 100%; }
 }
+
+/* Places held while the product mock and the template wall load (Landing.jsx lazy-loads them).
+   Heights match the real blocks at each breakpoint (mock.css / template-showcase.css), so nothing jumps. */
+.lp-mock-ph {
+  max-width: 1080px;
+  height: 500px;
+  margin: 56px auto 0;
+  border-radius: 14px 14px 0 0;
+  background: linear-gradient(90deg, #f1f2f4 0%, #f8f9fa 40%, #f1f2f4 80%) 0 0 / 200% 100%;
+  box-shadow: 0 0 0 1px rgba(16, 24, 40, 0.06);
+  animation: lp-ph-shimmer 1.4s linear infinite;
+}
+.lp-tpl-ph { height: 596px; }
+@media (max-width: 900px) { .lp-tpl-ph { height: 560px; } }
+@media (max-width: 820px) { .lp-mock-ph { height: 408px; } }
+@media (max-width: 640px) {
+  .lp-mock-ph { height: 318px; margin-top: 36px; }
+  .lp-tpl-ph { height: 510px; }
+}
+@media (prefers-reduced-motion: reduce) { .lp-mock-ph { animation: none; } }
+@keyframes lp-ph-shimmer { to { background-position: -200% 0; } }

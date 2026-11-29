@@ -4,6 +4,7 @@
 import { getLang, t } from '../i18n/index.js'
 import { samplePage } from './layouts.jsx'
 import { STUDIO } from './studio.js'
+import { newId } from '../lib/newId.js'
 
 const F = {
   sans: "'Inter', system-ui, sans-serif",
@@ -742,8 +743,7 @@ export const deckTheme = (deck) => {
   return deck.accent ? { ...theme, accent: deck.accent } : theme
 }
 
-let uid = 0
-export const newId = (p = 'id') => `${p}-${Date.now().toString(36)}-${(uid++).toString(36)}`
+export { newId }
 
 const SECTION_COUNT = 6
 

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { Lightning } from '@phosphor-icons/react'
-import { TEMPLATES } from '../editor/templates.js'
 import { TOOL_UI, TOOL_ORDER } from '../files/toolMeta.js'
 import './facts.css'
 import { t } from '../i18n/index.js'
@@ -116,6 +115,15 @@ function FileStack() {
 export default function Facts() {
   const root = useRef(null)
   const seen = useSeen(root)
+  // The template count comes from the catalog, which the landing loads on demand (with the template
+  // wall); by the time this section scrolls into view it is usually there already.
+  const [tplCount, setTplCount] = useState(null)
+  useEffect(() => {
+    if (!seen || tplCount != null) return
+    let alive = true
+    import('../editor/templates.js').then((m) => alive && setTplCount(m.TEMPLATES.length), () => {})
+    return () => { alive = false }
+  }, [seen, tplCount])
 
   // Pointer spotlight: each tile reads --mx/--my for its glow.
   const onMove = (e) => {
@@ -127,7 +135,7 @@ export default function Facts() {
   const tiles = [
     {
       key: 'tpl', dark: true, Visual: TemplateFan,
-      num: <><Count to={TEMPLATES.length} run={seen} /><span className="fc-suf">+</span></>,
+      num: <><Count to={tplCount ?? 0} run={seen && tplCount != null} /><span className="fc-suf">+</span></>,
       label: t('lp.facts.tpl'), sub: t('lp.facts.tplSub'),
     },
     {

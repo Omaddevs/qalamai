@@ -460,3 +460,65 @@
   top: 0;
   transform-origin: top center;
 }
+
+/* dress-code colours and looks of a text section */
+.iv-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.iv-swatch {
+  position: relative;
+  width: 38px;
+  height: 38px;
+}
+.iv-swatch input {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--line, #ddd);
+  border-radius: 50%;
+  overflow: hidden;
+  cursor: pointer;
+  background: none;
+}
+.iv-swatch input::-webkit-color-swatch-wrapper { padding: 0; }
+.iv-swatch input::-webkit-color-swatch { border: 0; border-radius: 50%; }
+.iv-swatch input::-moz-color-swatch { border: 0; border-radius: 50%; }
+.iv-swatch button {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #111;
+  color: #fff;
+  cursor: pointer;
+}
+.iv-swatch-add {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px dashed var(--line, #ccc);
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.iv-looks {
+  display: grid;
+  gap: 12px;
+}
+.iv-look {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--line, #e5e5e5);
+  border-radius: 12px;
+}

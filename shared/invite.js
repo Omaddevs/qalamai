@@ -5,6 +5,7 @@
 // language, chosen per invitation), not interface text — scripts/i18n-check.mjs skips this file.
 import { uzToCyr } from './i18n.js'
 import { gardenCss, gardenParts } from './invite-garden.js'
+import { rubyCss, rubyParts } from './invite-ruby.js'
 
 /* ───────────────────────── addresses ───────────────────────── */
 
@@ -79,6 +80,7 @@ export const INVITE_FONTS = {
   forum: { names: 'Forum', head: 'Forum', body: 'Cormorant Garamond', scale: 1 },
   modern: { names: 'Montserrat', head: 'Montserrat', body: 'Montserrat', scale: 0.84, light: true },
   garden: { names: 'Beau Rivage', head: 'Imperial Script', body: 'Cormorant Garamond', scale: 1 },
+  ruby: { names: 'Cormorant Garamond', head: 'Cormorant Garamond', body: 'Cormorant Garamond', scale: 1 },
 }
 const GOOGLE_SPEC = {
   'Playfair Display': 'Playfair+Display:ital,wght@0,400;0,600;1,400',
@@ -97,14 +99,15 @@ const GOOGLE_SPEC = {
 const GARDEN_FONTS = ['Ovo', 'Cinzel', 'Marck Script', 'Cormorant Garamond']
 export function inviteFontsHref(fontId, layout) {
   const f = INVITE_FONTS[fontId] ?? INVITE_FONTS.classic
-  const fams = [...new Set([f.names, f.head, f.body, ...(layout === 'garden' ? GARDEN_FONTS : [])])].map((x) => `family=${GOOGLE_SPEC[x]}`)
+  const extra = layout === 'garden' ? GARDEN_FONTS : layout === 'ruby' ? ['Ovo', 'Cormorant Garamond'] : []
+  const fams = [...new Set([f.names, f.head, f.body, ...extra])].map((x) => `family=${GOOGLE_SPEC[x]}`)
   return `https://fonts.googleapis.com/css2?${fams.join('&')}&display=swap`
 }
 
 export const INVITE_LANGS = ['uz', 'uz-cyrl', 'ru', 'en']
 
-/** Page layouts: classic (ribbons, bands, any palette) and garden («Sehrli boğ»: envelope, swans, flowers). */
-export const INVITE_LAYOUTS = ['classic', 'garden']
+/** Page layouts: classic (ribbons, bands, any palette), garden («Sehrli boğ»: envelope, swans, flowers) and ruby («Yoqut»: burgundy and cream). */
+export const INVITE_LAYOUTS = ['classic', 'garden', 'ruby']
 
 /** Section kinds, in the order the "add a section" menu lists them. `many`: may appear more than once. */
 export const SECTION_TYPES = ['hero', 'countdown', 'location', 'calendar', 'program', 'gift', 'gallery', 'rsvp', 'text', 'footer']
@@ -133,6 +136,9 @@ const LABELS_UZ = {
   scroll: 'Pastga suring',
   reply: 'Javob beriş uçun bosing',
   open: 'Oçiş uçun bosing',
+  answer: 'Javob beriş',
+  attend: 'Kelasizmi?',
+  colors: 'Ranglar',
 }
 const LABELS = {
   uz: LABELS_UZ,
@@ -158,6 +164,9 @@ const LABELS = {
     scroll: 'Листайте вниз',
     reply: 'Нажмите, чтобы ответить',
     open: 'Нажмите, чтобы открыть',
+    answer: 'Ответить',
+    attend: 'Вы придёте?',
+    colors: 'Цвета',
   },
   en: {
     units: ['days', 'hours', 'minutes', 'seconds'],
@@ -180,6 +189,9 @@ const LABELS = {
     scroll: 'Scroll down',
     reply: 'Tap to reply',
     open: 'Tap to open',
+    answer: 'RSVP',
+    attend: 'Will you come?',
+    colors: 'Colours',
   },
 }
 export const inviteLabels = (lang) => LABELS[lang] ?? LABELS.uz
@@ -354,7 +366,73 @@ const GARDEN = {
   ],
 }
 
+/** «Yoqut»: the ruby layout's own wording (a letter, a dress code with colours and looks, a contact). */
+const RUBY = {
+  cover: { on: true, top: '', subtitle: 'Nikoh töyi taklifnomasi', button: 'Oçiş uçun bosing' },
+  names: { a: 'Jasur', b: 'Madina', and: '&' },
+  date: '2027-07-10',
+  time: '16:00',
+  days: 1,
+  sections: [
+    {
+      id: 'hero', type: 'hero', on: true,
+      top: 'Nikoh töyi', photo: '/invite/ruby-couple.webp', shape: 'rect',
+      verse: 'Aziz yaqinlarimiz,',
+      arabic: '', ref: '',
+      text: 'Hayotimizning eñ muhim kunlaridan biriga tayyorlanar ekanmiz, yonimizda siz kabi ajoyib insonlar borligidan çeksiz minnatdormiz.',
+      text2: 'Yangi hayotimizning ilk sahifasini siz bilan birga oçişdan şaraf his qilamiz.',
+      dateText: '', times: '',
+    },
+    { id: 'count', type: 'countdown', on: true, title: 'Bayramgaça qolgan vaqt', done: 'Bayram boşlandi!' },
+    {
+      id: 'place', type: 'location', on: true,
+      title: 'Manzil',
+      place: '«Yoqut» saroyi',
+      addr: 'Toşkent şahri, Bobur köçasi, 15',
+      items: [],
+      map: '',
+      mapButton: 'Xaritani oçiş',
+      photo: '/invite/ruby-venue.webp',
+    },
+    {
+      id: 'prog', type: 'program', on: true, title: 'Bayram dasturi',
+      items: [
+        { id: 'p1', time: '16:00', title: 'Nikoh marosimi' },
+        { id: 'p2', time: '17:00', title: 'Mehmonlarni kutib oliş' },
+        { id: 'p3', time: '19:00', title: 'Bayram dasturxoni' },
+        { id: 'p4', time: '20:00', title: 'Raqs va kuy' },
+      ],
+    },
+    {
+      id: 'dress', type: 'text', on: true, title: 'Dress-kod',
+      text: 'Bayramimiz ruhiga mos, nafis va tantanali liboslarda kelişingizni söraymiz.',
+      colors: ['#60603b', '#360c1a', '#40312c', '#efdfcd'],
+      looks: [
+        { id: 'l1', photo: '/invite/ruby-dresscode-1.webp', title: 'Erkaklar uçun:', text: 'Klassik kostyum va oyoq kiyim maʼqul.' },
+        { id: 'l2', photo: '/invite/ruby-dresscode-2.webp', title: 'Ayollar uçun:', text: 'Nafis, tantanali kuylaklar.' },
+      ],
+      person: '', phone: '',
+    },
+    {
+      id: 'info', type: 'text', on: true, title: 'Batafsil',
+      text: 'Savollaringiz bölsa, töy taşkilotçisiga murojaat qiling.\n\nSizning taşrifingiz — biz uçun eñ katta sovğa. Agar sovğa qilmoqçi bölsangiz, kelajagimizga qöşgan hissangizni samimiy minnatdorlik bilan qabul qilamiz.',
+      colors: [], looks: [], person: 'Dilnoza', phone: '+998 90 123 45 67',
+    },
+    { id: 'cal', type: 'calendar', on: false, title: 'Töy kuni', text: 'Bu kunni taqvimingizda belgilab qöying.', note: '' },
+    { id: 'gift', type: 'gift', on: false, title: 'Sovğa uçun karta', text: 'Istasangiz, tabrigingizni uşbu karta orqali yuboring.', card: '8600 0000 0000 0000', holder: '' },
+    {
+      id: 'rsvp', type: 'rsvp', on: true,
+      title: 'Kelişingizni tasdiqlang',
+      text: 'Bayramga yaxşi tayyorlaniş uçun, iltimos, kelişingizni oldindan bildiring.',
+      yes: 'Ha, albatta kelaman', no: 'Afsuski, kela olmayman', button: 'Yuboriş', thanks: 'Raxmat! Javobingiz qabul qilindi.',
+      guests: true,
+    },
+    { id: 'foot', type: 'footer', on: true, title: 'Sizni kutib qolamiz!', photo: null, text: '' },
+  ],
+}
+
 const PALETTES = {
+  ruby: { bg: '#66021f', band: '#fffaf8', ink: '#3a3a3a', text: '#fffaf8', soft: '#f3dfd8', accent: '#66021f', page: '#3f0113' },
   bog: { bg: '#f9f0e0', band: '#f6f1e8', ink: '#6c513f', text: '#a67d2b', soft: '#846f61', accent: '#5a0f1b', page: '#e8ddcf' },
   lenta: { bg: '#2f3b5c', band: '#f4d8de', ink: '#2f3b5c', text: '#ffffff', soft: '#f3d8e2', accent: '#d58c9a', page: '#1f263d' },
   oltin: { bg: '#141414', band: '#efe6d2', ink: '#1d1a14', text: '#f7ecd2', soft: '#d9bf86', accent: '#c9a45c', page: '#0b0b0b' },
@@ -375,6 +453,7 @@ const tpl = (id, name, event, palette, font, decor, base, patch = {}) => ({
 /** The templates offered in the gallery. Names stay Uzbek (the product's template names). */
 export const INVITE_TEMPLATES = [
   tpl('inv-bog', 'Sehrli boğ', 'wedding', 'bog', 'garden', 'none', GARDEN, { layout: 'garden' }),
+  tpl('inv-yoqut', 'Yoqut', 'wedding', 'ruby', 'ruby', 'none', RUBY, { layout: 'ruby' }),
   tpl('inv-lenta', 'Puşti lenta', 'wedding', 'lenta', 'classic', 'ribbon', WEDDING),
   tpl('inv-oltin', 'Oltin keça', 'wedding', 'oltin', 'script', 'gold', WEDDING),
   tpl('inv-zumrad', 'Zumrad', 'wedding', 'zumrad', 'marck', 'gold', WEDDING),
@@ -397,7 +476,7 @@ export function newSection(type, id) {
     case 'gallery': return { ...base, title: 'Lahzalar', photos: [] }
     case 'rsvp': return { ...base, title: 'Kelişingizni bildiring', text: '', yes: 'Kelaman', no: 'Kela olmayman', button: 'Yuboriş', thanks: 'Raxmat!', guests: true }
     case 'footer': return { ...base, title: '', photo: null, text: '' }
-    default: return { ...base, type: 'text', title: '', text: '' }
+    default: return { ...base, type: 'text', title: '', text: '', colors: [], looks: [], person: '', phone: '' }
   }
 }
 
@@ -465,7 +544,9 @@ function cleanSection(s, i) {
       out.photo = img(s.photo)
       break
     default:
-      T('title'); T('text', 3000)
+      T('title'); T('text', 3000); T('person', 80); T('phone', 40)
+      out.colors = (Array.isArray(s.colors) ? s.colors : []).filter((c) => typeof c === 'string' && HEX.test(c)).map((c) => c.toLowerCase()).slice(0, 8)
+      out.looks = (Array.isArray(s.looks) ? s.looks : []).slice(0, 4).map((x, k) => ({ id: sid(x?.id, k), photo: img(x?.photo), title: str(x?.title, 60), text: str(x?.text, 300) }))
   }
   return out
 }
@@ -633,9 +714,18 @@ ${s.guests ? `<label class="rs-g"><span>${esc(L.guests)}</span><select name="gue
       return `<section id="${id}" class="sec foot${rv}">${deco(d, [['ribbon-a', 'bl'], ['ribbon-b', 'br flip']])}${h2(s.title)}
 ${s.photo ? `<div class="foot-ph"><img src="${esc(s.photo)}" alt="" loading="lazy"></div>` : ornament(d)}${s.text ? `<p class="foot-t">${para(s.text)}</p>` : ''}${namesHtml(d, 'p', 'small')}</section>`
     default:
-      return `<section id="${id}" class="sec note${rv}">${h2(s.title)}${s.text ? `<p class="txt">${para(s.text)}</p>` : ''}</section>`
+      return `<section id="${id}" class="sec note${rv}">${h2(s.title)}${s.text ? `<p class="txt">${para(s.text)}</p>` : ''}${textExtras(s)}</section>`
   }
 }
+
+/** Colours, looks and a contact of a text section (dress code, details), for the classic and garden layouts. */
+function textExtras(s) {
+  const tel = (s.phone ?? '').replace(/[^\d+]/g, '')
+  return `${s.colors?.length ? `<div class="x-sw">${s.colors.map((c) => `<i style="background:${c}"></i>`).join('')}</div>` : ''}${s.looks?.length ? `<div class="x-looks">${s.looks.map((x) => `<div>${x.photo ? `<img src="${esc(x.photo)}" alt="" loading="lazy">` : ''}<p>${x.title ? `<b>${esc(x.title)}</b> ` : ''}${esc(x.text)}</p></div>`).join('')}</div>` : ''}${s.person || s.phone ? `<p class="x-ct">${esc(s.person ?? '')}${s.phone ? `<br><a href="tel:${esc(tel)}">${esc(s.phone)}</a>` : ''}</p>` : ''}`
+}
+const X_CSS = `.x-sw{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:18px}.x-sw i{width:44px;height:44px;border-radius:50%;border:1px solid rgba(127,127,127,.4)}
+.x-looks{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px auto 0;max-width:340px}.x-looks img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px}.x-looks p{margin:8px 0 0;font-size:14px;line-height:1.3}
+.x-ct{margin:16px 0 0;font-size:17px;line-height:1.5}.x-ct a{color:inherit;font-size:20px;text-decoration:none;border-bottom:1px solid currentColor}`
 
 const PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.6"/></svg>'
 const CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.2 1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -738,11 +828,13 @@ blockquote{max-width:300px;margin:24px auto 0}blockquote p{margin:6px 0}
 @keyframes glow{0%,100%{opacity:.92}50%{opacity:1}}@keyframes pulse{0%,100%{opacity:1}50%{opacity:.75}}
 @keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}}
-.static .rb,.static .names{animation:none}`
+.static .rb,.static .names{animation:none}
+${X_CSS}`
 }
 
 /** The garden layout's renderer, built once with this file's helpers. */
-const GARDEN_PARTS = gardenParts({ esc, para, autoDateText, eventDays, autoCalendarNote, inviteTitle, COPY })
+const GARDEN_PARTS = gardenParts({ esc, para, autoDateText, eventDays, autoCalendarNote, inviteTitle, COPY, textExtras })
+const RUBY_PARTS = rubyParts({ esc, para, autoDateText, eventDays, autoCalendarNote, inviteTitle, COPY })
 
 /**
  * The client script of the page: cover → music, mute button, countdown, reveal on scroll, copy,
@@ -753,7 +845,7 @@ var au=$('#qi-au'),mute=$('.mute'),cover=$('.cover'),muted=false;
 var env=C.env&&cover&&!cover.classList.contains('gone');if(env&&!C.editor)document.documentElement.classList.add('locked');
 function play(){if(!au||muted)return;au.volume=.6;var p=au.play();if(p&&p.then)p.then(function(){if(mute)mute.hidden=false;if(cover&&!C.editor&&!C.env)open()}).catch(function(){})}
 function open(){if(cover){cover.classList.add('gone');document.documentElement.classList.remove('locked');reveal();var c=cover;cover=null;setTimeout(function(){c.remove()},C.env?1100:600)}}
-if(cover){var going=false,go=function(){if(going)return;going=true;play();if(mute&&au)mute.hidden=false;if(C.env){cover.classList.add('opening');setTimeout(open,1900)}else open()};cover.addEventListener('click',go);cover.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})}
+if(cover){var going=false,go=function(){if(going)return;going=true;play();if(mute&&au)mute.hidden=false;if(C.env){cover.classList.add('opening');setTimeout(open,C.env)}else open()};cover.addEventListener('click',go);cover.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})}
 if(au&&!C.editor&&!C.env){play();au.addEventListener('canplaythrough',play,{once:true})}
 if(mute)mute.addEventListener('click',function(){muted=!muted;au.muted=muted;mute.innerHTML=muted?C.icons.off:C.icons.on;mute.setAttribute('aria-label',muted?C.l.musicOn:C.l.musicOff);if(!muted&&au.paused)au.play().catch(function(){})});
 var target=Date.parse(C.target);function tick(){var ms=Math.max(target-Date.now(),0),v=[Math.floor(ms/864e5),Math.floor(ms/36e5)%24,Math.floor(ms/6e4)%60,Math.floor(ms/1e3)%60];
@@ -794,11 +886,13 @@ export function renderInvitePage(raw, o = {}) {
   const subtitle = d.cover.subtitle || ''
   const ctx = { static: Boolean(o.static) }
   const garden = d.layout === 'garden'
-  const draw = garden ? GARDEN_PARTS.section : section
+  const ruby = d.layout === 'ruby'
+  const parts = garden ? GARDEN_PARTS : ruby ? RUBY_PARTS : null
+  const draw = parts ? parts.section : section
   const body = d.sections.filter((s) => s.on).map((s) => draw(s, d, L, ctx)).join('\n')
   const showCover = !o.static && d.cover.on && (o.editor ? o.cover : true)
-  const cover = !o.static && d.cover.on && garden
-    ? GARDEN_PARTS.cover(d, L, showCover)
+  const cover = !o.static && d.cover.on && parts
+    ? parts.cover(d, L, showCover)
     : !o.static && d.cover.on
     ? `<div class="cover${showCover ? '' : ' gone'}" role="button" tabindex="0" aria-label="${esc(d.cover.button || title)}"><div class="cover-in">${deco(d, [['ribbon-a', 'tl'], ['ribbon-b', 'tr flip'], ['ribbon-c', 'bl', 1.5], ['ribbon-c', 'br flip', 2]])}
 ${d.cover.top ? `<p class="top">${esc(d.cover.top)}</p>` : ''}${ornament(d)}${namesHtml(d, 'p')}${subtitle ? `<p class="cover-sub">${esc(subtitle)}</p>` : ''}${d.cover.button ? `<span class="cover-btn">${esc(d.cover.button)}</span>` : ''}</div></div>`
@@ -811,7 +905,7 @@ ${d.cover.top ? `<p class="top">${esc(d.cover.top)}</p>` : ''}${ornament(d)}${na
     editor: Boolean(o.editor),
     instant: Boolean(o.editor && o.y),
     y: o.editor ? Math.max(0, Math.round(o.y || 0)) : 0,
-    env: garden,
+    env: garden ? 1900 : ruby ? 1300 : 0,
     rsvp: o.rsvpUrl || null,
     slug: o.slug || '',
     l: { musicOn: L.musicOn, musicOff: L.musicOff, close: L.close, needName: L.needName, sending: L.sending, failed: L.failed },
@@ -834,7 +928,7 @@ ${o.noindex ? '<meta name="robots" content="noindex, nofollow">\n' : ''}${o.cano
 ${o.ogImage ? `<meta property="og:image" content="${esc(o.ogImage)}">\n<meta name="twitter:card" content="summary_large_image">\n` : ''}<meta name="theme-color" content="${d.theme.bg}">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${esc(inviteFontsHref(d.font, d.layout))}">
-${garden && !o.static ? '<link rel="preload" as="image" href="/invite/garden-envelope.webp">\n' : ''}<style>${garden ? gardenCss(d, INVITE_FONTS[d.font] ?? INVITE_FONTS.garden, rgba) : css(d)}</style>
+${garden && !o.static ? '<link rel="preload" as="image" href="/invite/garden-envelope.webp">\n' : ''}${ruby && !o.static ? '<link rel="preload" as="image" href="/invite/ruby-wax-seal.webp">\n' : ''}<style>${garden ? gardenCss(d, INVITE_FONTS[d.font] ?? INVITE_FONTS.garden, rgba) : ruby ? rubyCss(d, INVITE_FONTS[d.font] ?? INVITE_FONTS.ruby, rgba) : css(d)}</style>
 </head>
 <body>
 ${o.static ? '' : `<script${nonce}>document.documentElement.classList.add('js')</script>\n`}${cover}${music}

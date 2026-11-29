@@ -19,7 +19,7 @@ import { saveBlob } from './logo.js'
 import './invite.css'
 
 const LANG_NAMES = { uz: 'Özbekça', 'uz-cyrl': 'Ўзбекча', ru: 'Русский', en: 'English' } // i18n-ignore (language names)
-const FONT_NAMES = { classic: 'Klassik', script: 'Yozma', marck: 'Marck', lora: 'Lora', forum: 'Forum', modern: 'Modern', garden: 'Boğ' } // i18n-ignore (font names)
+const FONT_NAMES = { classic: 'Klassik', script: 'Yozma', marck: 'Marck', lora: 'Lora', forum: 'Forum', modern: 'Modern', garden: 'Boğ', ruby: 'Cormorant' } // i18n-ignore (font names)
 
 /* ───────────────────────── small pieces ───────────────────────── */
 
@@ -119,6 +119,53 @@ function Gallery({ photos, onChange, notify }) {
         </button>
       )}
       <input ref={input} type="file" accept="image/*,.heic,.heif" multiple hidden onChange={(e) => { const f = e.target.files; add(f).then(() => {}); e.target.value = '' }} />
+    </div>
+  )
+}
+
+/** Dress-code colours: round swatches with a colour picker each. */
+function Colors({ colors, onChange }) {
+  return (
+    <div className="iv-swatches">
+      {colors.map((c, i) => (
+        <div key={i} className="iv-swatch">
+          <input type="color" value={c} onChange={(e) => onChange(colors.map((x, k) => (k === i ? e.target.value : x)))} aria-label={c} />
+          <button type="button" onClick={() => onChange(colors.filter((_, k) => k !== i))} aria-label={t('iv.remove')}>
+            <X size={10} weight="bold" />
+          </button>
+        </div>
+      ))}
+      {colors.length < 8 && (
+        <button type="button" className="iv-swatch-add" onClick={() => onChange([...colors, '#c9a45c'])} aria-label={t('iv.addColor')} title={t('iv.addColor')}>
+          <Plus size={14} weight="bold" />
+        </button>
+      )}
+    </div>
+  )
+}
+
+/** Dress-code looks: a picture, a heading and a line each. */
+function Looks({ looks, onChange, notify }) {
+  const set = (id, patch) => onChange(looks.map((x) => (x.id === id ? { ...x, ...patch } : x)))
+  return (
+    <div className="iv-looks">
+      {looks.map((x) => (
+        <div key={x.id} className="iv-look">
+          <Photo value={x.photo} onChange={(v) => set(x.id, { photo: v })} notify={notify} />
+          <div className="iv-row">
+            <input className="cs-input sm" value={x.title} placeholder={t('iv.f.lookTitle')} maxLength={60} onChange={(e) => set(x.id, { title: e.target.value })} />
+            <button type="button" className="cs-mini danger" onClick={() => onChange(looks.filter((y) => y.id !== x.id))} aria-label={t('iv.remove')}>
+              <Trash size={13} weight="bold" />
+            </button>
+          </div>
+          <input className="cs-input sm" value={x.text} placeholder={t('iv.f.lookText')} maxLength={300} onChange={(e) => set(x.id, { text: e.target.value })} />
+        </div>
+      ))}
+      {looks.length < 4 && (
+        <button type="button" className="cs-add" onClick={() => onChange([...looks, { id: rid(), photo: null, title: '', text: '' }])}>
+          <Plus size={14} weight="bold" /> {t('iv.addLook')}
+        </button>
+      )}
     </div>
   )
 }
@@ -227,7 +274,15 @@ function SectionFields({ s, set, data, notify }) {
       return (
         <>
           {T('title', t('iv.f.title'))}
-          {T('text', t('iv.f.text'), { area: true, rows: 6, max: 3000 })}
+          {T('text', t('iv.f.text'), { area: true, rows: 6, max: 3000, hint: t('iv.f.textHint') })}
+          <Field label={t('iv.f.colors')} hint={t('iv.f.colorsHint')}>
+            <Colors colors={s.colors ?? []} onChange={(colors) => set({ colors })} />
+          </Field>
+          <Field label={t('iv.f.looks')}>
+            <Looks looks={s.looks ?? []} onChange={(looks) => set({ looks })} notify={notify} />
+          </Field>
+          {T('person', t('iv.f.person'), { max: 80 })}
+          {T('phone', t('iv.f.phone'), { max: 40, ph: '+998 90 123 45 67' })}
         </>
       )
   }

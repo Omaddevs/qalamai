@@ -455,7 +455,7 @@ export default function HomePage({
       <main className="hm-main">
         <header className={`hm-top ${tab === 'home' ? 'is-home' : ''}`}>
           <button className="hm-top-logo" onClick={() => { setTab('home'); setQ('') }} aria-label={t('hm.rail.home')}>
-            <QalamNib height={30} />
+            <Wordmark size={19} />
           </button>
           <div className="hm-top-right">
             {me && <SyncBadge />}

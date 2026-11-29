@@ -984,12 +984,30 @@
   .hm .pj-toolbar {
     background: rgba(242, 242, 246, 0.9);
   }
+  /* the brand lockup — nib + «qalam ai» — anchors the app bar on the left */
   .hm-top-logo {
     display: flex;
+    flex: none;
     align-items: center;
-    padding: 4px;
+    margin-inline-start: -4px;
+    padding: 6px 4px;
     border: 0;
+    border-radius: 12px;
     background: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.15s, opacity 0.15s;
+  }
+  .hm-top-logo:active {
+    transform: scale(0.96);
+    opacity: 0.8;
+  }
+  .hm-top-logo .wordmark {
+    gap: 0.28em;
+  }
+  /* room for the lockup: sync status and language live in the drawer / profile on phones */
+  .hm-top .sync-badge,
+  .hm-top .lp-lang {
+    display: none;
   }
   .hm-pro {
     padding: 0 12px;

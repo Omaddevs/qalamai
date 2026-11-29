@@ -10,9 +10,10 @@
 }
 
 @media (max-width: 640px) {
-  /* ── app bar: the screen's name + QalamCoin ── */
+  /* ── app bar: «qalam ai» + QalamCoin ── */
+  /* the app bar opens with the full «qalam ai» lockup; the bottom tab bar says where you are */
   .hm-top-title {
-    display: block;
+    display: none;
     flex: 1;
     min-width: 0;
     margin: 0;
@@ -24,9 +25,6 @@
     letter-spacing: -0.02em;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-  .hm-top-logo {
-    display: none !important;
   }
   .hm-top .lp-lang,
   .hm-top .sync-badge {

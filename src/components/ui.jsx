@@ -1,21 +1,23 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { COLORS } from '../data.js'
 import { t } from '../i18n/index.js'
 
 /** Qalam mascot: glossy black pen nib with smiling eyes, ink hole and slit. */
 export function QalamNib({ height = 24 }) {
+  // one gradient id per nib: with a shared id, a hidden nib (display:none) leaves every other one unfilled
+  const fill = `nib-fill-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   return (
-    <svg height={height} viewBox="-8 -8 216 366" aria-hidden="true" style={{ display: 'block' }}>
+    <svg height={height} viewBox="-8 -8 216 366" aria-hidden="true" style={{ display: 'block', flex: 'none', overflow: 'visible' }}>
       <defs>
-        <linearGradient id="nib-fill" x1="0" y1="0" x2="0.4" y2="1">
+        <linearGradient id={fill} x1="0" y1="0" x2="0.4" y2="1">
           <stop offset="0" stopColor="#2c2d31" />
           <stop offset="1" stopColor="#0b0b0d" />
         </linearGradient>
       </defs>
       <path
         d="M30 12C80 2 140 0 170 6c16 4 20 16 19 34l3 110c0 50-32 130-64 190-4 8-12 8-16 0C80 280 30 220 12 160 2 120 0 70 4 40 7 22 16 15 30 12z"
-        fill="url(#nib-fill)"
+        fill={`url(#${fill})`}
         stroke="#5f6168"
         strokeWidth="7"
         strokeLinejoin="round"

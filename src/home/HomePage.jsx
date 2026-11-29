@@ -13,6 +13,7 @@ import { Dropdown, QalamNib, Wordmark } from '../components/ui.jsx'
 import { TemplateCard } from '../editor/panels.jsx'
 import { TEMPLATES } from '../editor/templates.js'
 import Hero from './Hero.jsx'
+import MobileHome, { TabBar, useIsPhone } from './MobileHome.jsx'
 import DesignCard from './DesignCard.jsx'
 import { initials, loadProfile } from '../profile.js'
 import { onSynced } from '../changes.js'
@@ -140,6 +141,16 @@ export default function HomePage({
     trackView(tab === 'home' ? '/app' : `/app/${tab}`)
   }, [tab])
   const [railOpen, setRailOpen] = useState(readRailOpen)
+  // phones: the app looks like a mobile app — a bottom tab bar, and the rail becomes a drawer
+  const isPhone = useIsPhone()
+  useEffect(() => {
+    if (isPhone) setRailOpen(false)
+  }, [isPhone])
+  // a section picked in the phone drawer closes it
+  const viaRail = (fn) => () => {
+    fn()
+    if (isPhone) setRailOpen(false)
+  }
   // other screens (a notice) can switch the tab
   useEffect(() => {
     const on = (e) => { setTab(e.detail); setQ('') }
@@ -163,12 +174,13 @@ export default function HomePage({
   const onProfile = useCallback((p) => setProfile(p), [])
   useEffect(() => onSynced((got) => got.profile && setProfile(loadProfile())), [])
   useEffect(() => {
+    if (isPhone) return
     try {
       localStorage.setItem(RAIL_KEY, railOpen ? '1' : '0')
     } catch {
       /* storage unavailable */
     }
-  }, [railOpen])
+  }, [railOpen, isPhone])
   const [mode, setMode] = useState('ai')
   const [q, setQ] = useState('')
   const [heroType, setHeroType] = useState('Prezentatsiya')
@@ -236,7 +248,9 @@ export default function HomePage({
   const pickType = (label) => {
     chooseType(label)
     setMode('ai')
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    // on phones the composer sits below the app header, so bring it into view instead of the page top
+    if (isPhone) input.current?.closest('.hx')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    else window.scrollTo({ top: 0, behavior: 'smooth' })
     setTimeout(() => input.current?.focus({ preventScroll: true }), 380)
   }
 
@@ -323,9 +337,12 @@ export default function HomePage({
       <nav className="hm-rail">
         <div className="hm-brand">
           {railOpen ? (
-            <button className="hm-brand-logo" onClick={() => { setTab('home'); setQ('') }} aria-label={t('hm.rail.home')}>
-              <Wordmark size={22} />
-            </button>
+            <>
+              <button className="hm-brand-logo" onClick={viaRail(() => { setTab('home'); setQ('') })} aria-label={t('hm.rail.home')}>
+                <Wordmark size={22} />
+              </button>
+              {isPhone && <LangSwitch className="hm-rail-lang" />}
+            </>
           ) : (
             <button className="hm-brand-logo" onClick={() => setRailOpen(true)} aria-label={t('hm.openPanel')} title={t('hm.openPanel')}>
               <QalamNib height={34} />
@@ -333,7 +350,7 @@ export default function HomePage({
           )}
         </div>
 
-        <button className={`hm-new ${creating ? 'on' : ''}`} onClick={() => setCreating(true)} title={railOpen ? undefined : `${t('cs.new')} · ${IS_MAC ? '⌘K' : 'Ctrl+K'}`}>
+        <button className={`hm-new ${creating ? 'on' : ''}`} onClick={viaRail(() => setCreating(true))} title={railOpen ? undefined : `${t('cs.new')} · ${IS_MAC ? '⌘K' : 'Ctrl+K'}`}>
           <span className="hm-new-icon">
             <Plus size={22} weight="bold" />
           </span>
@@ -344,7 +361,7 @@ export default function HomePage({
         {RAIL.map(({ id, label, icon: Icon, pro, dot, onClick }) => {
           const active = id === tab || (id === 'home' && tab === 'home')
           return (
-            <button key={id} className={`ed-rail-item ${active ? 'on' : ''}`} onClick={onClick} title={railOpen ? undefined : label}>
+            <button key={id} className={`ed-rail-item ${active ? 'on' : ''}`} onClick={viaRail(onClick)} title={railOpen ? undefined : label}>
               <span className="ed-rail-icon">
                 <Icon size={22} weight={active ? 'duotone' : 'regular'} />
                 {pro && (
@@ -360,7 +377,7 @@ export default function HomePage({
         <div className="hm-rail-bottom">
           <button
             className={`ed-ibtn hm-bell ${tab === 'notifications' ? 'on' : ''}`}
-            onClick={() => { setTab('notifications'); setQ('') }}
+            onClick={viaRail(() => { setTab('notifications'); setQ('') })}
             aria-label={unread ? `${t('hm.notifs')} (${unread})` : t('hm.notifs')}
             title={t('hm.notifs')}
           >
@@ -369,7 +386,7 @@ export default function HomePage({
             <span className="hm-bell-label">{t('hm.notifs')}</span>
           </button>
           <div className="hm-me-row">
-          <button className={`hm-me ${tab === 'profile' ? 'on' : ''}`} onClick={() => { setTab('profile'); setQ('') }} aria-label={t('hm.profile')} title={railOpen ? undefined : t('hm.profile')}>
+          <button className={`hm-me ${tab === 'profile' ? 'on' : ''}`} onClick={viaRail(() => { setTab('profile'); setQ('') })} aria-label={t('hm.profile')} title={railOpen ? undefined : t('hm.profile')}>
             <span className="hm-avatar">
               {me?.avatarUrl ? <img src={apiUrl(me.avatarUrl)} alt="" /> : initials(profile.fullName) || 'Q'}
             </span>
@@ -400,6 +417,8 @@ export default function HomePage({
           {railOpen ? <CaretLeft size={13} weight="bold" /> : <CaretRight size={13} weight="bold" />}
         </button>
       </div>
+
+      {isPhone && railOpen && <button type="button" className="mx-backdrop" onClick={() => setRailOpen(false)} aria-label={t('hm.closePanel')} />}
 
       {giftPop && (
         <Suspense fallback={null}>
@@ -434,8 +453,10 @@ export default function HomePage({
 
       {/* ───── Main ───── */}
       <main className="hm-main">
-        <header className="hm-top">
-          <span />
+        <header className={`hm-top ${tab === 'home' ? 'is-home' : ''}`}>
+          <button className="hm-top-logo" onClick={() => { setTab('home'); setQ('') }} aria-label={t('hm.rail.home')}>
+            <QalamNib height={30} />
+          </button>
           <div className="hm-top-right">
             {me && <SyncBadge />}
             <LangSwitch />
@@ -489,6 +510,25 @@ export default function HomePage({
           </Suspense>
         ) : (
           <>
+          {isPhone && tab === 'home' && (
+            <MobileHome
+              me={me}
+              profile={profile}
+              designs={designs}
+              gift={gift}
+              unread={unread}
+              search={mode === 'search' ? q : ''}
+              onSearch={(v) => {
+                setMode(v ? 'search' : 'ai')
+                setQ(v)
+              }}
+              onTab={(next) => { setTab(next); setQ(''); window.scrollTo({ top: 0 }) }}
+              onCreate={openCreate}
+              onCoins={onOpenPricing}
+              onProfile={() => { setTab('profile'); setQ(''); window.scrollTo({ top: 0 }) }}
+            />
+          )}
+          {!(isPhone && query) && (
           <Hero
             mode={mode}
             onMode={setMode}
@@ -502,6 +542,7 @@ export default function HomePage({
             notify={notify}
             onTab={(next) => { setTab(next); setQ(''); window.scrollTo({ top: 0 }) }}
           />
+          )}
 
           {/* ───── Search results ───── */}
           {query ? (
@@ -569,6 +610,23 @@ export default function HomePage({
           </>
         )}
       </main>
+
+      {isPhone && (
+        <TabBar
+          tab={tab}
+          menuOpen={railOpen}
+          creating={creating}
+          onTab={(next) => {
+            setRailOpen(false)
+            setTab(next)
+            setQ('')
+            setMode('ai')
+            window.scrollTo({ top: 0 })
+          }}
+          onCreate={() => { setRailOpen(false); setCreating(true) }}
+          onMenu={() => setRailOpen((v) => !v)}
+        />
+      )}
     </div>
   )
 }

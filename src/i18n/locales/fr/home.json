@@ -122,5 +122,17 @@
   "cs.d.pdf": "Travaillez avec des fichiers PDF et Word",
   "cs.d.tarjima": "Traduire un texte dans une autre langue",
   "cs.d.plagiat": "Repérer les passages empruntés dans un texte",
-  "cs.d.Mustaqil iş": "Court document A4 : page de titre, plan, conclusion"
+  "cs.d.Mustaqil iş": "Court document A4 : page de titre, plan, conclusion",
+  "mx.search": "Rechercher",
+  "mx.clear": "Effacer",
+  "mx.tagline": "QalamAI — présentations, documents et design au même endroit",
+  "mx.story.aideck": "Présentation IA en une minute",
+  "mx.story.friday": "Cadeau du vendredi",
+  "mx.story.alifbo": "Alphabet latin en un clic",
+  "mx.story.templates": "Nouveaux modèles",
+  "mx.story.pdf": "Outils PDF",
+  "mx.story.media": "Photos et vidéo",
+  "mx.count": {"one": "{n} projet", "many": "{n} de projets", "other": "{n} projets"},
+  "mx.month": "Ce mois-ci : +{n}",
+  "mx.menu": "Menu"
 }

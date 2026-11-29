@@ -114,5 +114,17 @@
   "cs.d.pdf": "Trabalhe com arquivos PDF e Word",
   "cs.d.tarjima": "Traduza textos para outro idioma",
   "cs.d.plagiat": "Verifique trechos copiados em um texto",
-  "cs.d.Mustaqil iş": "Trabalho curto em A4: folha de rosto, roteiro, conclusão"
+  "cs.d.Mustaqil iş": "Trabalho curto em A4: folha de rosto, roteiro, conclusão",
+  "mx.search": "Pesquisar",
+  "mx.clear": "Limpar",
+  "mx.tagline": "QalamAI — apresentações, documentos e design num só lugar",
+  "mx.story.aideck": "Apresentação com IA em um minuto",
+  "mx.story.friday": "Presente de sexta",
+  "mx.story.alifbo": "Alfabeto latino num clique",
+  "mx.story.templates": "Novos modelos",
+  "mx.story.pdf": "Ferramentas PDF",
+  "mx.story.media": "Fotos e vídeo",
+  "mx.count": {"one": "{n} projeto", "many": "{n} de projetos", "other": "{n} projetos"},
+  "mx.month": "Este mês: +{n}",
+  "mx.menu": "Menu"
 }

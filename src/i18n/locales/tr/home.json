@@ -114,5 +114,17 @@
   "cs.d.pdf": "PDF ve Word dosyalarıyla çalışın",
   "cs.d.tarjima": "Metni başka bir dile çevirin",
   "cs.d.plagiat": "Metinde alıntı yapılmış bölümleri kontrol edin",
-  "cs.d.Mustaqil iş": "Kısa A4 çalışma: kapak sayfası, plan, sonuç"
+  "cs.d.Mustaqil iş": "Kısa A4 çalışma: kapak sayfası, plan, sonuç",
+  "mx.search": "Ara",
+  "mx.clear": "Temizle",
+  "mx.tagline": "QalamAI — sunum, belge ve tasarım tek yerde",
+  "mx.story.aideck": "Bir dakikada yapay zekâ sunumu",
+  "mx.story.friday": "Cuma hediyesi",
+  "mx.story.alifbo": "Tek tıkla Latin alfabesi",
+  "mx.story.templates": "Yeni şablonlar",
+  "mx.story.pdf": "PDF araçları",
+  "mx.story.media": "Fotoğraf ve video",
+  "mx.count": {"one": "{n} proje", "other": "{n} proje"},
+  "mx.month": "Bu ay: +{n}",
+  "mx.menu": "Menü"
 }

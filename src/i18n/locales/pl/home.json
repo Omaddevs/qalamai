@@ -114,5 +114,17 @@
   "cs.d.pdf": "Praca z plikami PDF i Word",
   "cs.d.tarjima": "Przetłumacz tekst na inny język",
   "cs.d.plagiat": "Sprawdź tekst pod kątem zapożyczeń",
-  "cs.d.Mustaqil iş": "Krótka praca A4: strona tytułowa, plan, zakończenie"
+  "cs.d.Mustaqil iş": "Krótka praca A4: strona tytułowa, plan, zakończenie",
+  "mx.search": "Szukaj",
+  "mx.clear": "Wyczyść",
+  "mx.tagline": "QalamAI — prezentacje, dokumenty i projekty w jednym miejscu",
+  "mx.story.aideck": "Prezentacja AI w minutę",
+  "mx.story.friday": "Piątkowy prezent",
+  "mx.story.alifbo": "Alfabet łaciński jednym kliknięciem",
+  "mx.story.templates": "Nowe szablony",
+  "mx.story.pdf": "Narzędzia PDF",
+  "mx.story.media": "Zdjęcia i wideo",
+  "mx.count": {"one": "{n} projekt", "few": "{n} projekty", "many": "{n} projektów", "other": "{n} projektu"},
+  "mx.month": "W tym miesiącu: +{n}",
+  "mx.menu": "Menu"
 }

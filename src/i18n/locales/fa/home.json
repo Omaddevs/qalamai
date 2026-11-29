@@ -114,5 +114,17 @@
   "cs.d.pdf": "کار با فایل‌های PDF و Word",
   "cs.d.tarjima": "ترجمه متن به زبانی دیگر",
   "cs.d.plagiat": "بررسی متن برای یافتن بخش‌های برگرفته",
-  "cs.d.Mustaqil iş": "نوشته کوتاه A4: صفحه عنوان، طرح، نتیجه‌گیری"
+  "cs.d.Mustaqil iş": "نوشته کوتاه A4: صفحه عنوان، طرح، نتیجه‌گیری",
+  "mx.search": "جستجو",
+  "mx.clear": "پاک کردن",
+  "mx.tagline": "QalamAI — ارائه، سند و طراحی در یک جا",
+  "mx.story.aideck": "ارائهٔ هوش مصنوعی در یک دقیقه",
+  "mx.story.friday": "هدیهٔ جمعه",
+  "mx.story.alifbo": "خط لاتین با یک کلیک",
+  "mx.story.templates": "قالب‌های تازه",
+  "mx.story.pdf": "ابزارهای PDF",
+  "mx.story.media": "عکس و ویدیو",
+  "mx.count": {"one": "{n} پروژه", "other": "{n} پروژه"},
+  "mx.month": "این ماه: ‎+{n}",
+  "mx.menu": "منو"
 }

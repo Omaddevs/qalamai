@@ -114,5 +114,17 @@
   "cs.d.pdf": "PDF や Word ファイルを編集",
   "cs.d.tarjima": "テキストを別の言語に翻訳",
   "cs.d.plagiat": "テキストの盗用箇所をチェック",
-  "cs.d.Mustaqil iş": "短い A4 課題：表紙、構成、結論"
+  "cs.d.Mustaqil iş": "短い A4 課題：表紙、構成、結論",
+  "mx.search": "検索",
+  "mx.clear": "クリア",
+  "mx.tagline": "QalamAI — スライド、文書、デザインをひとつの場所で",
+  "mx.story.aideck": "1分でAIプレゼン",
+  "mx.story.friday": "金曜日のギフト",
+  "mx.story.alifbo": "ワンクリックでラテン文字",
+  "mx.story.templates": "新しいテンプレート",
+  "mx.story.pdf": "PDFツール",
+  "mx.story.media": "写真と動画",
+  "mx.count": {"other": "{n} 件のプロジェクト"},
+  "mx.month": "今月：+{n}",
+  "mx.menu": "メニュー"
 }

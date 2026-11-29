@@ -114,5 +114,17 @@
   "cs.d.pdf": "PDF اور Word فائلوں کے ساتھ کام کریں",
   "cs.d.tarjima": "متن کا کسی دوسری زبان میں ترجمہ کریں",
   "cs.d.plagiat": "متن میں نقل شدہ حصے جانچیں",
-  "cs.d.Mustaqil iş": "مختصر A4 تحریر: سرورق، خاکہ، نتیجہ"
+  "cs.d.Mustaqil iş": "مختصر A4 تحریر: سرورق، خاکہ، نتیجہ",
+  "mx.search": "تلاش",
+  "mx.clear": "صاف کریں",
+  "mx.tagline": "QalamAI — سلائیڈز، دستاویزات اور ڈیزائن ایک جگہ",
+  "mx.story.aideck": "ایک منٹ میں AI پریزنٹیشن",
+  "mx.story.friday": "جمعے کا تحفہ",
+  "mx.story.alifbo": "ایک کلک میں لاطینی رسم الخط",
+  "mx.story.templates": "نئے ٹیمپلیٹس",
+  "mx.story.pdf": "PDF ٹولز",
+  "mx.story.media": "تصاویر اور ویڈیو",
+  "mx.count": {"one": "{n} پروجیکٹ", "other": "{n} پروجیکٹس"},
+  "mx.month": "اس مہینے: ‎+{n}",
+  "mx.menu": "مینو"
 }

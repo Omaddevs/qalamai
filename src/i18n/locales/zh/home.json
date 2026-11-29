@@ -114,5 +114,17 @@
   "cs.d.pdf": "处理 PDF 和 Word 文件",
   "cs.d.tarjima": "将文本翻译成其他语言",
   "cs.d.plagiat": "检查文本中的引用片段",
-  "cs.d.Mustaqil iş": "简短的 A4 作业：封面、大纲、结论"
+  "cs.d.Mustaqil iş": "简短的 A4 作业：封面、大纲、结论",
+  "mx.search": "搜索",
+  "mx.clear": "清除",
+  "mx.tagline": "QalamAI —— 演示文稿、文档和设计，一站搞定",
+  "mx.story.aideck": "一分钟生成 AI 演示文稿",
+  "mx.story.friday": "周五礼物",
+  "mx.story.alifbo": "一键转换拉丁字母",
+  "mx.story.templates": "新模板",
+  "mx.story.pdf": "PDF 工具",
+  "mx.story.media": "图片和视频",
+  "mx.count": {"other": "{n} 个项目"},
+  "mx.month": "本月：+{n}",
+  "mx.menu": "菜单"
 }

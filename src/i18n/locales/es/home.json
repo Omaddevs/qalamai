@@ -122,5 +122,17 @@
   "cs.d.pdf": "Trabaja con archivos PDF y Word",
   "cs.d.tarjima": "Traduce un texto a otro idioma",
   "cs.d.plagiat": "Comprueba si un texto tiene fragmentos copiados",
-  "cs.d.Mustaqil iş": "Trabajo breve en A4: portada, índice, conclusión"
+  "cs.d.Mustaqil iş": "Trabajo breve en A4: portada, índice, conclusión",
+  "mx.search": "Buscar",
+  "mx.clear": "Borrar",
+  "mx.tagline": "QalamAI: presentaciones, documentos y diseño en un solo lugar",
+  "mx.story.aideck": "Presentación con IA en un minuto",
+  "mx.story.friday": "Regalo del viernes",
+  "mx.story.alifbo": "Alfabeto latino en un clic",
+  "mx.story.templates": "Nuevas plantillas",
+  "mx.story.pdf": "Herramientas PDF",
+  "mx.story.media": "Fotos y vídeo",
+  "mx.count": {"one": "{n} proyecto", "many": "{n} de proyectos", "other": "{n} proyectos"},
+  "mx.month": "Este mes: +{n}",
+  "mx.menu": "Menú"
 }

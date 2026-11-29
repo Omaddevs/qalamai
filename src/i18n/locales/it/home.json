@@ -114,5 +114,17 @@
   "cs.d.pdf": "Lavora con file PDF e Word",
   "cs.d.tarjima": "Traduci un testo in un’altra lingua",
   "cs.d.plagiat": "Controlla un testo per passaggi copiati",
-  "cs.d.Mustaqil iş": "Breve testo A4: frontespizio, piano, conclusione"
+  "cs.d.Mustaqil iş": "Breve testo A4: frontespizio, piano, conclusione",
+  "mx.search": "Cerca",
+  "mx.clear": "Cancella",
+  "mx.tagline": "QalamAI — presentazioni, documenti e design in un unico posto",
+  "mx.story.aideck": "Presentazione IA in un minuto",
+  "mx.story.friday": "Regalo del venerdì",
+  "mx.story.alifbo": "Alfabeto latino con un clic",
+  "mx.story.templates": "Nuovi modelli",
+  "mx.story.pdf": "Strumenti PDF",
+  "mx.story.media": "Foto e video",
+  "mx.count": {"one": "{n} progetto", "many": "{n} di progetti", "other": "{n} progetti"},
+  "mx.month": "Questo mese: +{n}",
+  "mx.menu": "Menu"
 }

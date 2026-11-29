@@ -114,5 +114,17 @@
   "cs.d.pdf": "PDF 및 Word 파일 작업",
   "cs.d.tarjima": "텍스트를 다른 언어로 번역",
   "cs.d.plagiat": "텍스트에서 차용한 부분 검사",
-  "cs.d.Mustaqil iş": "짧은 A4 과제: 표지, 목차, 결론"
+  "cs.d.Mustaqil iş": "짧은 A4 과제: 표지, 목차, 결론",
+  "mx.search": "검색",
+  "mx.clear": "지우기",
+  "mx.tagline": "QalamAI — 프레젠테이션, 문서, 디자인을 한 곳에서",
+  "mx.story.aideck": "1분 만에 AI 프레젠테이션",
+  "mx.story.friday": "금요일 선물",
+  "mx.story.alifbo": "클릭 한 번으로 라틴 문자",
+  "mx.story.templates": "새 템플릿",
+  "mx.story.pdf": "PDF 도구",
+  "mx.story.media": "사진 및 동영상",
+  "mx.count": {"other": "프로젝트 {n}개"},
+  "mx.month": "이번 달: +{n}",
+  "mx.menu": "메뉴"
 }

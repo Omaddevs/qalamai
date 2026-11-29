@@ -118,5 +118,17 @@
   "cs.d.pdf": "Làm việc với tệp PDF và Word",
   "cs.d.tarjima": "Dịch văn bản sang ngôn ngữ khác",
   "cs.d.plagiat": "Kiểm tra văn bản có đoạn sao chép",
-  "cs.d.Mustaqil iş": "Bài viết A4 ngắn: trang bìa, dàn ý, kết luận"
+  "cs.d.Mustaqil iş": "Bài viết A4 ngắn: trang bìa, dàn ý, kết luận",
+  "mx.search": "Tìm kiếm",
+  "mx.clear": "Xóa",
+  "mx.tagline": "QalamAI — trình chiếu, tài liệu và thiết kế ở một nơi",
+  "mx.story.aideck": "Bài trình chiếu AI trong một phút",
+  "mx.story.friday": "Quà thứ Sáu",
+  "mx.story.alifbo": "Chữ Latinh chỉ một chạm",
+  "mx.story.templates": "Mẫu mới",
+  "mx.story.pdf": "Công cụ PDF",
+  "mx.story.media": "Ảnh và video",
+  "mx.count": {"other": "{n} dự án"},
+  "mx.month": "Tháng này: +{n}",
+  "mx.menu": "Menu"
 }

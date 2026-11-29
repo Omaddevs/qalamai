@@ -114,5 +114,17 @@
   "cs.d.pdf": "Bekerja dengan file PDF dan Word",
   "cs.d.tarjima": "Terjemahkan teks ke bahasa lain",
   "cs.d.plagiat": "Periksa teks dari bagian yang dipinjam",
-  "cs.d.Mustaqil iş": "Tulisan A4 singkat: halaman judul, rencana, kesimpulan"
+  "cs.d.Mustaqil iş": "Tulisan A4 singkat: halaman judul, rencana, kesimpulan",
+  "mx.search": "Cari",
+  "mx.clear": "Hapus",
+  "mx.tagline": "QalamAI — presentasi, dokumen, dan desain di satu tempat",
+  "mx.story.aideck": "Presentasi AI dalam satu menit",
+  "mx.story.friday": "Hadiah Jumat",
+  "mx.story.alifbo": "Aksara Latin sekali klik",
+  "mx.story.templates": "Template baru",
+  "mx.story.pdf": "Alat PDF",
+  "mx.story.media": "Foto dan video",
+  "mx.count": {"other": "{n} proyek"},
+  "mx.month": "Bulan ini: +{n}",
+  "mx.menu": "Menu"
 }

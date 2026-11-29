@@ -918,29 +918,78 @@
   }
 }
 
+.hm-top-logo {
+  display: none;
+}
+
+/* Phones: a mobile app — grey page, bottom tab bar (src/home/MobileHome.jsx), the rail as a drawer */
 @media (max-width: 640px) {
   .hm {
-    --rail: 62px;
-  }
-  .hm-rail .ed-rail-item {
-    width: 58px;
-  }
-  .hm-rail .ed-rail-label {
-    font-size: 9.5px;
+    --rail: 0px;
+    background: #f2f2f6;
   }
   .hm-main {
-    padding: 0 14px 48px;
+    padding: 0 14px calc(92px + env(safe-area-inset-bottom));
   }
-  /* on phones the open rail floats over the page instead of squeezing it */
+  .hm-side,
+  .hm-rail-toggle {
+    display: none;
+  }
   .hm.rail-open .hm-side {
     position: fixed;
+    z-index: 70;
+    inset-block: 0;
     inset-inline-start: 0;
+    display: block;
+    width: min(280px, 84vw);
+    height: 100dvh;
+    animation: hm-drawer 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .hm.rail-open .hm-rail {
+    padding-top: calc(14px + env(safe-area-inset-top));
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    border-radius: 0 24px 24px 0;
     box-shadow: 0 20px 60px rgba(15, 17, 21, 0.25);
   }
-  .hm.rail-open .hm-main {
-    margin-inline-start: 62px;
+  [dir='rtl'] .hm.rail-open .hm-rail {
+    border-radius: 24px 0 0 24px;
+  }
+  .hm.rail-open .hm-rail .ed-rail-item {
+    flex-shrink: 0;
+    height: 46px;
+  }
+  /* the language menu escapes the scrolling drawer */
+  .hm-rail-lang .lp-lang-menu {
+    position: fixed;
+    top: calc(64px + env(safe-area-inset-top));
+    inset-inline-start: 12px;
+  }
+
+  /* other tabs: a compact app bar; the home tab has its own header */
+  .hm-top {
+    position: sticky;
+    z-index: 30;
+    top: 0;
+    height: calc(56px + env(safe-area-inset-top));
+    margin: 0 -14px 8px;
+    padding: env(safe-area-inset-top) 14px 0;
+    background: rgba(242, 242, 246, 0.9);
+    -webkit-backdrop-filter: saturate(180%) blur(18px);
+    backdrop-filter: saturate(180%) blur(18px);
+  }
+  .hm-top.is-home {
+    display: none;
+  }
+  .hm .pj-toolbar {
+    background: rgba(242, 242, 246, 0.9);
+  }
+  .hm-top-logo {
+    display: flex;
+    align-items: center;
+    padding: 4px;
+    border: 0;
+    background: none;
   }
   .hm-pro {
     padding: 0 12px;
@@ -949,6 +998,35 @@
   .hm-tpl-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px 12px;
+  }
+  /* the composer under the app header: no landing-style banner */
+  .hm .hx {
+    margin-top: 4px;
+    padding: 22px 14px 20px;
+    scroll-margin-top: 12px;
+  }
+  .hm .hx-badge,
+  .hm .hx-trust {
+    display: none;
+  }
+  .hm .hx-title {
+    font-size: 28px;
+  }
+  .toast {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+}
+@keyframes hm-drawer {
+  from {
+    transform: translateX(-100%);
+  }
+}
+[dir='rtl'] .hm.rail-open .hm-side {
+  animation-name: hm-drawer-rtl;
+}
+@keyframes hm-drawer-rtl {
+  from {
+    transform: translateX(100%);
   }
 }
 .hm-avatar { overflow: hidden; }

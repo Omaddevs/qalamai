@@ -114,5 +114,17 @@
   "cs.d.pdf": "Mit PDF- und Word-Dateien arbeiten",
   "cs.d.tarjima": "Text in eine andere Sprache übersetzen",
   "cs.d.plagiat": "Text auf übernommene Passagen prüfen",
-  "cs.d.Mustaqil iş": "Kurze A4-Arbeit: Titelblatt, Gliederung, Fazit"
+  "cs.d.Mustaqil iş": "Kurze A4-Arbeit: Titelblatt, Gliederung, Fazit",
+  "mx.search": "Suchen",
+  "mx.clear": "Löschen",
+  "mx.tagline": "QalamAI – Präsentationen, Dokumente und Design an einem Ort",
+  "mx.story.aideck": "KI-Präsentation in einer Minute",
+  "mx.story.friday": "Freitagsgeschenk",
+  "mx.story.alifbo": "Lateinschrift per Klick",
+  "mx.story.templates": "Neue Vorlagen",
+  "mx.story.pdf": "PDF-Werkzeuge",
+  "mx.story.media": "Fotos und Video",
+  "mx.count": {"one": "{n} Projekt", "other": "{n} Projekte"},
+  "mx.month": "Diesen Monat: +{n}",
+  "mx.menu": "Menü"
 }

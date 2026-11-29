@@ -220,16 +220,44 @@ async function push(c, item, at, known, renames, rejected) {
 
 /* ───────── profile ───────── */
 
+/** A name for an empty profile: the account name (Google / Telegram), else the Telegram username, else the e-mail's local part. */
+function accountName(me) {
+  const name = String(me?.name ?? '').trim()
+  if (name) return name
+  if (me?.telegramUsername) return String(me.telegramUsername).trim()
+  const local = String(me?.email ?? '').split('@')[0].trim()
+  return local
+}
+
 async function syncProfile(user, state) {
   // always ask the server: the user object from sign-in goes stale when another device edits
-  const serverP = (await api.get('/me')).profile ?? {}
+  const me = await api.get('/me')
+  const serverP = me.profile ?? {}
   const serverAt = Number(serverP.updatedAt) || 0
-  const local = loadProfile()
+  let local = loadProfile()
   const localAt = Number(local.updatedAt) || 0
+  let got = false
   if (serverAt > localAt) {
     if (currentUser()?.id !== user.id) return false
-    saveProfile({ ...local, ...serverP }, { touch: false })
+    local = { ...local, ...serverP }
+    saveProfile(local, { touch: false })
     state.profileAt = serverAt
+    got = true
+  }
+  // never leave the profile nameless: take the name the account signed in with (the user can change it)
+  const fallback = !String(local.fullName ?? '').trim() && accountName(me)
+  if (fallback && currentUser()?.id === user.id) {
+    saveProfile({ ...local, fullName: fallback.slice(0, 80) })
+    local = loadProfile()
+    got = true
+  } else if (got) {
+    return true
+  }
+  const nowAt = Number(local.updatedAt) || 0
+  if (got) {
+    const profile = Object.fromEntries(Object.entries(local).map(([k, v]) => [k, String(v ?? '').slice(0, 300)]))
+    await api.patch('/me', { profile })
+    state.profileAt = nowAt
     return true
   }
   if (localAt > serverAt && hasProfile()) {

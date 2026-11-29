@@ -2,7 +2,21 @@
 import { after, before, describe, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
+import { existsSync } from 'node:fs'
 import { client, startServer } from './helpers.js'
+
+/** A real (tiny) WAV: 0.4 s of a tone at 24 kHz, 16-bit mono — what tts/server.py answers. */
+function wav(seconds = 0.4, rate = 24000) {
+  const n = Math.round(seconds * rate)
+  const b = Buffer.alloc(44 + n * 2)
+  b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVE', 8); b.write('fmt ', 12)
+  b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(rate, 24)
+  b.writeUInt32LE(rate * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40)
+  for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(Math.sin((i / rate) * 2 * Math.PI * 220) * 9000), 44 + i * 2)
+  return b
+}
+// ffmpeg for the sound-track test: FFMPEG_PATH, else the system one (the test is skipped without it)
+const FFMPEG = process.env.FFMPEG_PATH || ['/usr/bin/ffmpeg', '/usr/local/bin/ffmpeg', '/opt/homebrew/bin/ffmpeg'].find(existsSync)
 
 const calls = []
 const fake = createServer((req, res) => {
@@ -16,8 +30,8 @@ const fake = createServer((req, res) => {
         res.writeHead(422, { 'content-type': 'application/json' })
         return res.end('{"error":"NothingToPronounce"}')
       }
-      res.writeHead(200, { 'content-type': 'audio/wav' })
-      return res.end(Buffer.from(`RIFF-${json.voice}`))
+      res.writeHead(200, { 'content-type': 'audio/wav', 'x-voice': json.voice })
+      return res.end(wav())
     }
     res.writeHead(404)
     res.end()
@@ -55,11 +69,31 @@ describe('own Uzbek voice', () => {
     const m = await c.req('POST', '/api/v1/voice/tts', { json: { text: 'Özbekiston — ğalaba!', lang: 'uz', voice: 'm', rate: 1.2 } })
     assert.equal(m.status, 200)
     assert.equal(m.headers.get('content-type'), 'audio/wav')
-    assert.equal(m.body.toString(), 'RIFF-m')
+    assert.equal(m.body.subarray(0, 4).toString(), 'RIFF')
     assert.deepEqual(calls.at(-1), { text: "O'zbekiston — g'alaba!", voice: 'm', speed: 1.2 })
     const f = await c.req('POST', '/api/v1/voice/tts', { json: { text: 'Ўзбекистон', lang: 'uz-cyrl', voice: 'f' } })
-    assert.equal(f.body.toString(), 'RIFF-f')
+    assert.equal(calls.at(-1).voice, 'f')
     assert.equal(calls.at(-1).text, "O'zbekiston")
+  })
+
+  test('the sound track of a video: the parts at their times, as AAC (ADTS)', { skip: !FFMPEG && 'no ffmpeg here' }, async () => {
+    const c = client(srv.base)
+    await c.req('POST', '/api/v1/auth/guest')
+    const r = await c.req('POST', '/api/v1/voice/track', { json: { lang: 'uz', voice: 'm', duration: 3, parts: [{ text: 'Birinçi gap', at: 0.5 }, { text: 'Ikkinçi gap', at: 1.8 }] } })
+    assert.equal(r.status, 200, JSON.stringify(r.body).slice(0, 300))
+    assert.equal(r.headers.get('content-type'), 'audio/aac')
+    // ADTS frames: sync word 0xFFF, AAC-LC, 48 kHz, mono; 3 s ≈ 141 frames of 1024 samples
+    const b = r.body
+    assert.equal(b[0], 0xff)
+    assert.equal(b[1] & 0xf0, 0xf0)
+    assert.equal(((b[2] >> 2) & 0xf), 3) // 48 kHz
+    let frames = 0
+    for (let i = 0; i + 7 <= b.length; ) {
+      assert.equal(b[i], 0xff)
+      frames++
+      i += ((b[i + 3] & 0x03) << 11) | (b[i + 4] << 3) | (b[i + 5] >> 5)
+    }
+    assert.ok(frames >= 138 && frames <= 145, `frames ${frames}`)
   })
 
   test('a sentence the model can’t read is an error, not a crash', async () => {

@@ -2,6 +2,9 @@
 //
 //   GET  /voice        → { on, langs: ['uz', …], genders: { uz: ['f', 'm'], … } }
 //   POST /voice/tts    { text, lang, voice: 'f'|'m', rate } → audio/wav or audio/mpeg
+//   POST /voice/track  { lang, voice, rate, duration, parts: [{ text, at }] } → audio/aac (ADTS)
+//                      the whole sound track of a narrated video, mixed and encoded here with ffmpeg,
+//                      so the video has sound in every browser (Safari has no AAC encoder of its own)
 //
 // Services, best first for each language:
 //   • Aisha (aisha.group, AISHA_API_KEY) — natural Uzbek (built on the Navoiy model). One built-in
@@ -14,6 +17,7 @@
 // synthesized once, so replaying a presentation costs nothing. New characters count towards a
 // daily allowance per account, so the endpoint can't be used as a free TTS service.
 // With neither key it answers VOICE_OFF and the player uses the browser's voice.
+import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -143,6 +147,41 @@ export default async function voiceRoutes(app) {
     used.set(userId, now)
   }
 
+  /**
+   * The audio of one sentence: from the cache, or synthesized now (counted against the day's
+   * allowance). → { audio, ext, file }
+   */
+  async function audioFor(req, { lang, gender, rate: asked, text: raw }) {
+    const who = pick(lang, gender)
+    if (!who) throw off()
+    const rate = Math.round((asked ?? 1) * 20) / 20
+    const text = spoken(raw, lang)
+    if (!text) throw new AppError(400, 'BAD_REQUEST', 'Matn böş')
+    const hash = createHash('sha256').update(`${who.voice}|${rate}|${text}`).digest('hex').slice(0, 40)
+    for (const ext of ['mp3', 'wav']) {
+      const file = join(dir, `${hash}.${ext}`)
+      const audio = await readFile(file).catch(() => null)
+      if (audio) return { audio, ext, file }
+    }
+    spend(req.user.id, text.length)
+    let hit
+    try {
+      hit = await who.run({ text, lang, gender: who.gender, rate })
+    } catch (err) {
+      used.set(req.user.id, Math.max(0, (used.get(req.user.id) ?? 0) - text.length))
+      if (err instanceof AppError) {
+        if (err.upstream) req.log.warn({ status: err.upstream, voice: who.voice }, 'tts upstream failed')
+        throw err
+      }
+      req.log.warn({ err }, 'tts failed')
+      throw failed()
+    }
+    const file = join(dir, `${hash}.${hit.ext}`)
+    const tmp = `${file}.${process.pid}.tmp`
+    await writeFile(tmp, hit.audio).then(() => rename(tmp, file)).catch((err) => req.log.warn({ err }, 'tts cache write failed'))
+    return { ...hit, file }
+  }
+
   app.addHook('preHandler', app.authenticate)
 
   app.get('/', { schema: { tags: ['voice'], summary: 'Qaysi tillarda server ovozi bor' } }, async () => ({ on: langs.length > 0, langs, genders }))
@@ -169,38 +208,81 @@ export default async function voiceRoutes(app) {
     },
     async (req, reply) => {
       const { lang, voice: g = 'f' } = req.body
-      const who = pick(lang, g)
-      if (!who) throw off()
-      const rate = Math.round((req.body.rate ?? 1) * 20) / 20
-      const text = spoken(req.body.text, lang)
-      if (!text) throw new AppError(400, 'BAD_REQUEST', 'Matn böş')
-      const hash = createHash('sha256').update(`${who.voice}|${rate}|${text}`).digest('hex').slice(0, 40)
-      let hit = null
-      for (const ext of ['mp3', 'wav']) {
-        const audio = await readFile(join(dir, `${hash}.${ext}`)).catch(() => null)
-        if (audio) {
-          hit = { audio, ext }
-          break
-        }
-      }
-      if (!hit) {
-        spend(req.user.id, text.length)
-        try {
-          hit = await who.run({ text, lang, gender: who.gender, rate })
-        } catch (err) {
-          used.set(req.user.id, Math.max(0, (used.get(req.user.id) ?? 0) - text.length))
-          if (err instanceof AppError) {
-            if (err.upstream) req.log.warn({ status: err.upstream, voice: who.voice }, 'tts upstream failed')
-            throw err
-          }
-          req.log.warn({ err }, 'tts failed')
-          throw failed()
-        }
-        const file = join(dir, `${hash}.${hit.ext}`)
-        const tmp = `${file}.${process.pid}.tmp`
-        await writeFile(tmp, hit.audio).then(() => rename(tmp, file)).catch((err) => req.log.warn({ err }, 'tts cache write failed'))
-      }
+      const hit = await audioFor(req, { lang, gender: g, rate: req.body.rate, text: req.body.text })
       return reply.header('content-type', TYPES[hit.ext]).header('cache-control', 'private, max-age=31536000, immutable').send(hit.audio)
     },
   )
+
+  app.post(
+    '/track',
+    {
+      config: { rateLimit: { max: 10, timeWindow: '1 minute' } },
+      schema: {
+        tags: ['voice'],
+        summary: 'Videoning butun ovoz yöli (AAC), taqdimotçi videosi uçun',
+        body: {
+          type: 'object',
+          required: ['lang', 'parts', 'duration'],
+          additionalProperties: false,
+          properties: {
+            lang: { type: 'string', enum: Object.keys(VOICES) },
+            voice: { type: 'string', enum: ['f', 'm'] },
+            rate: { type: 'number', minimum: 0.7, maximum: 1.4 },
+            duration: { type: 'number', minimum: 0.5, maximum: TRACK_MAX_SECONDS },
+            parts: {
+              type: 'array',
+              minItems: 1,
+              maxItems: TRACK_MAX_PARTS,
+              items: {
+                type: 'object',
+                required: ['text', 'at'],
+                additionalProperties: false,
+                properties: { text: { type: 'string', minLength: 1, maxLength: TEXT_MAX }, at: { type: 'number', minimum: 0, maximum: TRACK_MAX_SECONDS } },
+              },
+            },
+          },
+        },
+      },
+    },
+    async (req, reply) => {
+      const { lang, voice: g = 'f', rate, duration, parts } = req.body
+      const files = []
+      for (const p of parts) files.push({ at: p.at, file: (await audioFor(req, { lang, gender: g, rate, text: p.text })).file })
+      const aac = await mixTrack(config.ffmpeg, files, duration).catch((err) => {
+        req.log.warn({ err: String(err).slice(0, 400) }, 'voice track failed')
+        throw new AppError(500, 'TRACK_FAILED', 'Ovoz yölini tayyorlab bölmadi')
+      })
+      return reply.header('content-type', 'audio/aac').header('cache-control', 'no-store').send(aac)
+    },
+  )
+}
+
+export const TRACK_MAX_PARTS = 400
+export const TRACK_MAX_SECONDS = 3600
+
+/**
+ * The parts placed at their times and mixed into one mono 48 kHz track of `duration` seconds,
+ * encoded as AAC-LC in ADTS frames (what an MP4 muxer takes chunk by chunk).
+ */
+export function mixTrack(ffmpeg, files, duration) {
+  const args = ['-hide_banner', '-loglevel', 'error', '-nostdin']
+  for (const f of files) args.push('-i', f.file)
+  const chains = files.map((f, i) => `[${i}:a]aresample=48000,aformat=channel_layouts=mono,adelay=${Math.round(f.at * 1000)}:all=1[a${i}]`)
+  const inputs = files.map((_, i) => `[a${i}]`).join('')
+  const filter = `${chains.join(';')};${inputs}amix=inputs=${files.length}:normalize=0:dropout_transition=0,apad[out]`
+  args.push('-filter_complex', filter, '-map', '[out]', '-t', duration.toFixed(3), '-ac', '1', '-ar', '48000', '-c:a', 'aac', '-b:a', '128k', '-f', 'adts', 'pipe:1')
+  return new Promise((resolve, reject) => {
+    const child = spawn(ffmpeg, args, { stdio: ['ignore', 'pipe', 'pipe'] })
+    const out = []
+    let err = ''
+    child.stdout.on('data', (d) => out.push(d))
+    child.stderr.on('data', (d) => (err += d))
+    child.on('error', reject)
+    const timer = setTimeout(() => child.kill('SIGKILL'), 120_000)
+    child.on('close', (code) => {
+      clearTimeout(timer)
+      if (code === 0) resolve(Buffer.concat(out))
+      else reject(new Error(`ffmpeg ${code}: ${err.slice(0, 300)}`))
+    })
+  })
 }

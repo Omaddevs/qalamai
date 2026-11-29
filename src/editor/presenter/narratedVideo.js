@@ -452,6 +452,45 @@ function drawPresenter(ctx, art, { level, pointing, blink, talking, name, side }
 
 /* ───────── 4. encoding ───────── */
 
+const ADTS_RATES = [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350]
+
+/** AAC frames out of an ADTS stream, with the decoder config an MP4 needs. */
+export function adtsFrames(b) {
+  const frames = []
+  let info = null
+  for (let i = 0; i + 7 <= b.length; ) {
+    if (b[i] !== 0xff || (b[i + 1] & 0xf0) !== 0xf0) break
+    const header = b[i + 1] & 1 ? 7 : 9 // protection_absent: no CRC
+    const len = ((b[i + 3] & 0x03) << 11) | (b[i + 4] << 3) | (b[i + 5] >> 5)
+    if (!len || i + len > b.length) break
+    if (!info) {
+      const profile = ((b[i + 2] >> 6) & 3) + 1
+      const sfi = (b[i + 2] >> 2) & 0xf
+      const channels = ((b[i + 2] & 1) << 2) | (b[i + 3] >> 6)
+      info = { sampleRate: ADTS_RATES[sfi], channels, asc: Uint8Array.of((profile << 3) | (sfi >> 1), ((sfi & 1) << 7) | (channels << 3)) }
+    }
+    frames.push(b.slice(i + header, i + len))
+    i += len
+  }
+  return info && frames.length ? { ...info, frames } : null
+}
+
+/**
+ * The whole sound track, mixed and encoded to AAC on the server (/voice/track). This works in every
+ * browser — Safari has no AAC encoder — and plays everywhere (QuickTime, iPhone, Telegram).
+ */
+async function serverTrack({ timeline, narration, signal }) {
+  const parts = []
+  for (const s of timeline.slides) for (const p of s.parts) if (p.pcm) parts.push({ text: p.text.slice(0, 900), at: Math.round(p.start * 1000) / 1000 })
+  if (!parts.length) return null
+  const blob = await postForBlob(
+    '/voice/track',
+    { lang: narration.lang, voice: narration.voice?.g ?? 'f', rate: narration.voice?.rate ?? 1, duration: Math.min(3600, Math.ceil(timeline.duration * 1000) / 1000), parts },
+    { signal },
+  )
+  return adtsFrames(new Uint8Array(await blob.arrayBuffer()))
+}
+
 /**
  * Keeps the encoder's queue short. A hardware encoder (VideoToolbox on a Mac) may hold frames
  * without giving any back until it is flushed: when the queue stops moving for a moment, flush it.
@@ -496,7 +535,8 @@ export async function narratedVideo({ slides, theme, narration, presenterName, w
   const pages = await preparePages({ slides, theme, narration, watermark, onStep: progress('pages'), signal })
   const { audio, failed } = await prepareVoice({ pages, narration, speak, onStep: progress('voice'), signal })
   const timeline = layout(pages, audio, rate)
-  const { track, level } = mixdown(timeline)
+  const mixed = mixdown(timeline)
+  const { level } = mixed
   const hasSound = audio.some((row) => row.some(Boolean))
   const art = await preparePresenter(narration)
   const side = narration.side === 'left' ? 'left' : 'right'
@@ -504,24 +544,41 @@ export async function narratedVideo({ slides, theme, narration, presenterName, w
 
   const { Muxer, ArrayBufferTarget } = await import('mp4-muxer')
   const vconfig = await encoderConfig()
-  const aconf = hasSound ? await audioConfig() : null
+  // the sound: AAC made on the server; the browser's own encoder only if that fails
+  let track = null
+  if (hasSound) {
+    try {
+      track = await serverTrack({ timeline, narration, signal })
+    } catch (err) {
+      if (err.name === 'AbortError') throw err
+      console.warn('server sound track failed, trying the browser encoder', err)
+    }
+  }
+  const aconf = hasSound && !track ? await audioConfig() : null
+  const audioTrack = track ? { codec: 'aac', numberOfChannels: track.channels, sampleRate: track.sampleRate } : aconf ? { codec: aconf.mux, numberOfChannels: 1, sampleRate: RATE } : null
   const muxer = new Muxer({
     target: new ArrayBufferTarget(),
     video: { codec: 'avc', width: W, height: H, frameRate: FPS },
-    ...(aconf ? { audio: { codec: aconf.mux, numberOfChannels: 1, sampleRate: RATE } } : {}),
+    ...(audioTrack ? { audio: audioTrack } : {}),
     fastStart: 'in-memory',
     firstTimestampBehavior: 'offset',
   })
   let failure = null
 
   // the sound first (small), then the pictures
-  if (aconf) {
+  if (track) {
+    const step = 1024 / track.sampleRate // seconds per AAC frame
+    track.frames.forEach((frame, i) => {
+      const meta = i === 0 ? { decoderConfig: { codec: 'mp4a.40.2', sampleRate: track.sampleRate, numberOfChannels: track.channels, description: track.asc } } : undefined
+      muxer.addAudioChunkRaw(frame, 'key', Math.round(i * step * 1e6), Math.round(step * 1e6), meta)
+    })
+  } else if (aconf) {
     const aenc = new AudioEncoder({ output: (chunk, meta) => muxer.addAudioChunk(chunk, meta), error: (e) => (failure = e) })
     aenc.configure(aconf.config)
     const step = RATE / 10
-    for (let i = 0; i < track.length; i += step) {
+    for (let i = 0; i < mixed.track.length; i += step) {
       check(signal)
-      const data = track.slice(i, Math.min(track.length, i + step))
+      const data = mixed.track.slice(i, Math.min(mixed.track.length, i + step))
       const ad = new AudioData({ format: 'f32-planar', sampleRate: RATE, numberOfFrames: data.length, numberOfChannels: 1, timestamp: Math.round((i / RATE) * 1e6), data })
       aenc.encode(ad)
       ad.close()
@@ -628,5 +685,5 @@ export async function narratedVideo({ slides, theme, narration, presenterName, w
   if (failure) throw failure
   muxer.finalize()
   onProgress?.({ phase: 'video', done: frames, total: frames })
-  return { blob: new Blob([muxer.target.buffer], { type: 'video/mp4' }), silent: !aconf, voiceFailed: failed }
+  return { blob: new Blob([muxer.target.buffer], { type: 'video/mp4' }), silent: !audioTrack, voiceFailed: failed }
 }

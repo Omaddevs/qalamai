@@ -2,7 +2,7 @@
 // summary cards and quick actions — plus the bottom tab bar used on every tab.
 import { useEffect, useMemo, useState } from 'react'
 import {
-  MagnifyingGlass, Gift, Bell, CaretRight, MagicWand, TextAa, Layout, FilePdf, Images, Users,
+  MagnifyingGlass, Gift, Bell, CaretRight, MagicWand, TextAa, Layout, Users,
   Plus, FileText, HouseSimple, FolderSimple, List, X,
 } from '@phosphor-icons/react'
 import { CoinIcon } from '../components/Coins.jsx'
@@ -27,14 +27,15 @@ export function useIsPhone() {
   return on
 }
 
-// Story tiles: a gradient card with a big illustration and a two-line caption.
+// Story tiles: designed square covers (public/stories/<id>.webp, 288 px). The colour is
+// shown while the picture loads.
 const STORIES = [
-  { id: 'aideck', tab: 'aideck', icon: MagicWand, bg: 'linear-gradient(150deg, #d9ff5c 0%, #9ed80f 100%)', ink: '#0b0b0d' },
-  { id: 'friday', tab: 'promos', icon: Gift, bg: 'linear-gradient(150deg, #8b7bff 0%, #5a3df0 100%)' },
-  { id: 'alifbo', tab: 'alifbo', icon: TextAa, bg: 'linear-gradient(150deg, #2fc4b2 0%, #0f8a7e 100%)' },
-  { id: 'templates', tab: 'templates', icon: Layout, bg: 'linear-gradient(150deg, #5bb8ff 0%, #2f7fe0 100%)' },
-  { id: 'pdf', tab: 'files', icon: FilePdf, bg: 'linear-gradient(150deg, #ff8a7a 0%, #e5484d 100%)' },
-  { id: 'media', tab: 'media', icon: Images, bg: 'linear-gradient(150deg, #34363d 0%, #0b0b0d 100%)' },
+  { id: 'aideck', tab: 'aideck', bg: '#c9f25a' },
+  { id: 'friday', tab: 'promos', bg: '#6f5cf2' },
+  { id: 'alifbo', tab: 'alifbo', bg: '#3fa596' },
+  { id: 'templates', tab: 'templates', bg: '#4a8fe6' },
+  { id: 'pdf', tab: 'files', bg: '#e2665f' },
+  { id: 'media', tab: 'media', bg: '#2a2b30' },
 ]
 const SEEN_KEY = 'qalamai.stories.seen'
 const readSeen = () => {
@@ -135,23 +136,19 @@ export default function MobileHome({ me, profile, designs, gift, unread, search,
         {!search && (
           <>
             <div className="mx-stories">
-              {STORIES.map((s) => {
-                const Icon = s.icon
-                return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    className={`mx-story ${seen.has(s.id) ? 'seen' : ''}`}
-                    onClick={() => openStory(s)}
-                    style={{ '--story-bg': s.bg, '--story-ink': s.ink ?? '#fff' }}
-                  >
-                    <span className="mx-story-card">
-                      <Icon className="mx-story-art" weight="duotone" />
-                      <span className="mx-story-text">{t(`mx.story.${s.id}`)}</span>
-                    </span>
-                  </button>
-                )
-              })}
+              {STORIES.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  className={`mx-story ${seen.has(s.id) ? 'seen' : ''}`}
+                  onClick={() => openStory(s)}
+                  aria-label={t(`mx.story.${s.id}`)}
+                >
+                  <span className="mx-story-card" style={{ background: s.bg }}>
+                    <img src={`/stories/${s.id}.webp`} alt="" width="84" height="84" decoding="async" draggable="false" />
+                  </span>
+                </button>
+              ))}
             </div>
             <p className="mx-tagline">{t('mx.tagline')}</p>
           </>

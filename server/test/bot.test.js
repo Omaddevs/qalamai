@@ -16,6 +16,7 @@ before(async () => {
   process.env.BOT_POLLING = 'false'
   process.env.APP_URL = 'https://qalamai.test'
   process.env.ADMIN_PASSWORD = 'Bot-admin-parol-1'
+  process.env.BOT_ADMIN_IDS = '8083504130'
   srv = await startServer()
   calls = []
   const api = srv.app.ctx.botApi
@@ -66,15 +67,18 @@ test('every language labels every menu button, and old labels still work', () =>
 test('/start → intro with languages → own number → account with welcome coins, listed as a bot sign-up', async () => {
   const me = user(7001, { last_name: 'Aliyeva', username: 'dilnoza_a' })
   await say(me, { text: '/start' })
-  const intro = lastTo(7001)
-  assert.match(intro.text, /QalamCoin/)
-  assert.deepEqual(intro.reply_markup.inline_keyboard[0].map((b) => b.callback_data), ['lang:uz', 'lang:ru', 'lang:en'])
+  const pick = lastTo(7001)
+  assert.match(pick.text, /Tilni tanlang · Выберите язык/)
+  assert.deepEqual(pick.reply_markup.inline_keyboard[0].map((b) => b.callback_data), ['lang:uz', 'lang:ru', 'lang:en'])
 
   await press(me, 'langs:more')
   const more = lastTo(7001, 'editMessageReplyMarkup')
   assert.ok(more.reply_markup.inline_keyboard.flat().some((b) => b.callback_data === 'lang:kk'), 'all site languages')
 
   await press(me, 'lang:ru')
+  const sentTo = calls.filter((c) => c.method === 'sendMessage' && c.chat_id === 7001)
+  assert.match(sentTo.at(-2).text, /Добро пожаловать в <b>QalamAI<\/b>[\s\S]*QalamCoin/, 'introduced in the chosen language')
+  assert.doesNotMatch(sentTo.at(-2).text, /Выберите язык/)
   const ask = lastTo(7001)
   assert.match(ask.text, /номер/)
   assert.equal(ask.reply_markup.keyboard[0][0].request_contact, true)
@@ -193,6 +197,74 @@ test('admin: wrong password refused; right one opens the panel; statistics; broa
   const copied = calls.slice(start).filter((c) => c.method === 'copyMessage').map((c) => String(c.chat_id))
   assert.ok(copied.includes('7001') && copied.includes('7002') && copied.includes('7100'))
   assert.ok(!copied.includes('7003'), 'blocked users are skipped')
+})
+
+test('admins: an admin adds another admin by Telegram id; server admins (BOT_ADMIN_IDS) need no password', async () => {
+  const boss = user(7100, { first_name: 'Admin' })
+  await press(boss, 'adm:admadd')
+  await say(boss, { text: '720000' })
+  assert.match(lastTo(7100).text, /Bot adminlari/)
+  const helper = user(720000, { first_name: 'Yordamchi' })
+  await say(helper, { text: '/admin' })
+  assert.match(lastTo(720000).text, /Admin panel/)
+  await press(boss, 'adm:admdel:720000')
+  await say(helper, { text: '/admin' })
+  assert.match(lastTo(720000).text, /parol/i, 'removed admins are asked for the password again')
+  await say(helper, { text: '/cancel' })
+
+  await say(user(8083504130), { text: '/admin' })
+  assert.match(lastTo(8083504130).text, /Admin panel/)
+})
+
+test('compulsory subscription: channels by link, @name, id or forward; users must join every one', async () => {
+  const boss = user(7100, { first_name: 'Admin' })
+  const members = new Set() // `${channel}:${user}`
+  const api = srv.app.ctx.botApi
+  const plainCall = api.call
+  api.getMe = async () => ({ id: 555, username: 'qalam_test_bot' })
+  api.call = async (method, params = {}) => {
+    if (method === 'getChat') {
+      const known = { '@qalam_news': { id: -1001, type: 'channel', title: 'Qalam News', username: 'qalam_news' }, '-1002000': { id: -1002000, type: 'channel', title: 'Yopiq kanal' } }
+      const chat = known[String(params.chat_id)]
+      if (!chat) throw Object.assign(new Error('Telegram getChat: Bad Request: chat not found'), { status: 400 })
+      return chat
+    }
+    if (method === 'exportChatInviteLink') return 'https://t.me/+secret'
+    if (method === 'getChatMember') {
+      if (params.user_id === 555) return { status: 'administrator' }
+      return { status: members.has(`${params.chat_id}:${params.user_id}`) ? 'member' : 'left' }
+    }
+    return plainCall(method, params)
+  }
+
+  await press(boss, 'adm:chadd')
+  await say(boss, { text: 'https://t.me/qalam_news' })
+  assert.match(calls.filter((c) => c.chat_id === 7100 && c.method === 'sendMessage').at(-2).text, /Qalam News/)
+  await press(boss, 'adm:chadd')
+  await say(boss, { text: 't.me/+abcdef' })
+  assert.match(lastTo(7100).text, /ID sini/)
+  await say(boss, { text: '-1002000' })
+  assert.match(lastTo(7100).text, /2 ta kanal/)
+
+  // a registered user is stopped until they join both
+  const u = user(7002, { language_code: 'en' })
+  await say(u, { text: '💰 Balance' })
+  const gate = lastTo(7002)
+  assert.match(gate.text, /subscribe to the channels/)
+  assert.deepEqual(gate.reply_markup.inline_keyboard.slice(0, 2).map((r) => r[0].url), ['https://t.me/qalam_news', 'https://t.me/+secret'])
+  members.add('-1001:7002')
+  await press(u, 'sub:check', 90)
+  assert.equal(lastTo(7002, 'editMessageReplyMarkup').reply_markup.inline_keyboard.length, 2, 'only the missing channel is left')
+  members.add('-1002000:7002')
+  await press(u, 'sub:check', 90)
+  assert.ok(calls.some((c) => c.method === 'deleteMessage' && c.chat_id === 7002))
+  assert.match(lastTo(7002).text, /What shall we prepare/)
+
+  // admins are never stopped; removing the channels turns it off
+  await press(boss, 'adm:chdel:-1001')
+  await press(boss, 'adm:chdel:-1002000')
+  assert.match(lastTo(7100).text, /öçiq/)
+  api.call = plainCall
 })
 
 test('a non-admin cannot use admin buttons', async () => {

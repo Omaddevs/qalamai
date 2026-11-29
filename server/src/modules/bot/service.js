@@ -21,6 +21,7 @@ import { ensureAvatar } from '../../lib/avatars.js'
 import { normalizePhone } from '../auth/service.js'
 import { broadcast } from './broadcast.js'
 import { createBotAdmin } from './admin.js'
+import { createChannels } from './channels.js'
 import { botType, buttonOf, dateIn, langFromTelegram, langKeyboard, mainKeyboard, plain, tx } from './texts.js'
 
 const { botUsers, users, adminSettings } = schema
@@ -125,8 +126,40 @@ export function createQalamBot({ db, api, auth, promos, config, storage, log }) 
 
   /* ───────── registration ───────── */
 
-  async function intro(chatId, lang) {
-    return send(chatId, tx(lang, 'intro', { bonus: SIGNUP_BONUS }), { reply_markup: langKeyboard(lang) })
+  /** First contact: only the language choice; QalamAI is introduced in the language picked. */
+  const pickLanguage = (chatId, lang) => send(chatId, tx(lang, 'pickFirst'), { reply_markup: langKeyboard(lang) })
+
+  /** QalamAI and QalamCoin in a few lines (the intro text without its old «choose a language» line). */
+  const introText = (lang) => tx(lang, 'intro', { bonus: SIGNUP_BONUS }).split('\n\n').slice(0, -1).join('\n\n')
+
+  const subKeyboard = (list, lang) => ({
+    inline_keyboard: [...list.map((c) => [{ text: `📢 ${c.title}`, url: c.link }]), [{ text: plain(lang, 'subCheck'), callback_data: 'sub:check' }]],
+  })
+
+  /** Compulsory subscription: true (and the channel list is shown) while the user is not in every channel. Admins pass. */
+  async function gate(chatId, bu, lang) {
+    if (admin.isAdmin(bu)) return false
+    const missing = await channels.missing(bu.telegramId)
+    if (!missing.length) return false
+    await send(chatId, tx(lang, 'subRequired'), { reply_markup: subKeyboard(missing, lang) })
+    return true
+  }
+
+  /** Where the user goes once the language and the subscription are settled. */
+  async function proceed(chatId, bu, lang) {
+    const account = await accountOf(bu)
+    if (account) {
+      await setMenuButton(chatId, lang)
+      return showMenu(chatId, lang)
+    }
+    return send(chatId, tx(lang, 'askPhone'), { reply_markup: contactKeyboard(lang) })
+  }
+
+  /** Language chosen by someone not registered yet: the introduction in that language, then the next step. */
+  async function welcome(chatId, bu, lang) {
+    await send(chatId, introText(lang))
+    if (await gate(chatId, bu, lang)) return
+    return send(chatId, tx(lang, 'askPhone'), { reply_markup: contactKeyboard(lang) })
   }
 
   async function showMenu(chatId, lang, lead = '') {
@@ -143,11 +176,10 @@ export function createQalamBot({ db, api, auth, promos, config, storage, log }) 
     setState(bu.telegramId, null)
     const account = await accountOf(bu)
     const lang = langOf(bu, msg.from)
-    if (account) {
-      await setMenuButton(chatId, lang)
-      return showMenu(chatId, lang)
-    }
-    return intro(chatId, lang)
+    if (!account && !bu.lang) return pickLanguage(chatId, lang)
+    if (!account) return welcome(chatId, bu, lang)
+    if (await gate(chatId, bu, lang)) return
+    return proceed(chatId, bu, lang)
   }
 
   async function onContact(msg, bu, lang) {
@@ -249,7 +281,8 @@ export function createQalamBot({ db, api, auth, promos, config, storage, log }) 
 
   /* ───────── updates ───────── */
 
-  const admin = createBotAdmin({ db, api, config, log, send, broadcast, botUsers })
+  const channels = createChannels({ db, api, log })
+  const admin = createBotAdmin({ db, api, config, log, send, broadcast, botUsers, channels })
 
   async function onCallback(q) {
     const bu = await upsert(q.from)
@@ -271,11 +304,24 @@ export function createQalamBot({ db, api, auth, promos, config, storage, log }) 
       await answer(q, plain(next, 'langSaved'))
       if (q.message) await api.call('editMessageReplyMarkup', { chat_id: chatId, message_id: q.message.message_id, reply_markup: { inline_keyboard: [] } }).catch(() => {})
       const account = await accountOf(bu)
-      if (account) {
-        await setMenuButton(chatId, next)
-        return showMenu(chatId, next, tx(next, 'langSaved'))
+      if (!account) return welcome(chatId, { ...bu, lang: next }, next)
+      if (await gate(chatId, bu, next)) return
+      await setMenuButton(chatId, next)
+      return showMenu(chatId, next, tx(next, 'langSaved'))
+    }
+
+    if (data === 'sub:check') {
+      channels.forget(bu.telegramId)
+      const missing = admin.isAdmin(bu) ? [] : await channels.missing(bu.telegramId)
+      if (missing.length) {
+        await answer(q, plain(lang, 'subMissing'))
+        if (q.message) await api.call('editMessageReplyMarkup', { chat_id: chatId, message_id: q.message.message_id, reply_markup: subKeyboard(missing, lang) }).catch(() => {})
+        return
       }
-      return send(chatId, tx(next, 'askPhone'), { reply_markup: contactKeyboard(next) })
+      await answer(q, plain(lang, 'subOk'))
+      if (q.message) await api.call('deleteMessage', { chat_id: chatId, message_id: q.message.message_id }).catch(() => {})
+      if (!bu.lang && !bu.userId) return pickLanguage(chatId, lang)
+      return proceed(chatId, bu, lang)
     }
 
     const account = await accountOf(bu)
@@ -283,6 +329,7 @@ export function createQalamBot({ db, api, auth, promos, config, storage, log }) 
       await answer(q)
       return send(chatId, tx(lang, 'needStart'))
     }
+    if (await gate(chatId, bu, lang)) return answer(q)
     if (data === 'friday') return claimFriday(q, account, lang)
     if (data === 'invite') {
       await answer(q)
@@ -308,14 +355,13 @@ export function createQalamBot({ db, api, auth, promos, config, storage, log }) 
       if (name === 'lang' || name === 'til' || name === 'language') return send(chatId, tx(lang, 'chooseLang'), { reply_markup: langKeyboard(lang) })
     }
 
-    if (msg.contact) return onContact(msg, bu, lang)
-
     const account = await accountOf(bu)
-    if (!account) {
-      // half-way through registration: the language is chosen, the number is not sent yet
-      if (bu.lang) return send(chatId, tx(lang, 'askPhone'), { reply_markup: contactKeyboard(lang) })
-      return intro(chatId, lang)
-    }
+    if (!account && !bu.lang) return pickLanguage(chatId, lang)
+    if (await gate(chatId, bu, lang)) return
+
+    if (msg.contact) return onContact(msg, bu, lang)
+    // half-way through registration: the language is chosen, the number is not sent yet
+    if (!account) return send(chatId, tx(lang, 'askPhone'), { reply_markup: contactKeyboard(lang) })
 
     const button = buttonOf(text)
     if (button?.type) {

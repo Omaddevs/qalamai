@@ -1,12 +1,14 @@
 // Admin side of the QalamAI bot (Uzbek only, like the web admin panel):
 //   /admin → the admin panel password (or a Telegram id listed in BOT_ADMIN_IDS) → admin menu:
 //   📊 Statistika · 📨 Xabar yuboriş (copy: the message arrives from the bot) · ↪️ Forward xabar
-//   (forwarded with its source) · 🚪 Çiqiş. A broadcast goes to everyone who started the bot and has
+//   (forwarded with its source) · 👮 Adminlar (add by Telegram id / forwarded message, remove) ·
+//   📢 Majburiy obuna (channels: link, @name, id or a forwarded post; any number) · 🚪 Çiqiş. A broadcast goes to everyone who started the bot and has
 //   not blocked it, with a preview + confirm step, live progress and a stop button.
 import { and, eq, isNull, sql } from 'drizzle-orm'
 import { schema } from '../../db/index.js'
 import { verifyPassword } from '../../lib/crypto.js'
 import { timingSafeEqual } from 'node:crypto'
+import { ChannelError } from './channels.js'
 
 const { adminSettings } = schema
 const rowsOf = (r) => r.rows ?? r
@@ -28,12 +30,16 @@ const PANEL = {
       { text: '📨 Xabar yuboriş', callback_data: 'adm:bc:copy' },
       { text: '↪️ Forward xabar', callback_data: 'adm:bc:forward' },
     ],
+    [
+      { text: '👮 Adminlar', callback_data: 'adm:admins' },
+      { text: '📢 Majburiy obuna', callback_data: 'adm:channels' },
+    ],
     [{ text: '🚪 Admin rejimidan çiqiş', callback_data: 'adm:logout' }],
   ],
 }
 
-export function createBotAdmin({ db, api, config, log, send, broadcast, botUsers }) {
-  const waiting = new Map() // telegramId → 'password' | { mode: 'copy' | 'forward' }
+export function createBotAdmin({ db, api, config, log, send, broadcast, botUsers, channels }) {
+  const waiting = new Map() // telegramId → 'password' | 'addAdmin' | 'addChannel' | { mode: 'copy' | 'forward' }
   const pending = new Map() // telegramId → { mode, fromChat, messageId }
   const tries = new Map() // telegramId → [timestamps]
   let running = null // { ctrl, by }
@@ -106,6 +112,33 @@ export function createBotAdmin({ db, api, config, log, send, broadcast, botUsers
     ].join('\n')
   }
 
+  const envAdmins = () => config.bot?.adminIds ?? []
+
+  async function adminsView(chatId) {
+    const rows = await db.select().from(botUsers).where(eq(botUsers.isAdmin, true))
+    const ids = [...new Set([...envAdmins(), ...rows.map((r) => r.telegramId)])]
+    const byId = new Map(rows.map((r) => [r.telegramId, r]))
+    const name = (id) => {
+      const r = byId.get(id)
+      return r ? `${esc(r.firstName || '—')}${r.username ? ` (@${esc(r.username)})` : ''}` : '—'
+    }
+    const lines = ids.map((id) => `• <code>${id}</code> — ${name(id)}${envAdmins().includes(id) ? ' · <i>server</i>' : ''}`)
+    const kb = ids.filter((id) => !envAdmins().includes(id)).map((id) => [{ text: `❌ ${id} ni olib taşlaş`, callback_data: `adm:admdel:${id}` }])
+    kb.push([{ text: '➕ Admin qöşiş', callback_data: 'adm:admadd' }], [{ text: '🛠 Admin panel', callback_data: 'adm:panel' }])
+    return send(chatId, `👮 <b>Bot adminlari</b> (${ids.length})\n\n${lines.join('\n') || '—'}\n\n<i>server</i> — serverdagi BOT_ADMIN_IDS dan, bu yerdan olinmaydi.`, { reply_markup: { inline_keyboard: kb } })
+  }
+
+  async function channelsView(chatId) {
+    const list = await channels.all()
+    const lines = list.map((c, i) => `${i + 1}. <a href="${esc(c.link)}">${esc(c.title)}</a> · <code>${c.id}</code>`)
+    const kb = list.map((c) => [{ text: `❌ ${c.title.slice(0, 40)}`, callback_data: `adm:chdel:${c.id}` }])
+    kb.push([{ text: '➕ Kanal qöşiş', callback_data: 'adm:chadd' }], [{ text: '🛠 Admin panel', callback_data: 'adm:panel' }])
+    const head = list.length
+      ? `📢 <b>Majburiy obuna</b> — ${list.length} ta kanal. Foydalanuvçilar botdan faqat şu kanallarning barçasiga obuna bölgaç foydalanadi.`
+      : '📢 <b>Majburiy obuna</b> öçiq — kanal qöşilmagan.'
+    return send(chatId, `${head}\n\n${lines.join('\n')}`.trim(), { reply_markup: { inline_keyboard: kb }, link_preview_options: { is_disabled: true } })
+  }
+
   const panel = (chatId, lead = '🛠 <b>Admin panel</b>') => send(chatId, lead, { reply_markup: PANEL })
 
   async function runBroadcast(chatId, adminId, job) {
@@ -152,6 +185,8 @@ export function createBotAdmin({ db, api, config, log, send, broadcast, botUsers
   }
 
   return {
+    isAdmin,
+
     /** /admin */
     async open(msg, bu) {
       if (msg.chat.type !== 'private') return
@@ -193,6 +228,36 @@ export function createBotAdmin({ db, api, config, log, send, broadcast, botUsers
         waiting.delete(bu.telegramId)
         return false
       }
+      if (w === 'addAdmin') {
+        const fromFwd = msg.forward_origin?.sender_user?.id ?? msg.forward_from?.id
+        const id = fromFwd ? String(fromFwd) : /^\d{5,15}$/.test(msg.text?.trim() ?? '') ? msg.text.trim() : null
+        if (!id) {
+          await send(chatId, 'Telegram ID raqamini yuboring (masalan 8083504130) yoki u odamning xabarini forward qiling. Bekor qiliş: /cancel')
+          return true
+        }
+        waiting.delete(bu.telegramId)
+        await db
+          .insert(botUsers)
+          .values({ telegramId: id, isAdmin: true })
+          .onConflictDoUpdate({ target: botUsers.telegramId, set: { isAdmin: true } })
+        log?.info({ by: bu.telegramId, id }, 'bot: admin added')
+        await send(chatId, `✅ <code>${id}</code> admin qilindi. U botda /admin ni bossa, admin panel oçiladi.`)
+        await adminsView(chatId)
+        return true
+      }
+      if (w === 'addChannel') {
+        try {
+          const c = await channels.add(msg)
+          waiting.delete(bu.telegramId)
+          log?.info({ by: bu.telegramId, channel: c.id }, 'bot: compulsory channel added')
+          await send(chatId, `✅ «${esc(c.title)}» majburiy obunaga qöşildi.`)
+          await channelsView(chatId)
+        } catch (err) {
+          if (!(err instanceof ChannelError)) throw err
+          await send(chatId, `⚠️ ${esc(err.message)}\nBekor qiliş: /cancel`)
+        }
+        return true
+      }
       // the message to send out
       waiting.delete(bu.telegramId)
       const job = { mode: w.mode, fromChat: chatId, messageId: msg.message_id }
@@ -224,6 +289,40 @@ export function createBotAdmin({ db, api, config, log, send, broadcast, botUsers
       if (data === 'adm:stats') {
         await ack()
         return send(chatId, await statsText(), { reply_markup: { inline_keyboard: [[{ text: '🔄 Yangilaş', callback_data: 'adm:stats' }], [{ text: '🛠 Admin panel', callback_data: 'adm:panel' }]] } })
+      }
+      if (data === 'adm:admins') {
+        await ack()
+        return adminsView(chatId)
+      }
+      if (data === 'adm:admadd') {
+        await ack()
+        waiting.set(bu.telegramId, 'addAdmin')
+        return send(chatId, '➕ Yangi adminning Telegram ID raqamini yuboring (masalan 8083504130) yoki u odamning istalgan xabarini şu yerga forward qiling.\nBekor qiliş: /cancel')
+      }
+      if (data.startsWith('adm:admdel:')) {
+        const id = data.slice('adm:admdel:'.length)
+        if (envAdmins().includes(id)) return ack('Bu admin serverdagi sozlamada — u yerdan olinadi')
+        await db.update(botUsers).set({ isAdmin: false }).where(eq(botUsers.telegramId, id))
+        log?.info({ by: bu.telegramId, id }, 'bot: admin removed')
+        await ack('Olib taşlandi')
+        return adminsView(chatId)
+      }
+      if (data === 'adm:channels') {
+        await ack()
+        return channelsView(chatId)
+      }
+      if (data === 'adm:chadd') {
+        await ack()
+        waiting.set(bu.telegramId, 'addChannel')
+        return send(
+          chatId,
+          '➕ Kanalni yuboring — istalgan biri:\n• havola: https://t.me/kanal\n• @kanal\n• kanal ID si: -1001234567890\n• yoki kanaldagi istalgan postni şu yerga forward qiling (yopiq kanallar uçun qulay)\n\n❗️ Avval botni şu kanalga <b>admin</b> qiling.\nBekor qiliş: /cancel',
+        )
+      }
+      if (data.startsWith('adm:chdel:')) {
+        await channels.remove(data.slice('adm:chdel:'.length))
+        await ack('Olib taşlandi')
+        return channelsView(chatId)
       }
       if (data === 'adm:panel') {
         await ack()

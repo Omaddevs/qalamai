@@ -1183,6 +1183,39 @@ const BY_LANG = {
   },
 }
 
+
+/** Compulsory subscription (channels the admin lists): the prompt, the check button and its answers. */
+const SUB = {
+  uz: ['📢 Botdan foydalaniş uçun quyidagi kanallarga obuna böling, söng «✅ Tekşiriş» tugmasini bosing.', '✅ Tekşiriş', '❌ Hali barça kanallarga obuna bölmadingiz.', '✅ Rahmat! Obuna tasdiqlandi.'],
+  ru: ['📢 Чтобы пользоваться ботом, подпишитесь на каналы ниже, затем нажмите «✅ Проверить».', '✅ Проверить', '❌ Вы ещё не подписались на все каналы.', '✅ Спасибо! Подписка подтверждена.'],
+  en: ['📢 To use the bot, subscribe to the channels below, then tap «✅ Check».', '✅ Check', '❌ You have not joined all the channels yet.', '✅ Thanks! Subscription confirmed.'],
+  kk: ['📢 Ботты пайдалану үшін төмендегі арналарға жазылыңыз, содан кейін «✅ Тексеру» түймесін басыңыз.', '✅ Тексеру', '❌ Сіз әлі барлық арналарға жазылмадыңыз.', '✅ Рахмет! Жазылым расталды.'],
+  ky: ['📢 Ботту колдонуу үчүн төмөнкү каналдарга жазылыңыз, андан кийин «✅ Текшерүү» баскычын басыңыз.', '✅ Текшерүү', '❌ Сиз али бардык каналдарга жазыла элексиз.', '✅ Рахмат! Жазылуу тастыкталды.'],
+  tg: ['📢 Барои истифодаи бот ба каналҳои зерин обуна шавед, сипас тугмаи «✅ Санҷидан»-ро пахш кунед.', '✅ Санҷидан', '❌ Шумо ҳанӯз ба ҳамаи каналҳо обуна нашудаед.', '✅ Ташаккур! Обуна тасдиқ шуд.'],
+  zh: ['📢 使用机器人前，请先订阅以下频道，然后点击「✅ 检查」。', '✅ 检查', '❌ 您还没有订阅所有频道。', '✅ 谢谢！订阅已确认。'],
+  hi: ['📢 बॉट का उपयोग करने के लिए नीचे दिए चैनलों को सब्सक्राइब करें, फिर «✅ जाँचें» दबाएँ।', '✅ जाँचें', '❌ आपने अभी सभी चैनल सब्सक्राइब नहीं किए हैं।', '✅ धन्यवाद! सब्सक्रिप्शन की पुष्टि हुई।'],
+  es: ['📢 Para usar el bot, suscríbete a los canales de abajo y luego pulsa «✅ Comprobar».', '✅ Comprobar', '❌ Aún no te has suscrito a todos los canales.', '✅ ¡Gracias! Suscripción confirmada.'],
+  fr: ['📢 Pour utiliser le bot, abonnez-vous aux chaînes ci-dessous, puis appuyez sur « ✅ Vérifier ».', '✅ Vérifier', '❌ Vous n’êtes pas encore abonné à toutes les chaînes.', '✅ Merci ! Abonnement confirmé.'],
+  ar: ['📢 لاستخدام البوت اشترك في القنوات أدناه ثم اضغط «✅ تحقق».', '✅ تحقق', '❌ لم تشترك في جميع القنوات بعد.', '✅ شكرًا! تم تأكيد الاشتراك.'],
+  bn: ['📢 বট ব্যবহার করতে নিচের চ্যানেলগুলোতে সাবস্ক্রাইব করুন, তারপর «✅ যাচাই করুন» চাপুন।', '✅ যাচাই করুন', '❌ আপনি এখনও সব চ্যানেলে সাবস্ক্রাইব করেননি।', '✅ ধন্যবাদ! সাবস্ক্রিপশন নিশ্চিত হয়েছে।'],
+  pt: ['📢 Para usar o bot, inscreva-se nos canais abaixo e toque em «✅ Verificar».', '✅ Verificar', '❌ Você ainda não se inscreveu em todos os canais.', '✅ Obrigado! Inscrição confirmada.'],
+  ur: ['📢 بوٹ استعمال کرنے کے لیے نیچے دیے گئے چینلز کو سبسکرائب کریں، پھر «✅ چیک کریں» دبائیں۔', '✅ چیک کریں', '❌ آپ نے ابھی تمام چینلز سبسکرائب نہیں کیے۔', '✅ شکریہ! سبسکرپشن کی تصدیق ہو گئی۔'],
+  id: ['📢 Untuk memakai bot, berlanggananlah ke kanal di bawah, lalu ketuk «✅ Periksa».', '✅ Periksa', '❌ Anda belum berlangganan ke semua kanal.', '✅ Terima kasih! Langganan dikonfirmasi.'],
+  de: ['📢 Um den Bot zu nutzen, abonnieren Sie die Kanäle unten und tippen Sie dann auf «✅ Prüfen».', '✅ Prüfen', '❌ Sie haben noch nicht alle Kanäle abonniert.', '✅ Danke! Abo bestätigt.'],
+  ja: ['📢 ボットを使うには、下のチャンネルに参加してから「✅ 確認」を押してください。', '✅ 確認', '❌ まだすべてのチャンネルに参加していません。', '✅ ありがとうございます！参加を確認しました。'],
+  tr: ['📢 Botu kullanmak için aşağıdaki kanallara abone olun, ardından «✅ Kontrol et» düğmesine dokunun.', '✅ Kontrol et', '❌ Henüz tüm kanallara abone olmadınız.', '✅ Teşekkürler! Abonelik onaylandı.'],
+  ko: ['📢 봇을 사용하려면 아래 채널을 구독한 뒤 「✅ 확인」을 누르세요.', '✅ 확인', '❌ 아직 모든 채널을 구독하지 않았습니다.', '✅ 감사합니다! 구독이 확인되었습니다.'],
+  vi: ['📢 Để dùng bot, hãy đăng ký các kênh bên dưới rồi nhấn «✅ Kiểm tra».', '✅ Kiểm tra', '❌ Bạn chưa đăng ký tất cả các kênh.', '✅ Cảm ơn! Đã xác nhận đăng ký.'],
+  it: ['📢 Per usare il bot, iscriviti ai canali qui sotto, poi tocca «✅ Verifica».', '✅ Verifica', '❌ Non sei ancora iscritto a tutti i canali.', '✅ Grazie! Iscrizione confermata.'],
+  fa: ['📢 برای استفاده از ربات، در کانال‌های زیر عضو شوید و سپس «✅ بررسی» را بزنید.', '✅ بررسی', '❌ هنوز در همه کانال‌ها عضو نشده‌اید.', '✅ ممنون! عضویت تأیید شد.'],
+  pl: ['📢 Aby korzystać z bota, zasubskrybuj poniższe kanały, a potem naciśnij «✅ Sprawdź».', '✅ Sprawdź', '❌ Nie subskrybujesz jeszcze wszystkich kanałów.', '✅ Dziękujemy! Subskrypcja potwierdzona.'],
+  uk: ['📢 Щоб користуватися ботом, підпишіться на канали нижче, а потім натисніть «✅ Перевірити».', '✅ Перевірити', '❌ Ви ще не підписалися на всі канали.', '✅ Дякуємо! Підписку підтверджено.'],
+}
+for (const [lang, [subRequired, subCheck, subMissing, subOk]] of Object.entries(SUB)) Object.assign(BY_LANG[lang], { subRequired, subCheck, subMissing, subOk })
+
+/** Before a language is chosen: the same line for everyone, in the three main languages. */
+const PICK_FIRST = '🌐 Tilni tanlang · Выберите язык · Choose your language'
+
 /** Uzbek Latin → Cyrillic, leaving the HTML tags alone. */
 const cyr = (text) => text.split(/(<[^>]+>)/).map((part, i) => (i % 2 ? part : uzToCyr(part))).join('')
 
@@ -1191,5 +1224,6 @@ for (const [lang, texts] of Object.entries(BY_LANG)) {
   for (const [key, text] of Object.entries(texts)) (dict[`bot.${key}`] ??= {})[lang] = text
 }
 for (const entry of Object.values(dict)) entry['uz-cyrl'] = cyr(entry.uz)
+dict['bot.pickFirst'] = Object.fromEntries([...Object.keys(BY_LANG), 'uz-cyrl'].map((l) => [l, PICK_FIRST]))
 
 export default dict

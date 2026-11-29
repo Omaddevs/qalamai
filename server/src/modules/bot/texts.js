@@ -22,6 +22,9 @@ export const BOT_TYPES = [
   { id: 'mustaqil', type: 'Mustaqil iş', action: 'mustaqil-ish' }, // i18n-ignore (type id)
   { id: 'referat', type: 'Referat', action: 'referat' },
   { id: 'prezentatsiya', type: 'Prezentatsiya', action: 'prezentatsiya' },
+  { id: 'diplom', type: 'Diplom işi', action: 'diplom' }, // i18n-ignore (type id)
+  { id: 'dissertatsiya', type: 'Dissertatsiya', action: 'dissertatsiya' },
+  { id: 'maqola', type: 'Maqola', action: 'maqola' },
 ]
 const TYPE_BY_ID = Object.fromEntries(BOT_TYPES.map((x) => [x.id, x]))
 export const botType = (id) => TYPE_BY_ID[id] ?? null
@@ -55,7 +58,8 @@ export function mainKeyboard(lang) {
     keyboard: [
       [b('type.kurs'), b('type.mustaqil')],
       [b('type.referat'), b('type.prezentatsiya')],
-      [b('tool.files')],
+      [b('type.diplom'), b('type.dissertatsiya')],
+      [b('type.maqola'), b('tool.files')],
       [b('tool.png'), b('tool.alifbo')],
       [b('balanceBtn'), b('promosBtn')],
       [b('inviteBtn'), b('langBtn')],

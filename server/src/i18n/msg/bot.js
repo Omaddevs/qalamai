@@ -7,7 +7,7 @@ import { uzToCyr } from '../../../../shared/i18n.js'
 const BY_LANG = {
   uz: {
     intro:
-      '👋 Assalomu alaykum! <b>QalamAI</b> ga xuş kelibsiz.\n\n✨ <b>QalamAI</b> — sunʼiy intellekt yordamida referat, kurs işi, mustaqil iş, diplom işi, dissertatsiya, maqola va taqdimotlarni bir necha daqiqada tayyorlab beradigan platforma.\n\n💰 <b>QalamCoin</b> — QalamAI ning içki valyutasi. AI bilan yaratiş coin evaziga işlaydi: röyxatdan ötganingizda {bonus} QalamCoin sovğa qilinadi, har juma bepul coin beriladi, döstlaringizni taklif qilsangiz qöşimça coin olasiz.\n\n🌐 Tilni tanlang:',
+      '👋 Assalomu alaykum! <b>QalamAI</b> ga xuş kelibsiz.\n\n✨ <b>QalamAI</b> — sunʼiy intellekt yordamida referat, kurs işi, mustaqil iş, diplom işi, dissertatsiya, maqola va taqdimotlarni bir neça daqiqada tayyorlab beradigan platforma.\n\n💰 <b>QalamCoin</b> — QalamAI ning içki valyutasi. AI bilan yaratiş coin evaziga işlaydi: röyxatdan ötganingizda {bonus} QalamCoin sovğa qilinadi, har juma bepul coin beriladi, döstlaringizni taklif qilsangiz qöşimça coin olasiz.\n\n🌐 Tilni tanlang:',
     chooseLang: '🌐 Tilni tanlang:',
     moreLangs: '🌍 Boşqa tillar',
     back: '⬅️ Orqaga',
@@ -43,7 +43,7 @@ const BY_LANG = {
     invite: '👥 <b>Döstlaringizni taklif qiling</b>\nHar bir röyxatdan ötgan döstingiz uçun {coins} QalamCoin olasiz.\n\n🔗 Sizning havolangiz:\n{link}\n\nTaklif qilganlar: {invited} · Topilgan: {earned} QalamCoin',
     inviteOff: '👥 Döst taklifi aksiyasi hozir öçirilgan.',
     shareBtn: '📤 Döstlarga yuboriş',
-    shareText: 'QalamAI — referat, kurs işi va taqdimotlarni AI bilan bir necha daqiqada tayyorlang! 🎁',
+    shareText: 'QalamAI — referat, kurs işi va taqdimotlarni AI bilan bir neça daqiqada tayyorlang! 🎁',
     refReward: '🎉 Döstingiz {name} röyxatdan ötdi! +{coins} QalamCoin. Balans: <b>{balance} QalamCoin</b>',
     coinsIn: '💰 Hisobingizga +{coins} QalamCoin qöşildi. Balans: <b>{balance} QalamCoin</b>',
     langSaved: '✅ Til saqlandi.',
@@ -1157,7 +1157,7 @@ const TOOLS = {
     '❗️ Fayl juda katta — bot 20 MB gaça rasm qabul qiladi. Kattaroq fayllarni ilovadagi Fayllar bölimida ögiring.',
     '🔤 Matnni yuboring: lotincha bölsa kirillga, kirillcha bölsa lotinga ögiraman. Natija ostidagi tugmalar bilan boşqa yozuvni tanlaysiz.\n\nWord (.docx) fayllar uçun ilovadagi Alifbo bölimini oçing.',
     '🔤 Alifbo bölimini oçiş',
-    '✨ <b>QalamAI</b> — sunʼiy intellekt yordamida referat, kurs işi, mustaqil iş va taqdimotlarni bir necha daqiqada tayyorlab beradigan platforma. Yana: PDF va fayllar bilan işlaş, rasmlarni PNG ga ögiriş, lotin ⇄ kirill alifbo konvertori.'],
+    '✨ <b>QalamAI</b> — sunʼiy intellekt yordamida referat, kurs işi, mustaqil iş va taqdimotlarni bir neça daqiqada tayyorlab beradigan platforma. Yana: PDF va fayllar bilan işlaş, rasmlarni PNG ga ögiriş, lotin ⇄ kirill alifbo konvertori.'],
   ru: ['📁 Работа с файлами', '🖼 Картинку в PNG', '🔤 Алфавит: латиница ⇄ кириллица',
     '📁 <b>Работа с файлами</b>\nPDF в Word, Word, Excel и PowerPoint в PDF, объединение, разделение, сжатие и редактирование PDF, удаление фона с фото — всё в приложении, бесплатно.\n\nНажмите кнопку ниже 👇',
     '📁 Открыть «Файлы»',
@@ -1395,6 +1395,42 @@ for (const [lang, list] of Object.entries(TOOLS)) {
   // the intro names only what QalamAI really makes: its second paragraph comes from here
   const parts = BY_LANG[lang].intro.split('\n\n')
   parts[1] = list[11]
+  BY_LANG[lang].intro = parts.join('\n\n')
+}
+
+/** Diplom işi, Dissertatsiya and Maqola buttons, and the intro sentence that names every type QalamAI writes. */
+const MORE_TYPES = {
+  uz: ["🎓 Diplom işi", "🔬 Dissertatsiya", "📝 Maqola", "✨ <b>QalamAI</b> — sunʼiy intellekt yordamida referat, kurs işi, mustaqil iş, diplom işi, dissertatsiya, maqola va taqdimotlarni bir neça daqiqada tayyorlab beradigan platforma."],
+  ru: ["🎓 Дипломная работа", "🔬 Диссертация", "📝 Статья", "✨ <b>QalamAI</b> — платформа, которая с помощью искусственного интеллекта за несколько минут готовит рефераты, курсовые, самостоятельные и дипломные работы, диссертации, статьи и презентации."],
+  en: ["🎓 Diploma thesis", "🔬 Dissertation", "📝 Article", "✨ <b>QalamAI</b> is a platform that uses artificial intelligence to prepare essays, coursework, independent work, diploma theses, dissertations, articles and presentations in minutes."],
+  kk: ["🎓 Дипломдық жұмыс", "🔬 Диссертация", "📝 Мақала", "✨ <b>QalamAI</b> — жасанды интеллект арқылы реферат, курстық жұмыс, өзіндік жұмыс, дипломдық жұмыс, диссертация, мақала және презентацияларды бірнеше минутта дайындайтын платформа."],
+  ky: ["🎓 Дипломдук иш", "🔬 Диссертация", "📝 Макала", "✨ <b>QalamAI</b> — жасалма интеллекттин жардамы менен реферат, курстук иш, өз алдынча иш, дипломдук иш, диссертация, макала жана презентацияларды бир нече мүнөттө даярдап берүүчү платформа."],
+  tg: ["🎓 Кори дипломӣ", "🔬 Диссертатсия", "📝 Мақола", "✨ <b>QalamAI</b> — платформае, ки бо ёрии зеҳни сунъӣ реферат, кори курсӣ, кори мустақилона, кори дипломӣ, диссертатсия, мақола ва презентатсияҳоро дар чанд дақиқа омода мекунад."],
+  zh: ["🎓 毕业论文", "🔬 学位论文", "📝 文章", "✨ <b>QalamAI</b> 是一个借助人工智能在几分钟内完成报告、课程论文、自主作业、毕业论文、学位论文、文章和演示文稿的平台。"],
+  hi: ["🎓 डिप्लोमा थीसिस", "🔬 शोध-प्रबंध", "📝 लेख", "✨ <b>QalamAI</b> एक प्लेटफ़ॉर्म है जो आर्टिफ़िशियल इंटेलिजेंस से कुछ ही मिनटों में निबंध, कोर्सवर्क, स्वतंत्र कार्य, डिप्लोमा थीसिस, शोध-प्रबंध, लेख और प्रेज़ेंटेशन तैयार करता है।"],
+  es: ["🎓 Tesis de grado", "🔬 Tesis doctoral", "📝 Artículo", "✨ <b>QalamAI</b> es una plataforma que, con inteligencia artificial, prepara en minutos ensayos, trabajos de curso, trabajos independientes, tesis de grado, tesis doctorales, artículos y presentaciones."],
+  fr: ["🎓 Mémoire de fin d’études", "🔬 Thèse", "📝 Article", "✨ <b>QalamAI</b> est une plateforme qui, grâce à l’intelligence artificielle, prépare en quelques minutes exposés, travaux de cours, travaux personnels, mémoires de fin d’études, thèses, articles et présentations."],
+  ar: ["🎓 مشروع تخرج", "🔬 أطروحة", "📝 مقال", "✨ <b>QalamAI</b> منصة تُعدّ بالذكاء الاصطناعي خلال دقائق التقارير والأبحاث الفصلية والأعمال المستقلة ومشاريع التخرج والأطروحات والمقالات والعروض التقديمية."],
+  bn: ["🎓 ডিপ্লোমা থিসিস", "🔬 গবেষণাপত্র", "📝 নিবন্ধ", "✨ <b>QalamAI</b> এমন একটি প্ল্যাটফর্ম যা কৃত্রিম বুদ্ধিমত্তা দিয়ে কয়েক মিনিটে প্রবন্ধ, কোর্সওয়ার্ক, স্বতন্ত্র কাজ, ডিপ্লোমা থিসিস, গবেষণাপত্র, নিবন্ধ ও প্রেজেন্টেশন তৈরি করে।"],
+  pt: ["🎓 TCC", "🔬 Dissertação", "📝 Artigo", "✨ <b>QalamAI</b> é uma plataforma que, com inteligência artificial, prepara em minutos redações, trabalhos de curso, trabalhos independentes, TCCs, dissertações, artigos e apresentações."],
+  ur: ["🎓 ڈپلومہ تھیسس", "🔬 مقالہ", "📝 آرٹیکل", "✨ <b>QalamAI</b> ایک پلیٹ فارم ہے جو مصنوعی ذہانت سے چند منٹوں میں مضمون، کورس ورک، آزادانہ کام، ڈپلومہ تھیسس، مقالہ، آرٹیکل اور پریزنٹیشن تیار کرتا ہے۔"],
+  id: ["🎓 Skripsi", "🔬 Disertasi", "📝 Artikel", "✨ <b>QalamAI</b> adalah platform yang dengan kecerdasan buatan menyiapkan esai, tugas kuliah, tugas mandiri, skripsi, disertasi, artikel, dan presentasi dalam hitungan menit."],
+  de: ["🎓 Abschlussarbeit", "🔬 Dissertation", "📝 Artikel", "✨ <b>QalamAI</b> ist eine Plattform, die mit künstlicher Intelligenz in wenigen Minuten Referate, Hausarbeiten, Selbstarbeiten, Abschlussarbeiten, Dissertationen, Artikel und Präsentationen erstellt."],
+  ja: ["🎓 卒業論文", "🔬 博士論文", "📝 記事", "✨ <b>QalamAI</b> は、人工知能でレポート、課題論文、自主課題、卒業論文、博士論文、記事、プレゼンテーションを数分で作成するプラットフォームです。"],
+  tr: ["🎓 Bitirme tezi", "🔬 Doktora tezi", "📝 Makale", "✨ <b>QalamAI</b>, yapay zekâ ile ödev, dönem ödevi, bağımsız çalışma, bitirme tezi, doktora tezi, makale ve sunumları birkaç dakikada hazırlayan bir platformdur."],
+  ko: ["🎓 졸업 논문", "🔬 학위 논문", "📝 기사", "✨ <b>QalamAI</b>는 인공지능으로 리포트, 과제 논문, 개별 과제, 졸업 논문, 학위 논문, 기사, 프레젠테이션을 몇 분 만에 만들어 주는 플랫폼입니다."],
+  vi: ["🎓 Khóa luận tốt nghiệp", "🔬 Luận án", "📝 Bài báo", "✨ <b>QalamAI</b> là nền tảng dùng trí tuệ nhân tạo để soạn tiểu luận, bài tập lớn, bài tự học, khóa luận tốt nghiệp, luận án, bài báo và bài thuyết trình chỉ trong vài phút."],
+  it: ["🎓 Tesi di laurea", "🔬 Tesi di dottorato", "📝 Articolo", "✨ <b>QalamAI</b> è una piattaforma che, con l’intelligenza artificiale, prepara in pochi minuti tesine, elaborati di corso, lavori individuali, tesi di laurea, tesi di dottorato, articoli e presentazioni."],
+  fa: ["🎓 پایان‌نامه", "🔬 رساله دکتری", "📝 مقاله", "✨ <b>QalamAI</b> پلتفرمی است که با هوش مصنوعی در چند دقیقه مقاله کلاسی، پروژه درسی، کار مستقل، پایان‌نامه کارشناسی، رساله دکتری، مقاله و ارائه آماده می‌کند."],
+  pl: ["🎓 Praca dyplomowa", "🔬 Rozprawa doktorska", "📝 Artykuł", "✨ <b>QalamAI</b> to platforma, która dzięki sztucznej inteligencji w kilka minut przygotowuje referaty, prace semestralne, prace samodzielne, prace dyplomowe, rozprawy doktorskie, artykuły i prezentacje."],
+  uk: ["🎓 Дипломна робота", "🔬 Дисертація", "📝 Стаття", "✨ <b>QalamAI</b> — платформа, яка за допомогою штучного інтелекту за кілька хвилин готує реферати, курсові, самостійні та дипломні роботи, дисертації, статті й презентації."],
+}
+for (const [lang, [diplom, dissertatsiya, maqola, writes]] of Object.entries(MORE_TYPES)) {
+  Object.assign(BY_LANG[lang], { 'type.diplom': diplom, 'type.dissertatsiya': dissertatsiya, 'type.maqola': maqola })
+  // «QalamAI writes … (every type)» + the tools sentence («Yana: PDF va fayllar …»)
+  const parts = BY_LANG[lang].intro.split('\n\n')
+  const tools = parts[1].replace(/^.*?(?:[.।۔](?=\s)|。)\s*/s, '')
+  parts[1] = `${writes}${/。$/.test(writes) ? '' : ' '}${tools}`.trim()
   BY_LANG[lang].intro = parts.join('\n\n')
 }
 

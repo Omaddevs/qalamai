@@ -114,10 +114,10 @@ test('a type button asks for the topic and answers with a Mini App button for th
   assert.equal(url.searchParams.get('lang'), 'ru')
 })
 
-test('menu has only what QalamAI makes: no diploma/dissertation/article; files, PNG and alphabet tools work', async () => {
+test('menu: every document type the site writes plus the files, PNG and alphabet tools, which work', async () => {
   const me = user(7001) // registered above, language ru
   const menu = calls.filter((c) => c.method === 'sendMessage' && c.reply_markup?.keyboard).at(-1).reply_markup.keyboard.flat().map((b) => b.text)
-  assert.ok(!menu.some((t) => /Диплом|Диссертац|Статья/.test(t)), 'no types the site does not offer')
+  for (const id of ['kurs', 'mustaqil', 'referat', 'prezentatsiya', 'diplom', 'dissertatsiya', 'maqola']) assert.ok(menu.includes(plain('ru', `type.${id}`)), id)
   assert.ok(menu.includes(plain('ru', 'tool.files')) && menu.includes(plain('ru', 'tool.png')) && menu.includes(plain('ru', 'tool.alifbo')))
 
   await say(me, { text: plain('ru', 'tool.files') })
@@ -147,6 +147,13 @@ test('menu has only what QalamAI makes: no diploma/dissertation/article; files, 
   assert.equal(out.text, 'Ўзбекистон — шарқ')
   await press(me, 'ab:new')
   assert.equal(lastTo(7001).text, 'Özbekiston — şarq')
+
+  // Diplom işi → the Mini App on that type, at its price
+  await say(me, { text: plain('ru', 'type.diplom') })
+  await say(me, { text: 'Raqamli iqtisodiyot' })
+  const ready = lastTo(7001)
+  assert.match(ready.text, /400 QalamCoin/)
+  assert.equal(new URL(ready.reply_markup.inline_keyboard[0][0].web_app.url).searchParams.get('type'), 'Diplom işi')
 })
 
 test('invite link: a friend registers through t.me/<bot>?start=r_<code> → the inviter gets coins and a message', async () => {

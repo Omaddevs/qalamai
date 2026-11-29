@@ -317,9 +317,14 @@ const WORDS = {
   Referat: { title: 't.referat', role: 't.accepted', k: 'ref', name: 'ref.name' },
   'Mustaqil iş': { title: 't.mustaqil', role: 't.accepted', k: 'mi', name: 'mi.name' }, // i18n-ignore (type id)
   'Kurs işi': { title: 't.kurs', role: 't.supervisor', k: 'ki', name: 'ki.name' }, // i18n-ignore (type id)
+  // Diplom işi and Dissertatsiya: the kurs işi structure with their own title page and sentences
+  'Diplom işi': { title: 't.diplom', role: 't.supervisor', k: 'ki', name: 'dp.name', own: { structLead: 'mi.structLead', struct: 'th.struct', conclText: 'th.conclText' } }, // i18n-ignore (type id)
+  Dissertatsiya: { title: 't.diss', role: 't.supervisor', k: 'ki', name: 'ds.name', own: { structLead: 'mi.structLead', struct: 'th.struct', conclText: 'th.conclText' } },
+  // Maqola: the referat structure, worded for an article
+  Maqola: { title: 't.maqola', role: 't.accepted', k: 'mi', name: 'mq.name', own: { goal: 'mq.goal' } },
 }
 /** The type's own sentence for `key` when it has one ('mi.struct'), else the base type's ('ref.struct'). */
-const own = (w, base, key) => (w.k !== base ? `${w.k}.${key}` : `${base}.${key}`)
+const own = (w, base, key) => w.own?.[key] ?? (w.k !== base ? `${w.k}.${key}` : `${base}.${key}`)
 
 function referat(topic, { count }, pr, w = WORDS.Referat) {
   const T = esc(cap(topic))
@@ -614,6 +619,45 @@ export const BLUEPRINTS = {
       build: (topic, o, pr) => referat(topic, o, pr, WORDS['Mustaqil iş']), // i18n-ignore (type id)
     },
     'ui.mi',
+  ),
+  'Diplom işi': withTexts( // i18n-ignore (type id)
+    {
+      format: 'doc',
+      controls: [Object.assign(stepper('count', [50, 60, 70, 80, 90, 100], 'page'), { kind: 'pages', low: 40, high: 120 }), choice('chapters', [2, 3], (v) => L('ui.kurs.chapters', { n: v }))],
+      defaults: { count: 70, chapters: 3 },
+      lang: true,
+      titul: true,
+      outline: (o) => L('ui.kurs.outline', { ch: L('ui.kurs.chapters', { n: o.chapters }) }),
+      meta: (o) => `A4 · ${L('ui.kurs.chapters', { n: o.chapters })} · ${L('pages', { n: o.count })}`,
+      build: (topic, o, pr) => kursIshi(topic, o, pr, WORDS['Diplom işi']), // i18n-ignore (type id)
+    },
+    'ui.kurs',
+  ),
+  Dissertatsiya: withTexts(
+    {
+      format: 'doc',
+      controls: [Object.assign(stepper('count', [80, 90, 100, 110, 120], 'page'), { kind: 'pages', low: 60, high: 120 }), choice('chapters', [2, 3], (v) => L('ui.kurs.chapters', { n: v }))],
+      defaults: { count: 100, chapters: 3 },
+      lang: true,
+      titul: true,
+      outline: (o) => L('ui.kurs.outline', { ch: L('ui.kurs.chapters', { n: o.chapters }) }),
+      meta: (o) => `A4 · ${L('ui.kurs.chapters', { n: o.chapters })} · ${L('pages', { n: o.count })}`,
+      build: (topic, o, pr) => kursIshi(topic, o, pr, WORDS.Dissertatsiya),
+    },
+    'ui.kurs',
+  ),
+  Maqola: withTexts(
+    {
+      format: 'doc',
+      controls: [Object.assign(stepper('count', [3, 5, 8, 10, 15], 'page'), { kind: 'pages', low: 3, high: 20 })],
+      defaults: { count: 5 },
+      lang: true,
+      titul: true,
+      outline: (o) => L('ui.referat.outline', { n: o.count <= 6 ? 2 : o.count <= 12 ? 3 : 4 }),
+      meta: (o) => L('ui.referat.meta', { n: o.count }),
+      build: (topic, o, pr) => referat(topic, o, pr, WORDS.Maqola),
+    },
+    'ui.referat',
   ),
   'Dars işlanma': withTexts(
     {

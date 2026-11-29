@@ -303,5 +303,14 @@
   "bp.mi.struct": "Praca składa się ze wstępu, {n} rozdziałów, zakończenia i bibliografii.",
   "bp.mi.name": "{topic} — praca samodzielna",
   "bp.ui.mi.ph": "Wpisz temat pracy samodzielnej…",
-  "bp.ui.mi.ex": "Zrównoważone korzystanie z zasobów wodnych|Kompetencje cyfrowe|Historia Jedwabnego Szlaku"
+  "bp.ui.mi.ex": "Zrównoważone korzystanie z zasobów wodnych|Kompetencje cyfrowe|Historia Jedwabnego Szlaku",
+  "bp.t.diplom": "PRACA DYPLOMOWA",
+  "bp.t.diss": "ROZPRAWA DOKTORSKA",
+  "bp.t.maqola": "ARTYKUŁ",
+  "bp.dp.name": "{topic} — praca dyplomowa",
+  "bp.ds.name": "{topic} — rozprawa doktorska",
+  "bp.mq.name": "{topic} — artykuł",
+  "bp.mq.goal": "Celem artykułu jest",
+  "bp.th.struct": "Praca składa się ze wstępu, {n} rozdziałów, zakończenia i rekomendacji, bibliografii oraz załączników. Łączna objętość: {count} str.",
+  "bp.th.conclText": "Badanie tematu „{T}” przeprowadzone w niniejszej pracy pozwoliło sformułować następujące wnioski:"
 }

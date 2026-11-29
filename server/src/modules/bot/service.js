@@ -1,0 +1,462 @@
+// The QalamAI bot for users (@qalamaii_bot).
+//
+//   /start            → QalamAI and QalamCoin in a few lines + language choice (uz / ru / en, «more» = every
+//                       language of the site) → «📱 Send my number» → an ordinary QalamAI account (the same one
+//                       the site signs into with Telegram), welcome coins, the main menu.
+//   type buttons      → the topic → a button that opens the QalamAI Mini App with that type and topic; the
+//                       app signs in by itself (POST /auth/telegram/webapp) and the AI writes it there.
+//   Balans / Aksiyalar / Döstlarni taklif qiliş / Til
+//   Fridays           → everyone who has not taken the Juma sovğasi yet gets a reminder with a claim button.
+//   Notices           → coins credited, a friend signed up through your link … (from the notifier).
+//   /admin            → statistics and broadcasts (admin.js).
+// Conversation state (waiting for a topic …) lives in memory: a restart only forgets a half-typed request.
+import { and, eq, isNull, sql } from 'drizzle-orm'
+import { writeFile } from 'node:fs/promises'
+import { schema } from '../../db/index.js'
+import { COIN_COSTS, SIGNUP_BONUS } from '../../../../shared/coins.js'
+import { REF_CODE_RE, fridayWindow } from '../../../../shared/promos.js'
+import { LANGS, isLang } from '../../../../shared/i18n.js'
+import { ensureAvatar } from '../../lib/avatars.js'
+import { normalizePhone } from '../auth/service.js'
+import { broadcast } from './broadcast.js'
+import { createBotAdmin } from './admin.js'
+import { botType, buttonOf, dateIn, langFromTelegram, langKeyboard, mainKeyboard, plain, tx } from './texts.js'
+
+const { botUsers, users, adminSettings } = schema
+
+const STATE_TTL_MS = 30 * 60_000
+const SETTINGS_KEY = 'bot'
+const TZ_MS = 5 * 3600_000
+const rowsOf = (r) => r.rows ?? r
+
+/** Notice kinds the bot repeats in Telegram, and how. */
+const NOTICE_TEXT = {
+  'referral.reward': 'refReward',
+  'referral.welcome': 'coinsIn',
+  'coins.purchase': 'coinsIn',
+  'coins.grant': 'coinsIn',
+}
+
+export function createQalamBot({ db, api, auth, promos, config, storage, log }) {
+  const appUrl = config.appUrl
+  const webApps = appUrl.startsWith('https://') // Telegram opens Mini Apps only over HTTPS
+  const state = new Map()
+
+  const setState = (id, s) => (s ? state.set(id, { ...s, at: Date.now() }) : state.delete(id))
+  const getState = (id) => {
+    const s = state.get(id)
+    if (s && Date.now() - s.at > STATE_TTL_MS) {
+      state.delete(id)
+      return null
+    }
+    return s ?? null
+  }
+
+  /* ───────── helpers ───────── */
+
+  const appLink = (lang, params = {}) => `${appUrl}/?${new URLSearchParams({ tgapp: '1', lang, ...params })}`
+  const appButton = (text, lang, params) => (webApps ? { text, web_app: { url: appLink(lang, params) } } : { text, url: appLink(lang, params) })
+  const send = (chatId, text, extra = {}) => api.sendMessage(chatId, text, { link_preview_options: { is_disabled: true }, ...extra })
+  const answer = (q, text) => api.call('answerCallbackQuery', { callback_query_id: q.id, ...(text ? { text: text.replace(/<[^>]+>/g, '').slice(0, 190) } : {}) }).catch(() => {})
+  const contactKeyboard = (lang) => ({ keyboard: [[{ text: plain(lang, 'sendPhone'), request_contact: true }]], resize_keyboard: true, one_time_keyboard: true })
+
+  async function settings() {
+    const [row] = await db.select().from(adminSettings).where(eq(adminSettings.key, SETTINGS_KEY)).limit(1)
+    return row?.value ?? {}
+  }
+  async function saveSettings(patch) {
+    const value = { ...(await settings()), ...patch }
+    await db
+      .insert(adminSettings)
+      .values({ key: SETTINGS_KEY, value, updatedAt: new Date() })
+      .onConflictDoUpdate({ target: adminSettings.key, set: { value, updatedAt: new Date() } })
+    return value
+  }
+
+  /** The bot_users row of a Telegram user, made on first contact; also notes that they are reachable again. */
+  async function upsert(from) {
+    const firstName = [from.first_name, from.last_name].filter(Boolean).join(' ').slice(0, 80)
+    const username = from.username?.slice(0, 64) ?? null
+    const now = new Date()
+    const [row] = await db
+      .insert(botUsers)
+      .values({ telegramId: String(from.id), firstName, username, lastSeenAt: now })
+      .onConflictDoUpdate({ target: botUsers.telegramId, set: { firstName, username, lastSeenAt: now, blockedAt: null } })
+      .returning()
+    return row
+  }
+
+  async function accountOf(bu) {
+    if (!bu?.userId) return null
+    const [u] = await db.select().from(users).where(eq(users.id, bu.userId)).limit(1)
+    return u ?? null
+  }
+
+  const langOf = (bu, from) => (bu?.lang && isLang(bu.lang) ? bu.lang : langFromTelegram(from?.language_code))
+
+  /** «Ilova» beside the message field opens the Mini App in the user's language. */
+  async function setMenuButton(chatId, lang) {
+    if (!webApps) return
+    await api
+      .call('setChatMenuButton', { chat_id: chatId, menu_button: { type: 'web_app', text: plain(lang, 'appBtn'), web_app: { url: appLink(lang) } } })
+      .catch((err) => log?.warn({ err }, 'bot: menu button not set'))
+  }
+
+  /** The Telegram profile picture becomes the new account's avatar; else the next drawn one. Best effort. */
+  async function giveAvatar(user, telegramId) {
+    try {
+      if (storage && api.profilePhoto) {
+        const jpeg = await api.profilePhoto(telegramId).catch(() => null)
+        if (jpeg && jpeg[0] === 0xff && jpeg[1] === 0xd8) {
+          const key = `avatars/${user.id}.jpg`
+          const tmp = `${storage.tmpDir}/${user.id}-${Date.now()}.jpg`
+          await writeFile(tmp, jpeg)
+          await storage.putFile(key, tmp)
+          await db.update(users).set({ avatarKey: key, avatarAt: new Date() }).where(eq(users.id, user.id))
+          return
+        }
+      }
+      await ensureAvatar(db, user)
+    } catch (err) {
+      log?.warn({ err }, 'bot: avatar not set')
+    }
+  }
+
+  /* ───────── registration ───────── */
+
+  async function intro(chatId, lang) {
+    return send(chatId, tx(lang, 'intro', { bonus: SIGNUP_BONUS }), { reply_markup: langKeyboard(lang) })
+  }
+
+  async function showMenu(chatId, lang, lead = '') {
+    return send(chatId, `${lead ? `${lead}\n\n` : ''}${tx(lang, 'menu')}`, { reply_markup: mainKeyboard(lang) })
+  }
+
+  async function onStart(msg, bu, payload) {
+    const chatId = msg.chat.id
+    const ref = /^r_([A-Z2-9]{6,10})$/i.exec(payload ?? '')?.[1]?.toUpperCase()
+    if (ref && REF_CODE_RE.test(ref) && !bu.userId && !bu.refCode) {
+      await db.update(botUsers).set({ refCode: ref }).where(eq(botUsers.telegramId, bu.telegramId))
+      bu = { ...bu, refCode: ref }
+    }
+    setState(bu.telegramId, null)
+    const account = await accountOf(bu)
+    const lang = langOf(bu, msg.from)
+    if (account) {
+      await setMenuButton(chatId, lang)
+      return showMenu(chatId, lang)
+    }
+    return intro(chatId, lang)
+  }
+
+  async function onContact(msg, bu, lang) {
+    const chatId = msg.chat.id
+    const c = msg.contact
+    // a forwarded or typed-in contact has no user_id, or someone else's
+    if (String(c.user_id ?? '') !== String(msg.from.id)) return send(chatId, tx(lang, 'ownPhone'), { reply_markup: contactKeyboard(lang) })
+    const digits = String(c.phone_number ?? '').replace(/\D/g, '')
+    const phone = normalizePhone(digits) ?? (digits.length >= 7 && digits.length <= 15 ? `+${digits}` : null)
+    const name = bu.firstName || msg.from.first_name || ''
+    const { user, created } = await auth.telegramAccount({ telegramId: bu.telegramId, telegramUsername: bu.username, name, phone })
+    await db.update(botUsers).set({ userId: user.id, lang }).where(eq(botUsers.telegramId, bu.telegramId))
+    let balance = user.coins ?? 0
+    if (created) {
+      // the admin panel shows where the account came from
+      await db
+        .update(users)
+        .set({ registeredAt: new Date(), signupMethod: 'bot', signupSource: bu.refCode ? 'referral' : 'social', signupReferrer: 't.me', signupDevice: 'mobile' })
+        .where(and(eq(users.id, user.id), isNull(users.registeredAt)))
+      // came through a friend's link (t.me/<bot>?start=r_<code>): pay the inviter once
+      if (bu.refCode) {
+        const settled = await promos.onSignup({ ...user, isGuest: false }, { code: bu.refCode, visitorId: null })
+        if (settled?.balance != null) balance = settled.balance
+      }
+      giveAvatar(user, bu.telegramId)
+    } else if (!user.avatarKey) giveAvatar(user, bu.telegramId)
+    await setMenuButton(chatId, lang)
+    const who = user.name || name
+    const lead = created ? tx(lang, 'registered', { name: who, bonus: SIGNUP_BONUS, balance }) : tx(lang, 'linked', { name: who, balance })
+    return showMenu(chatId, lang, lead)
+  }
+
+  /* ───────── menu actions ───────── */
+
+  async function onTopic(chatId, bu, account, lang, typeId, text) {
+    const t = botType(typeId)
+    const topic = text.replace(/\s+/g, ' ').trim().slice(0, 200)
+    if ((topic.match(/\p{L}/gu) ?? []).length < 3) return send(chatId, tx(lang, 'topicShort'))
+    setState(bu.telegramId, null)
+    const cost = COIN_COSTS[t.action]?.cost ?? 0
+    const balance = account.coins ?? 0
+    const low = balance < cost
+    const rows = [[appButton(plain(lang, 'openBtn'), lang, { type: t.type, topic })]]
+    if (low) rows.push([appButton(plain(lang, 'buyBtn'), lang, { open: 'coins' })])
+    return send(chatId, `${tx(lang, 'ready', { type: plain(lang, `type.${t.id}`), topic, cost, balance })}${low ? `\n\n${tx(lang, 'lowBalance')}` : ''}`, {
+      reply_markup: { inline_keyboard: rows },
+    })
+  }
+
+  async function showBalance(chatId, account, lang) {
+    return send(chatId, tx(lang, 'balance', { balance: account.coins ?? 0 }), { reply_markup: { inline_keyboard: [[appButton(plain(lang, 'buyBtn'), lang, { open: 'coins' })]] } })
+  }
+
+  function fridayText(lang, f) {
+    if (!f.enabled) return { text: tx(lang, 'fridayOff') }
+    if (f.canClaim) return { text: tx(lang, 'fridayToday', { coins: f.coins }), button: { text: plain(lang, 'fridayClaim', { coins: f.coins }), callback_data: 'friday' } }
+    if (f.claimed) return { text: tx(lang, 'fridayTaken', { date: dateIn(lang, f.nextAt) }) }
+    return { text: tx(lang, 'fridayNext', { coins: f.coins, date: dateIn(lang, f.nextAt) }) }
+  }
+
+  async function showPromos(chatId, account, lang) {
+    const s = await promos.state(account)
+    const f = fridayText(lang, s.friday)
+    const rows = []
+    if (f.button) rows.push([f.button])
+    rows.push([{ text: plain(lang, 'inviteBtn'), callback_data: 'invite' }])
+    return send(chatId, f.text, { reply_markup: { inline_keyboard: rows } })
+  }
+
+  async function showInvite(chatId, account, lang) {
+    const s = await promos.state(account)
+    const r = s.referral
+    if (!r.enabled || !r.code) return send(chatId, tx(lang, 'inviteOff'))
+    const { username } = await api.getMe()
+    const link = `https://t.me/${username}?start=r_${r.code}`
+    const share = `https://t.me/share/url?${new URLSearchParams({ url: link, text: plain(lang, 'shareText') })}`
+    return send(chatId, tx(lang, 'invite', { coins: r.coins, link, invited: r.invited, earned: r.earned }), {
+      reply_markup: { inline_keyboard: [[{ text: plain(lang, 'shareBtn'), url: share }]] },
+    })
+  }
+
+  async function claimFriday(q, account, lang) {
+    const chatId = q.message?.chat?.id
+    const done = (text) =>
+      Promise.all([
+        answer(q, text),
+        q.message ? api.call('editMessageText', { chat_id: chatId, message_id: q.message.message_id, text, parse_mode: 'HTML' }).catch(() => send(chatId, text)) : send(q.from.id, text),
+      ])
+    try {
+      const r = await promos.claimFriday(account)
+      return done(tx(lang, 'fridayGot', { coins: r.coins, balance: r.balance }))
+    } catch (err) {
+      const s = await promos.state(account).catch(() => null)
+      if (s) return done(fridayText(lang, { ...s.friday, canClaim: false }).text)
+      log?.warn({ err }, 'bot: friday claim failed')
+      return answer(q, plain(lang, 'error'))
+    }
+  }
+
+  /* ───────── updates ───────── */
+
+  const admin = createBotAdmin({ db, api, config, log, send, broadcast, botUsers })
+
+  async function onCallback(q) {
+    const bu = await upsert(q.from)
+    const lang = langOf(bu, q.from)
+    const data = String(q.data ?? '')
+    const chatId = q.message?.chat?.id ?? q.from.id
+
+    if (data.startsWith('adm:')) return admin.onCallback(q, bu)
+
+    if (data === 'langs:more' || data === 'langs:main') {
+      await answer(q)
+      if (q.message) await api.call('editMessageReplyMarkup', { chat_id: chatId, message_id: q.message.message_id, reply_markup: langKeyboard(lang, { more: data === 'langs:more' }) }).catch(() => {})
+      return
+    }
+    if (data.startsWith('lang:')) {
+      const next = data.slice(5)
+      if (!isLang(next)) return answer(q)
+      await db.update(botUsers).set({ lang: next }).where(eq(botUsers.telegramId, bu.telegramId))
+      await answer(q, plain(next, 'langSaved'))
+      if (q.message) await api.call('editMessageReplyMarkup', { chat_id: chatId, message_id: q.message.message_id, reply_markup: { inline_keyboard: [] } }).catch(() => {})
+      const account = await accountOf(bu)
+      if (account) {
+        await setMenuButton(chatId, next)
+        return showMenu(chatId, next, tx(next, 'langSaved'))
+      }
+      return send(chatId, tx(next, 'askPhone'), { reply_markup: contactKeyboard(next) })
+    }
+
+    const account = await accountOf(bu)
+    if (!account) {
+      await answer(q)
+      return send(chatId, tx(lang, 'needStart'))
+    }
+    if (data === 'friday') return claimFriday(q, account, lang)
+    if (data === 'invite') {
+      await answer(q)
+      return showInvite(chatId, account, lang)
+    }
+    return answer(q)
+  }
+
+  async function onMessage(msg) {
+    const chatId = msg.chat.id
+    let bu = await upsert(msg.from)
+    const lang = langOf(bu, msg.from)
+    const text = String(msg.text ?? '').trim()
+
+    // admin conversations (password, broadcast content) come first
+    if (await admin.onMessage(msg, bu)) return
+
+    const cmd = /^\/([A-Za-z_]+)(?:@\w+)?(?:\s+([\s\S]+))?$/.exec(text)
+    if (cmd) {
+      const name = cmd[1].toLowerCase()
+      if (name === 'start') return onStart(msg, bu, cmd[2]?.trim())
+      if (name === 'admin') return admin.open(msg, bu)
+      if (name === 'lang' || name === 'til' || name === 'language') return send(chatId, tx(lang, 'chooseLang'), { reply_markup: langKeyboard(lang) })
+    }
+
+    if (msg.contact) return onContact(msg, bu, lang)
+
+    const account = await accountOf(bu)
+    if (!account) {
+      // half-way through registration: the language is chosen, the number is not sent yet
+      if (bu.lang) return send(chatId, tx(lang, 'askPhone'), { reply_markup: contactKeyboard(lang) })
+      return intro(chatId, lang)
+    }
+
+    const button = buttonOf(text)
+    if (button?.type) {
+      setState(bu.telegramId, { await: 'topic', type: button.type })
+      return send(chatId, tx(lang, 'askTopic', { type: plain(lang, `type.${button.type}`) }), { reply_markup: mainKeyboard(lang) })
+    }
+    if (button?.action === 'balanceBtn' || (cmd && ['balance', 'balans'].includes(cmd[1].toLowerCase()))) return showBalance(chatId, account, lang)
+    if (button?.action === 'promosBtn' || (cmd && ['promo', 'aksiya', 'friday'].includes(cmd[1].toLowerCase()))) return showPromos(chatId, account, lang)
+    if (button?.action === 'inviteBtn' || (cmd && ['invite', 'taklif'].includes(cmd[1].toLowerCase()))) return showInvite(chatId, account, lang)
+    if (button?.action === 'langBtn') return send(chatId, tx(lang, 'chooseLang'), { reply_markup: langKeyboard(lang) })
+
+    const st = getState(bu.telegramId)
+    if (st?.await === 'topic' && text && !cmd) return onTopic(chatId, bu, account, lang, st.type, text)
+    return showMenu(chatId, lang)
+  }
+
+  async function handleUpdate(update) {
+    try {
+      if (update.my_chat_member) {
+        const m = update.my_chat_member
+        if (m.chat?.type !== 'private') return
+        const kicked = m.new_chat_member?.status === 'kicked'
+        await db.update(botUsers).set({ blockedAt: kicked ? new Date() : null }).where(eq(botUsers.telegramId, String(m.from.id)))
+        return
+      }
+      if (update.callback_query) return await onCallback(update.callback_query)
+      const msg = update.message
+      if (!msg?.from || msg.chat?.type !== 'private' || msg.from.is_bot) return
+      return await onMessage(msg)
+    } catch (err) {
+      log?.error({ err }, 'bot: update failed')
+      const chatId = update.message?.chat?.id ?? update.callback_query?.from?.id
+      if (chatId) await send(chatId, tx(langFromTelegram(update.message?.from?.language_code ?? update.callback_query?.from?.language_code), 'error')).catch(() => {})
+    }
+  }
+
+  /* ───────── outside events ───────── */
+
+  /** A notice for an account (notifier.send) is repeated in Telegram for the kinds above. Never throws. */
+  async function notify(userId, kind, data = {}) {
+    const key = NOTICE_TEXT[kind]
+    if (!key || !userId) return
+    try {
+      const rows = await db.select().from(botUsers).where(and(eq(botUsers.userId, userId), isNull(botUsers.blockedAt)))
+      for (const bu of rows) {
+        const lang = langOf(bu)
+        await send(bu.telegramId, tx(lang, key, { coins: data.coins ?? 0, balance: data.balance ?? 0, name: data.name ?? '' })).catch((err) => {
+          if (err.status === 403) return db.update(botUsers).set({ blockedAt: new Date() }).where(eq(botUsers.telegramId, bu.telegramId))
+        })
+      }
+    } catch (err) {
+      log?.warn({ err, kind }, 'bot: notice not sent')
+    }
+  }
+
+  let fridayRunning = false
+  /**
+   * Called every minute: on Fridays, from BOT_FRIDAY_HOUR (Tashkent time), once per Friday, everyone
+   * registered who has not taken this Friday's coins gets the reminder with a claim button.
+   */
+  async function fridayTick(now = new Date()) {
+    if (fridayRunning) return null
+    const w = fridayWindow(now)
+    if (!w.today) return null
+    if (new Date(now.getTime() + TZ_MS).getUTCHours() < (config.bot?.fridayHour ?? 10)) return null
+    fridayRunning = true
+    try {
+      const rules = await promos.settings()
+      if (!rules.friday.enabled) return null
+      if ((await settings()).fridayPushed === w.key) return null
+      await saveSettings({ fridayPushed: w.key }) // before sending: a crash half-way must not send twice
+      const rows = rowsOf(
+        await db.execute(sql`
+          SELECT b.telegram_id, b.lang FROM bot_users b
+          WHERE b.user_id IS NOT NULL AND b.blocked_at IS NULL
+            AND NOT EXISTS (SELECT 1 FROM coin_ledger l WHERE l.user_id = b.user_id AND l.ref = ${`friday:${w.key}`})
+          ORDER BY b.created_at`),
+      )
+      const langs = new Map(rows.map((r) => [String(r.telegram_id), isLang(r.lang) ? r.lang : 'uz']))
+      const coins = rules.friday.coins
+      const res = await broadcast(
+        [...langs.keys()],
+        (chatId) => {
+          const lang = langs.get(chatId)
+          return send(chatId, tx(lang, 'fridayPush', { coins }), { reply_markup: { inline_keyboard: [[{ text: plain(lang, 'fridayClaim', { coins }), callback_data: 'friday' }]] } })
+        },
+        { onGone: (chatId) => db.update(botUsers).set({ blockedAt: new Date() }).where(eq(botUsers.telegramId, chatId)), log },
+      )
+      log?.info({ ...res, day: w.key }, 'bot: friday reminders sent')
+      return res
+    } catch (err) {
+      log?.error({ err }, 'bot: friday reminders failed')
+      return null
+    } finally {
+      fridayRunning = false
+    }
+  }
+
+  /** Commands, the default «Ilova» button and the "what can this bot do" text, in every language. */
+  async function setup() {
+    const commands = (lang) => [
+      { command: 'start', description: plain(lang, 'cmd.start') },
+      { command: 'balance', description: plain(lang, 'balanceBtn').replace(/^\P{L}+/u, '') },
+      { command: 'invite', description: plain(lang, 'inviteBtn').replace(/^\P{L}+/u, '') },
+      { command: 'lang', description: plain(lang, 'langBtn').replace(/^\P{L}+/u, '') },
+    ]
+    const describe = (lang) => {
+      const text = plain(lang, 'intro', { bonus: SIGNUP_BONUS }).replace(/<[^>]+>/g, '').split('\n\n').slice(0, -1).join('\n\n')
+      return text.length <= 512 ? text : text.split('\n\n').slice(0, 2).join('\n\n').slice(0, 512)
+    }
+    const jobs = [
+      api.call('setMyCommands', { commands: commands('uz') }),
+      api.call('setMyDescription', { description: describe('uz') }),
+      api.call('setMyShortDescription', { short_description: plain('uz', 'shareText').slice(0, 120) }),
+    ]
+    for (const { id } of LANGS) {
+      if (id === 'uz' || id.includes('-')) continue
+      jobs.push(
+        api.call('setMyCommands', { commands: commands(id), language_code: id }),
+        api.call('setMyDescription', { description: describe(id), language_code: id }),
+        api.call('setMyShortDescription', { short_description: plain(id, 'shareText').slice(0, 120), language_code: id }),
+      )
+    }
+    if (webApps) jobs.push(api.call('setChatMenuButton', { menu_button: { type: 'web_app', text: plain('uz', 'appBtn'), web_app: { url: appLink('uz') } } }))
+    const results = await Promise.allSettled(jobs)
+    const failed = results.filter((r) => r.status === 'rejected')
+    if (failed.length) log?.warn({ err: failed[0].reason, failed: failed.length }, 'bot: setup partly failed')
+  }
+
+  /** The bot user behind a Mini App sign-in (its language and invite code, if it has one). */
+  async function forMiniApp(tg) {
+    const bu = await upsert({ id: tg.id, first_name: tg.firstName, last_name: tg.lastName, username: tg.username })
+    return bu
+  }
+
+  /** Links a Mini App account to its bot user (so notices and broadcasts reach it). */
+  async function linkAccount(telegramId, userId, lang) {
+    await db
+      .update(botUsers)
+      .set({ userId, ...(lang && isLang(lang) ? { lang } : {}) })
+      .where(and(eq(botUsers.telegramId, String(telegramId)), isNull(botUsers.userId)))
+  }
+
+  return { handleUpdate, notify, fridayTick, setup, forMiniApp, linkAccount }
+}

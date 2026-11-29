@@ -74,5 +74,8 @@
   "err.code.TOO_MANY_ATTEMPTS": "অনেকবার ভুল চেষ্টা হয়েছে। 15 মিনিট পরে আবার চেষ্টা করুন, অথবা Google / Telegram দিয়ে সাইন ইন করুন।",
   "err.code.SIGN_IN_REQUIRED": "চালিয়ে যেতে সাইন আপ বা সাইন ইন করুন।",
   "err.code.GUESTS_OFF": "চালিয়ে যেতে সাইন আপ বা সাইন ইন করুন।",
-  "err.code.INVALID_CREDENTIALS": "লগইন বা পাসওয়ার্ড ভুল।"
+  "err.code.INVALID_CREDENTIALS": "লগইন বা পাসওয়ার্ড ভুল।",
+  "kind.diploma": "ডিপ্লোমা থিসিস",
+  "kind.dissertation": "গবেষণাপত্র",
+  "kind.article": "নিবন্ধ"
 }

@@ -309,5 +309,14 @@
   "bp.mi.struct": "Tugas ini terdiri atas pendahuluan, {n} bagian, kesimpulan, dan daftar pustaka.",
   "bp.mi.name": "{topic} — tugas mandiri",
   "bp.ui.mi.ph": "Ketik topik tugas mandiri…",
-  "bp.ui.mi.ex": "Pemanfaatan sumber daya air secara berkelanjutan|Literasi digital|Sejarah Jalur Sutra"
+  "bp.ui.mi.ex": "Pemanfaatan sumber daya air secara berkelanjutan|Literasi digital|Sejarah Jalur Sutra",
+  "bp.t.diplom": "SKRIPSI",
+  "bp.t.diss": "DISERTASI",
+  "bp.t.maqola": "ARTIKEL",
+  "bp.dp.name": "{topic} — skripsi",
+  "bp.ds.name": "{topic} — disertasi",
+  "bp.mq.name": "{topic} — artikel",
+  "bp.mq.goal": "Tujuan artikel ini adalah",
+  "bp.th.struct": "Karya ini terdiri atas pendahuluan, {n} bab, kesimpulan dan saran, daftar pustaka, serta lampiran. Total panjang: {count} halaman.",
+  "bp.th.conclText": "Penelitian tentang {T} yang dilakukan dalam karya ini menghasilkan kesimpulan berikut:"
 }

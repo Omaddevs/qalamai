@@ -315,5 +315,14 @@
   "bp.mi.struct": "El trabajo consta de una introducción, {n} secciones, una conclusión y una bibliografía.",
   "bp.mi.name": "{topic}: trabajo autónomo",
   "bp.ui.mi.ph": "Escribe el tema del trabajo autónomo…",
-  "bp.ui.mi.ex": "Uso sostenible de los recursos hídricos|Alfabetización digital|La historia de la Ruta de la Seda"
+  "bp.ui.mi.ex": "Uso sostenible de los recursos hídricos|Alfabetización digital|La historia de la Ruta de la Seda",
+  "bp.t.diplom": "TESIS DE GRADO",
+  "bp.t.diss": "TESIS DOCTORAL",
+  "bp.t.maqola": "ARTÍCULO",
+  "bp.dp.name": "{topic} — tesis de grado",
+  "bp.ds.name": "{topic} — tesis doctoral",
+  "bp.mq.name": "{topic} — artículo",
+  "bp.mq.goal": "El objetivo de este artículo es",
+  "bp.th.struct": "El trabajo consta de una introducción, {n} capítulos, conclusiones y recomendaciones, bibliografía y anexos. Extensión total: {count} páginas.",
+  "bp.th.conclText": "La investigación sobre {T} realizada en este trabajo ha llevado a las siguientes conclusiones:"
 }

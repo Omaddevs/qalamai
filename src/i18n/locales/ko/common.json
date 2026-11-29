@@ -74,5 +74,8 @@
   "err.code.TOO_MANY_ATTEMPTS": "잘못된 시도가 너무 많아요. 15분 후에 다시 시도하거나 Google / Telegram으로 로그인하세요.",
   "err.code.SIGN_IN_REQUIRED": "계속하려면 가입하거나 로그인하세요.",
   "err.code.GUESTS_OFF": "계속하려면 가입하거나 로그인하세요.",
-  "err.code.INVALID_CREDENTIALS": "로그인 정보 또는 비밀번호가 올바르지 않아요."
+  "err.code.INVALID_CREDENTIALS": "로그인 정보 또는 비밀번호가 올바르지 않아요.",
+  "kind.diploma": "졸업 논문",
+  "kind.dissertation": "학위 논문",
+  "kind.article": "논문"
 }

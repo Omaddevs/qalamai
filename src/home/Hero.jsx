@@ -225,6 +225,8 @@ const PERIOD_EN = { Oylik: 'monthly', Çoraklik: 'quarterly', Yillik: 'yearly' }
 function extraFor(id, o) {
   switch (id) {
     case 'Kurs işi': // i18n-ignore (type id)
+    case 'Diplom işi': // i18n-ignore (type id)
+    case 'Dissertatsiya':
       return `${o.chapters} chapters`
     case 'Dars işlanma': // i18n-ignore (type id)
       return `Grade: ${o.grade === 'OTM' ? 'university' : o.grade}; lesson length: ${o.minutes} minutes`

@@ -151,6 +151,7 @@ function UserTable() {
             <option value="">Barça usullar</option>
             <option value="google">Google</option>
             <option value="telegram">Telegram</option>
+            <option value="bot">Telegram bot</option>
             <option value="password">Email / telefon</option>
           </select>
           <select className="ad-select" value={sort} onChange={(e) => (setSort(e.target.value), setPage(1))} aria-label="Saralaş">

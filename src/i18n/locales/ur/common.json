@@ -74,5 +74,8 @@
   "err.code.TOO_MANY_ATTEMPTS": "بہت زیادہ غلط کوششیں۔ 15 منٹ بعد دوبارہ کوشش کریں، یا Google / Telegram سے سائن اِن کریں۔",
   "err.code.SIGN_IN_REQUIRED": "جاری رکھنے کے لیے سائن اپ یا سائن اِن کریں۔",
   "err.code.GUESTS_OFF": "جاری رکھنے کے لیے سائن اپ یا سائن اِن کریں۔",
-  "err.code.INVALID_CREDENTIALS": "لاگ اِن یا پاس ورڈ غلط ہے۔"
+  "err.code.INVALID_CREDENTIALS": "لاگ اِن یا پاس ورڈ غلط ہے۔",
+  "kind.diploma": "ڈپلومہ تھیسس",
+  "kind.dissertation": "مقالہ",
+  "kind.article": "آرٹیکل"
 }

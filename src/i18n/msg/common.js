@@ -90,4 +90,7 @@ export default {
   'err.code.SIGN_IN_REQUIRED': { uz: "Davom etiş uçun röyxatdan öting yoki hisobingizga kiring.", ru: "Чтобы продолжить, зарегистрируйтесь или войдите.", en: "Sign up or sign in to continue.", kk: "Жалғастыру үшін тіркеліңіз немесе кіріңіз.", ky: "Улантуу үчүн катталыңыз же кириңиз.", tg: "Барои идома сабти ном кунед ё ворид шавед." },
   'err.code.GUESTS_OFF': { uz: "Davom etiş uçun röyxatdan öting yoki hisobingizga kiring.", ru: "Чтобы продолжить, зарегистрируйтесь или войдите.", en: "Sign up or sign in to continue.", kk: "Жалғастыру үшін тіркеліңіз немесе кіріңіз.", ky: "Улантуу үчүн катталыңыз же кириңиз.", tg: "Барои идома сабти ном кунед ё ворид шавед." },
   'err.code.INVALID_CREDENTIALS': { uz: "Login yoki parol notöğri.", ru: "Неверный логин или пароль.", en: "Wrong login or password.", kk: "Логин немесе құпиясөз қате.", ky: "Логин же сырсөз туура эмес.", tg: "Логин ё парол нодуруст аст." },
+  'kind.diploma': { uz: 'Diplom işi', ru: 'Дипломная работа', en: 'Diploma thesis', kk: 'Дипломдық жұмыс', ky: 'Дипломдук иш', tg: 'Кори дипломӣ' },
+  'kind.dissertation': { uz: 'Dissertatsiya', ru: 'Диссертация', en: 'Dissertation', kk: 'Диссертация', ky: 'Диссертация', tg: 'Диссертатсия' },
+  'kind.article': { uz: 'Maqola', ru: 'Статья', en: 'Article', kk: 'Мақала', ky: 'Макала', tg: 'Мақола' },
 }

@@ -287,6 +287,54 @@ export function createAuthService({ db, tokens, config, coins }) {
       return { user, ...(await issueSession(user, meta)) }
     },
 
+    /**
+     * The account of a Telegram user of the QalamAI bot (or its Mini App): the account already
+     * linked to this Telegram id → an account with the same number (a contact Telegram proved to be
+     * the sender's own), which gets linked → a brand-new account with the welcome bonus.
+     * Never signs anyone in by itself; callers issue a session when they need one.
+     * @param {{ telegramId: string, telegramUsername?: string|null, name?: string, phone?: string|null }} tg
+     * @returns {Promise<{ user: object, created: boolean }>}
+     */
+    async telegramAccount({ telegramId, telegramUsername = null, name = '', phone = null }) {
+      const now = new Date()
+      const id = String(telegramId)
+      const [linked] = await db.select().from(users).where(eq(users.telegramId, id)).limit(1)
+      const byPhone = !linked && phone ? await findByLogin({ phone }) : null
+      const existing = linked ?? byPhone
+      if (existing) {
+        const patch = { telegramUsername: telegramUsername ?? existing.telegramUsername, isGuest: false, name: existing.name || name, updatedAt: now }
+        if (!linked) patch.telegramId = id
+        if (phone && existing.phone === phone) patch.phoneVerifiedAt = existing.phoneVerifiedAt ?? now
+        else if (phone && !existing.phone) {
+          // the number is the user's own (Telegram contact); keep it unless another account has it
+          const taken = await findByLogin({ phone })
+          if (!taken) Object.assign(patch, { phone, phoneVerifiedAt: now })
+        }
+        // a number typed in at password sign-up was never proven; Telegram proves it now
+        const claim = byPhone && !existing.phoneVerifiedAt && Boolean(existing.passwordHash)
+        if (claim) patch.passwordHash = null
+        const [user] = await db.update(users).set(patch).where(eq(users.id, existing.id)).returning()
+        if (claim) await revokeAll(user.id)
+        return { user, created: false }
+      }
+      let user
+      try {
+        ;[user] = await db
+          .insert(users)
+          .values({ id: newId(ID_PREFIX.user), telegramId: id, telegramUsername, name, phone, phoneVerifiedAt: phone ? now : null, isGuest: false, updatedAt: now })
+          .returning()
+      } catch (err) {
+        // the same person pressing twice: the other request made the account
+        if (String(err.code ?? err.cause?.code) === '23505' || /unique/i.test(err.message)) {
+          const [again] = await db.select().from(users).where(eq(users.telegramId, id)).limit(1)
+          if (again) return { user: again, created: false }
+        }
+        throw err
+      }
+      const { balance } = await coins.signupBonus(user.id)
+      return { user: { ...user, coins: balance }, created: true }
+    },
+
     /** Rotate a refresh token. Presenting an already-rotated token revokes the whole family. */
     async refresh(refreshToken, meta) {
       if (!refreshToken) throw unauthorized('Sessiya topilmadi — qaytadan kiring')

@@ -80,7 +80,7 @@ export function createBotApi(token, { apiUrl = 'https://api.telegram.org', apiIp
     sendMessage: (chatId, text, extra = {}) => call('sendMessage', { chat_id: chatId, text, parse_mode: 'HTML', ...extra }),
 
     /** Read updates until stop() and hand each one to onUpdate. Errors back off and retry. */
-    startPolling(onUpdate) {
+    startPolling(onUpdate, { allowedUpdates = ['message'] } = {}) {
       if (stopper) return
       const ctrl = new AbortController()
       stopper = ctrl
@@ -91,7 +91,7 @@ export function createBotApi(token, { apiUrl = 'https://api.telegram.org', apiIp
         await this.getMe().then((b) => log.info(`telegram: @${b.username} polling`)).catch(() => {})
         while (!ctrl.signal.aborted) {
           try {
-            const updates = await call('getUpdates', { offset, timeout: 25, allowed_updates: ['message'] }, { signal: AbortSignal.any([ctrl.signal, AbortSignal.timeout(35_000)]) })
+            const updates = await call('getUpdates', { offset, timeout: 25, allowed_updates: allowedUpdates }, { signal: AbortSignal.any([ctrl.signal, AbortSignal.timeout(35_000)]) })
             for (const u of updates) {
               offset = u.update_id + 1
               try {

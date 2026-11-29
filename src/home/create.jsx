@@ -1,6 +1,6 @@
 // Shared "what can be created" list + its tile.
 import {
-  PresentationChart, FileText, GraduationCap, ChalkboardTeacher, Briefcase, ChartLineUp, Confetti, Palette, NotePencil,
+  PresentationChart, FileText, GraduationCap, ChalkboardTeacher, Briefcase, ChartLineUp, Confetti, Palette, NotePencil, Certificate, Flask, Newspaper,
 } from '@phosphor-icons/react'
 import { COLORS } from '../data.js'
 import { t } from '../i18n/index.js'
@@ -13,6 +13,9 @@ export const CREATE = [
   { id: 'Referat', icon: FileText, color: 'sky', templateId: null, alt: null, kind: 'Referat' },
   { id: 'Mustaqil iş', icon: NotePencil, color: 'blue', templateId: null, alt: null, kind: 'Mustaqil iş' }, // i18n-ignore (type id)
   { id: 'Kurs işi', icon: GraduationCap, color: 'indigo', templateId: null, alt: null, kind: 'Kurs işi' },
+  { id: 'Diplom işi', icon: Certificate, color: 'purple', templateId: null, alt: null, kind: 'Diplom işi' }, // i18n-ignore (type id)
+  { id: 'Dissertatsiya', icon: Flask, color: 'amber', templateId: null, alt: null, kind: 'Dissertatsiya' },
+  { id: 'Maqola', icon: Newspaper, color: 'green', templateId: null, alt: null, kind: 'Maqola' },
   { id: 'Dars işlanma', icon: ChalkboardTeacher, color: 'emerald', templateId: null, alt: null, kind: 'Dars' },
   { id: 'Biznes reja', icon: Briefcase, color: 'teal', templateId: null, alt: null, kind: 'Biznes reja' },
   { id: 'Hisobot', icon: ChartLineUp, color: 'orange', templateId: null, alt: null, kind: 'Hisobot' },
@@ -22,7 +25,7 @@ export const CREATE = [
 ].map((c) => ({ ...c, get label() { return kindLabel(c.id) } }))
 
 export const KIND_COLOR = {
-  Taqdimot: '#9a6af5', Referat: '#3d9ff0', 'Kurs işi': '#6474ec', 'Mustaqil iş': '#3b82f6', Dars: '#2bb069', 'Biznes reja': '#12b398',
+  Taqdimot: '#9a6af5', Referat: '#3d9ff0', 'Kurs işi': '#6474ec', 'Mustaqil iş': '#3b82f6', 'Diplom işi': '#7c3aed', Dissertatsiya: '#d97706', Maqola: '#16a34a', Dars: '#2bb069', 'Biznes reja': '#12b398',
   'Biznes taqdimot': '#12b398', Hisobot: '#f26b4b', Taklifnoma: '#e8456f', Portfolio: '#e5484d',
   Logo: '#f59e0b', 'Link in Bio': '#14b8a6', Rezyume: '#2563eb',
 }

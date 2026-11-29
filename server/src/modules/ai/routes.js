@@ -17,7 +17,7 @@ import { ANCHORS_MAX, LENGTHS, NARRATE_MAX_SLIDES, TONES } from './narrate.js'
 
 const off = () => new AppError(503, 'AI_OFF', 'AI hozirça ulanmagan')
 const REF = { type: 'string', minLength: 6, maxLength: 80, pattern: '^[A-Za-z0-9:_-]+$' }
-const DOC_KINDS = ['Referat', 'Kurs işi', 'Mustaqil iş', 'Dars işlanma', 'Biznes reja'] // i18n-ignore (type ids)
+const DOC_KINDS = ['Referat', 'Kurs işi', 'Mustaqil iş', 'Diplom işi', 'Dissertatsiya', 'Maqola', 'Dars işlanma', 'Biznes reja'] // i18n-ignore (type ids)
 const CARD_KINDS = ['Hisobot', 'Portfolio', 'Taklifnoma']
 
 /** @param {import('fastify').FastifyInstance} app */

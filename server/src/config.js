@@ -73,6 +73,14 @@ const schema = z.object({
   TELEGRAM_API_URL: z.string().url().default('https://api.telegram.org'),
   /** Connect to this IP instead of what DNS says (TLS still checks api.telegram.org) — for networks that block the usual address. */
   TELEGRAM_API_IP: z.ipv4().optional(),
+  /** The QalamAI bot for users (@qalamaii_bot): registration, document buttons, Mini App, Aksiyalar, admin broadcasts. */
+  BOT_TOKEN: z.string().optional(),
+  /** Read its updates by long polling here (only one process may poll a bot). */
+  BOT_POLLING: bool.default(true),
+  /** Telegram user ids that are bot admins from the start (comma-separated). Others become admins with /admin + the admin panel password. */
+  BOT_ADMIN_IDS: z.string().optional(),
+  /** Tashkent hour on Fridays when the bot reminds everyone about the Juma sovğasi (0–23). */
+  BOT_FRIDAY_HOUR: z.coerce.number().int().min(0).max(23).default(10),
   /** Telegram chat (user, group or channel id) that receives QalamChat messages through the bot above. */
   CONTACT_CHAT_ID: z.string().optional(),
   /** First password of the admin panel (/admin). After the first sign-in it is changed from the panel itself. */
@@ -165,6 +173,16 @@ function load() {
         ? { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET }
         : null,
     telegram: env.TELEGRAM_BOT_TOKEN ? { token: env.TELEGRAM_BOT_TOKEN, polling: env.TELEGRAM_POLLING, apiUrl: env.TELEGRAM_API_URL.replace(/\/$/, ''), apiIp: env.TELEGRAM_API_IP ?? null } : null,
+    bot: env.BOT_TOKEN
+      ? {
+          token: env.BOT_TOKEN,
+          polling: env.BOT_POLLING,
+          apiUrl: env.TELEGRAM_API_URL.replace(/\/$/, ''),
+          apiIp: env.TELEGRAM_API_IP ?? null,
+          adminIds: (env.BOT_ADMIN_IDS ?? '').split(',').map((s) => s.trim()).filter((s) => /^\d+$/.test(s)),
+          fridayHour: env.BOT_FRIDAY_HOUR,
+        }
+      : null,
     support: { chatId: env.CONTACT_CHAT_ID || null },
     unsplash: env.UNSPLASH_ACCESS_KEY ? { key: env.UNSPLASH_ACCESS_KEY, apiUrl: env.UNSPLASH_API_URL.replace(/\/$/, '') } : null,
     ai: env.ANTHROPIC_API_KEY ? { key: env.ANTHROPIC_API_KEY, model: env.AI_MODEL, effort: env.AI_EFFORT, judgeModel: env.AI_JUDGE_MODEL } : null,

@@ -10,6 +10,9 @@ export const KIND_NAMES = {
   Referat: 'a school/university essay (referat)',
   'Kurs işi': 'a university course paper (kurs ishi) with chapters',
   'Mustaqil iş': 'a university independent study paper (mustaqil ish)',
+  'Diplom işi': 'a bachelor graduation thesis (diplom ishi / bitiruv malakaviy ishi) with chapters, academic and thorough', // i18n-ignore (type id)
+  Dissertatsiya: 'a master or doctoral dissertation with chapters, scientific novelty, rigorous academic style',
+  Maqola: 'a scientific article for a journal or conference (annotation, introduction, methods, results, conclusion)',
   'Dars işlanma': 'a lesson plan for a teacher (dars ishlanma)',
   'Biznes reja': 'a business plan for a small business in Uzbekistan',
   Hisobot: 'a work report presentation',

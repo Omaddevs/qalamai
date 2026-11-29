@@ -315,5 +315,14 @@
   "bp.mi.struct": "O trabalho é composto de introdução, {n} seções, conclusão e referências.",
   "bp.mi.name": "{topic} — trabalho individual",
   "bp.ui.mi.ph": "Digite o tema do trabalho individual…",
-  "bp.ui.mi.ex": "Uso sustentável dos recursos hídricos|Letramento digital|A história da Rota da Seda"
+  "bp.ui.mi.ex": "Uso sustentável dos recursos hídricos|Letramento digital|A história da Rota da Seda",
+  "bp.t.diplom": "TRABALHO DE CONCLUSÃO DE CURSO",
+  "bp.t.diss": "DISSERTAÇÃO",
+  "bp.t.maqola": "ARTIGO",
+  "bp.dp.name": "{topic} — TCC",
+  "bp.ds.name": "{topic} — dissertação",
+  "bp.mq.name": "{topic} — artigo",
+  "bp.mq.goal": "O objetivo deste artigo é",
+  "bp.th.struct": "O trabalho é composto de introdução, {n} capítulos, conclusão e recomendações, referências bibliográficas e apêndices. Extensão total: {count} páginas.",
+  "bp.th.conclText": "A pesquisa sobre {T} realizada neste trabalho levou às seguintes conclusões:"
 }

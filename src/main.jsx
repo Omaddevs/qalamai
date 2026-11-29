@@ -9,6 +9,7 @@ import './components/pro-badge.css' // after page CSS, so badge placements win
 import { startSync } from './sync.js'
 import { startTracking } from './track.js'
 import { captureReferral } from './promos.js'
+import { startTelegramApp } from './tgapp.js'
 
 // a tab opened before a deploy reloads itself when it asks for a chunk that is gone
 watchNewVersion()
@@ -61,7 +62,7 @@ if (isAdmin) {
       </React.StrictMode>,
     ),
   )
-} else ready().then(() =>
+} else Promise.all([ready(), startTelegramApp().catch(() => false)]).then(() =>
   ReactDOM.createRoot(document.getElementById('root')).render(
     <React.StrictMode>
       <Root />

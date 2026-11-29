@@ -309,5 +309,14 @@
   "bp.mi.struct": "Bài gồm phần mở đầu, {n} phần nội dung, phần kết luận và danh mục tài liệu tham khảo.",
   "bp.mi.name": "{topic} — bài tập tự học",
   "bp.ui.mi.ph": "Nhập chủ đề bài tập tự học…",
-  "bp.ui.mi.ex": "Sử dụng bền vững tài nguyên nước|Năng lực số|Lịch sử Con đường Tơ lụa"
+  "bp.ui.mi.ex": "Sử dụng bền vững tài nguyên nước|Năng lực số|Lịch sử Con đường Tơ lụa",
+  "bp.t.diplom": "KHÓA LUẬN TỐT NGHIỆP",
+  "bp.t.diss": "LUẬN ÁN",
+  "bp.t.maqola": "BÀI BÁO",
+  "bp.dp.name": "{topic} — khóa luận",
+  "bp.ds.name": "{topic} — luận án",
+  "bp.mq.name": "{topic} — bài báo",
+  "bp.mq.goal": "Mục đích của bài báo này là",
+  "bp.th.struct": "Công trình gồm phần mở đầu, {n} chương, kết luận và kiến nghị, danh mục tài liệu tham khảo và phụ lục. Tổng dung lượng: {count} trang.",
+  "bp.th.conclText": "Quá trình nghiên cứu {T} trong công trình này cho phép rút ra các kết luận sau:"
 }

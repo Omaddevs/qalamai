@@ -74,5 +74,8 @@
   "err.code.TOO_MANY_ATTEMPTS": "محاولات خاطئة كثيرة جدًا. حاول مجددًا بعد 15 دقيقة، أو سجّل الدخول عبر Google / Telegram.",
   "err.code.SIGN_IN_REQUIRED": "أنشئ حسابًا أو سجّل الدخول للمتابعة.",
   "err.code.GUESTS_OFF": "أنشئ حسابًا أو سجّل الدخول للمتابعة.",
-  "err.code.INVALID_CREDENTIALS": "اسم المستخدم أو كلمة المرور غير صحيحة."
+  "err.code.INVALID_CREDENTIALS": "اسم المستخدم أو كلمة المرور غير صحيحة.",
+  "kind.diploma": "مشروع تخرج",
+  "kind.dissertation": "أطروحة",
+  "kind.article": "مقال"
 }

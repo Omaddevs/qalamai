@@ -309,6 +309,20 @@ export async function telegramVerify(id, code, name, mode) {
   return user
 }
 
+/** Telegram Mini App: Telegram's signed initData → the session of that Telegram user's account. */
+export async function telegramWebAppSignIn(initData, lang) {
+  const res = await fetch(`${BASE}/auth/telegram/webapp`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: H({ 'content-type': 'application/json' }),
+    body: JSON.stringify({ initData, ...(lang ? { lang } : {}) }),
+  }).catch(() => {
+    throw offline()
+  })
+  setSession(await parse(res))
+  return user
+}
+
 /**
  * Change the password. The server closes every session on it, so sign straight back in
  * with the new password — the user stays on the page instead of being thrown out.

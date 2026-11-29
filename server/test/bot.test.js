@@ -1,0 +1,201 @@
+// The QalamAI bot (@qalamaii_bot) with the Bot API replaced by a recorder: registration with a
+// language and the user's own number, invite links, the type buttons → Mini App, Mini App sign-in,
+// Friday reminders + claim, notices, and the admin side (password, statistics, broadcast).
+import assert from 'node:assert/strict'
+import { after, before, mock, test } from 'node:test'
+import { startServer } from './helpers.js'
+import { SIGNUP_BONUS } from '../../shared/coins.js'
+import { signInitData, verifyInitData } from '../src/modules/bot/webapp.js'
+import { buttonOf, plain } from '../src/modules/bot/texts.js'
+
+const TOKEN = '1234567:TEST-token'
+let srv
+let calls
+before(async () => {
+  process.env.BOT_TOKEN = TOKEN
+  process.env.BOT_POLLING = 'false'
+  process.env.APP_URL = 'https://qalamai.test'
+  process.env.ADMIN_PASSWORD = 'Bot-admin-parol-1'
+  srv = await startServer()
+  calls = []
+  const api = srv.app.ctx.botApi
+  // the bot service looks these up on every call, so the recorder replaces the network
+  api.call = async (method, params = {}) => {
+    calls.push({ method, ...params })
+    if (method === 'sendMessage') return { message_id: calls.length }
+    return true
+  }
+  api.sendMessage = (chatId, text, extra = {}) => api.call('sendMessage', { chat_id: chatId, text, ...extra })
+  api.getMe = async () => ({ username: 'qalam_test_bot' })
+  api.profilePhoto = async () => null
+})
+after(() => srv.close())
+
+const bot = () => srv.app.ctx.qalamBot
+let seq = 1
+const user = (id, extra = {}) => ({ id, first_name: 'Dilnoza', is_bot: false, language_code: 'uz', ...extra })
+const say = (from, fields) => bot().handleUpdate({ update_id: seq++, message: { message_id: seq, chat: { id: from.id, type: 'private' }, from, date: 0, ...fields } })
+const press = (from, data, messageId = 1) =>
+  bot().handleUpdate({ update_id: seq++, callback_query: { id: `cb${seq}`, from, data, message: { message_id: messageId, chat: { id: from.id, type: 'private' } } } })
+const lastTo = (chatId, method = 'sendMessage') => calls.filter((c) => c.method === method && String(c.chat_id) === String(chatId)).at(-1)
+const contact = (from, phone, userId = from.id) => say(from, { contact: { phone_number: phone, first_name: 'X', user_id: userId } })
+
+async function register(from, lang, phone) {
+  await say(from, { text: '/start' })
+  await press(from, `lang:${lang}`)
+  await contact(from, phone)
+}
+
+test('initData: Telegram signature, age and user are checked', () => {
+  const now = Date.now()
+  const data = signInitData({ auth_date: String(Math.floor(now / 1000)), user: JSON.stringify({ id: 42, first_name: 'A', username: 'aa' }) }, TOKEN)
+  assert.equal(verifyInitData(data, TOKEN)?.id, '42')
+  assert.equal(verifyInitData(data, '999:other'), null, 'another bot token')
+  assert.equal(verifyInitData(data.replace('first_name%22%3A%22A', 'first_name%22%3A%22B'), TOKEN), null, 'changed data')
+  assert.equal(verifyInitData(data, TOKEN, { now: now + 2 * 86400_000 }), null, 'too old')
+})
+
+test('every language labels every menu button, and old labels still work', () => {
+  for (const lang of ['uz', 'uz-cyrl', 'ru', 'en', 'kk', 'ar', 'zh']) {
+    assert.deepEqual(buttonOf(plain(lang, 'type.referat')), { type: 'referat' })
+    assert.deepEqual(buttonOf(plain(lang, 'balanceBtn')), { action: 'balanceBtn' })
+  }
+  assert.equal(plain('uz-cyrl', 'type.kurs'), '📚 Курс иши')
+})
+
+test('/start → intro with languages → own number → account with welcome coins, listed as a bot sign-up', async () => {
+  const me = user(7001, { last_name: 'Aliyeva', username: 'dilnoza_a' })
+  await say(me, { text: '/start' })
+  const intro = lastTo(7001)
+  assert.match(intro.text, /QalamCoin/)
+  assert.deepEqual(intro.reply_markup.inline_keyboard[0].map((b) => b.callback_data), ['lang:uz', 'lang:ru', 'lang:en'])
+
+  await press(me, 'langs:more')
+  const more = lastTo(7001, 'editMessageReplyMarkup')
+  assert.ok(more.reply_markup.inline_keyboard.flat().some((b) => b.callback_data === 'lang:kk'), 'all site languages')
+
+  await press(me, 'lang:ru')
+  const ask = lastTo(7001)
+  assert.match(ask.text, /номер/)
+  assert.equal(ask.reply_markup.keyboard[0][0].request_contact, true)
+
+  // someone else's contact is refused
+  await contact(me, '+998901110000', 9999)
+  assert.match(lastTo(7001).text, /свой номер/)
+
+  await contact(me, '+998 90 111 22 33')
+  const done = lastTo(7001)
+  assert.match(done.text, new RegExp(`${SIGNUP_BONUS} QalamCoin`))
+  assert.equal(done.reply_markup.keyboard[0][0].text, '📚 Курсовая работа')
+  assert.ok(calls.some((c) => c.method === 'setChatMenuButton' && c.chat_id === 7001 && c.menu_button.web_app.url.includes('tgapp=1')))
+
+  const u = await srv.app.ctx.db.query.users.findFirst({ where: (t, { eq }) => eq(t.telegramId, '7001') })
+  assert.equal(u.phone, '+998901112233')
+  assert.equal(u.signupMethod, 'bot')
+  assert.ok(u.registeredAt && u.phoneVerifiedAt)
+  assert.equal(u.coins, SIGNUP_BONUS)
+})
+
+test('a type button asks for the topic and answers with a Mini App button for that type', async () => {
+  const me = user(7001)
+  await say(me, { text: '📄 Реферат' })
+  assert.match(lastTo(7001).text, /тему/)
+  await say(me, { text: 'Amir Temur davlati' })
+  const ready = lastTo(7001)
+  assert.match(ready.text, /Amir Temur davlati/)
+  const url = new URL(ready.reply_markup.inline_keyboard[0][0].web_app.url)
+  assert.equal(url.origin, 'https://qalamai.test')
+  assert.equal(url.searchParams.get('type'), 'Referat')
+  assert.equal(url.searchParams.get('topic'), 'Amir Temur davlati')
+  assert.equal(url.searchParams.get('lang'), 'ru')
+})
+
+test('invite link: a friend registers through t.me/<bot>?start=r_<code> → the inviter gets coins and a message', async () => {
+  const inviter = await srv.app.ctx.db.query.users.findFirst({ where: (t, { eq }) => eq(t.telegramId, '7001') })
+  const code = await srv.app.ctx.promos.state(inviter).then((s) => s.referral.code)
+  await say(user(7001), { text: '👥 Пригласить друзей' })
+  assert.match(lastTo(7001).text, new RegExp(`t\\.me/qalam_test_bot\\?start=r_${code}`))
+
+  const friend = user(7002, { first_name: 'Bekzod', language_code: 'en' })
+  await say(friend, { text: `/start r_${code}` })
+  await press(friend, 'lang:en')
+  await contact(friend, '+998901114455')
+  const paid = await srv.app.ctx.db.query.users.findFirst({ where: (t, { eq }) => eq(t.id, inviter.id) })
+  assert.equal(paid.coins, inviter.coins + 30)
+  assert.match(lastTo(7001).text, /Bekzod/, 'the inviter hears about it in the bot')
+})
+
+test('Mini App: the signed initData signs into the same account; a forged one is refused', async () => {
+  const initData = signInitData({ auth_date: String(Math.floor(Date.now() / 1000)), user: JSON.stringify({ id: 7001, first_name: 'Dilnoza' }) }, TOKEN)
+  const r = await srv.app.inject({ method: 'POST', url: '/api/v1/auth/telegram/webapp', payload: { initData, lang: 'ru' } })
+  assert.equal(r.statusCode, 200, r.body)
+  const u = await srv.app.ctx.db.query.users.findFirst({ where: (t, { eq }) => eq(t.telegramId, '7001') })
+  assert.equal(r.json().user.id, u.id)
+  assert.ok(r.cookies.find((c) => c.name === 'qalam_rt'))
+
+  const bad = await srv.app.inject({ method: 'POST', url: '/api/v1/auth/telegram/webapp', payload: { initData: initData.replace(/hash=[a-f0-9]+/, `hash=${'0'.repeat(64)}`) } })
+  assert.equal(bad.statusCode, 401)
+
+  // someone who opened the Mini App without the bot gets an account too
+  const fresh = signInitData({ auth_date: String(Math.floor(Date.now() / 1000)), user: JSON.stringify({ id: 7003, first_name: 'Olim' }) }, TOKEN)
+  const r2 = await srv.app.inject({ method: 'POST', url: '/api/v1/auth/telegram/webapp', payload: { initData: fresh } })
+  assert.equal(r2.statusCode, 200, r2.body)
+  assert.equal(r2.json().user.coins, SIGNUP_BONUS)
+})
+
+test('Friday: one reminder per Friday to those who have not claimed, and the claim button pays once', async () => {
+  mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-04T06:00:00Z') }) // Friday 11:00 Tashkent
+  try {
+    const sentBefore = calls.length
+    const res = await bot().fridayTick()
+    assert.ok(res && res.sent >= 3, JSON.stringify(res))
+    const push = calls.slice(sentBefore).find((c) => String(c.chat_id) === '7002')
+    assert.match(push.text, /Friday/)
+    assert.equal(push.reply_markup.inline_keyboard[0][0].callback_data, 'friday')
+    assert.equal(await bot().fridayTick(), null, 'not twice on the same Friday')
+
+    const before = await srv.app.ctx.db.query.users.findFirst({ where: (t, { eq }) => eq(t.telegramId, '7002') })
+    await press(user(7002, { language_code: 'en' }), 'friday', 77)
+    const edited = lastTo(7002, 'editMessageText')
+    assert.match(edited.text, /\+20 QalamCoin/)
+    const afterClaim = await srv.app.ctx.db.query.users.findFirst({ where: (t, { eq }) => eq(t.telegramId, '7002') })
+    assert.equal(afterClaim.coins, before.coins + 20)
+    await press(user(7002, { language_code: 'en' }), 'friday', 78)
+    assert.match(lastTo(7002, 'editMessageText').text, /already/)
+  } finally {
+    mock.timers.reset()
+  }
+})
+
+test('admin: wrong password refused; right one opens the panel; statistics; broadcast reaches everyone not blocked', async () => {
+  const boss = user(7100, { first_name: 'Admin' })
+  await say(boss, { text: '/admin' })
+  assert.match(lastTo(7100).text, /parol/i)
+  await say(boss, { text: 'notogri' })
+  assert.match(lastTo(7100).text, /notöğri/)
+  await say(boss, { text: '/admin' })
+  await say(boss, { text: 'Bot-admin-parol-1' })
+  assert.match(lastTo(7100).text, /Admin panel/)
+  assert.ok(calls.some((c) => c.method === 'deleteMessage' && c.chat_id === 7100), 'the password is deleted from the chat')
+
+  await press(boss, 'adm:stats')
+  assert.match(lastTo(7100).text, /Telegram bot/)
+
+  // 7003 blocked the bot
+  await bot().handleUpdate({ update_id: seq++, my_chat_member: { chat: { id: 7003, type: 'private' }, from: { id: 7003 }, new_chat_member: { status: 'kicked' } } })
+
+  await press(boss, 'adm:bc:copy')
+  await say(boss, { text: 'Yangi şablonlar qöşildi!' })
+  assert.match(lastTo(7100).text, /Tasdiqlaysizmi/)
+  const start = calls.length
+  await press(boss, 'adm:bc:go')
+  for (let i = 0; i < 100 && !calls.slice(start).some((c) => c.method === 'editMessageText' && /tugadi/.test(c.text ?? '')); i++) await new Promise((r) => setTimeout(r, 50))
+  const copied = calls.slice(start).filter((c) => c.method === 'copyMessage').map((c) => String(c.chat_id))
+  assert.ok(copied.includes('7001') && copied.includes('7002') && copied.includes('7100'))
+  assert.ok(!copied.includes('7003'), 'blocked users are skipped')
+})
+
+test('a non-admin cannot use admin buttons', async () => {
+  await press(user(7002), 'adm:bc:copy')
+  assert.equal(lastTo(7002, 'answerCallbackQuery')?.text ?? calls.filter((c) => c.method === 'answerCallbackQuery').at(-1).text, 'Ruxsat yöq')
+})

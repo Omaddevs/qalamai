@@ -18,6 +18,7 @@ import { createAuthService } from './modules/auth/service.js'
 import { createGoogleClient } from './modules/auth/google.js'
 import { createBotApi } from './modules/telegram/bot.js'
 import { createTelegramLogin } from './modules/telegram/login.js'
+import { createQalamBot } from './modules/bot/service.js'
 import userRoutes from './modules/users/routes.js'
 import avatarRoutes from './modules/users/avatar.js'
 import fileRoutes from './modules/files/routes.js'
@@ -85,10 +86,22 @@ export async function buildApp(config) {
   // Telegram bot that confirms phone numbers; polling is started by index.js (not in tests)
   const bot = config.telegram ? createBotApi(config.telegram.token, { apiUrl: config.telegram.apiUrl, apiIp: config.telegram.apiIp, log: app.log }) : null
   const telegram = bot ? createTelegramLogin({ db, bot, auth, secret: config.auth.jwtSecret, storage, log: app.log }) : null
+  // The QalamAI bot for users (@qalamaii_bot); polling, its commands and the Friday reminders start in index.js
+  const botApi = config.bot ? createBotApi(config.bot.token, { apiUrl: config.bot.apiUrl, apiIp: config.bot.apiIp, log: app.log }) : null
+  const qalamBot = botApi ? createQalamBot({ db, api: botApi, auth, promos, config, storage, log: app.log }) : null
+  if (qalamBot) {
+    // notices (coins credited, a friend signed up …) are repeated in the bot chat as well
+    const sendNotice = notifier.send.bind(notifier)
+    notifier.send = async (userId, kind, data, link) => {
+      const row = await sendNotice(userId, kind, data, link)
+      qalamBot.notify(userId, kind, data).catch(() => {})
+      return row
+    }
+  }
   const analytics = createAnalytics({ db, config })
   // designs and documents made before the creations log existed are counted too (admin panel)
   backfillCreations(db, app.log).catch((err) => app.log.warn({ err }, 'creations backfill failed'))
-  app.decorate('ctx', { config, db, storage, tokens, pool, files, jobs, auth, coins, promos, notifier, google, bot, telegram, driver, analytics })
+  app.decorate('ctx', { config, db, storage, tokens, pool, files, jobs, auth, coins, promos, notifier, google, bot, telegram, botApi, qalamBot, driver, analytics })
 
   /* ── auth decorators ── */
   const loadUser = async (req) => {
@@ -178,6 +191,7 @@ export async function buildApp(config) {
 
   app.addHook('onClose', async () => {
     app.ctx.bot?.stopPolling()
+    app.ctx.botApi?.stopPolling()
     await pool.destroy()
     await closeDb()
   })

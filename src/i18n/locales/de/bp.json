@@ -303,5 +303,14 @@
   "bp.mi.struct": "Die Arbeit besteht aus einer Einleitung, {n} Abschnitten, einem Fazit und einem Literaturverzeichnis.",
   "bp.mi.name": "{topic} – selbstständige Arbeit",
   "bp.ui.mi.ph": "Thema der selbstständigen Arbeit eingeben …",
-  "bp.ui.mi.ex": "Nachhaltige Nutzung von Wasserressourcen|Digitale Kompetenz|Die Geschichte der Seidenstraße"
+  "bp.ui.mi.ex": "Nachhaltige Nutzung von Wasserressourcen|Digitale Kompetenz|Die Geschichte der Seidenstraße",
+  "bp.t.diplom": "ABSCHLUSSARBEIT",
+  "bp.t.diss": "DISSERTATION",
+  "bp.t.maqola": "ARTIKEL",
+  "bp.dp.name": "{topic} — Abschlussarbeit",
+  "bp.ds.name": "{topic} — Dissertation",
+  "bp.mq.name": "{topic} — Artikel",
+  "bp.mq.goal": "Ziel dieses Artikels ist es,",
+  "bp.th.struct": "Die Arbeit besteht aus einer Einleitung, {n} Kapiteln, Fazit und Empfehlungen, einem Literaturverzeichnis und einem Anhang. Gesamtumfang: {count} Seiten.",
+  "bp.th.conclText": "Die im Rahmen dieser Arbeit durchgeführte Untersuchung von {T} führte zu folgenden Schlussfolgerungen:"
 }

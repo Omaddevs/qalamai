@@ -1172,6 +1172,9 @@
 .ad-method-dot.m-telegram {
   background: #27a7e7;
 }
+.ad-method-dot.m-bot {
+  background: #0b7fc0;
+}
 .ad-method-dot.m-password {
   background: var(--ad-ink-2);
 }

@@ -6,6 +6,7 @@ import { buildApp } from './app.js'
 import { schema } from './db/index.js'
 
 const app = await buildApp(config)
+let fridayTimer = null
 const { db, files, jobs } = app.ctx
 
 async function sweep() {
@@ -39,6 +40,14 @@ try {
   app.log.info(`API docs: http://localhost:${config.port}/docs`)
   const { bot, telegram } = app.ctx
   if (bot && config.telegram.polling) bot.startPolling((u) => telegram.handleUpdate(u))
+  const { botApi, qalamBot } = app.ctx
+  if (botApi && config.bot.polling) {
+    botApi.startPolling((u) => qalamBot.handleUpdate(u), { allowedUpdates: ['message', 'callback_query', 'my_chat_member'] })
+    qalamBot.setup().catch((err) => app.log.warn({ err }, 'bot: setup failed'))
+    // Juma sovğasi reminders: checked every minute, sent once per Friday
+    fridayTimer = setInterval(() => qalamBot.fridayTick(), 60_000)
+    fridayTimer.unref()
+  }
 } catch (err) {
   app.log.error(err)
   // close the database first: exiting with an embedded PGlite still open can corrupt it
@@ -55,6 +64,7 @@ async function shutdown(code) {
   if (closing) return
   closing = true
   clearInterval(timer)
+  if (fridayTimer) clearInterval(fridayTimer)
   const force = setTimeout(() => process.exit(1), 15_000)
   force.unref()
   await app.close().catch((err) => app.log.error({ err }, 'shutdown failed'))

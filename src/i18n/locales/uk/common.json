@@ -99,5 +99,8 @@
   "err.code.TOO_MANY_ATTEMPTS": "Забагато невдалих спроб. Спробуйте через 15 хвилин або увійдіть через Google / Telegram.",
   "err.code.SIGN_IN_REQUIRED": "Щоб продовжити, зареєструйтеся або увійдіть.",
   "err.code.GUESTS_OFF": "Щоб продовжити, зареєструйтеся або увійдіть.",
-  "err.code.INVALID_CREDENTIALS": "Неправильний логін або пароль."
+  "err.code.INVALID_CREDENTIALS": "Неправильний логін або пароль.",
+  "kind.diploma": "Дипломна робота",
+  "kind.dissertation": "Дисертація",
+  "kind.article": "Стаття"
 }

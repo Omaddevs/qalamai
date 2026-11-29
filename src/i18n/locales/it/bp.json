@@ -303,5 +303,14 @@
   "bp.mi.struct": "Il lavoro si compone di un’introduzione, {n} sezioni, una conclusione e una bibliografia.",
   "bp.mi.name": "{topic} — lavoro autonomo",
   "bp.ui.mi.ph": "Scrivi l’argomento del lavoro autonomo…",
-  "bp.ui.mi.ex": "Uso sostenibile delle risorse idriche|Alfabetizzazione digitale|La storia della Via della Seta"
+  "bp.ui.mi.ex": "Uso sostenibile delle risorse idriche|Alfabetizzazione digitale|La storia della Via della Seta",
+  "bp.t.diplom": "TESI DI LAUREA",
+  "bp.t.diss": "TESI DI DOTTORATO",
+  "bp.t.maqola": "ARTICOLO",
+  "bp.dp.name": "{topic} — tesi di laurea",
+  "bp.ds.name": "{topic} — tesi di dottorato",
+  "bp.mq.name": "{topic} — articolo",
+  "bp.mq.goal": "L’obiettivo di questo articolo è",
+  "bp.th.struct": "Il lavoro si compone di un’introduzione, {n} capitoli, conclusioni e raccomandazioni, una bibliografia e appendici. Lunghezza totale: {count} pagine.",
+  "bp.th.conclText": "La ricerca su {T} svolta in questo lavoro ha portato alle seguenti conclusioni:"
 }

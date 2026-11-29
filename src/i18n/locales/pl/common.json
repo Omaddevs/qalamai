@@ -74,5 +74,8 @@
   "err.code.TOO_MANY_ATTEMPTS": "Zbyt wiele nieudanych prób. Spróbuj ponownie za 15 minut albo zaloguj się przez Google / Telegram.",
   "err.code.SIGN_IN_REQUIRED": "Zarejestruj się lub zaloguj, aby kontynuować.",
   "err.code.GUESTS_OFF": "Zarejestruj się lub zaloguj, aby kontynuować.",
-  "err.code.INVALID_CREDENTIALS": "Nieprawidłowy login lub hasło."
+  "err.code.INVALID_CREDENTIALS": "Nieprawidłowy login lub hasło.",
+  "kind.diploma": "Praca dyplomowa",
+  "kind.dissertation": "Rozprawa doktorska",
+  "kind.article": "Artykuł"
 }

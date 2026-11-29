@@ -45,7 +45,7 @@ function View({ s, days, setDays, kind, setKind, busy, reload }) {
     () => s.series.map((d) => ({ label: s.period.monthly ? monthLabel(d.key) : dayLabel(d.key), sub: s.period.monthly ? monthLabel(d.key) : dayLabel(d.key), value: d[metric] })),
     [s.series, s.period.monthly, metric],
   )
-  const kinds = s.kinds.filter((x) => x.total > 0 || !['boshqa', 'hujjat', 'diplom'].includes(x.kind))
+  const kinds = s.kinds.filter((x) => x.total > 0 || !['boshqa', 'hujjat', 'diplom', 'dissertatsiya', 'maqola'].includes(x.kind))
   const top = s.top.filter((x) => {
     const n = q.trim().toLowerCase()
     if (!n) return true

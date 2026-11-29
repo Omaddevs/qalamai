@@ -36,7 +36,7 @@ export const users = pgTable(
     /** When the account stopped being a guest (guests are upgraded in place, so createdAt is the first visit). */
     registeredAt: ts('registered_at'),
     /** How and from where the account signed up — shown in the admin panel. */
-    signupMethod: text('signup_method', { enum: ['password', 'google', 'telegram'] }),
+    signupMethod: text('signup_method', { enum: ['password', 'google', 'telegram', 'bot'] }),
     signupIp: text('signup_ip'),
     signupCountry: text('signup_country'),
     signupDevice: text('signup_device'),
@@ -484,4 +484,27 @@ export const creations = pgTable(
     createdAt: createdAt(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.itemId] }), index('creations_created_idx').on(t.createdAt), index('creations_kind_idx').on(t.kind, t.createdAt)],
+)
+
+/**
+ * People who started the QalamAI Telegram bot (@qalamaii_bot). `userId` is set once they register
+ * (share their own number) — from then on they are an ordinary account the admin panel lists.
+ * `blockedAt`: Telegram said the bot was blocked (broadcasts skip them until they write again).
+ */
+export const botUsers = pgTable(
+  'bot_users',
+  {
+    telegramId: text('telegram_id').primaryKey(),
+    userId: text('user_id').references(() => users.id, { onDelete: 'set null' }),
+    lang: text('lang'),
+    firstName: text('first_name').notNull().default(''),
+    username: text('username'),
+    /** Invite code from a t.me/<bot>?start=r_<code> link, used when the account is made. */
+    refCode: text('ref_code'),
+    isAdmin: boolean('is_admin').notNull().default(false),
+    blockedAt: ts('blocked_at'),
+    lastSeenAt: ts('last_seen_at').notNull().defaultNow(),
+    createdAt: createdAt(),
+  },
+  (t) => [index('bot_users_user_idx').on(t.userId), index('bot_users_created_idx').on(t.createdAt)],
 )

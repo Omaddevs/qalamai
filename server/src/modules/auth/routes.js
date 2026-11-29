@@ -6,6 +6,7 @@ import { AppError } from '../../lib/errors.js'
 import { publicUser } from './service.js'
 import { VISITOR_COOKIE } from '../admin/analytics.js'
 import { REF_COOKIE } from '../../../../shared/promos.js'
+import { verifyInitData } from '../bot/webapp.js'
 
 const COOKIE = 'qalam_rt'
 const COOKIE_PATH = '/api/v1/auth'
@@ -265,6 +266,38 @@ export default async function authRoutes(app) {
       const s = await telegramOn().verify(req.params.id, req.cookies?.[TG_COOKIE], req.body.code, { name: req.body.name, currentUser: req.user, meta: meta(req), mode: req.body.mode })
       reply.clearCookie(TG_COOKIE, { path: TG_PATH })
       return send(req, reply, s, 'telegram')
+    },
+  )
+
+  // Telegram Mini App (the QalamAI bot's «Ilova»): Telegram signs initData with the bot token, so the
+  // app inside Telegram signs in without a password — into the account of that Telegram user, made
+  // here if there is none yet (welcome coins, the bot's invite code).
+  app.post(
+    '/telegram/webapp',
+    {
+      config: { rateLimit: { max: 20, timeWindow: '1 minute' } },
+      schema: {
+        tags: ['auth'],
+        summary: 'Telegram Mini App orqali kiriş (initData)',
+        body: { type: 'object', required: ['initData'], additionalProperties: false, properties: { initData: { type: 'string', maxLength: 8192 }, lang: { type: 'string', maxLength: 10 } } },
+        response: { 200: sessionReply },
+      },
+    },
+    async (req, reply) => {
+      const { qalamBot } = app.ctx
+      if (!config.bot || !qalamBot) throw new AppError(503, 'BOT_OFF', 'Telegram ilova hozir işlamayapti')
+      const tg = verifyInitData(req.body.initData, config.bot.token)
+      if (!tg) throw new AppError(401, 'TG_WEBAPP_INVALID', 'Telegram maʼlumotlari tasdiqlanmadi — ilovani botdan qayta oçing')
+      const bu = await qalamBot.forMiniApp(tg)
+      const name = [tg.firstName, tg.lastName].filter(Boolean).join(' ').slice(0, 80)
+      const { user, created } = await auth.telegramAccount({ telegramId: tg.id, telegramUsername: tg.username, name })
+      await qalamBot.linkAccount(tg.id, user.id, bu.lang ?? req.body.lang)
+      let s = { user, ...(await auth.issueSession(user, meta(req))) }
+      if (created && bu.refCode) {
+        const settled = await app.ctx.promos.onSignup(user, { code: bu.refCode, visitorId: null })
+        if (settled?.balance != null) s = { ...s, user: { ...s.user, coins: settled.balance } }
+      }
+      return send(req, reply, s, created ? 'bot' : undefined)
     },
   )
 }

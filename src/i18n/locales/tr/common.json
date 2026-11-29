@@ -74,5 +74,8 @@
   "err.code.TOO_MANY_ATTEMPTS": "Çok fazla hatalı deneme. 15 dakika sonra tekrar deneyin veya Google / Telegram ile giriş yapın.",
   "err.code.SIGN_IN_REQUIRED": "Devam etmek için kaydolun veya giriş yapın.",
   "err.code.GUESTS_OFF": "Devam etmek için kaydolun veya giriş yapın.",
-  "err.code.INVALID_CREDENTIALS": "Kullanıcı adı veya parola hatalı."
+  "err.code.INVALID_CREDENTIALS": "Kullanıcı adı veya parola hatalı.",
+  "kind.diploma": "Bitirme tezi",
+  "kind.dissertation": "Doktora tezi",
+  "kind.article": "Makale"
 }

@@ -196,7 +196,7 @@ export async function adminRoutes(app) {
             properties: {
               q: { type: 'string', maxLength: 120 },
               status: { type: 'string', enum: ['registered', 'guests', 'all', 'premium', 'active'], default: 'registered' },
-              method: { type: 'string', enum: ['', 'password', 'google', 'telegram'], default: '' },
+              method: { type: 'string', enum: ['', 'password', 'google', 'telegram', 'bot'], default: '' },
               sort: { type: 'string', enum: Object.keys(SORTS), default: 'registered' },
               order: { type: 'string', enum: ['asc', 'desc'], default: 'desc' },
               page: { type: 'integer', minimum: 1, default: 1 },

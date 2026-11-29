@@ -18,6 +18,9 @@ const KIND_KEYS = {
   'Link in Bio': 'kind.bio',
   Rezyume: 'kind.resume',
   'Mustaqil iş': 'wt.mustaqil',
+  'Diplom işi': 'kind.diploma',
+  Dissertatsiya: 'kind.dissertation',
+  Maqola: 'kind.article',
   'Laboratoriya işi': 'wt.lab',
   'Bitiruv malakaviy işi': 'wt.bmi',
 }

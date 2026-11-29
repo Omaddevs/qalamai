@@ -84,5 +84,8 @@
   "err.code.TOO_MANY_ATTEMPTS": "Quá nhiều lần thử sai. Hãy thử lại sau 15 phút hoặc đăng nhập bằng Google / Telegram.",
   "err.code.SIGN_IN_REQUIRED": "Hãy đăng ký hoặc đăng nhập để tiếp tục.",
   "err.code.GUESTS_OFF": "Hãy đăng ký hoặc đăng nhập để tiếp tục.",
-  "err.code.INVALID_CREDENTIALS": "Sai tên đăng nhập hoặc mật khẩu."
+  "err.code.INVALID_CREDENTIALS": "Sai tên đăng nhập hoặc mật khẩu.",
+  "kind.diploma": "Khóa luận tốt nghiệp",
+  "kind.dissertation": "Luận án",
+  "kind.article": "Bài báo"
 }

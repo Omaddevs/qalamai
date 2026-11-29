@@ -312,5 +312,14 @@
   "bp.mi.struct": "Çalışma; giriş, {n} bölüm, sonuç ve kaynakçadan oluşur.",
   "bp.mi.name": "{topic} — bireysel çalışma",
   "bp.ui.mi.ph": "Bireysel çalışmanın konusunu yazın…",
-  "bp.ui.mi.ex": "Su kaynaklarının sürdürülebilir kullanımı|Dijital okuryazarlık|İpek Yolu’nun tarihi"
+  "bp.ui.mi.ex": "Su kaynaklarının sürdürülebilir kullanımı|Dijital okuryazarlık|İpek Yolu’nun tarihi",
+  "bp.t.diplom": "BİTİRME TEZİ",
+  "bp.t.diss": "TEZ",
+  "bp.t.maqola": "MAKALE",
+  "bp.dp.name": "{topic} — bitirme tezi",
+  "bp.ds.name": "{topic} — tez",
+  "bp.mq.name": "{topic} — makale",
+  "bp.mq.goal": "Bu makalenin amacı",
+  "bp.th.struct": "Çalışma; giriş, {n} bölüm, sonuç ve öneriler, kaynakça ve eklerden oluşur. Toplam uzunluk: {count} sayfa.",
+  "bp.th.conclText": "Bu çalışmada {T} konusunda yapılan araştırma şu sonuçlara ulaştırmıştır:"
 }

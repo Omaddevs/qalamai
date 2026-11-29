@@ -74,5 +74,8 @@
   "err.code.TOO_MANY_ATTEMPTS": "تلاش‌های ناموفق زیادی انجام شد. 15 دقیقه دیگر دوباره تلاش کنید یا با Google / Telegram وارد شوید.",
   "err.code.SIGN_IN_REQUIRED": "برای ادامه ثبت‌نام کنید یا وارد شوید.",
   "err.code.GUESTS_OFF": "برای ادامه ثبت‌نام کنید یا وارد شوید.",
-  "err.code.INVALID_CREDENTIALS": "نام کاربری یا رمز عبور اشتباه است."
+  "err.code.INVALID_CREDENTIALS": "نام کاربری یا رمز عبور اشتباه است.",
+  "kind.diploma": "پایان‌نامه",
+  "kind.dissertation": "رساله دکتری",
+  "kind.article": "مقاله"
 }

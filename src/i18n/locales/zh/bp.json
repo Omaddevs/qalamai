@@ -303,5 +303,14 @@
   "bp.mi.struct": "本作业由引言、{n} 个章节、结论和参考文献组成。",
   "bp.mi.name": "{topic} — 自主作业",
   "bp.ui.mi.ph": "输入自主作业题目…",
-  "bp.ui.mi.ex": "水资源的可持续利用|数字素养|丝绸之路的历史"
+  "bp.ui.mi.ex": "水资源的可持续利用|数字素养|丝绸之路的历史",
+  "bp.t.diplom": "毕业论文",
+  "bp.t.diss": "学位论文",
+  "bp.t.maqola": "文章",
+  "bp.dp.name": "{topic} — 毕业论文",
+  "bp.ds.name": "{topic} — 学位论文",
+  "bp.mq.name": "{topic} — 文章",
+  "bp.mq.goal": "本文的目的是",
+  "bp.th.struct": "本文由引言、{n} 章、结论与建议、参考文献和附录组成，共 {count} 页。",
+  "bp.th.conclText": "本文对{T}的研究得出以下结论："
 }

@@ -7,7 +7,7 @@ import {
   ArrowCounterClockwise, ArrowClockwise, Image as ImageIcon, CopySimple, DeviceMobile,
 } from '@phosphor-icons/react'
 import {
-  COLOR_KEYS, INVITE_FONTS, INVITE_LANGS, INVITE_TEMPLATES, MANY_SECTIONS, SECTION_TYPES, autoDateText, checkInviteSlug,
+  COLOR_KEYS, INVITE_FONTS, INVITE_LANGS, INVITE_LAYOUTS, INVITE_TEMPLATES, MANY_SECTIONS, SECTION_TYPES, autoDateText, checkInviteSlug,
   inviteFontsHref, inviteTitle, newSection, normalizeInvite, suggestInviteSlug,
 } from '../../shared/invite.js'
 import { checkInviteSlug as checkSlugApi, deleteInviteRsvp, getInvitePage, inviteRsvps, publishInvite, unpublishInvite, uploadInviteMedia } from '../api.js'
@@ -19,7 +19,7 @@ import { saveBlob } from './logo.js'
 import './invite.css'
 
 const LANG_NAMES = { uz: 'Özbekça', 'uz-cyrl': 'Ўзбекча', ru: 'Русский', en: 'English' } // i18n-ignore (language names)
-const FONT_NAMES = { classic: 'Klassik', script: 'Yozma', marck: 'Marck', lora: 'Lora', forum: 'Forum', modern: 'Modern' } // i18n-ignore (font names)
+const FONT_NAMES = { classic: 'Klassik', script: 'Yozma', marck: 'Marck', lora: 'Lora', forum: 'Forum', modern: 'Modern', garden: 'Boğ' } // i18n-ignore (font names)
 
 /* ───────────────────────── small pieces ───────────────────────── */
 
@@ -346,6 +346,7 @@ function Design({ data, patch, notify }) {
                   x.theme = { ...tp.data.theme }
                   x.font = tp.data.font
                   x.decor = tp.data.decor
+                  x.layout = tp.data.layout
                 })
                 notify(t('iv.styleApplied', { name: tp.name }))
               }}
@@ -379,9 +380,14 @@ function Design({ data, patch, notify }) {
           ))}
         </div>
       </Field>
-      <Field label={t('iv.decor')}>
-        <Seg small value={data.decor} onChange={(v) => patch((x) => { x.decor = v })} options={{ ribbon: t('iv.decor.ribbon'), gold: t('iv.decor.gold'), none: t('iv.decor.none') }} />
+      <Field label={t('iv.layout')} hint={data.layout === 'garden' ? t('iv.layout.gardenHint') : undefined}>
+        <Seg small value={data.layout ?? 'classic'} onChange={(v) => patch((x) => { x.layout = v })} options={Object.fromEntries(INVITE_LAYOUTS.map((k) => [k, t(`iv.layout.${k}`)]))} />
       </Field>
+      {data.layout !== 'garden' && (
+        <Field label={t('iv.decor')}>
+          <Seg small value={data.decor} onChange={(v) => patch((x) => { x.decor = v })} options={{ ribbon: t('iv.decor.ribbon'), gold: t('iv.decor.gold'), none: t('iv.decor.none') }} />
+        </Field>
+      )}
     </>
   )
 }

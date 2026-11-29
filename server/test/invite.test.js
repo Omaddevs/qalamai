@@ -38,7 +38,7 @@ test('renderer escapes text and drops foreign addresses', () => {
   const clean = normalizeInvite(d)
   assert.equal(clean.sections[0].photo, null)
   assert.equal(clean.sections[2].map, '')
-  assert.equal(clean.theme.bg, INVITE_TEMPLATES[0].data.theme.bg)
+  assert.equal(clean.theme.bg, INVITE_TEMPLATES.find((x) => x.id === 'inv-lenta').data.theme.bg)
   const html = renderInvitePage(d, {})
   assert.match(html, /Jasur &lt;b&gt;/)
   assert.doesNotMatch(html, /evil\.example|javascript:/)

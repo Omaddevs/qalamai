@@ -111,6 +111,10 @@ export default {
   'iv.decor.ribbon': e('Lentalar', 'Ленты', 'Ribbons', 'Таспалар', 'Тасмалар', 'Лентаҳо'),
   'iv.decor.gold': e('Naqş', 'Орнамент', 'Ornament', 'Өрнек', 'Оймо', 'Нақш'),
   'iv.decor.none': e('Yöq', 'Нет', 'None', 'Жоқ', 'Жок', 'Нест'),
+  'iv.layout': e('Köriniş', 'Оформление', 'Layout', 'Безендіру түрі', 'Көрүнүш', 'Намуди саҳифа'),
+  'iv.layout.classic': e('Klassik', 'Классика', 'Classic', 'Классика', 'Классика', 'Классикӣ'),
+  'iv.layout.garden': e('Sehrli boğ', 'Волшебный сад', 'Magic garden', 'Сиқырлы бақ', 'Сыйкырдуу бак', 'Боғи сеҳрнок'),
+  'iv.layout.gardenHint': e('Muhrli konvert, oqquşlar, gul barglari va muhr bilan oçiladigan javob formasi', 'Конверт с печатью, лебеди, лепестки и форма ответа, открываемая печатью', 'A sealed envelope, swans, falling petals and an answer form behind a wax seal', 'Мөрлі конверт, аққулар, гүл жапырақтары және мөрмен ашылатын жауап формасы', 'Мөөрлүү конверт, ак куулар, гүл желекчелери жана мөөр менен ачылуучу жооп формасы', 'Лифофаи мӯрдор, қуём, гулбаргҳо ва шакли ҷавоб бо мӯр'),
 
   'iv.music.song': e('Qöşiq', 'Песня', 'Song', 'Ән', 'Ыр', 'Суруд'),
   'iv.music.none': e('Musiqa qöşilmagan. Öz qöşiğingizni yuklang — taklifnoma oçilganda yangraydi.', 'Музыка не добавлена. Загрузите свою песню — она зазвучит при открытии.', 'No music yet. Upload your song — it plays when the invitation opens.', 'Музыка қосылмаған. Өз әніңізді жүктеңіз — шақыру ашылғанда ойнайды.', 'Музыка кошула элек. Өз ырыңызды жүктөңүз — чакыруу ачылганда ойнойт.', 'Мусиқӣ илова нашудааст. Суруди худро бор кунед — ҳангоми кушодан садо медиҳад.'),

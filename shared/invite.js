@@ -4,6 +4,7 @@
 // The texts in this file are the invitation's own content and print labels (in the invitation's
 // language, chosen per invitation), not interface text — scripts/i18n-check.mjs skips this file.
 import { uzToCyr } from './i18n.js'
+import { gardenCss, gardenParts } from './invite-garden.js'
 
 /* ───────────────────────── addresses ───────────────────────── */
 
@@ -77,6 +78,7 @@ export const INVITE_FONTS = {
   lora: { names: 'Lora', head: 'Lora', body: 'Lora', scale: 0.88 },
   forum: { names: 'Forum', head: 'Forum', body: 'Cormorant Garamond', scale: 1 },
   modern: { names: 'Montserrat', head: 'Montserrat', body: 'Montserrat', scale: 0.84, light: true },
+  garden: { names: 'Beau Rivage', head: 'Imperial Script', body: 'Cormorant Garamond', scale: 1 },
 }
 const GOOGLE_SPEC = {
   'Playfair Display': 'Playfair+Display:ital,wght@0,400;0,600;1,400',
@@ -86,14 +88,23 @@ const GOOGLE_SPEC = {
   Lora: 'Lora:ital,wght@0,400;0,600;1,400',
   Forum: 'Forum',
   Montserrat: 'Montserrat:wght@300;400;600',
+  'Beau Rivage': 'Beau+Rivage',
+  'Imperial Script': 'Imperial+Script',
+  Ovo: 'Ovo',
+  Cinzel: 'Cinzel:wght@400;500',
 }
-export function inviteFontsHref(fontId) {
+/** The garden layout also sets numbers in Ovo, small capitals in Cinzel, and falls back to Marck Script for Cyrillic. */
+const GARDEN_FONTS = ['Ovo', 'Cinzel', 'Marck Script', 'Cormorant Garamond']
+export function inviteFontsHref(fontId, layout) {
   const f = INVITE_FONTS[fontId] ?? INVITE_FONTS.classic
-  const fams = [...new Set([f.names, f.head, f.body])].map((x) => `family=${GOOGLE_SPEC[x]}`)
+  const fams = [...new Set([f.names, f.head, f.body, ...(layout === 'garden' ? GARDEN_FONTS : [])])].map((x) => `family=${GOOGLE_SPEC[x]}`)
   return `https://fonts.googleapis.com/css2?${fams.join('&')}&display=swap`
 }
 
 export const INVITE_LANGS = ['uz', 'uz-cyrl', 'ru', 'en']
+
+/** Page layouts: classic (ribbons, bands, any palette) and garden («Sehrli boğ»: envelope, swans, flowers). */
+export const INVITE_LAYOUTS = ['classic', 'garden']
 
 /** Section kinds, in the order the "add a section" menu lists them. `many`: may appear more than once. */
 export const SECTION_TYPES = ['hero', 'countdown', 'location', 'calendar', 'program', 'gift', 'gallery', 'rsvp', 'text', 'footer']
@@ -119,6 +130,9 @@ const LABELS_UZ = {
   close: 'Yopiş',
   made: 'QalamAI da yaratilgan',
   people: 'kişi',
+  scroll: 'Pastga suring',
+  reply: 'Javob beriş uçun bosing',
+  open: 'Oçiş uçun bosing',
 }
 const LABELS = {
   uz: LABELS_UZ,
@@ -141,6 +155,9 @@ const LABELS = {
     close: 'Закрыть',
     made: 'Сделано в QalamAI',
     people: 'чел.',
+    scroll: 'Листайте вниз',
+    reply: 'Нажмите, чтобы ответить',
+    open: 'Нажмите, чтобы открыть',
   },
   en: {
     units: ['days', 'hours', 'minutes', 'seconds'],
@@ -160,6 +177,9 @@ const LABELS = {
     close: 'Close',
     made: 'Made with QalamAI',
     people: 'people',
+    scroll: 'Scroll down',
+    reply: 'Tap to reply',
+    open: 'Tap to open',
   },
 }
 export const inviteLabels = (lang) => LABELS[lang] ?? LABELS.uz
@@ -282,7 +302,60 @@ const BIRTHDAY = {
   ],
 }
 
+/** «Sehrli boğ»: the garden layout's own wording (an evening wedding with a programme and a dress code). */
+const GARDEN = {
+  cover: { on: true, top: '', subtitle: 'Nikoh töyi taklifnomasi', button: 'Oçiş uçun bosing' },
+  names: { a: 'Jasur', b: 'Madina', and: '&' },
+  date: '2027-06-19',
+  time: '17:00',
+  days: 1,
+  sections: [
+    {
+      id: 'hero', type: 'hero', on: true,
+      top: 'Nikoh töyi', photo: null, shape: 'arch',
+      verse: 'Ikki qalb\nBir taqdir\nBir ömrlik baxt',
+      arabic: '', ref: '',
+      text: 'Aziz yaqinlarimiz!',
+      text2: 'Muhabbat, quvonç, duolar va unutilmas xotiralarga töla oqşomda biz bilan birga böling — yangi hayotimizning ilk kunini birga boşlaylik.',
+      dateText: '', times: '',
+    },
+    { id: 'count', type: 'countdown', on: true, title: 'Bayramgaça qolgan vaqt', done: 'Sizni kutib olamiz!' },
+    {
+      id: 'place', type: 'location', on: true,
+      title: 'Manzil',
+      place: '«Boğ saroyi» töyxonasi',
+      addr: 'Toşkent şahri, Amir Temur köçasi, 1',
+      items: [],
+      map: '',
+      mapButton: 'Xaritada oçiş',
+      photo: '/invite/garden-venue.webp',
+    },
+    {
+      id: 'prog', type: 'program', on: true, title: 'Bayram dasturi',
+      items: [
+        { id: 'p1', time: '17:00', title: 'Mehmonlarni kutib oliş' },
+        { id: 'p2', time: '18:00', title: 'Nikoh marosimi' },
+        { id: 'p3', time: '19:00', title: 'Bayram dasturxoni' },
+        { id: 'p4', time: '20:00', title: 'Tabriklar' },
+        { id: 'p5', time: '21:00', title: 'Raqslar' },
+      ],
+    },
+    { id: 'cal', type: 'calendar', on: false, title: 'Töy kuni', text: 'Bu kunni taqvimingizda belgilab qöying.', note: '' },
+    { id: 'dress', type: 'text', on: true, title: 'Dress-kod', text: 'Aziz mehmonlar, iltimos, quyuq qizil va bordo rangdagi liboslardan saqlaning.' },
+    { id: 'gift', type: 'gift', on: false, title: 'Sovğa', text: 'Istasangiz, tabrigingizni uşbu karta orqali yuboring.', card: '8600 0000 0000 0000', holder: '' },
+    {
+      id: 'rsvp', type: 'rsvp', on: true,
+      title: 'Kelişingizni tasdiqlang',
+      text: 'Bayramga yaxşi tayyorlaniş uçun, iltimos, kelişingizni oldindan bildiring.',
+      yes: 'Mamnuniyat bilan kelaman', no: 'Afsuski, kela olmayman', button: 'Yuboriş', thanks: 'Raxmat! Javobingiz qabul qilindi.',
+      guests: true,
+    },
+    { id: 'foot', type: 'footer', on: true, title: 'Sizni kutib qolamiz!', photo: '/invite/garden-couple.webp', text: '' },
+  ],
+}
+
 const PALETTES = {
+  bog: { bg: '#f9f0e0', band: '#f6f1e8', ink: '#6c513f', text: '#a67d2b', soft: '#846f61', accent: '#5a0f1b', page: '#e8ddcf' },
   lenta: { bg: '#2f3b5c', band: '#f4d8de', ink: '#2f3b5c', text: '#ffffff', soft: '#f3d8e2', accent: '#d58c9a', page: '#1f263d' },
   oltin: { bg: '#141414', band: '#efe6d2', ink: '#1d1a14', text: '#f7ecd2', soft: '#d9bf86', accent: '#c9a45c', page: '#0b0b0b' },
   zumrad: { bg: '#173d33', band: '#f3ead8', ink: '#173d33', text: '#fbf6ea', soft: '#e3cf9f', accent: '#c9a45c', page: '#0f2a23' },
@@ -296,11 +369,12 @@ const tpl = (id, name, event, palette, font, decor, base, patch = {}) => ({
   id,
   name,
   event,
-  data: { v: 1, lang: 'uz', theme: { ...PALETTES[palette] }, font, decor, music: null, ...structuredClone(base), ...patch },
+  data: { v: 1, lang: 'uz', layout: 'classic', theme: { ...PALETTES[palette] }, font, decor, music: null, ...structuredClone(base), ...patch },
 })
 
 /** The templates offered in the gallery. Names stay Uzbek (the product's template names). */
 export const INVITE_TEMPLATES = [
+  tpl('inv-bog', 'Sehrli boğ', 'wedding', 'bog', 'garden', 'none', GARDEN, { layout: 'garden' }),
   tpl('inv-lenta', 'Puşti lenta', 'wedding', 'lenta', 'classic', 'ribbon', WEDDING),
   tpl('inv-oltin', 'Oltin keça', 'wedding', 'oltin', 'script', 'gold', WEDDING),
   tpl('inv-zumrad', 'Zumrad', 'wedding', 'zumrad', 'marck', 'gold', WEDDING),
@@ -399,7 +473,7 @@ function cleanSection(s, i) {
 /** Bring any stored or posted data into the shape the renderer expects; unknown values are dropped. */
 export function normalizeInvite(raw) {
   const d = raw && typeof raw === 'object' ? raw : {}
-  const base = INVITE_TEMPLATES[0].data
+  const base = INVITE_TEMPLATES.find((x) => x.id === 'inv-lenta').data
   const theme = {}
   for (const k of COLOR_KEYS) theme[k] = HEX.test(d.theme?.[k] ?? '') ? d.theme[k].toLowerCase() : base.theme[k]
   const cover = d.cover ?? {}
@@ -412,6 +486,7 @@ export function normalizeInvite(raw) {
   return {
     v: 1,
     lang: INVITE_LANGS.includes(d.lang) ? d.lang : 'uz',
+    layout: INVITE_LAYOUTS.includes(d.layout) ? d.layout : 'classic',
     theme,
     font: INVITE_FONTS[d.font] ? d.font : 'classic',
     decor: ['ribbon', 'gold', 'none'].includes(d.decor) ? d.decor : 'ribbon',
@@ -666,21 +741,33 @@ blockquote{max-width:300px;margin:24px auto 0}blockquote p{margin:6px 0}
 .static .rb,.static .names{animation:none}`
 }
 
+/** The garden layout's renderer, built once with this file's helpers. */
+const GARDEN_PARTS = gardenParts({ esc, para, autoDateText, eventDays, autoCalendarNote, inviteTitle, COPY })
+
 /**
  * The client script of the page: cover → music, mute button, countdown, reveal on scroll, copy,
  * picture viewer and the RSVP form. Plain DOM, no libraries; reads its settings from #qi-cfg.
  */
 const SCRIPT = `(function(){var C=JSON.parse(document.getElementById('qi-cfg').textContent);var $=function(s,r){return(r||document).querySelector(s)},$$=function(s,r){return[].slice.call((r||document).querySelectorAll(s))};
 var au=$('#qi-au'),mute=$('.mute'),cover=$('.cover'),muted=false;
-function play(){if(!au||muted)return;au.volume=.6;var p=au.play();if(p&&p.then)p.then(function(){if(mute)mute.hidden=false;if(cover&&!C.editor)open()}).catch(function(){})}
-function open(){if(cover){cover.classList.add('gone');setTimeout(function(){cover&&cover.remove();cover=null},600)}}
-if(cover){var go=function(){play();open();if(mute&&au)mute.hidden=false};cover.addEventListener('click',go);cover.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})}
-if(au&&!C.editor){play();au.addEventListener('canplaythrough',play,{once:true})}
+var env=C.env&&cover&&!cover.classList.contains('gone');if(env&&!C.editor)document.documentElement.classList.add('locked');
+function play(){if(!au||muted)return;au.volume=.6;var p=au.play();if(p&&p.then)p.then(function(){if(mute)mute.hidden=false;if(cover&&!C.editor&&!C.env)open()}).catch(function(){})}
+function open(){if(cover){cover.classList.add('gone');document.documentElement.classList.remove('locked');reveal();var c=cover;cover=null;setTimeout(function(){c.remove()},C.env?1100:600)}}
+if(cover){var going=false,go=function(){if(going)return;going=true;play();if(mute&&au)mute.hidden=false;if(C.env){cover.classList.add('opening');setTimeout(open,1900)}else open()};cover.addEventListener('click',go);cover.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})}
+if(au&&!C.editor&&!C.env){play();au.addEventListener('canplaythrough',play,{once:true})}
 if(mute)mute.addEventListener('click',function(){muted=!muted;au.muted=muted;mute.innerHTML=muted?C.icons.off:C.icons.on;mute.setAttribute('aria-label',muted?C.l.musicOn:C.l.musicOff);if(!muted&&au.paused)au.play().catch(function(){})});
 var target=Date.parse(C.target);function tick(){var ms=Math.max(target-Date.now(),0),v=[Math.floor(ms/864e5),Math.floor(ms/36e5)%24,Math.floor(ms/6e4)%60,Math.floor(ms/1e3)%60];
-$$('.cd-grid').forEach(function(g){if(!ms&&g.dataset.done){var p=document.createElement('p');p.className='cd-done';p.textContent=g.dataset.done;g.parentNode.replaceChild(p,g);return}$$('b[data-u]',g).forEach(function(b){b.textContent=String(v[b.dataset.u]).padStart(2,'0')})})}
+$$('.cd-grid').forEach(function(g){if(!ms&&g.dataset.done){var p=document.createElement('p');p.className='cd-done';p.textContent=g.dataset.done;g.parentNode.replaceChild(p,g);return}$$('b[data-u]',g).forEach(function(b){set(b,String(v[b.dataset.u]).padStart(2,'0'))})})}
+function set(b,t){if(b.dataset.t===t)return;var first=!b.dataset.t;b.dataset.t=t;if(first||!b.classList.contains('gcd-n')){b.textContent=t;return}b.classList.add('fo');setTimeout(function(){b.textContent=b.dataset.t;b.classList.remove('fo');b.classList.add('fi');requestAnimationFrame(function(){requestAnimationFrame(function(){b.classList.remove('fi')})})},520)}
 tick();setInterval(tick,1000);
-var rv=$$('.rv');if(C.instant||!('IntersectionObserver'in window))rv.forEach(function(e){e.classList.add('in')});else{var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.2});rv.forEach(function(e){io.observe(e)})}
+var shown=false;function reveal(){if(shown)return;shown=true;var rv=$$('.rv,.ga');if(C.instant||!('IntersectionObserver'in window))rv.forEach(function(e){e.classList.add('in')});else{var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15});rv.forEach(function(e){io.observe(e)})}}
+if(!env||C.editor)reveal();
+var tls=$$('.g-tl[data-rose]');if(tls.length){var raf=0,rose=function(){raf=0;tls.forEach(function(t){var r=t.getBoundingClientRect(),row=t.querySelector('.g-tl-row'),rh=row?row.offsetHeight:0,p=Math.min(1,Math.max(0,(innerHeight*.55-r.top-rh*.5)/Math.max(1,r.height-rh)));t.querySelector('.g-rose').style.transform='translateY('+(p*(r.height-rh)).toFixed(1)+'px)'})};
+addEventListener('scroll',function(){if(!raf)raf=requestAnimationFrame(rose)},{passive:true});addEventListener('resize',rose);rose()}
+function shut(m){m.hidden=true;document.documentElement.classList.remove('locked')}
+$$('[data-gopen]').forEach(function(b){b.addEventListener('click',function(){var m=document.getElementById(b.dataset.gopen);if(!m)return;m.hidden=false;document.documentElement.classList.add('locked');var i=m.querySelector('input[name=name]');if(i&&!C.editor)i.focus({preventScroll:true})})});
+$$('.g-modal').forEach(function(m){m.addEventListener('mousedown',function(e){if(e.target===m)shut(m)});$$('[data-gclose]',m).forEach(function(x){x.addEventListener('click',function(){shut(m)})})});
+addEventListener('keydown',function(e){if(e.key==='Escape')$$('.g-modal').forEach(function(m){if(!m.hidden)shut(m)})});
 $$('.copy').forEach(function(b){b.addEventListener('click',function(){var h=b.parentNode.parentNode.querySelector('.hint');function ok(){h.textContent=h.dataset.copied;setTimeout(function(){h.textContent=''},1800)}if(navigator.clipboard)navigator.clipboard.writeText(b.dataset.copy).then(ok,function(){});})});
 $$('.gal-i').forEach(function(b){b.addEventListener('click',function(){var d=document.createElement('div');d.className='lb';d.setAttribute('role','dialog');d.setAttribute('aria-label',C.l.close);var i=document.createElement('img');i.src=b.dataset.src;d.appendChild(i);d.addEventListener('click',function(){d.remove()});document.body.appendChild(d)})});
 $$('form.rs').forEach(function(f){f.addEventListener('submit',function(e){e.preventDefault();var msg=$('.rs-msg',f),btn=$('button[type=submit]',f),name=f.name.value.trim();if(!name){msg.textContent=C.l.needName;f.name.focus();return}
@@ -706,9 +793,13 @@ export function renderInvitePage(raw, o = {}) {
   const title = inviteTitle(d) || d.cover.subtitle || 'Taklifnoma'
   const subtitle = d.cover.subtitle || ''
   const ctx = { static: Boolean(o.static) }
-  const body = d.sections.filter((s) => s.on).map((s) => section(s, d, L, ctx)).join('\n')
+  const garden = d.layout === 'garden'
+  const draw = garden ? GARDEN_PARTS.section : section
+  const body = d.sections.filter((s) => s.on).map((s) => draw(s, d, L, ctx)).join('\n')
   const showCover = !o.static && d.cover.on && (o.editor ? o.cover : true)
-  const cover = !o.static && d.cover.on
+  const cover = !o.static && d.cover.on && garden
+    ? GARDEN_PARTS.cover(d, L, showCover)
+    : !o.static && d.cover.on
     ? `<div class="cover${showCover ? '' : ' gone'}" role="button" tabindex="0" aria-label="${esc(d.cover.button || title)}"><div class="cover-in">${deco(d, [['ribbon-a', 'tl'], ['ribbon-b', 'tr flip'], ['ribbon-c', 'bl', 1.5], ['ribbon-c', 'br flip', 2]])}
 ${d.cover.top ? `<p class="top">${esc(d.cover.top)}</p>` : ''}${ornament(d)}${namesHtml(d, 'p')}${subtitle ? `<p class="cover-sub">${esc(subtitle)}</p>` : ''}${d.cover.button ? `<span class="cover-btn">${esc(d.cover.button)}</span>` : ''}</div></div>`
     : ''
@@ -720,6 +811,7 @@ ${d.cover.top ? `<p class="top">${esc(d.cover.top)}</p>` : ''}${ornament(d)}${na
     editor: Boolean(o.editor),
     instant: Boolean(o.editor && o.y),
     y: o.editor ? Math.max(0, Math.round(o.y || 0)) : 0,
+    env: garden,
     rsvp: o.rsvpUrl || null,
     slug: o.slug || '',
     l: { musicOn: L.musicOn, musicOff: L.musicOff, close: L.close, needName: L.needName, sending: L.sending, failed: L.failed },
@@ -741,8 +833,8 @@ ${o.noindex ? '<meta name="robots" content="noindex, nofollow">\n' : ''}${o.cano
 <meta property="og:description" content="${esc(desc)}">
 ${o.ogImage ? `<meta property="og:image" content="${esc(o.ogImage)}">\n<meta name="twitter:card" content="summary_large_image">\n` : ''}<meta name="theme-color" content="${d.theme.bg}">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="${esc(inviteFontsHref(d.font))}">
-<style>${css(d)}</style>
+<link rel="stylesheet" href="${esc(inviteFontsHref(d.font, d.layout))}">
+${garden && !o.static ? '<link rel="preload" as="image" href="/invite/garden-envelope.webp">\n' : ''}<style>${garden ? gardenCss(d, INVITE_FONTS[d.font] ?? INVITE_FONTS.garden, rgba) : css(d)}</style>
 </head>
 <body>
 ${o.static ? '' : `<script${nonce}>document.documentElement.classList.add('js')</script>\n`}${cover}${music}

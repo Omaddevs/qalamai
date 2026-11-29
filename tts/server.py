@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
-"""QalamAI's own Uzbek voice: a tiny HTTP service around tiny-voca.
+"""QalamAI's own Uzbek voice: a tiny HTTP service, two engines.
+
+    edge  Microsoft's neural Uzbek voices (Madina, Sardor) through the edge-tts library — natural,
+          free, no key. It uses the Edge browser's read-aloud service, which is not an official API:
+          it may stop working at any time, so every failure falls back to tiny-voca.
+    tiny  tiny-voca (below), on our own CPU — always available.
+
+The answer says which engine spoke (X-Engine); the API caches only answers of the first choice,
+so a fallback answer is tried again with the better engine next time.
 
 tiny-voca (Inomjonov/tiny-voca-uzbek-navoiy, Apache-2.0) is a 4.5M-parameter Uzbek TTS model
 trained on speech from Aisha's Navoiy TTS. It runs far faster than real time on a plain CPU,
@@ -17,7 +25,10 @@ Environment:
     TTS_PORT          8000
     TTS_THREADS       CPU threads for one synthesis (2)
     TTS_FEMALE_PITCH  log-F0 shift for the woman's voice (0.62 ≈ 11 semitones)
+    TTS_ENGINE        "edge" (default: edge, then tiny-voca) or "tiny" (tiny-voca only)
 """
+import asyncio
+import re
 import io
 import json
 import os
@@ -41,6 +52,32 @@ TEXT_MAX = 1200
 MODEL = load_model(MODEL_DIR / "inference.pt", device="cpu")
 RATE = MODEL.config.sample_rate
 LOCK = threading.Lock()  # one synthesis at a time: the CPU is shared with the rest of the server
+ENGINE = os.environ.get("TTS_ENGINE", "edge")
+EDGE_VOICES = {"m": "uz-UZ-SardorNeural", "f": "uz-UZ-MadinaNeural"}
+
+
+def edge_text(text):
+    """Uzbek for Microsoft's voices: oʻ gʻ with the turned comma, the tutuq as the modifier apostrophe."""
+    text = re.sub(r"([OoGg])['`‘’ʼ]", lambda m: m.group(1) + "\u02bb", text)
+    return re.sub(r"['`‘’]", "\u02bc", text)
+
+
+def edge_speak(text, voice, speed):
+    import edge_tts  # only when the engine is used
+
+    async def run():
+        pct = round((speed - 1) * 100)
+        talk = edge_tts.Communicate(edge_text(text), EDGE_VOICES[voice], rate=f"{pct:+d}%")
+        audio = bytearray()
+        async for chunk in talk.stream():
+            if chunk["type"] == "audio":
+                audio += chunk["data"]
+        return bytes(audio)
+
+    audio = asyncio.run(asyncio.wait_for(run(), timeout=25))
+    if len(audio) < 1000:
+        raise RuntimeError("edge: no audio")
+    return audio
 
 
 def synthesize(text, voice, speed):
@@ -63,17 +100,19 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):  # quiet: the API logs what matters
         pass
 
-    def answer(self, status, body, kind="application/json"):
+    def answer(self, status, body, kind="application/json", headers=None):
         data = body if isinstance(body, bytes) else json.dumps(body).encode()
         self.send_response(status)
         self.send_header("content-type", kind)
+        for k, v in (headers or {}).items():
+            self.send_header(k, v)
         self.send_header("content-length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
 
     def do_GET(self):
         if self.path == "/health":
-            return self.answer(200, {"ok": True, "voices": ["m", "f"], "sampleRate": RATE})
+            return self.answer(200, {"ok": True, "voices": ["m", "f"], "engine": ENGINE})
         self.answer(404, {"error": "not found"})
 
     def do_POST(self):
@@ -89,7 +128,12 @@ class Handler(BaseHTTPRequestHandler):
             speed = min(1.5, max(0.6, float(body.get("speed", 1.0))))
             if not text:
                 return self.answer(400, {"error": "empty text"})
-            self.answer(200, synthesize(text, voice, speed), "audio/wav")
+            if ENGINE == "edge":
+                try:
+                    return self.answer(200, edge_speak(text, voice, speed), "audio/mpeg", {"x-engine": "edge"})
+                except Exception as err:  # the service is unofficial: fall back to our own voice
+                    print(f"edge failed: {type(err).__name__}: {str(err)[:160]}", flush=True)
+            self.answer(200, synthesize(text, voice, speed), "audio/wav", {"x-engine": "tiny"})
         except Exception as err:  # a sentence the model can't read must not stop the service
             self.answer(422, {"error": type(err).__name__, "message": str(err)[:200]})
 

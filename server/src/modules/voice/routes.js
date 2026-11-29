@@ -10,8 +10,8 @@
 //   • Aisha (aisha.group, AISHA_API_KEY) — natural Uzbek (built on the Navoiy model). One built-in
 //     voice, Gulnoza (a woman); a man's voice is a custom cloned voice (AISHA_MALE_VOICE_ID).
 //     Also Russian and English.
-//   • QalamAI's own voice (LOCAL_TTS_URL → tts/server.py) — tiny-voca on our CPU, free, Uzbek only;
-//     a man's voice, and the same voice pitched up for a woman.
+//   • QalamAI's own voice (LOCAL_TTS_URL → tts/server.py) — free, no key, Uzbek only: Microsoft's
+//     neural Madina / Sardor through edge-tts, falling back to tiny-voca on our CPU.
 //   • Azure AI Speech (AZURE_SPEECH_KEY) — neural voices for 23 languages, a woman and a man each.
 // Every answer is kept on disk (storage/tts/<hash>.<ext>): the same sentence in the same voice is
 // synthesized once, so replaying a presentation costs nothing. New characters count towards a
@@ -97,7 +97,9 @@ export function localTts({ url }) {
       signal: AbortSignal.timeout(60_000),
     })
     if (!res.ok) throw Object.assign(failed(), { upstream: `local ${res.status}` })
-    return { audio: Buffer.from(await res.arrayBuffer()), ext: 'wav' }
+    const mp3 = /mpeg|mp3/.test(res.headers.get('content-type') ?? '')
+    // the fallback engine answered: fine for now, but not kept under the better engine's name
+    return { audio: Buffer.from(await res.arrayBuffer()), ext: mp3 ? 'mp3' : 'wav', fallback: res.headers.get('x-engine') === 'tiny' }
   }
 }
 
@@ -121,11 +123,11 @@ export default async function voiceRoutes(app) {
     const uz = AISHA_LANGS[lang] === 'uz'
     if (aisha && uz) {
       const male = gender === 'm' && aisha.cfg.maleVoiceId
-      if (gender === 'm' && !male && local) return { run: local.run, voice: 'local:tiny-voca:m', gender: 'm' }
+      if (gender === 'm' && !male && local) return { run: local.run, voice: 'local:edge:m', gender: 'm' }
       if (gender === 'm' && !male && azure) return { run: azure.run, voice: `azure:${VOICES[lang].m}`, gender: 'm' }
       return { run: aisha.run, voice: male ? `aisha:v${aisha.cfg.maleVoiceId}` : `aisha:Gulnoza:${aisha.cfg.mood}`, gender: male ? 'm' : 'f' }
     }
-    if (local && uz) return { run: local.run, voice: `local:tiny-voca:${gender}`, gender }
+    if (local && uz) return { run: local.run, voice: `local:edge:${gender}`, gender }
     if (azure && VOICES[lang]) return { run: azure.run, voice: `azure:${VOICES[lang][gender]}`, gender }
     if (aisha && AISHA_LANGS[lang]) return { run: aisha.run, voice: `aisha:${AISHA_LANGS[lang]}`, gender }
     return null
@@ -176,7 +178,8 @@ export default async function voiceRoutes(app) {
       req.log.warn({ err }, 'tts failed')
       throw failed()
     }
-    const file = join(dir, `${hash}.${hit.ext}`)
+    // a fallback answer is written aside (the sound track needs a file) and asked for again next time
+    const file = join(dir, `${hash}${hit.fallback ? '.fallback' : ''}.${hit.ext}`)
     const tmp = `${file}.${process.pid}.tmp`
     await writeFile(tmp, hit.audio).then(() => rename(tmp, file)).catch((err) => req.log.warn({ err }, 'tts cache write failed'))
     return { ...hit, file }

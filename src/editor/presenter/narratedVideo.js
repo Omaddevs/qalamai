@@ -122,31 +122,30 @@ async function decode(blob) {
   return out
 }
 
-/** The decoded audio of every spoken part ([page][part] → Float32Array | null). */
+/** The decoded audio of every spoken part ([page][part] → Float32Array | null), three at a time. */
 async function prepareVoice({ pages, narration, speak, onStep, signal }) {
-  const total = pages.reduce((n, p) => n + p.say.length, 0)
+  const jobs = []
+  const out = pages.map((page, i) => page.say.map((part, j) => (jobs.push({ i, j, text: part.text }), null)))
   let done = 0
   let failed = 0
-  const out = []
-  for (const page of pages) {
-    const row = []
-    for (const part of page.say) {
+  let next = 0
+  const worker = async () => {
+    while (next < jobs.length) {
+      const job = jobs[next++]
       check(signal)
-      let pcm = null
-      if (speak && part.text.trim()) {
+      if (speak && job.text.trim()) {
         try {
-          const blob = await postForBlob('/voice/tts', { text: part.text.slice(0, 900), lang: narration.lang, voice: narration.voice?.g ?? 'f', rate: narration.voice?.rate ?? 1 }, { signal })
-          pcm = await decode(blob)
+          const blob = await postForBlob('/voice/tts', { text: job.text.slice(0, 900), lang: narration.lang, voice: narration.voice?.g ?? 'f', rate: narration.voice?.rate ?? 1 }, { signal })
+          out[job.i][job.j] = await decode(blob)
         } catch (err) {
           if (err.name === 'AbortError') throw err
           failed++
         }
       }
-      row.push(pcm)
-      onStep(++done, total)
+      onStep(++done, jobs.length)
     }
-    out.push(row)
   }
+  await Promise.all([worker(), worker(), worker()])
   return { audio: out, failed }
 }
 

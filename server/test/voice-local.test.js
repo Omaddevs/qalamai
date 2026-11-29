@@ -30,7 +30,8 @@ const fake = createServer((req, res) => {
         res.writeHead(422, { 'content-type': 'application/json' })
         return res.end('{"error":"NothingToPronounce"}')
       }
-      res.writeHead(200, { 'content-type': 'audio/wav', 'x-voice': json.voice })
+      // "ZAXIRA": the first-choice engine failed and tiny-voca answered
+      res.writeHead(200, { 'content-type': 'audio/wav', 'x-voice': json.voice, 'x-engine': json.text.includes('ZAXIRA') ? 'tiny' : 'edge' })
       return res.end(wav())
     }
     res.writeHead(404)
@@ -94,6 +95,16 @@ describe('own Uzbek voice', () => {
       i += ((b[i + 3] & 0x03) << 11) | (b[i + 4] << 3) | (b[i + 5] >> 5)
     }
     assert.ok(frames >= 138 && frames <= 145, `frames ${frames}`)
+  })
+
+  test('an answer of the fallback engine is not cached: the better voice is asked again next time', async () => {
+    const c = client(srv.base)
+    await c.req('POST', '/api/v1/auth/guest')
+    const before = calls.length
+    for (let i = 0; i < 2; i++) assert.equal((await c.req('POST', '/api/v1/voice/tts', { json: { text: 'ZAXIRA gap', lang: 'uz' } })).status, 200)
+    assert.equal(calls.length, before + 2)
+    for (let i = 0; i < 2; i++) assert.equal((await c.req('POST', '/api/v1/voice/tts', { json: { text: 'Asosiy gap', lang: 'uz' } })).status, 200)
+    assert.equal(calls.length, before + 3)
   })
 
   test('a sentence the model can’t read is an error, not a crash', async () => {

@@ -153,7 +153,8 @@
 }
 
 .ad-lang-list {
-  max-height: 330px;
+  max-height: min(330px, calc(var(--dd-room, 400px) - 66px));
+  min-height: 120px;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -228,7 +229,9 @@
     width: 100%;
   }
 
+  /* the pill sits at the end of the composer row: hang the menu from its end edge, inside the card */
   .ad-langdd.pill .popover.ad-lang-pop {
+    inset-inline: auto 0;
     width: min(320px, calc(100vw - 48px));
   }
 }

@@ -28,6 +28,9 @@ export const buildIn = (lang, fn) => inLang(isLangId(lang) ? lang : 'en', fn)
 /** True when a document can't be written in `lang` and falls back to English (an unknown id). */
 export const fallbackOf = (lang) => !isLangId(lang)
 
+/** Touch screens: focusing the search would pop the keyboard over the list the moment it opens. */
+const coarse = () => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
+
 export function DeckLangPicker({ langs, value, onChange, variant = 'field' }) {
   const [q, setQ] = useState('')
   const cur = langs.find((l) => l.id === value) ?? langs[0]
@@ -68,7 +71,7 @@ export function DeckLangPicker({ langs, value, onChange, variant = 'field' }) {
           <>
             <label className="ad-lang-search">
               <MagnifyingGlass size={15} weight="bold" />
-              <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('ad.langSearch')} aria-label={t('ad.langSearch')} />
+              <input autoFocus={!coarse()} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('ad.langSearch')} aria-label={t('ad.langSearch')} />
             </label>
             <div className="ad-lang-list" role="listbox">
               {groups.map(([label, list]) => (

@@ -27,6 +27,11 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 40px 80px -60px rgba(15, 17, 21, 0.35);
 }
 
+/* an open composer menu must sit above what follows the hero (the category arrows also use z 2) */
+.hx:has(.popover) {
+  z-index: var(--z-dropdown);
+}
+
 /* ───────────── Background ───────────── */
 .hx-bg {
   position: absolute;

@@ -13,6 +13,10 @@ import { captureReferral } from './promos.js'
 // a tab opened before a deploy reloads itself when it asks for a chunk that is gone
 watchNewVersion()
 
+// iOS Safari ignores user-scalable=no for pinches; its own gesture events are the only way to stop
+// the whole app zooming (the editor's own pinch runs on pointer events and is not affected)
+for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false })
+
 // /admin is a separate app: no guest session, no sync, no tracking.
 const isAdmin = window.location.pathname.replace(/\/+$/, '') === '/admin'
 

@@ -50,6 +50,13 @@ body {
   margin: 0;
 }
 
+/* an app, not a page: no double-tap zoom, no font boosting when a phone turns sideways */
+html {
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   font-family: var(--font);
   background: var(--bg);

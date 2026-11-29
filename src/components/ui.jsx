@@ -78,25 +78,34 @@ export function Dropdown({ button, children, align = 'left', placement = 'bottom
 
   // Keep the open popover on screen: on a phone a button near the right edge would otherwise push it
   // past the viewport. Shift it sideways (the `translate` property, so the `pop` animation's transform
-  // still runs), cap its width, and open it upwards when there is no room below but more above.
+  // still runs) and cap its width; open it upwards when the room below — down to the phone tab bar —
+  // is short and there is more above. `--dd-room` tells long lists how tall they may grow.
   const pop = useRef(null)
   const [side, setSide] = useState(placement)
   useLayoutEffect(() => {
     if (!open) return setSide(placement)
     const el = pop.current
     if (!el) return
+    // the side is chosen once per opening: on a phone the keyboard (or a zoom) resizes the viewport,
+    // and re-deciding then flips the menu up and down — the "shake"
+    let chosen = null
     const fit = () => {
       const pad = 12
       const vw = document.documentElement.clientWidth
-      const vh = window.innerHeight
+      const dock = document.querySelector('.mx-tabbar')?.getBoundingClientRect()
+      const floor = dock?.height ? dock.top : window.innerHeight
       el.style.translate = ''
       el.style.maxWidth = `${vw - pad * 2}px`
       const r = el.getBoundingClientRect()
       const dx = r.right > vw - pad ? vw - pad - r.right : r.left < pad ? pad - r.left : 0
-      el.style.translate = dx ? `${Math.max(dx, pad - r.left)}px 0` : ''
+      if (dx) el.style.translate = `${Math.max(dx, pad - r.left)}px 0`
       const btn = ref.current.getBoundingClientRect()
-      if (placement === 'bottom' && r.bottom > vh - pad && btn.top - pad > vh - btn.bottom) setSide('top')
-      else if (placement === 'top' && r.top < pad && vh - btn.bottom > btn.top - pad) setSide('bottom')
+      const below = floor - pad - btn.bottom
+      const above = btn.top - pad
+      const up = chosen ?? (placement === 'top' ? above >= r.height || above >= below : r.height > below && below < 240 && above > below)
+      chosen = up
+      setSide(up ? 'top' : 'bottom')
+      el.style.setProperty('--dd-room', `${Math.round((up ? above : below) - 8)}px`)
     }
     fit()
     window.addEventListener('resize', fit)

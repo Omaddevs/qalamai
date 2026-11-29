@@ -9,7 +9,7 @@
 /* Rail (reuses .ed-rail-item visuals from the editor) */
 .hm-side {
   position: sticky;
-  z-index: 40; /* sticky = own stacking context; keep its popovers above the hero */
+  z-index: var(--z-sticky); /* sticky = own stacking context; keep its popovers above the hero */
   top: 0;
   flex-shrink: 0;
   width: var(--rail);
@@ -937,7 +937,7 @@
   }
   .hm.rail-open .hm-side {
     position: fixed;
-    z-index: 70;
+    z-index: var(--z-drawer);
     inset-block: 0;
     inset-inline-start: 0;
     display: block;
@@ -969,7 +969,7 @@
   /* other tabs: a compact app bar; the home tab has its own header */
   .hm-top {
     position: sticky;
-    z-index: 30;
+    z-index: var(--z-sticky);
     top: 0;
     height: calc(56px + env(safe-area-inset-top));
     margin: 0 -14px 8px;

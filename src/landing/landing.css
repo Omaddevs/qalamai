@@ -85,7 +85,7 @@
   /* zero-height sticky layer: the bar floats over the hero canvas and then over the page */
   position: sticky;
   top: 0;
-  z-index: 40;
+  z-index: var(--z-sticky);
   display: flow-root; /* keep the bar's margin from collapsing onto the page */
   height: 0;
   padding: 0 24px;

@@ -65,7 +65,9 @@
   color: var(--lp-text, #1f2329);
   transition: background 0.15s;
 }
-.lp-lang-menu button:hover, .lp-lang-menu button:focus-visible { background: #f3f4f6; outline: none; }
+.lp-lang-menu button:hover, .lp-lang-menu button:focus-visible { background: #f3f4f6; }
+/* landing.css gives every .lp button a 2px lime outline offset outward; inside the menu it spills past the edge */
+.lp .lp-lang-menu button:focus-visible { outline: none; }
 .lp-lang-menu button.on { background: var(--brand-soft, #f4fcdb); box-shadow: inset 0 0 0 1px var(--brand-line, #dff58f); }
 .lp-lang-menu .badge {
   flex: none;

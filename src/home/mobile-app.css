@@ -457,7 +457,7 @@
   /* ── bottom tab bar ── */
   .mx-tabbar {
     position: fixed;
-    z-index: 60;
+    z-index: var(--z-tabbar);
     inset-inline: 0;
     bottom: 0;
     display: grid;
@@ -514,7 +514,7 @@
 
   .mx-backdrop {
     position: fixed;
-    z-index: 39;
+    z-index: calc(var(--z-drawer) - 1);
     inset: 0;
     display: block;
     border: 0;

@@ -111,7 +111,7 @@
   padding: 22px 14px 18px;
   background: var(--ad-surface);
   border-right: 1px solid var(--ad-line);
-  z-index: 30;
+  z-index: var(--z-sticky);
 }
 
 .ad-brand {
@@ -1245,7 +1245,7 @@
 .ad-drawer-layer {
   position: fixed;
   inset: 0;
-  z-index: 100;
+  z-index: var(--z-modal);
   background: rgba(11, 13, 18, 0.35);
   backdrop-filter: blur(3px);
   animation: ad-fade 0.2s ease both;
@@ -2055,6 +2055,7 @@
   }
   .ad-side {
     position: fixed;
+    z-index: var(--z-drawer);
     left: 0;
     top: 0;
     bottom: 0;
@@ -2073,13 +2074,13 @@
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 20;
+    z-index: calc(var(--z-drawer) - 1);
     background: rgba(11, 13, 18, 0.35);
   }
   .ad-topbar {
     position: sticky;
     top: 0;
-    z-index: 10;
+    z-index: var(--z-sticky);
     display: flex;
     align-items: center;
     gap: 10px;
@@ -2382,7 +2383,7 @@
 .ad-pay-reasons button { padding: 5px 10px; border: 1px solid var(--ad-line); border-radius: 999px; background: var(--ad-surface); color: var(--ad-ink-2); font: inherit; font-size: 12.5px; cursor: pointer; }
 .ad-pay-reasons button.on { border-color: var(--ad-bad); color: var(--ad-bad); }
 
-.ad-pay-viewer { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px; background: rgba(5, 6, 9, 0.72); backdrop-filter: blur(6px); animation: ad-fade 0.15s; }
+.ad-pay-viewer { position: fixed; inset: 0; z-index: calc(var(--z-modal) + 10); display: grid; place-items: center; padding: 20px; background: rgba(5, 6, 9, 0.72); backdrop-filter: blur(6px); animation: ad-fade 0.15s; }
 @keyframes ad-fade { from { opacity: 0; } }
 .ad-pay-viewer-box { display: grid; grid-template-columns: minmax(0, 1fr) 320px; width: min(1100px, 100%); height: min(820px, calc(100dvh - 40px)); overflow: hidden; border-radius: 20px; background: var(--ad-surface); box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.7); }
 .ad-pay-viewer-doc { display: grid; place-items: center; min-height: 0; overflow: auto; background: #111318; }

@@ -590,7 +590,7 @@
 /* Bulk action bar */
 .md-bulk {
   position: fixed;
-  z-index: 50;
+  z-index: var(--z-float);
   bottom: 24px;
   left: 50%;
   display: flex;
@@ -647,7 +647,7 @@
 /* Drag & drop overlay */
 .md-drop {
   position: fixed;
-  z-index: 80;
+  z-index: var(--z-modal);
   inset: 0;
   display: grid;
   place-items: center;
@@ -683,7 +683,7 @@
 /* Lightbox */
 .md-viewer {
   position: fixed;
-  z-index: 90;
+  z-index: var(--z-modal);
   inset: 0;
   display: grid;
   place-items: center;

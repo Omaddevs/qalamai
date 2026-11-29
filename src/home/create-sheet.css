@@ -1,7 +1,7 @@
 /* ═════════════ "+ Yaratiş" sheet — dark prompt head, kind cards, live preview ═════════════ */
 .ys-scrim {
   position: fixed;
-  z-index: 60;
+  z-index: var(--z-modal);
   inset: 0 0 0 var(--rail, 80px);
   background: rgba(14, 15, 18, 0.38);
   backdrop-filter: blur(6px) saturate(1.1);

@@ -5,7 +5,7 @@
   --ap-bar-h: 76px;
   position: fixed;
   inset: 0;
-  z-index: 120;
+  z-index: var(--z-screen);
   display: grid;
   grid-template-rows: 1fr var(--ap-bar-h);
   place-items: center;

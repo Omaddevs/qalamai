@@ -2,7 +2,7 @@
 .off-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: var(--z-system);
   display: grid;
   place-items: center;
   padding: 20px;
@@ -176,7 +176,7 @@
 /* Folded: a pill at the top that reopens the screen */
 .off-banner {
   position: fixed;
-  z-index: 1000;
+  z-index: var(--z-system);
   top: 12px;
   left: 50%;
   display: inline-flex;
@@ -202,7 +202,7 @@
 
 .off-toast {
   position: fixed;
-  z-index: 1000;
+  z-index: var(--z-system);
   top: 12px;
   left: 50%;
   display: inline-flex;

@@ -6,7 +6,7 @@
   --ink-3: #8a909b;
   position: fixed;
   inset: 0;
-  z-index: 200;
+  z-index: calc(var(--z-screen) + 10);
   display: grid;
   place-items: center;
   padding: 24px;

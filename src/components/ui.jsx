@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { COLORS } from '../data.js'
 import { t } from '../i18n/index.js'
@@ -76,12 +76,39 @@ export function Dropdown({ button, children, align = 'left', placement = 'bottom
     }
   }, [open])
 
+  // Keep the open popover on screen: on a phone a button near the right edge would otherwise push it
+  // past the viewport. Shift it sideways (the `translate` property, so the `pop` animation's transform
+  // still runs), cap its width, and open it upwards when there is no room below but more above.
+  const pop = useRef(null)
+  const [side, setSide] = useState(placement)
+  useLayoutEffect(() => {
+    if (!open) return setSide(placement)
+    const el = pop.current
+    if (!el) return
+    const fit = () => {
+      const pad = 12
+      const vw = document.documentElement.clientWidth
+      const vh = window.innerHeight
+      el.style.translate = ''
+      el.style.maxWidth = `${vw - pad * 2}px`
+      const r = el.getBoundingClientRect()
+      const dx = r.right > vw - pad ? vw - pad - r.right : r.left < pad ? pad - r.left : 0
+      el.style.translate = dx ? `${Math.max(dx, pad - r.left)}px 0` : ''
+      const btn = ref.current.getBoundingClientRect()
+      if (placement === 'bottom' && r.bottom > vh - pad && btn.top - pad > vh - btn.bottom) setSide('top')
+      else if (placement === 'top' && r.top < pad && vh - btn.bottom > btn.top - pad) setSide('bottom')
+    }
+    fit()
+    window.addEventListener('resize', fit)
+    return () => window.removeEventListener('resize', fit)
+  }, [open, placement])
+
   const close = () => setOpen(false)
   return (
     <div className="dd" ref={ref}>
       {button({ open, toggle: () => setOpen((o) => !o) })}
       {open && (
-        <div className={`popover ${align} ${placement} ${className}`} role="menu">
+        <div ref={pop} className={`popover ${align} ${side} ${className}`} role="menu">
           {typeof children === 'function' ? children(close) : children}
         </div>
       )}

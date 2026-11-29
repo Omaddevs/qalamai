@@ -1,4 +1,18 @@
 :root {
+  /* Layer scale — every element that stacks over the page takes one of these, never a raw number.
+   * Small local values (1–15) inside a component's own stacking context stay as they are. */
+  --z-dropdown: 30; /* popovers anchored to a control */
+  --z-sticky: 40; /* sticky headers and side rails */
+  --z-float: 50; /* floating bars over content (bulk actions) */
+  --z-tabbar: 60; /* the phone bottom tab bar */
+  --z-chat: 65; /* the Qalam chat bubble */
+  --z-drawer: 70; /* slide-in drawers and their backdrop */
+  --z-popup: 90; /* fixed popups that follow the pointer or a selection (editor bars, menus) */
+  --z-screen: 120; /* full-screen workspaces (PDF editor, presenter, studios, generation) */
+  --z-modal: 200; /* dialogs and sheets with a scrim — above every screen */
+  --z-toast: 300; /* toasts, above dialogs */
+  --z-system: 400; /* offline banner and notices */
+  --z-loader: 500; /* the page loading cover */
   --bg: #f7f8fa;
   --surface: #ffffff;
   --text: #1f2328;
@@ -138,7 +152,7 @@ p {
 
 .popover {
   position: absolute;
-  z-index: 30;
+  z-index: var(--z-dropdown);
   min-width: 220px;
   padding: 6px;
   border-radius: 12px;
@@ -264,7 +278,7 @@ p {
 .overlay {
   position: fixed;
   inset: 0;
-  z-index: 100;
+  z-index: var(--z-modal);
   display: grid;
   place-items: center;
   padding: 16px;
@@ -489,7 +503,7 @@ p {
 /* ───────── Toast ───────── */
 .toast {
   position: fixed;
-  z-index: 200;
+  z-index: var(--z-toast);
   left: 50%;
   bottom: 24px;
   max-width: calc(100vw - 32px);
@@ -532,7 +546,7 @@ p {
   background-size: 50% 100%;
   background-repeat: no-repeat;
   animation: page-loading 1s ease-in-out infinite;
-  z-index: 9999;
+  z-index: var(--z-loader);
 }
 /* the app couldn't confirm the account (no connection): say so, with a retry */
 .auth-wait {

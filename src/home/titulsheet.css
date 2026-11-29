@@ -204,7 +204,7 @@
   --ink-3: #8a909b;
   position: fixed;
   inset: 0;
-  z-index: 150;
+  z-index: var(--z-modal);
   display: grid;
   place-items: center;
   padding: 20px;

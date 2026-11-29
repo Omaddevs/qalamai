@@ -1199,7 +1199,7 @@
 .tb-bgicon { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15); }
 
 .tb-pop { position: relative; display: inline-flex; }
-.tb-panel { position: absolute; top: calc(100% + 8px); left: 0; z-index: 40; min-width: 230px; padding: 12px; border: 1px solid #e5e7eb; border-radius: 14px; background: #fff; box-shadow: var(--shadow-pop); animation: tb-in 0.15s ease-out; }
+.tb-panel { position: absolute; top: calc(100% + 8px); left: 0; z-index: calc(var(--z-dropdown) + 10); min-width: 230px; padding: 12px; border: 1px solid #e5e7eb; border-radius: 14px; background: #fff; box-shadow: var(--shadow-pop); animation: tb-in 0.15s ease-out; }
 .tb-panel.right { left: auto; right: 0; }
 .tb-panel.wide { min-width: 300px; }
 @keyframes tb-in { from { opacity: 0; transform: translateY(-4px); } }
@@ -1270,7 +1270,7 @@
 
 /* Pro chip in the top bar and the Pro notice */
 .ed-pro-chip { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px 0 6px; border: 1px solid #f3e1b0; border-radius: 999px; background: linear-gradient(180deg, #fffaf0, #fff4dc); color: #8a5a06; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-.pro-modal { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 20px; background: rgba(12, 10, 6, 0.5); backdrop-filter: blur(4px); animation: tb-in 0.2s ease-out; }
+.pro-modal { position: fixed; inset: 0; z-index: var(--z-modal); display: grid; place-items: center; padding: 20px; background: rgba(12, 10, 6, 0.5); backdrop-filter: blur(4px); animation: tb-in 0.2s ease-out; }
 .pro-modal-box { display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(440px, 100%); padding: 28px 26px 22px; border-radius: 22px; background: radial-gradient(120% 70% at 50% 0%, #fff8e6, #fff 60%); box-shadow: 0 0 0 1px rgba(201, 162, 74, 0.35), 0 40px 80px -30px rgba(80, 50, 0, 0.6); text-align: center; }
 .pro-modal-box h3 { margin: 4px 0 0; font-family: var(--font-display); font-size: 21px; letter-spacing: -0.02em; }
 .pro-modal-box p { margin: 0; color: #4b5160; font-size: 14.5px; line-height: 1.55; }
@@ -1279,7 +1279,7 @@
 .pro-modal-actions .btn { flex: 1; justify-content: center; }
 
 /* ═════════════ Presenting ═════════════ */
-.present { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #000; cursor: pointer; }
+.present { position: fixed; inset: 0; z-index: var(--z-screen); display: grid; place-items: center; background: #000; cursor: pointer; }
 .present-stage { position: relative; width: min(100vw, 100vh * 16 / 9); overflow: hidden; }
 /* page transitions (motion.js): the old page is laid over the new one while it leaves */
 .pt-page { position: relative; }
@@ -1394,7 +1394,7 @@
 /* Canva-style element bar (above the selection) and menu ("…" / right-click) */
 .em-bar {
   position: fixed;
-  z-index: 60;
+  z-index: var(--z-popup);
   display: flex;
   align-items: center;
   gap: 2px;
@@ -1420,7 +1420,7 @@
 
 .em-menu {
   position: fixed;
-  z-index: 70;
+  z-index: calc(var(--z-popup) + 1);
   min-width: 250px;
   padding: 6px;
   border-radius: 12px;

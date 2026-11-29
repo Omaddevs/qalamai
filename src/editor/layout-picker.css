@@ -1,6 +1,6 @@
 .lp-pick {
   position: fixed;
-  z-index: 60;
+  z-index: var(--z-popup);
   max-height: min(70vh, 560px);
   overflow: auto;
   padding: 14px;

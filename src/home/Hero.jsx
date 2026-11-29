@@ -19,6 +19,7 @@ import GenerateOverlay, { headingsOf } from './GenerateOverlay.jsx'
 import TitulSheet, { TitulPill } from './TitulSheet.jsx'
 import FileSource from './FileSource.jsx'
 import './hero.css'
+import './hero-phone.css'
 import { getLang, t, tr } from '../i18n/index.js'
 
 // Ideas carry their type (and options) — picking one also sets up the composer.
@@ -474,6 +475,15 @@ export default function Hero({ mode, onMode, q, onQ, inputRef, typeLabel, onType
           <span className="hx-badge-text">{t('hx.badge')}</span>
           <ArrowRight size={13} weight="bold" className="hx-badge-arrow" />
         </button>
+
+        {/* phones only: the app card's label row */}
+        <span className="hx-eyebrow" aria-hidden="true">
+          <span className="hx-eyebrow-nib">
+            <QalamNib height={15} />
+          </span>
+          Qalam<b>AI</b>
+          <i className="hx-eyebrow-dot" />
+        </span>
 
         <h1 className="hx-title">
           <span className="hx-w" style={{ '--w': 0 }}>

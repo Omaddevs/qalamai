@@ -1,0 +1,273 @@
+/* ═════════════ Hero on phones — the app's dark «AI card» ═════════════
+   Only inside the signed-in app (.hm) at phone width; the landing and the
+   desktop keep the light editorial scene from hero.css. */
+
+.hx-eyebrow {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .hm .hx {
+    --ink: #fff;
+    --ink-2: rgba(255, 255, 255, 0.64);
+    align-items: stretch;
+    padding: 18px 14px 16px;
+    border: 0;
+    border-radius: 28px;
+    background: #0d0e11;
+    color: #fff;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 26px 50px -30px rgba(11, 11, 13, 0.7);
+  }
+
+  /* background: two soft lights and a faint grid instead of rings and planets */
+  .hm .hx-rings,
+  .hm .hx-grid.lit,
+  .hm .hx-spot,
+  .hm .hx-grain {
+    display: none;
+  }
+  .hm .hx-aurora.a1 {
+    top: -190px;
+    inset-inline-start: -170px;
+    width: 440px;
+    height: 380px;
+    background: radial-gradient(closest-side, rgba(198, 244, 50, 0.42), rgba(198, 244, 50, 0));
+  }
+  .hm .hx-aurora.a2 {
+    top: -140px;
+    inset-inline-end: -190px;
+    width: 400px;
+    height: 340px;
+    background: radial-gradient(closest-side, rgba(139, 92, 246, 0.38), rgba(139, 92, 246, 0));
+  }
+  .hm .hx-aurora.a3 {
+    bottom: -260px;
+    width: 640px;
+    height: 380px;
+    margin-inline-start: -320px;
+    background: radial-gradient(closest-side, rgba(198, 244, 50, 0.16), rgba(198, 244, 50, 0));
+  }
+  .hm .hx-grid {
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+    background-size: 26px 26px;
+    -webkit-mask-image: radial-gradient(ellipse 85% 55% at 20% 0%, #000 10%, transparent 75%);
+    mask-image: radial-gradient(ellipse 85% 55% at 20% 0%, #000 10%, transparent 75%);
+  }
+
+  .hm .hx-content {
+    align-items: stretch;
+  }
+
+  /* label row: lime nib chip · QalamAI · live dot */
+  .hm .hx-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 7px;
+    height: 30px;
+    padding: 0 12px 0 3px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    animation: hx-rise 0.6s backwards;
+  }
+  .hm .hx-eyebrow b {
+    margin-inline-start: -6px;
+    color: var(--brand);
+    font-weight: 800;
+  }
+  .hm .hx-eyebrow-nib {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--brand);
+  }
+  .hm .hx-eyebrow-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--brand);
+    box-shadow: 0 0 0 3px rgba(198, 244, 50, 0.22);
+    animation: hx-live 1.8s ease-in-out infinite;
+  }
+
+  /* headline, left-aligned like an app screen */
+  .hm .hx-title {
+    margin: 16px 0 0;
+    color: #fff;
+    font-size: 32px;
+    line-height: 1.06;
+    letter-spacing: -0.045em;
+    text-align: start;
+  }
+  .hm .hx-title .hx-word em {
+    background: none;
+    color: var(--brand);
+    animation: none;
+  }
+  .hm .hx-stroke path {
+    stroke: rgba(198, 244, 50, 0.55);
+  }
+  /* the black nib gets a white edge so it reads on the dark card */
+  .hm .hx-pen svg > path:first-of-type {
+    stroke: rgba(255, 255, 255, 0.9);
+    stroke-width: 9px;
+  }
+  .hm .hx-pen svg {
+    filter: drop-shadow(0 6px 12px rgba(198, 244, 50, 0.35));
+  }
+
+  .hm .hx-sub {
+    max-width: none;
+    margin: 10px 0 18px;
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 14.5px;
+    line-height: 1.5;
+    text-align: start;
+    text-wrap: pretty;
+  }
+  .hm .hx-sub b {
+    color: #fff;
+  }
+
+  /* composer: a white sheet with a lime light running round its edge */
+  .hm .hx-composer {
+    --ink: #0f1115;
+    --ink-2: #4b5160;
+    color: var(--ink);
+    border-radius: 24px;
+    background: conic-gradient(
+      from var(--hx-a),
+      rgba(255, 255, 255, 0.16) 0turn,
+      rgba(255, 255, 255, 0.16) 0.55turn,
+      #e2f98f 0.66turn,
+      var(--brand) 0.75turn,
+      var(--brand-strong) 0.85turn,
+      #e2f98f 0.93turn,
+      rgba(255, 255, 255, 0.16) 1turn
+    );
+    box-shadow: 0 20px 40px -24px rgba(0, 0, 0, 0.8);
+  }
+  .hm .hx-glow {
+    opacity: 0.5;
+  }
+  .hm .hx-composer.focus .hx-glow {
+    opacity: 0.8;
+  }
+  .hm .hx-composer-in {
+    padding: 4px 8px 8px;
+  }
+  .hm .hx-tools {
+    gap: 8px;
+  }
+  .hm .hx-pill {
+    height: 44px;
+    border-radius: 14px;
+  }
+
+  /* the create button takes the whole last row, lime with black text */
+  .hm .hx-go {
+    flex: 1 1 100%;
+    justify-content: center;
+    height: 52px;
+    margin: 2px 0 0;
+    padding: 0 18px;
+    border-radius: 16px;
+    background: #f1f0ec;
+    font-size: 15.5px;
+  }
+  .hm .hx-go-label {
+    display: inline;
+  }
+  .hm .hx-go:not(:disabled) {
+    border-color: transparent;
+    background: var(--brand);
+    color: #0b0b0d;
+    box-shadow: 0 14px 26px -14px rgba(141, 179, 16, 0.9), inset 0 -2px 0 rgba(0, 0, 0, 0.08);
+  }
+  .hm .hx-go:not(:disabled) svg {
+    color: #0b0b0d;
+  }
+  .hm .hx-go:not(:disabled) .hx-go-cost {
+    background: rgba(0, 0, 0, 0.08);
+  }
+  .hm .hx-go:not(:disabled):active {
+    transform: scale(0.98);
+  }
+
+  /* ideas: one swipeable row with the shuffle button pinned at its end */
+  .hm .hx-below {
+    min-height: 0;
+    margin-top: 14px;
+  }
+  .hm .hx-below.is-preview {
+    min-height: 150px;
+  }
+  .hm .hx-chips {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    margin: 0 -14px;
+    padding: 2px 14px 4px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  }
+  .hm .hx-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .hm .hx-chips .hx-chip:nth-child(n) {
+    display: inline-flex;
+    flex-shrink: 0;
+    height: 40px;
+    border-color: rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.07);
+    color: #fff;
+    font-size: 14px;
+    box-shadow: none;
+    scroll-snap-align: start;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .hm .hx-chips .hx-chip:active {
+    background: rgba(198, 244, 50, 0.16);
+    transform: scale(0.97);
+  }
+  .hm .hx-chip-dot {
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
+  }
+  .hm .hx-chips .hx-chip.shuffle {
+    position: sticky;
+    inset-inline-end: 0;
+    z-index: 1;
+    width: 40px;
+    border-color: transparent;
+    background: var(--brand);
+    color: #0b0b0d;
+    box-shadow: -10px 0 16px 4px #0d0e11;
+  }
+
+  /* live preview on the dark card */
+  .hm .hx-preview-head {
+    justify-content: flex-start;
+    color: rgba(255, 255, 255, 0.6);
+  }
+  .hm .hx-live-label {
+    color: #fff;
+  }
+  .hm .hx-swap {
+    border-color: rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--brand);
+  }
+}

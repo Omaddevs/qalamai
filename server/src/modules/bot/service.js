@@ -12,6 +12,7 @@
 // Conversation state (waiting for a topic …) lives in memory: a restart only forgets a half-typed request.
 import { and, eq, isNull, sql } from 'drizzle-orm'
 import { writeFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
 import { schema } from '../../db/index.js'
 import { COIN_COSTS, SIGNUP_BONUS } from '../../../../shared/coins.js'
 import { REF_CODE_RE, fridayWindow } from '../../../../shared/promos.js'
@@ -426,22 +427,44 @@ export function createQalamBot({ db, api, auth, promos, config, storage, log }) 
       return text.length <= 512 ? text : text.split('\n\n').slice(0, 2).join('\n\n').slice(0, 512)
     }
     const jobs = [
-      api.call('setMyCommands', { commands: commands('uz') }),
-      api.call('setMyDescription', { description: describe('uz') }),
-      api.call('setMyShortDescription', { short_description: plain('uz', 'shareText').slice(0, 120) }),
+      ['setMyCommands', { commands: commands('uz') }],
+      ['setMyDescription', { description: describe('uz') }],
+      ['setMyShortDescription', { short_description: plain('uz', 'shareText').slice(0, 120) }],
     ]
     for (const { id } of LANGS) {
       if (id === 'uz' || id.includes('-')) continue
       jobs.push(
-        api.call('setMyCommands', { commands: commands(id), language_code: id }),
-        api.call('setMyDescription', { description: describe(id), language_code: id }),
-        api.call('setMyShortDescription', { short_description: plain(id, 'shareText').slice(0, 120), language_code: id }),
+        ['setMyCommands', { commands: commands(id), language_code: id }],
+        ['setMyDescription', { description: describe(id), language_code: id }],
+        ['setMyShortDescription', { short_description: plain(id, 'shareText').slice(0, 120), language_code: id }],
       )
     }
-    if (webApps) jobs.push(api.call('setChatMenuButton', { menu_button: { type: 'web_app', text: plain('uz', 'appBtn'), web_app: { url: appLink('uz') } } }))
-    const results = await Promise.allSettled(jobs)
-    const failed = results.filter((r) => r.status === 'rejected')
-    if (failed.length) log?.warn({ err: failed[0].reason, failed: failed.length }, 'bot: setup partly failed')
+    if (webApps) jobs.push(['setChatMenuButton', { menu_button: { type: 'web_app', text: plain('uz', 'appBtn'), web_app: { url: appLink('uz') } } }])
+    // the same texts as last time: nothing to send (restarts must not hit Telegram's limits)
+    const hash = createHash('sha256').update(JSON.stringify(jobs)).digest('hex').slice(0, 16)
+    if ((await settings()).setupHash === hash) return
+    // one by one: these methods allow only a few calls a second; a 429 waits as long as Telegram asks
+    let failed = 0
+    for (const [method, params] of jobs) {
+      for (let attempt = 0; ; attempt++) {
+        try {
+          await api.call(method, params)
+          break
+        } catch (err) {
+          const wait = err.status === 429 ? Number(/retry after (\d+)/i.exec(err.message)?.[1] ?? 5) : 0
+          if (wait && attempt < 5) {
+            await new Promise((r) => setTimeout(r, (wait + 1) * 1000).unref?.())
+            continue
+          }
+          failed++
+          log?.warn({ err, method }, 'bot: setup step failed')
+          break
+        }
+      }
+      await new Promise((r) => setTimeout(r, 350).unref?.())
+    }
+    if (!failed) await saveSettings({ setupHash: hash })
+    log?.info({ steps: jobs.length, failed }, 'bot: commands and descriptions set')
   }
 
   /** The bot user behind a Mini App sign-in (its language and invite code, if it has one). */

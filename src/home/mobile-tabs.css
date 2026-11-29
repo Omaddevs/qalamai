@@ -1,0 +1,266 @@
+/* ═════════════ Phones: every tab as an app screen, not a web page ═════════════
+   The app bar (HomePage .hm-top) names the screen, so the landing-style banners of the tabs —
+   eyebrow badges, big script titles, lead paragraphs, decorative backgrounds and the
+   Home / Templates / Projects switches (the bottom tab bar does that) — step aside. What the
+   user acts on (search, upload, sub-tabs, forms) stays. Selectors start with `.hm .hm-main`
+   so they outrank the tabs' own stylesheets, which load later. */
+
+.hm-top-title {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  /* ── app bar: the screen's name + QalamCoin ── */
+  .hm-top-title {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    color: #0b0b0d;
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .hm-top-logo {
+    display: none !important;
+  }
+  .hm-top .lp-lang,
+  .hm-top .sync-badge {
+    display: none;
+  }
+
+  /* ── banners → nothing but their working parts ── */
+  .hm .hm-main :is(.pj-head, .tv-head, .md-head, .pf-hero) {
+    min-height: 0;
+    margin: 0 0 14px;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .hm .hm-main :is(.pj-bg, .tv-bg, .pf-hero-bg, .ad-bg, .tv-wall),
+  .hm .hm-main :is(.pj-greet, .pj-title, .pj-sub, .pj-tabs),
+  .hm .hm-main :is(.pf-eyebrow, .pf-title, .pf-lead, .pf-hint),
+  .hm .hm-main :is(.ad-head, .ak-head, .av-head),
+  .hm .hm-main :is(.fs-eyebrow, .fs-title),
+  .hm .hm-main :is(.nt-head-tile, .nt-head-text) {
+    display: none;
+  }
+  .hm .hm-main :is(.pj-head-main, .tv-head-row, .pf-hero-main) {
+    padding: 0;
+  }
+  .hm .hm-main :is(.pj-head-text, .tv-head-text, .md-head-text) {
+    max-width: none;
+    padding: 0;
+  }
+
+  /* projects: the «New design» button and the numbers */
+  .hm .hm-main .pj-head-actions {
+    margin: 0;
+  }
+  .hm .hm-main .pj-head-actions .pj-new-btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .hm .hm-main .pj-stats {
+    margin-top: 12px;
+    overflow: hidden;
+    border-radius: 20px;
+  }
+
+  /* templates: the search field on top */
+  .hm .hm-main .tv-search {
+    margin: 0;
+    box-shadow: none;
+  }
+
+  /* media: the two actions side by side */
+  .hm .hm-main .md-head-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 0;
+  }
+  .hm .hm-main .md-head-actions > * {
+    justify-content: center;
+    width: 100%;
+  }
+
+  /* notifications: only the All / Unread switch */
+  .hm .hm-main .nt-head {
+    margin: 0 0 12px;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .hm .hm-main .nt-head-acts {
+    width: 100%;
+  }
+
+  /* files: Tools / Documents / My files as a full-width switch */
+  .hm .hm-main .fs-head {
+    margin: 0 0 12px;
+  }
+  .hm .hm-main .fs-head > div:first-child:not(.fs-seg) {
+    display: none;
+  }
+  .hm .hm-main .fs-seg {
+    display: flex;
+    width: 100%;
+  }
+  .hm .hm-main .fs-seg button {
+    flex: 1;
+  }
+
+  /* files: the drop banner becomes a compact card */
+  .hm .hm-main .fs-hero {
+    display: block;
+    min-height: 0;
+    padding: 18px;
+    border-radius: 22px;
+  }
+  .hm .hm-main :is(.fs-hero-art, .fs-hero-facts, .fs-pill, .fs-hero-copy > p, .fs-hero-cta > span) {
+    display: none;
+  }
+  .hm .hm-main .fs-hero-copy h1 {
+    margin: 0 0 14px;
+    font-size: 22px;
+    line-height: 1.15;
+  }
+  .hm .hm-main .fs-hero-cta .fs-btn {
+    justify-content: center;
+    width: 100%;
+  }
+
+  /* files: tools as a grid of app tiles */
+  .hm .hm-main .fs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .hm .hm-main .fs-tool {
+    grid-column: auto;
+    min-height: 0;
+    padding: 14px;
+    border-radius: 18px;
+  }
+  .hm .hm-main .fs-tool > p,
+  .hm .hm-main .fs-tool-foot {
+    display: none;
+  }
+  .hm .hm-main .fs-tool > b {
+    margin-top: 10px;
+    font-size: 14px;
+    line-height: 1.25;
+  }
+  .hm .hm-main .fs-tool-top {
+    width: 100%;
+  }
+
+  /* templates: types as 2-up tiles, the template wall 2-up */
+  .hm .hm-main .tv-cats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .hm .hm-main .tv-cat {
+    min-height: 0;
+    padding: 14px;
+    border-radius: 18px;
+  }
+  .hm .hm-main .tv-cat-art {
+    display: none;
+  }
+  .hm .hm-main .tv-cat-text {
+    max-width: none;
+  }
+  .hm .hm-main .tv-cat-text b {
+    font-size: 14px;
+  }
+  .hm .hm-main .tv-cat-count {
+    font-size: 11.5px;
+  }
+  .hm .hm-main .tg-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 10px;
+  }
+  .hm .hm-main .tg-card .tg-meta {
+    font-size: 12px;
+  }
+  .hm .hm-main .tv-section-head h2 {
+    font-size: 19px;
+  }
+
+  /* AI presentation: the form is the screen, not a card on a banner */
+  .hm .hm-main .ad-scene {
+    padding: 0;
+    background: none;
+  }
+  .hm .hm-main .ad-studio {
+    border-radius: 22px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+    backdrop-filter: none;
+    animation: none;
+  }
+
+  /* profile: the ID card and the Details / Settings switch */
+  .hm .hm-main .pf-hero {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 14px;
+  }
+  .hm .hm-main .pf-steps {
+    margin: 0;
+  }
+
+  /* template cards: the picture opens the preview (with «Use» in it); one quiet badge */
+  .hm .hm-main .tg-use,
+  .hm .hm-main .tg-hover,
+  .hm .hm-main .tg-badge:not(.tg-premium) {
+    display: none;
+  }
+  .hm .hm-main .tg-badges {
+    gap: 3px;
+  }
+  .hm .hm-main .tg-badge {
+    padding: 2px 6px;
+    font-size: 9.5px;
+  }
+  .hm .hm-main .tg-meta b {
+    font-size: 13.5px;
+  }
+
+  /* files: small tags fit a half-width tile */
+  .hm .hm-main .fs-tag {
+    padding: 2px 6px;
+    font-size: 9.5px;
+  }
+
+  /* projects: the «New design» button as wide as the screen */
+  .hm .hm-main .pj-head-actions,
+  .hm .hm-main .pj-head-actions > * {
+    width: 100%;
+  }
+
+  /* toolbars sit on the grey app page, not on the web page's paper colour */
+  .hm .hm-main :is(.md-bar, .pj-toolbar) {
+    background: rgba(242, 242, 246, 0.92);
+  }
+
+  /* keyboard shortcuts mean nothing on a phone */
+  .hm .hm-main kbd,
+  .hm .hm-main .pj-search kbd,
+  .hm .hm-main .ad-kbd {
+    display: none;
+  }
+
+  /* cards everywhere: app-like radius, no web hover lift */
+  .hm .hm-main :is(.fs-tool, .tv-cat, .tg-card):hover {
+    transform: none;
+  }
+}

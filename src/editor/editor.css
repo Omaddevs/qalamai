@@ -977,6 +977,9 @@
   margin: 0 6px;
 }
 
+.ed-hint-text {
+  display: contents;
+}
 .ed-hint {
   display: flex;
   align-items: center;
@@ -1532,3 +1535,129 @@
 .tb-link input { width: 100%; padding: 8px 10px; border: 1px solid #e5e7eb; border-radius: 8px; font: inherit; font-size: 13px; outline: none; }
 .tb-link input:focus { border-color: #7c3aed; }
 .tb-link small { font-size: 11.5px; line-height: 1.45; color: #6b7280; }
+
+/* ═════════════ Phones: the editor as a mobile app ═════════════
+   The rail becomes a bottom tool bar, a panel opens as a bottom sheet over the slide, and the top
+   bar keeps back, undo/redo, QalamCoin, present and download. Scoped to .ed: the home screen
+   reuses .ed-rail-item. */
+@media (max-width: 640px) {
+  .ed {
+    --ed-bar: calc(62px + env(safe-area-inset-bottom));
+    height: 100dvh;
+  }
+  .ed .ed-top {
+    height: calc(54px + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) 8px 0 4px;
+    gap: 2px;
+  }
+  .ed .ed-top :is(.ed-sep, .ed-name, .ed-saved, .ed-zoom, .ed-pro-chip) {
+    display: none !important;
+  }
+  .ed .ed-top .ed-share {
+    display: none;
+  }
+  .ed .ed-top .ed-share.ed-present {
+    display: inline-flex;
+  }
+  .ed .ed-top-right {
+    gap: 6px;
+  }
+  .ed .ed-top-right .btn {
+    min-width: 38px;
+    height: 38px;
+    padding: 0 10px;
+    justify-content: center;
+  }
+
+  .ed .ed-body {
+    flex-direction: column;
+  }
+  .ed .ed-work {
+    order: 1;
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* bottom tool bar */
+  .ed .ed-rail {
+    order: 3;
+    flex-direction: row;
+    align-items: stretch;
+    width: 100%;
+    height: var(--ed-bar);
+    padding: 4px 4px env(safe-area-inset-bottom);
+    gap: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-top: 1px solid var(--line);
+    border-right: 0;
+    scroll-snap-type: x proximity;
+  }
+  .ed .ed-rail-wrap {
+    display: flex;
+    flex: none;
+  }
+  .ed .ed-rail-div {
+    display: none;
+  }
+  .ed .ed-rail-item {
+    width: 66px;
+    height: 54px;
+    margin: 0;
+    scroll-snap-align: start;
+  }
+  .ed .ed-rail-label {
+    font-size: 10px;
+  }
+
+  /* panels: a bottom sheet above the tool bar */
+  .ed .ed-panel {
+    position: absolute;
+    z-index: 20;
+    top: auto;
+    right: 0;
+    bottom: var(--ed-bar);
+    left: 0;
+    width: 100%;
+    height: min(62dvh, 560px);
+    padding-top: 22px;
+    border: 0;
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -12px 40px rgba(16, 24, 40, 0.18);
+    animation: ed-sheet 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .ed .ed-panel::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 38px;
+    height: 4px;
+    border-radius: 2px;
+    background: #dcdee3;
+    transform: translateX(-50%);
+  }
+  .ed .ed-collapse {
+    display: none;
+  }
+  .ed .ed-stage {
+    padding: 12px;
+  }
+  /* the context bar: one scrolling row; mouse/keyboard hints are for computers */
+  .ed .ed-hint-text,
+  .ed .ed-hint-sep {
+    display: none;
+  }
+  .ed .ed-context {
+    flex-wrap: nowrap;
+    min-height: 0;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+}
+@keyframes ed-sheet {
+  from {
+    transform: translateY(40%);
+    opacity: 0.4;
+  }
+}

@@ -142,7 +142,8 @@ export default function EditorPage({ initialDeck, initialPanel, onHome, onSave, 
   }, [onSave])
 
   const [panel, setPanel] = useState(initialPanel ?? 'templates')
-  const [panelOpen, setPanelOpen] = useState(true)
+  // phones: the panel is a bottom sheet, closed at first so the slide is in view
+  const [panelOpen, setPanelOpen] = useState(() => window.innerWidth > 640)
   const [current, setCurrent] = useState(0)
   const [sel, setSel] = useState([]) // selected element ids (Shift adds)
   const selectedId = sel.length === 1 ? sel[0] : null
@@ -828,7 +829,7 @@ export default function EditorPage({ initialDeck, initialPanel, onHome, onSave, 
           <button className="btn ed-share ed-narrate" onClick={() => setNarrating(true)} title={t('pr.buttonHint')}>
             <Mic size={15} /> <span>{t('pr.button')}</span>
           </button>
-          <button className="btn ed-share" onClick={() => setPresenting(true)} title="Taqdimot qiliş (to‘liq ekran)">
+          <button className="btn ed-share ed-present" onClick={() => setPresenting(true)} title="Taqdimot qiliş (to‘liq ekran)">
             <Presentation size={15} /> <span>Taqdimot</span>
           </button>
           <button className="btn ed-share" onClick={() => setSharing(true)}>
@@ -897,7 +898,14 @@ export default function EditorPage({ initialDeck, initialPanel, onHome, onSave, 
         </button>
 
         {/* ───── Workspace ───── */}
-        <main className="ed-work" onPointerDown={(e) => e.target === e.currentTarget && setSelectedId(null)}>
+        <main
+          className="ed-work"
+          onPointerDown={(e) => {
+            // phones: touching the slide puts the bottom sheet away
+            if (panelOpen && window.innerWidth <= 640) setPanelOpen(false)
+            if (e.target === e.currentTarget) setSelectedId(null)
+          }}
+        >
           <div className="ed-context">
             {selectedEls.length ? (
               <Toolbar sel={selectedEls} all={slide.elements} theme={theme} act={toolbarAct} />
@@ -935,8 +943,10 @@ export default function EditorPage({ initialDeck, initialPanel, onHome, onSave, 
                     <span className="ed-sep" />
                   </>
                 )}
-                <MousePointerClick size={15} /> Bosing — tanlaş · ikki marta — matnni tahrirlaş · Shift yoki ramka — bir neçtasini tanlaş
-                <span className="ed-sep" />
+                <span className="ed-hint-text">
+                  <MousePointerClick size={15} /> Bosing — tanlaş · ikki marta — matnni tahrirlaş · Shift yoki ramka — bir neçtasini tanlaş
+                </span>
+                <span className="ed-sep ed-hint-sep" />
                 <button className="ed-ibtn wide" onClick={preview} title="Sahifa animatsiyasini körish">
                   <Play size={15} /> Körish
                 </button>

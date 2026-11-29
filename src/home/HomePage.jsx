@@ -24,6 +24,7 @@ import { blankDoc, loadDocs, saveDocs } from '../docs.js'
 import { CREATE, CatTile } from './create.jsx'
 import '../editor/editor.css'
 import './home.css'
+import './mobile-tabs.css'
 import { t } from '../i18n/index.js'
 import { kindLabel } from '../i18n/kinds.js'
 import LangSwitch from '../landing/LangSwitch.jsx'
@@ -457,6 +458,8 @@ export default function HomePage({
           <button className="hm-top-logo" onClick={() => { setTab('home'); setQ('') }} aria-label={t('hm.rail.home')}>
             <Wordmark size={19} />
           </button>
+          {/* phones: the app bar names the screen */}
+          {isPhone && tab !== 'home' && <h1 className="hm-top-title">{RAIL.find((r) => r.id === tab)?.label ?? (tab === 'notifications' ? t('hm.notifs') : tab === 'profile' ? t('hm.profile') : '')}</h1>}
           <div className="hm-top-right">
             {me && <SyncBadge />}
             <LangSwitch />
@@ -611,7 +614,8 @@ export default function HomePage({
         )}
       </main>
 
-      {isPhone && (
+      {/* a full-screen sheet (Yaratiş) covers the tab bar */}
+      {isPhone && !creating && (
         <TabBar
           tab={tab}
           menuOpen={railOpen}

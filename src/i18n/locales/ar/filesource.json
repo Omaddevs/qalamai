@@ -54,5 +54,8 @@
   "fs.brief.topicHint": "الموضوع (اختياري) — وإلا يؤخذ من الموجز",
   "fs.brief.planFrom": "بنود الخطة هي الأقسام التي يطلبها الموجز",
   "fs.brief.check": "مطابقة الموجز: {ok}/{n} من المتطلبات",
-  "fs.brief.checkTodo": "املأ المواضع بين [ ] بنفسك"
+  "fs.brief.checkTodo": "املأ المواضع بين [ ] بنفسك",
+  "fs.roleLabelPre": "من أي شيء ننشئ العرض؟",
+  "fs.zone.brief": "ارفع الموجز أو المهمة: PDF وWord وPowerPoint",
+  "fs.zone.proposal": "ارفع مقترح المشروع: PDF وWord وPowerPoint"
 }

@@ -46,5 +46,8 @@
   "fs.brief.topicHint": "Konu (isteğe bağlı) — yazılmazsa briften alınır",
   "fs.brief.planFrom": "Plan maddeleri brifin istediği bölümlerdir",
   "fs.brief.check": "Brif kontrolü: {ok}/{n} gereksinim karşılandı",
-  "fs.brief.checkTodo": "[ ] içindeki yerleri kendiniz doldurun"
+  "fs.brief.checkTodo": "[ ] içindeki yerleri kendiniz doldurun",
+  "fs.roleLabelPre": "Neyden oluşturalım?",
+  "fs.zone.brief": "Brifi veya ödevi yükleyin: PDF, Word, PowerPoint",
+  "fs.zone.proposal": "Proje teklifini yükleyin: PDF, Word, PowerPoint"
 }

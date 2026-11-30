@@ -44,5 +44,8 @@
   "fs.brief.topicHint": "Topik (opsional) — jika kosong, diambil dari brief",
   "fs.brief.planFrom": "Poin rencana adalah bagian yang diminta brief",
   "fs.brief.check": "Cek brief: {ok}/{n} persyaratan terpenuhi",
-  "fs.brief.checkTodo": "isi sendiri bagian di dalam [ ]"
+  "fs.brief.checkTodo": "isi sendiri bagian di dalam [ ]",
+  "fs.roleLabelPre": "Buat dari apa?",
+  "fs.zone.brief": "Unggah brief atau tugas: PDF, Word, PowerPoint",
+  "fs.zone.proposal": "Unggah proposal proyek: PDF, Word, PowerPoint"
 }

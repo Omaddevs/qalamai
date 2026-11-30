@@ -44,5 +44,8 @@
   "fs.brief.topicHint": "주제(선택) — 비우면 브리프에서 가져옵니다",
   "fs.brief.planFrom": "목차는 브리프가 요구하는 구성으로 정해집니다",
   "fs.brief.check": "브리프 점검: 요구 사항 {ok}/{n} 충족",
-  "fs.brief.checkTodo": "[ ] 부분은 직접 채워 주세요"
+  "fs.brief.checkTodo": "[ ] 부분은 직접 채워 주세요",
+  "fs.roleLabelPre": "무엇으로 만들까요?",
+  "fs.zone.brief": "브리프나 과제를 올리세요: PDF, Word, PowerPoint",
+  "fs.zone.proposal": "프로젝트 제안서를 올리세요: PDF, Word, PowerPoint"
 }

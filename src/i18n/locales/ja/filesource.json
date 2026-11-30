@@ -44,5 +44,8 @@
   "fs.brief.topicHint": "テーマ（任意）— 空欄なら課題文から",
   "fs.brief.planFrom": "構成は課題が求める項目になります",
   "fs.brief.check": "課題チェック：{ok}/{n} 件の条件を満たしています",
-  "fs.brief.checkTodo": "[ ] の部分はご自身で記入してください"
+  "fs.brief.checkTodo": "[ ] の部分はご自身で記入してください",
+  "fs.roleLabelPre": "何をもとに作りますか？",
+  "fs.zone.brief": "課題文をアップロード：PDF・Word・PowerPoint",
+  "fs.zone.proposal": "企画書をアップロード：PDF・Word・PowerPoint"
 }

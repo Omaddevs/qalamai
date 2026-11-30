@@ -46,5 +46,8 @@
   "fs.brief.topicHint": "Thema (optional) – sonst aus dem Briefing",
   "fs.brief.planFrom": "Die Gliederung folgt den Abschnitten, die das Briefing verlangt",
   "fs.brief.check": "Briefing-Check: {ok}/{n} Anforderungen erfüllt",
-  "fs.brief.checkTodo": "füllen Sie die Stellen in [ ] selbst aus"
+  "fs.brief.checkTodo": "füllen Sie die Stellen in [ ] selbst aus",
+  "fs.roleLabelPre": "Woraus erstellen?",
+  "fs.zone.brief": "Briefing oder Aufgabe hochladen: PDF, Word, PowerPoint",
+  "fs.zone.proposal": "Projektantrag hochladen: PDF, Word, PowerPoint"
 }

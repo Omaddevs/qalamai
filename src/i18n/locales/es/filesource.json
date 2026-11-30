@@ -48,5 +48,8 @@
   "fs.brief.topicHint": "Tema (opcional): si no, se toma del brief",
   "fs.brief.planFrom": "Los puntos del plan son las secciones que pide el brief",
   "fs.brief.check": "Brief: {ok}/{n} requisitos cumplidos",
-  "fs.brief.checkTodo": "completa tú los huecos entre [ ]"
+  "fs.brief.checkTodo": "completa tú los huecos entre [ ]",
+  "fs.roleLabelPre": "¿A partir de qué creamos?",
+  "fs.zone.brief": "Sube el brief o la consigna: PDF, Word, PowerPoint",
+  "fs.zone.proposal": "Sube la propuesta del proyecto: PDF, Word, PowerPoint"
 }

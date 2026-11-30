@@ -44,5 +44,8 @@
   "fs.brief.topicHint": "主题（可选）——不填则取自任务要求",
   "fs.brief.planFrom": "大纲取自任务要求中的章节",
   "fs.brief.check": "要求符合度：已满足 {ok}/{n} 项",
-  "fs.brief.checkTodo": "请自行填写 [ ] 中的内容"
+  "fs.brief.checkTodo": "请自行填写 [ ] 中的内容",
+  "fs.roleLabelPre": "根据什么来制作？",
+  "fs.zone.brief": "上传任务要求：PDF、Word、PowerPoint",
+  "fs.zone.proposal": "上传项目提案：PDF、Word、PowerPoint"
 }

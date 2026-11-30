@@ -46,5 +46,8 @@
   "fs.brief.topicHint": "موضوع (اختیاری) — در غیر این صورت از بریف گرفته می‌شود",
   "fs.brief.planFrom": "بندهای طرح، بخش‌هایی است که بریف می‌خواهد",
   "fs.brief.check": "تطابق با بریف: {ok}/{n} الزام",
-  "fs.brief.checkTodo": "جاهای داخل [ ] را خودتان پر کنید"
+  "fs.brief.checkTodo": "جاهای داخل [ ] را خودتان پر کنید",
+  "fs.roleLabelPre": "از چه چیزی بسازیم؟",
+  "fs.zone.brief": "بریف یا تکلیف را بارگذاری کنید: PDF، Word، PowerPoint",
+  "fs.zone.proposal": "پروپوزال پروژه را بارگذاری کنید: PDF، Word، PowerPoint"
 }

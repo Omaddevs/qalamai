@@ -50,5 +50,8 @@
   "fs.brief.topicHint": "Temat (opcjonalnie) — inaczej z briefu",
   "fs.brief.planFrom": "Punkty planu to sekcje wymagane w briefie",
   "fs.brief.check": "Zgodność z briefem: {ok}/{n} wymagań",
-  "fs.brief.checkTodo": "uzupełnij sam miejsca w [ ]"
+  "fs.brief.checkTodo": "uzupełnij sam miejsca w [ ]",
+  "fs.roleLabelPre": "Z czego tworzymy?",
+  "fs.zone.brief": "Wgraj brief lub zadanie: PDF, Word, PowerPoint",
+  "fs.zone.proposal": "Wgraj propozycję projektu: PDF, Word, PowerPoint"
 }

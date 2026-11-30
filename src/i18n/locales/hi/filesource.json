@@ -46,5 +46,8 @@
   "fs.brief.topicHint": "विषय (वैकल्पिक) — न लिखें तो ब्रीफ़ से लिया जाएगा",
   "fs.brief.planFrom": "योजना के बिंदु वही खंड हैं जो ब्रीफ़ माँगता है",
   "fs.brief.check": "ब्रीफ़ जाँच: {ok}/{n} शर्तें पूरी",
-  "fs.brief.checkTodo": "[ ] वाली जगहें ख़ुद भरें"
+  "fs.brief.checkTodo": "[ ] वाली जगहें ख़ुद भरें",
+  "fs.roleLabelPre": "किससे बनाएँ?",
+  "fs.zone.brief": "ब्रीफ़ या असाइनमेंट अपलोड करें: PDF, Word, PowerPoint",
+  "fs.zone.proposal": "परियोजना प्रस्ताव अपलोड करें: PDF, Word, PowerPoint"
 }

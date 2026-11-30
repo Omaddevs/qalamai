@@ -50,5 +50,8 @@
   "fs.brief.topicHint": "Тема (необов’язково) — інакше візьмемо з брифу",
   "fs.brief.planFrom": "Пункти плану — розділи, яких вимагає бриф",
   "fs.brief.check": "Відповідність брифу: виконано {ok}/{n} вимог",
-  "fs.brief.checkTodo": "заповніть місця в [ ] самостійно"
+  "fs.brief.checkTodo": "заповніть місця в [ ] самостійно",
+  "fs.roleLabelPre": "З чого створюємо?",
+  "fs.zone.brief": "Завантажте бриф або завдання: PDF, Word, PowerPoint",
+  "fs.zone.proposal": "Завантажте проєктну пропозицію: PDF, Word, PowerPoint"
 }

@@ -17,7 +17,7 @@ export const docMeta = (doc) =>
  * variant 'pill' — a small button in the composer's tool row (the chip shows once a file is read);
  * variant 'zone' — a drop area (AI taqdimot page).
  */
-export default function FileSource({ doc, onDoc, notify, variant = 'pill' }) {
+export default function FileSource({ doc, onDoc, notify, variant = 'pill', label = null }) {
   const input = useRef(null)
   const [busy, setBusy] = useState(false)
   const [over, setOver] = useState(false)
@@ -97,7 +97,7 @@ export default function FileSource({ doc, onDoc, notify, variant = 'pill' }) {
       >
         <span className="fs-zone-ic">{busy ? <CircleNotch size={20} weight="bold" className="fs-spin" /> : <Paperclip size={20} weight="bold" />}</span>
         <span className="fs-zone-text">
-          <b>{busy ? t('fs.reading') : t('fs.attachLong')}</b>
+          <b>{busy ? t('fs.reading') : label || t('fs.attachLong')}</b>
           <small>
             {t('fs.drop')} · {t('fs.types', { mb: MAX_MB })}
           </small>

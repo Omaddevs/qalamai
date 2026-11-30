@@ -48,5 +48,8 @@
   "fs.brief.topicHint": "Sujet (facultatif) — sinon tiré du brief",
   "fs.brief.planFrom": "Les points du plan sont les parties demandées par le brief",
   "fs.brief.check": "Brief : {ok}/{n} exigences remplies",
-  "fs.brief.checkTodo": "complétez vous-même les passages entre [ ]"
+  "fs.brief.checkTodo": "complétez vous-même les passages entre [ ]",
+  "fs.roleLabelPre": "À partir de quoi créer ?",
+  "fs.zone.brief": "Importez le brief ou la consigne : PDF, Word, PowerPoint",
+  "fs.zone.proposal": "Importez la proposition de projet : PDF, Word, PowerPoint"
 }

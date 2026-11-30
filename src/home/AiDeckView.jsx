@@ -197,10 +197,10 @@ function Structure({ plans, slides, lang }) {
 const ROLE_ICONS = { material: BookOpenText, brief: ClipboardText, proposal: Briefcase }
 
 /** "Bu fayl nima?" — the content to retell, the task to fulfil, or a project to present. */
-function RolePicker({ value, onChange }) {
+function RolePicker({ value, onChange, hasFile }) {
   return (
     <div className="ad-role">
-      <span className="ad-role-label" id="ad-role">{t('fs.roleLabel')}</span>
+      <span className="ad-role-label" id="ad-role">{t(hasFile ? 'fs.roleLabel' : 'fs.roleLabelPre')}</span>
       <div className="ad-role-opts" role="radiogroup" aria-labelledby="ad-role">
         {ROLES.map((r) => {
           const Icon = ROLE_ICONS[r]
@@ -344,8 +344,8 @@ export default function AiDeckView({ initialTopic = '', onCreate, notify }) {
     briefRun.current++ // a reading still on its way is for the old file
     setDoc(d)
     setBrief(null)
-    roleSet.current = false
-    setRole(d ? guessRole(d) : 'material')
+    // a kind picked before the upload stays; otherwise a first guess from the file's words
+    if (d && !roleSet.current) setRole(guessRole(d))
   }
   const pickRole = (r) => {
     roleSet.current = true
@@ -603,8 +603,8 @@ export default function AiDeckView({ initialTopic = '', onCreate, notify }) {
               </div>
               <p className="ad-hint">{briefMode ? t('fs.brief.topicHint') : doc ? t('fs.topicOptional') : t('ad.topicHint')}</p>
               <div className="ad-file">
-                <FileSource doc={doc} onDoc={takeDoc} notify={notify} variant="zone" />
-                {doc && <RolePicker value={role} onChange={pickRole} />}
+                <RolePicker value={role} onChange={pickRole} hasFile={Boolean(doc)} />
+                <FileSource doc={doc} onDoc={takeDoc} notify={notify} variant="zone" label={role === 'material' ? null : t(`fs.zone.${role}`)} />
                 {briefMode && <BriefCard brief={brief} role={role} topic={text} onTopic={(x) => setTopic(x.slice(0, TOPIC_MAX))} onRetry={readBrief} />}
                 <PrivateNote />
               </div>

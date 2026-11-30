@@ -1125,7 +1125,8 @@
 .ad-families button.on { border-color: var(--ink, #0f1115); background: var(--ink, #0f1115); color: #fff; }
 
 /* ───────────── 01 Topic: a brief or a proposal instead of material ───────────── */
-.ad-role { margin-top: 12px; }
+.ad-role { margin: 4px 0 12px; }
+.ad-file .fs-chip + .ad-brief, .ad-file .fs-zone + .ad-brief { margin-top: 12px; }
 .ad-role-label { display: block; margin-bottom: 7px; color: var(--ink-2); font-size: 12.5px; font-weight: 600; }
 .ad-role-opts { display: flex; flex-wrap: wrap; gap: 6px; }
 .ad-role-opts button {

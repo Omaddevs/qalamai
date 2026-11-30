@@ -46,5 +46,8 @@
   "fs.brief.topicHint": "موضوع (اختیاری) — ورنہ بریف سے لیا جائے گا",
   "fs.brief.planFrom": "منصوبے کے نکات وہی حصے ہیں جو بریف مانگتا ہے",
   "fs.brief.check": "بریف جانچ: {ok}/{n} تقاضے پورے",
-  "fs.brief.checkTodo": "[ ] والی جگہیں خود پُر کریں"
+  "fs.brief.checkTodo": "[ ] والی جگہیں خود پُر کریں",
+  "fs.roleLabelPre": "کس چیز سے بنائیں؟",
+  "fs.zone.brief": "بریف یا اسائنمنٹ اپ لوڈ کریں: PDF، Word، PowerPoint",
+  "fs.zone.proposal": "منصوبے کی تجویز اپ لوڈ کریں: PDF، Word، PowerPoint"
 }

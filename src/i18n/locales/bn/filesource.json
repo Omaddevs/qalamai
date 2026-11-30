@@ -46,5 +46,8 @@
   "fs.brief.topicHint": "বিষয় (ঐচ্ছিক) — না লিখলে ব্রিফ থেকে নেওয়া হবে",
   "fs.brief.planFrom": "পরিকল্পনার পয়েন্টগুলো ব্রিফে চাওয়া অংশ",
   "fs.brief.check": "ব্রিফ যাচাই: {ok}/{n} শর্ত পূরণ",
-  "fs.brief.checkTodo": "[ ] এর জায়গাগুলো নিজে পূরণ করুন"
+  "fs.brief.checkTodo": "[ ] এর জায়গাগুলো নিজে পূরণ করুন",
+  "fs.roleLabelPre": "কী থেকে তৈরি করবেন?",
+  "fs.zone.brief": "ব্রিফ বা অ্যাসাইনমেন্ট আপলোড করুন: PDF, Word, PowerPoint",
+  "fs.zone.proposal": "প্রকল্প প্রস্তাব আপলোড করুন: PDF, Word, PowerPoint"
 }

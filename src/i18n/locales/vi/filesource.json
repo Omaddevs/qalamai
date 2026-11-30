@@ -44,5 +44,8 @@
   "fs.brief.topicHint": "Chủ đề (tùy chọn) — nếu trống sẽ lấy từ đề bài",
   "fs.brief.planFrom": "Các mục dàn ý là các phần đề bài yêu cầu",
   "fs.brief.check": "Đối chiếu đề bài: đạt {ok}/{n} yêu cầu",
-  "fs.brief.checkTodo": "hãy tự điền các chỗ trong [ ]"
+  "fs.brief.checkTodo": "hãy tự điền các chỗ trong [ ]",
+  "fs.roleLabelPre": "Tạo từ đâu?",
+  "fs.zone.brief": "Tải đề bài lên: PDF, Word, PowerPoint",
+  "fs.zone.proposal": "Tải đề xuất dự án lên: PDF, Word, PowerPoint"
 }

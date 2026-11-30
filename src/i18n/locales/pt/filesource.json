@@ -48,5 +48,8 @@
   "fs.brief.topicHint": "Tema (opcional) — senão vem do briefing",
   "fs.brief.planFrom": "Os itens do plano são as seções pedidas no briefing",
   "fs.brief.check": "Briefing: {ok}/{n} requisitos atendidos",
-  "fs.brief.checkTodo": "preencha você os trechos entre [ ]"
+  "fs.brief.checkTodo": "preencha você os trechos entre [ ]",
+  "fs.roleLabelPre": "Criar a partir de quê?",
+  "fs.zone.brief": "Envie o briefing ou a tarefa: PDF, Word, PowerPoint",
+  "fs.zone.proposal": "Envie a proposta do projeto: PDF, Word, PowerPoint"
 }

@@ -11,6 +11,8 @@ import { and, count, desc, eq, gte, ilike, or, sql, sum } from 'drizzle-orm'
 import { schema } from '../../db/index.js'
 import { AppError, badRequest, notFound } from '../../lib/errors.js'
 import { avatarUrlOf } from '../../lib/avatars.js'
+import { R2_MARK, privateR2 } from '../../lib/r2.js'
+import { Readable } from 'node:stream'
 import { PAY_METHODS } from '../../../../shared/coins.js'
 import { CARDS_KEY, digits, readCards } from './routes.js'
 
@@ -21,7 +23,8 @@ const idParams = { type: 'object', properties: { id: { type: 'string', maxLength
  * @param {import('fastify').FastifyInstance} admin  the guarded admin scope
  */
 export async function paymentAdminRoutes(admin) {
-  const { db, storage, coins, notifier } = admin.ctx
+  const { db, storage, coins, notifier, config } = admin.ctx
+  const vault = privateR2(config.r2)
 
   admin.get(
     '/payments',
@@ -103,7 +106,14 @@ export async function paymentAdminRoutes(admin) {
 
   admin.get('/payments/:id/receipt', { schema: { hide: true, params: idParams } }, async (req, reply) => {
     const [o] = await db.select({ key: po.receiptKey, mime: po.receiptMime }).from(po).where(eq(po.id, req.params.id)).limit(1)
-    if (!o || !(await storage.exists(o.key))) throw notFound('Çek topilmadi')
+    if (!o) throw notFound('Çek topilmadi')
+    // a receipt in the private R2 bucket ("r2:receipts/…") is read from there and passed on
+    let body = null
+    if (o.key.startsWith(R2_MARK)) {
+      const res = vault ? await vault.get(o.key.slice(R2_MARK.length)) : null
+      if (!res?.body) throw notFound('Çek topilmadi')
+      body = Readable.fromWeb(res.body)
+    } else if (!(await storage.exists(o.key))) throw notFound('Çek topilmadi')
     // shown in the panel (img / PDF viewer); nothing in it may run
     reply.header('content-type', o.mime)
     reply.header('content-disposition', `inline; filename="${req.params.id}.${o.key.split('.').pop()}"`)
@@ -111,7 +121,7 @@ export async function paymentAdminRoutes(admin) {
     if (!o.mime.includes('pdf')) reply.header('content-security-policy', "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox")
     reply.header('x-content-type-options', 'nosniff')
     reply.header('cache-control', 'private, max-age=3600')
-    return reply.send(storage.stream(o.key))
+    return reply.send(body ?? storage.stream(o.key))
   })
 
   admin.post(

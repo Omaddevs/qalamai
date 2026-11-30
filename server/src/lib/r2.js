@@ -16,7 +16,9 @@ const enc = (s, keepSlash = false) =>
  *   host?: string, region?: string, pathStyle?: boolean }} cfg  host / region / pathStyle: for tests against AWS's examples
  */
 export function createR2(cfg) {
-  const host = cfg.host ?? `${cfg.accountId}.r2.cloudflarestorage.com`
+  // endpoint: only for tests (a local stand-in for R2, e.g. http://127.0.0.1:9000)
+  const origin = cfg.endpoint ? cfg.endpoint.replace(/\/+$/, '') : `https://${cfg.host ?? `${cfg.accountId}.r2.cloudflarestorage.com`}`
+  const host = new URL(origin).host
   const region = cfg.region ?? 'auto'
   const service = 's3'
   const publicUrl = (cfg.publicUrl ?? '').replace(/\/+$/, '')
@@ -61,7 +63,7 @@ export function createR2(cfg) {
       'X-Amz-SignedHeaders': Object.keys(headers).sort().join(';'),
     }
     const { signature, canonQuery } = sign({ method, key, query, headers, payloadHash: 'UNSIGNED-PAYLOAD', amz, day })
-    return `https://${host}${path(key)}?${canonQuery}&X-Amz-Signature=${signature}`
+    return `${origin}${path(key)}?${canonQuery}&X-Amz-Signature=${signature}`
   }
 
   /** Server-side upload of a Buffer. */
@@ -70,7 +72,7 @@ export function createR2(cfg) {
     const payloadHash = sha256(body)
     const headers = { host, 'content-type': contentType, 'x-amz-content-sha256': payloadHash, 'x-amz-date': amz }
     const { signature, signed, scope } = sign({ method: 'PUT', key, query: {}, headers, payloadHash, amz, day })
-    const res = await fetch(`https://${host}${path(key)}`, {
+    const res = await fetch(`${origin}${path(key)}`, {
       method: 'PUT',
       body,
       headers: {
@@ -83,8 +85,28 @@ export function createR2(cfg) {
     if (!res.ok) throw new Error(`R2 PUT ${key}: ${res.status} ${(await res.text()).slice(0, 300)}`)
   }
 
+  /** Reads an object: the fetch Response (body is a stream), or null when it is not there. */
+  async function get(key) {
+    const res = await fetch(presign('GET', key, { expires: 300 }))
+    if (res.status === 404) return null
+    if (!res.ok) throw new Error(`R2 GET ${key}: ${res.status}`)
+    return res
+  }
+
+  /** Deletes an object (no error when it is already gone). */
+  async function remove(key) {
+    const res = await fetch(presign('DELETE', key, { expires: 300 }), { method: 'DELETE' })
+    if (!res.ok && res.status !== 404) throw new Error(`R2 DELETE ${key}: ${res.status}`)
+  }
+
   /** The public address guests load a file from. */
   const urlOf = (key) => `${publicUrl}/${key}`
 
-  return { presign, presignPut, put, urlOf, publicUrl, host }
+  return { presign, presignPut, put, get, remove, urlOf, publicUrl, host, bucket: cfg.bucket }
 }
+
+/** The private bucket (receipts, backups) of a config.r2, or null when none is set. */
+export const privateR2 = (r2cfg) => (r2cfg?.privateBucket ? createR2({ ...r2cfg, bucket: r2cfg.privateBucket, publicUrl: '' }) : null)
+
+/** Keys of files kept in the private bucket are stored with this mark (receipts: "r2:receipts/<id>.jpg"). */
+export const R2_MARK = 'r2:'

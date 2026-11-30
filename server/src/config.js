@@ -98,6 +98,10 @@ const schema = z.object({
   R2_SECRET_ACCESS_KEY: z.string().optional(),
   R2_BUCKET: z.string().optional(),
   R2_PUBLIC_URL: z.string().url().optional(),
+  /** A second bucket with NO public access (same account and token): payment receipts and the nightly backups. */
+  R2_PRIVATE_BUCKET: z.string().optional(),
+  /** Tests only: a local stand-in for the R2 endpoint. */
+  R2_ENDPOINT: z.string().url().optional(),
   /** Claude API key (platform.claude.com → API keys). Without it the AI features answer AI_OFF. */
   ANTHROPIC_API_KEY: z.string().optional(),
   /** Model for AI generation: the cheapest by default (Haiku 5.5, ~40× cheaper than Opus 5.5). */
@@ -196,7 +200,7 @@ function load() {
     support: { chatId: env.CONTACT_CHAT_ID || null },
     r2:
       env.R2_ACCOUNT_ID && env.R2_ACCESS_KEY_ID && env.R2_SECRET_ACCESS_KEY && env.R2_BUCKET && env.R2_PUBLIC_URL
-        ? { accountId: env.R2_ACCOUNT_ID, accessKeyId: env.R2_ACCESS_KEY_ID, secretAccessKey: env.R2_SECRET_ACCESS_KEY, bucket: env.R2_BUCKET, publicUrl: env.R2_PUBLIC_URL.replace(/\/+$/, '') }
+        ? { accountId: env.R2_ACCOUNT_ID, accessKeyId: env.R2_ACCESS_KEY_ID, secretAccessKey: env.R2_SECRET_ACCESS_KEY, bucket: env.R2_BUCKET, publicUrl: env.R2_PUBLIC_URL.replace(/\/+$/, ''), privateBucket: env.R2_PRIVATE_BUCKET || null, ...(env.R2_ENDPOINT ? { endpoint: env.R2_ENDPOINT } : {}) }
         : null,
     unsplash: env.UNSPLASH_ACCESS_KEY ? { key: env.UNSPLASH_ACCESS_KEY, apiUrl: env.UNSPLASH_API_URL.replace(/\/$/, '') } : null,
     ai: env.ANTHROPIC_API_KEY ? { key: env.ANTHROPIC_API_KEY, model: env.AI_MODEL, effort: env.AI_EFFORT, judgeModel: env.AI_JUDGE_MODEL } : null,

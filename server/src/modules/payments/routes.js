@@ -9,6 +9,8 @@ import { schema } from '../../db/index.js'
 import { AppError, badRequest } from '../../lib/errors.js'
 import { detectType } from '../../lib/filetypes.js'
 import { ID_PREFIX, newId } from '../../lib/ids.js'
+import { R2_MARK, privateR2 } from '../../lib/r2.js'
+import { readFile } from 'node:fs/promises'
 import { COIN_PACKS, CUSTOM_COINS, MAX_PENDING_PAYMENTS, PAY_METHODS, RECEIPT_MAX_MB, priceFor } from '../../../../shared/coins.js'
 
 const { paymentOrders } = schema
@@ -51,6 +53,8 @@ export const orderOut = (o) => ({
 /** @param {import('fastify').FastifyInstance} app */
 export default async function paymentRoutes(app) {
   const { db, storage, bot, config } = app.ctx
+  // receipts go to the private R2 bucket when there is one (nothing kept on this server); else to local storage
+  const vault = privateR2(config.r2)
 
   app.addHook('preHandler', app.authenticate)
   app.addHook('preHandler', async (req) => {
@@ -124,8 +128,12 @@ export default async function paymentRoutes(app) {
           throw new AppError(429, 'PAYMENTS_PENDING', `Sizda ${MAX_PENDING_PAYMENTS} ta tekşirilayotgan tölov bor — ular körib çiqilişini kuting`, { max: MAX_PENDING_PAYMENTS })
         }
 
-        const key = `receipts/${id}.${receipt.type.ext}`
-        await storage.putFile(key, storage.pathOf(tmpKey))
+        let key = `receipts/${id}.${receipt.type.ext}`
+        if (vault) {
+          await vault.put(key, await readFile(storage.pathOf(tmpKey)), receipt.type.mime)
+          await storage.remove(tmpKey).catch(() => {})
+          key = `${R2_MARK}${key}`
+        } else await storage.putFile(key, storage.pathOf(tmpKey))
         const note = fields.note?.trim().slice(0, 300) || null
         const [order] = await db
           .insert(paymentOrders)

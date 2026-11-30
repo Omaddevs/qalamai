@@ -250,70 +250,6 @@ const WEDDING = {
   ],
 }
 
-const SUNNAT = {
-  cover: { on: true, top: 'Bismillahir Rohmanir Rohim', subtitle: 'Sunnat töyi taklifnomasi', button: 'Taklifnomani oçiş' },
-  names: { a: 'Abdulloh', b: '', and: '&' },
-  date: '2027-06-12',
-  time: '10:00',
-  days: 1,
-  sections: [
-    {
-      id: 'hero', type: 'hero', on: true, top: 'Bismillahir Rohmanir Rohim', photo: null, shape: 'circle',
-      verse: '', arabic: '', ref: '',
-      text: 'Hurmatli mehmonlar! Alloh taoloning inoyati bilan öğlimiz Abdullohning sunnat töyi munosabati bilan Sizni oilangiz bilan birga dasturxonimizga taklif etamiz.',
-      text2: 'Hurmat bilan, Karimovlar oilasi.',
-      dateText: '', times: 'Nahor oşi 07:00 · Bazm 18:00',
-    },
-    { id: 'count', type: 'countdown', on: true, title: 'Töygaça qolgan vaqt', done: 'Bugun töy kuni. Xuş kelibsiz!' },
-    {
-      id: 'place', type: 'location', on: true, title: 'Manzil', place: 'Samarqand şahri', addr: '«Afrosiyob» töyxonasi',
-      items: [{ id: 'n', label: 'Nahor oşi', time: '07:00' }, { id: 'b', label: 'Bazm', time: '18:00' }],
-      map: '', mapButton: 'Xaritada köriş', photo: '/invite/venue.webp',
-    },
-    { id: 'cal', type: 'calendar', on: true, title: 'Töy kuni', text: 'Bu kunni taqvimingizda belgilab qöying.', note: '' },
-    {
-      id: 'rsvp', type: 'rsvp', on: true, title: 'Kelişingizni bildiring', text: 'Javobingizni oldindan yuborsangiz, xursand bölamiz.',
-      yes: 'Albatta kelaman', no: 'Afsuski, kela olmayman', button: 'Javobni yuboriş', thanks: 'Raxmat! Javobingiz qabul qilindi.', guests: true,
-    },
-    { id: 'foot', type: 'footer', on: true, title: '', photo: null, text: 'Sizni intizorlik bilan kutamiz!' },
-  ],
-}
-
-const BIRTHDAY = {
-  cover: { on: true, top: 'Sizni taklif qilaman!', subtitle: 'Tuğilgan kun bazmi', button: 'Taklifnomani oçiş' },
-  names: { a: 'Madina', b: '', and: '&' },
-  date: '2027-09-18',
-  time: '18:00',
-  days: 1,
-  sections: [
-    {
-      id: 'hero', type: 'hero', on: true, top: '25 yoşim töladi', photo: null, shape: 'circle',
-      verse: '', arabic: '', ref: '',
-      text: 'Hayotimdagi quvonçli kunni eñ yaqin insonlarim bilan nişonlamoqçiman. Sizni bayramimga taklif qilaman!',
-      text2: '', dateText: '', times: 'Boşlaniş 18:00',
-    },
-    { id: 'count', type: 'countdown', on: true, title: 'Bayramgaça', done: 'Bugun bayram!' },
-    {
-      id: 'place', type: 'location', on: true, title: 'Qayerda?', place: 'Toşkent, «Bahor» restorani', addr: 'Şota Rustaveli köçasi, 12',
-      items: [{ id: 'b', label: 'Boşlaniş', time: '18:00' }], map: '', mapButton: 'Xaritada köriş', photo: null,
-    },
-    {
-      id: 'prog', type: 'program', on: true, title: 'Dastur',
-      items: [
-        { id: 'p1', time: '18:00', title: 'Mehmonlarni kutib oliş' },
-        { id: 'p2', time: '19:00', title: 'Bayram dasturxoni' },
-        { id: 'p3', time: '20:30', title: 'Tort va tilaklar' },
-      ],
-    },
-    { id: 'dress', type: 'text', on: true, title: 'Dress-kod', text: 'Pastel ranglar — oq, puşti, lavanda.' },
-    {
-      id: 'rsvp', type: 'rsvp', on: true, title: 'Kelasizmi?', text: '15-sentabrgaça javob bering, iltimos.',
-      yes: 'Ha, kelaman', no: 'Kela olmayman', button: 'Yuboriş', thanks: 'Raxmat! Kutib qolaman.', guests: true,
-    },
-    { id: 'foot', type: 'footer', on: true, title: '', photo: null, text: 'Kelişingizni intiqlik bilan kutaman!' },
-  ],
-}
-
 /** «Sehrli boğ»: the garden layout's own wording (an evening wedding with a programme and a dress code). */
 const GARDEN = {
   cover: { on: true, top: '', subtitle: 'Nikoh töyi taklifnomasi', button: 'Oçiş uçun bosing' },
@@ -435,12 +371,6 @@ const PALETTES = {
   ruby: { bg: '#66021f', band: '#fffaf8', ink: '#3a3a3a', text: '#fffaf8', soft: '#f3dfd8', accent: '#66021f', page: '#3f0113' },
   bog: { bg: '#f9f0e0', band: '#f6f1e8', ink: '#6c513f', text: '#a67d2b', soft: '#846f61', accent: '#5a0f1b', page: '#e8ddcf' },
   lenta: { bg: '#2f3b5c', band: '#f4d8de', ink: '#2f3b5c', text: '#ffffff', soft: '#f3d8e2', accent: '#d58c9a', page: '#1f263d' },
-  oltin: { bg: '#141414', band: '#efe6d2', ink: '#1d1a14', text: '#f7ecd2', soft: '#d9bf86', accent: '#c9a45c', page: '#0b0b0b' },
-  zumrad: { bg: '#173d33', band: '#f3ead8', ink: '#173d33', text: '#fbf6ea', soft: '#e3cf9f', accent: '#c9a45c', page: '#0f2a23' },
-  marmar: { bg: '#faf6f0', band: '#eee3d3', ink: '#3b3127', text: '#3b3127', soft: '#9a7b55', accent: '#b08d57', page: '#ece5da' },
-  bordo: { bg: '#5a1f2e', band: '#f4e6dc', ink: '#5a1f2e', text: '#fff7f1', soft: '#f0cdb8', accent: '#d9a084', page: '#3e1520' },
-  osmon: { bg: '#1e3a6e', band: '#e7eefb', ink: '#1e3a6e', text: '#ffffff', soft: '#cfe0ff', accent: '#d4a64a', page: '#152a52' },
-  lavanda: { bg: '#4b3f72', band: '#f1e9ff', ink: '#3d325f', text: '#ffffff', soft: '#e7d8ff', accent: '#e58bb5', page: '#352b55' },
 }
 
 const tpl = (id, name, event, palette, font, decor, base, patch = {}) => ({
@@ -455,12 +385,6 @@ export const INVITE_TEMPLATES = [
   tpl('inv-bog', 'Sehrli boğ', 'wedding', 'bog', 'garden', 'none', GARDEN, { layout: 'garden' }),
   tpl('inv-yoqut', 'Yoqut', 'wedding', 'ruby', 'ruby', 'none', RUBY, { layout: 'ruby' }),
   tpl('inv-lenta', 'Puşti lenta', 'wedding', 'lenta', 'classic', 'ribbon', WEDDING),
-  tpl('inv-oltin', 'Oltin keça', 'wedding', 'oltin', 'script', 'gold', WEDDING),
-  tpl('inv-zumrad', 'Zumrad', 'wedding', 'zumrad', 'marck', 'gold', WEDDING),
-  tpl('inv-marmar', 'Oq marmar', 'wedding', 'marmar', 'forum', 'ribbon', WEDDING),
-  tpl('inv-bordo', 'Bordo', 'wedding', 'bordo', 'script', 'none', WEDDING),
-  tpl('inv-sunnat', 'Sunnat töyi', 'sunnat', 'osmon', 'classic', 'gold', SUNNAT),
-  tpl('inv-tugilgan', 'Tuğilgan kun', 'birthday', 'lavanda', 'modern', 'none', BIRTHDAY),
 ]
 
 /** Blank content for a section added in the studio. */

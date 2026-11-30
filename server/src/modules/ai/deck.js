@@ -147,7 +147,7 @@ KIND
 - "material": ordinary content (an article, a chapter, lecture notes) — then outline its main sections and leave needs empty.
 
 OUTLINE
-- Only the content sections. The app adds the title slide, the agenda, the conclusion and the thank-you slide itself, so leave those out.
+- Only the content sections. The app adds the title slide, the agenda, the conclusion and the thank-you slide itself, so never list a title page, "Conclusion" or "Thank you" as a section.
 - If a list of sources / references is required, make it the last outline item.
 - A proposal: follow its own structure, or problem → solution → implementation → resources → expected results.
 - Read the whole document, including grading criteria: what earns marks must show up in the outline or the needs.
@@ -164,6 +164,9 @@ ${text.slice(0, BRIEF_MAX)}
 Answer language: ${LANG_NAMES[lang] ?? 'English'}.${uz}`
 }
 
+// i18n-ignore (the app adds the conclusion and thank-you slides itself: a section named so would repeat them)
+const FIXED_SECTION = /^\s*(\d+[.)]\s*)?(xulosa(?:lar)?|хулоса(?:лар)?|conclusions?|заключение|выводы|итоги|қорытынды|корутунду|summary and conclusion|kesimpulan|sonuç|fazit|conclusione|conclusión|conclusão|conclusie|wnioski|висновки|结论|結論|결론|خلاصه|الخلاصة|خاتمة|نتیجه‌گیری|निष्कर्ष|উপসংহার|kết luận|thank you|rahmat|спасибо)(?=$|[\s:.,;!?—–-])/iu
+
 /** The model's analysis, checked and trimmed; null when it is not an object. */
 export function cleanBrief(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
@@ -174,7 +177,7 @@ export function cleanBrief(raw) {
     topic: str(raw.topic, 160),
     topics: list(raw.topics, 0, 3, 110),
     slides: Number.isFinite(n) && n > 0 ? Math.min(30, Math.max(5, n)) : null,
-    outline: list(raw.outline, 0, PLAN_MAX, 70),
+    outline: list(raw.outline, 0, PLAN_MAX + 2, 70).filter((x) => !FIXED_SECTION.test(x)).slice(0, PLAN_MAX),
     needs: list(raw.needs, 0, NEEDS_MAX, 150),
     audience: str(raw.audience, 110),
   }

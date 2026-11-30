@@ -77,5 +77,6 @@
   "err.code.INVALID_CREDENTIALS": "Falscher Login oder falsches Passwort.",
   "kind.diploma": "Abschlussarbeit",
   "kind.dissertation": "Dissertation",
-  "kind.article": "Artikel"
+  "kind.article": "Artikel",
+  "kind.manual": "Lehrhandbuch"
 }

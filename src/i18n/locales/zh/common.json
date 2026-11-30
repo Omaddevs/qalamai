@@ -77,5 +77,6 @@
   "err.code.INVALID_CREDENTIALS": "账号或密码错误。",
   "kind.diploma": "毕业论文",
   "kind.dissertation": "学位论文",
-  "kind.article": "文章"
+  "kind.article": "文章",
+  "kind.manual": "教学指导书"
 }

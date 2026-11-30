@@ -77,5 +77,6 @@
   "err.code.INVALID_CREDENTIALS": "لاگ اِن یا پاس ورڈ غلط ہے۔",
   "kind.diploma": "ڈپلومہ تھیسس",
   "kind.dissertation": "مقالہ",
-  "kind.article": "آرٹیکل"
+  "kind.article": "آرٹیکل",
+  "kind.manual": "تدریسی رہنما کتاب"
 }

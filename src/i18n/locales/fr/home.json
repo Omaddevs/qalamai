@@ -135,5 +135,6 @@
   "mx.count": {"one": "{n} projet", "many": "{n} de projets", "other": "{n} projets"},
   "mx.month": "Ce mois-ci : +{n}",
   "mx.decks": {"one": "≈ {n} présentation", "many": "≈ {n} de présentations", "other": "≈ {n} présentations"},
-  "mx.menu": "Menu"
+  "mx.menu": "Menu",
+  "cs.d.Öquv qöllanma": "Manuel pédagogique universitaire : théorie, pratique, tests"
 }

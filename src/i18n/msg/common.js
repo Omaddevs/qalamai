@@ -93,4 +93,5 @@ export default {
   'kind.diploma': { uz: 'Diplom işi', ru: 'Дипломная работа', en: 'Diploma thesis', kk: 'Дипломдық жұмыс', ky: 'Дипломдук иш', tg: 'Кори дипломӣ' },
   'kind.dissertation': { uz: 'Dissertatsiya', ru: 'Диссертация', en: 'Dissertation', kk: 'Диссертация', ky: 'Диссертация', tg: 'Диссертатсия' },
   'kind.article': { uz: 'Maqola', ru: 'Статья', en: 'Article', kk: 'Мақала', ky: 'Макала', tg: 'Мақола' },
+  'kind.manual': { uz: 'Öquv qöllanma', ru: 'Учебное пособие', en: 'Teaching manual', kk: 'Оқу құралы', ky: 'Окуу куралы', tg: 'Дастури таълимӣ' },
 }

@@ -77,5 +77,6 @@
   "err.code.INVALID_CREDENTIALS": "اسم المستخدم أو كلمة المرور غير صحيحة.",
   "kind.diploma": "مشروع تخرج",
   "kind.dissertation": "أطروحة",
-  "kind.article": "مقال"
+  "kind.article": "مقال",
+  "kind.manual": "دليل تعليمي"
 }

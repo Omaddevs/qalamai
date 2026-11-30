@@ -77,5 +77,6 @@
   "err.code.INVALID_CREDENTIALS": "Login atau kata sandi salah.",
   "kind.diploma": "Skripsi",
   "kind.dissertation": "Disertasi",
-  "kind.article": "Artikel"
+  "kind.article": "Artikel",
+  "kind.manual": "Buku ajar"
 }

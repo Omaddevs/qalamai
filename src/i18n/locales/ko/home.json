@@ -127,5 +127,6 @@
   "mx.count": {"other": "프로젝트 {n}개"},
   "mx.month": "이번 달: +{n}",
   "mx.decks": "≈ 프레젠테이션 {n}개",
-  "mx.menu": "메뉴"
+  "mx.menu": "메뉴",
+  "cs.d.Öquv qöllanma": "대학 교수 지침서: 이론, 실습, 시험"
 }

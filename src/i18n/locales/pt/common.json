@@ -77,5 +77,6 @@
   "err.code.INVALID_CREDENTIALS": "Login ou senha incorretos.",
   "kind.diploma": "TCC",
   "kind.dissertation": "Dissertação",
-  "kind.article": "Artigo"
+  "kind.article": "Artigo",
+  "kind.manual": "Manual didático"
 }

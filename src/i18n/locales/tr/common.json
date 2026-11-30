@@ -77,5 +77,6 @@
   "err.code.INVALID_CREDENTIALS": "Kullanıcı adı veya parola hatalı.",
   "kind.diploma": "Bitirme tezi",
   "kind.dissertation": "Doktora tezi",
-  "kind.article": "Makale"
+  "kind.article": "Makale",
+  "kind.manual": "Ders kılavuzu"
 }

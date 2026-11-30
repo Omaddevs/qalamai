@@ -97,5 +97,6 @@
   "err.code.INVALID_CREDENTIALS": "Usuario o contraseña incorrectos.",
   "kind.diploma": "Tesis de grado",
   "kind.dissertation": "Tesis doctoral",
-  "kind.article": "Artículo"
+  "kind.article": "Artículo",
+  "kind.manual": "Manual didáctico"
 }

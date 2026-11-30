@@ -45,6 +45,16 @@ export function prepareDoc(pages) {
         heading = text(el)
         continue
       }
+      // a hint that names its piece: a list, a whole section of blocks, or multiple-choice tests
+      if (el.matches('p.hint[data-k]')) {
+        const k = el.getAttribute('data-k')
+        const w = Number(el.getAttribute('data-w')) || 0
+        const n = Number(el.getAttribute('data-n')) || 0
+        if (k === 'p' || k === 'list' || k === 'blocks' || k === 'tests') {
+          add(el, page, { t: k, hint: hintText(el).slice(0, 600), ...(w ? { w: Math.min(400, w) } : {}), ...(n ? { n: Math.min(40, n) } : {}) })
+          continue
+        }
+      }
       if (el.matches('p.hint')) {
         const list = sampleList(el)
         if (list) {
@@ -81,18 +91,67 @@ export function prepareDoc(pages) {
   return { pages: marked, tasks }
 }
 
-/** Puts one AI piece ({ id, p | items | text }) into the marked pages; returns the new pages array. */
+/** Escaped text where **term** becomes bold (the AI marks key terms that way in sections and lists). */
+const rich = (s = '') => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+
+/**
+ * A section written as blocks → HTML:
+ *   { h } sub-heading · { p } paragraph · { list } · { table: { title, head, rows } } · { f } formula ·
+ *   { where } what a formula's letters mean · { ex } a worked example (led by `exLabel`, e.g. "Misol.")
+ */
+export function blocksHtml(blocks, exLabel = '') {
+  return blocks
+    .map((b) => {
+      if (b.h) return `<h2>${esc(b.h)}</h2>`
+      if (b.p) return `<p>${rich(b.p)}</p>`
+      if (b.list) return `<ul>${b.list.map((x) => `<li>${rich(x)}</li>`).join('')}</ul>`
+      if (b.f) return `<p class="formula">${esc(b.f)}</p>`
+      if (b.where) return `<p class="where">${rich(b.where)}</p>`
+      if (b.ex) return `<p>${exLabel ? `<b>${esc(exLabel)}</b> ` : ''}${rich(b.ex)}</p>`
+      if (b.table) {
+        const { title = '', head = [], rows = [] } = b.table
+        const cols = Math.max(head.length, ...rows.map((r) => r.length), 1)
+        const pad = (r) => [...r, ...Array(Math.max(0, cols - r.length)).fill('')]
+        return (
+          (title ? `<p class="tcap">${rich(title)}</p>` : '') +
+          `<table class="grid">${head.length ? `<thead><tr>${pad(head).map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead>` : ''}<tbody>${rows
+            .map((r) => `<tr>${pad(r).map((c) => `<td>${rich(c)}</td>`).join('')}</tr>`)
+            .join('')}</tbody></table>`
+        )
+      }
+      return ''
+    })
+    .join('')
+}
+
+const LETTERS = 'ABCDEFGH'
+
+/** Multiple-choice tests [{ q, a: [options], k: index of the right one }] → numbered list + answer key. */
+export function testsHtml(tests, ansLabel = '') {
+  const list = tests
+    .map((x) => `<li><b>${esc(x.q)}</b><br>${x.a.map((o, i) => `${LETTERS[i]}) ${esc(String(o).replace(/[.;,\s]+$/, ''))}`).join('; ')}.</li>`)
+    .join('')
+  const key = tests.map((x, i) => `${i + 1} – ${LETTERS[x.k] ?? '?'}`).join('; ')
+  return `<ol class="tests">${list}</ol><p class="answers"><i>${ansLabel ? `${esc(ansLabel)} ` : ''}${key}.</i></p>`
+}
+
+/** Puts one AI piece ({ id, p | items | text | blocks | tests }) into the marked pages; returns the new pages array. */
 export function fillPiece(pages, task, piece) {
   const root = parse(pages[task.page])
   const el = root.querySelector(`[data-ai="${task.id}"]`)
   if (!el) return pages
-  if (piece.items) {
+  if (piece.blocks) {
+    el.outerHTML = blocksHtml(piece.blocks, el.getAttribute('data-ex') || '')
+  } else if (piece.tests) {
+    el.outerHTML = testsHtml(piece.tests, el.getAttribute('data-ans') || '')
+  } else if (piece.items) {
     const list = root.querySelector(`[data-ai-list="${task.id}"]`)
+    const tag = el.hasAttribute('data-ol') ? 'ol' : 'ul'
     if (list) {
-      list.innerHTML = piece.items.map((x) => `<li>${esc(x)}</li>`).join('')
+      list.innerHTML = piece.items.map((x) => `<li>${rich(x)}</li>`).join('')
       list.removeAttribute('data-ai-list')
       el.remove()
-    } else el.outerHTML = `<ul>${piece.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`
+    } else el.outerHTML = `<${tag}>${piece.items.map((x) => `<li>${rich(x)}</li>`).join('')}</${tag}>`
   } else if (piece.p) {
     el.outerHTML = piece.p.map((x) => `<p>${esc(x)}</p>`).join('')
   } else if (piece.text != null) {

@@ -45,5 +45,6 @@
   "app.costEach": "Her oluşturma",
   "app.free": "Bu uygulama ücretsiz — coin harcamaz",
   "app.premium": "Premium kullanıcısınız — filigran yok.",
-  "app.noWatermark": "Bir kez coin satın alın, indirmeleriniz filigransız olsun."
+  "app.noWatermark": "Bir kez coin satın alın, indirmeleriniz filigransız olsun.",
+  "coin.note.oquv-qollanma": "10–40 sayfa"
 }

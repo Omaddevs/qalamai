@@ -102,5 +102,6 @@
   "err.code.INVALID_CREDENTIALS": "Неправильний логін або пароль.",
   "kind.diploma": "Дипломна робота",
   "kind.dissertation": "Дисертація",
-  "kind.article": "Стаття"
+  "kind.article": "Стаття",
+  "kind.manual": "Навчальний посібник"
 }

@@ -13,6 +13,8 @@ const { users, usage } = schema
 const PROFILE_KEYS = [
   'workType', 'topic', 'subject', 'uniId', 'uniCustom', 'faculty', 'direction', 'course', 'group', 'fullName',
   'supervisor', 'city', 'year', 'phone', 'company', 'position', 'director', 'stir', 'address', 'bank', 'mfo', 'account',
+  // teaching manual (öquv qöllanma) title page
+  'department', 'approver', 'approverRole', 'knowArea', 'eduArea', 'reviewers',
   // browser clock (ms, as a string) of the last edit — the newer side wins when devices sync
   'updatedAt',
 ]

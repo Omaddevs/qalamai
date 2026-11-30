@@ -4,7 +4,7 @@
 
 /** Every kind, in the order the admin panel shows them. */
 export const CREATION_KINDS = [
-  'prezentatsiya', 'referat', 'kurs-ishi', 'mustaqil-ish', 'diplom', 'dissertatsiya', 'maqola', 'dars-ishlanma', 'biznes-reja', 'hisobot',
+  'prezentatsiya', 'referat', 'kurs-ishi', 'mustaqil-ish', 'diplom', 'dissertatsiya', 'maqola', 'dars-ishlanma', 'oquv-qollanma', 'biznes-reja', 'hisobot',
   'taklifnoma', 'portfolio', 'logo', 'bio', 'rezyume', 'hujjat', 'boshqa',
 ]
 
@@ -37,6 +37,7 @@ const ALIASES = {
   maqola: 'maqola',
   dars: 'dars-ishlanma',
   'dars-ishlanma': 'dars-ishlanma',
+  'oquv-qollanma': 'oquv-qollanma',
   'biznes-reja': 'biznes-reja',
   hisobot: 'hisobot',
   taklifnoma: 'taklifnoma',
@@ -71,6 +72,7 @@ export const AI_ACTION_KIND = {
   maqola: 'maqola',
   'mustaqil-ish': 'mustaqil-ish',
   'dars-ishlanma': 'dars-ishlanma',
+  'oquv-qollanma': 'oquv-qollanma',
   'biznes-reja': 'biznes-reja',
   hisobot: 'hisobot',
   taklifnoma: 'taklifnoma',

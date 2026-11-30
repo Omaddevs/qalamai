@@ -1,6 +1,6 @@
 // Shared "what can be created" list + its tile.
 import {
-  PresentationChart, FileText, GraduationCap, ChalkboardTeacher, Briefcase, ChartLineUp, Confetti, Palette, NotePencil, Certificate, Flask, Newspaper,
+  PresentationChart, FileText, GraduationCap, ChalkboardTeacher, Briefcase, ChartLineUp, Confetti, Palette, NotePencil, Certificate, Flask, Newspaper, Books,
 } from '@phosphor-icons/react'
 import { COLORS } from '../data.js'
 import { t } from '../i18n/index.js'
@@ -17,6 +17,7 @@ export const CREATE = [
   { id: 'Dissertatsiya', icon: Flask, color: 'amber', templateId: null, alt: null, kind: 'Dissertatsiya' },
   { id: 'Maqola', icon: Newspaper, color: 'green', templateId: null, alt: null, kind: 'Maqola' },
   { id: 'Dars işlanma', icon: ChalkboardTeacher, color: 'emerald', templateId: null, alt: null, kind: 'Dars' },
+  { id: 'Öquv qöllanma', icon: Books, color: 'teal', templateId: null, alt: null, kind: 'Öquv qöllanma' }, // i18n-ignore (type id)
   { id: 'Biznes reja', icon: Briefcase, color: 'teal', templateId: null, alt: null, kind: 'Biznes reja' },
   { id: 'Hisobot', icon: ChartLineUp, color: 'orange', templateId: null, alt: null, kind: 'Hisobot' },
   { id: 'Taklifnoma', icon: Confetti, color: 'pink', templateId: null, alt: null, kind: 'Taklifnoma' },
@@ -25,7 +26,8 @@ export const CREATE = [
 ].map((c) => ({ ...c, get label() { return kindLabel(c.id) } }))
 
 export const KIND_COLOR = {
-  Taqdimot: '#9a6af5', Referat: '#3d9ff0', 'Kurs işi': '#6474ec', 'Mustaqil iş': '#3b82f6', 'Diplom işi': '#7c3aed', Dissertatsiya: '#d97706', Maqola: '#16a34a', Dars: '#2bb069', 'Biznes reja': '#12b398',
+  Taqdimot: '#9a6af5', Referat: '#3d9ff0', 'Kurs işi': '#6474ec', 'Mustaqil iş': '#3b82f6', 'Diplom işi': '#7c3aed', Dissertatsiya: '#d97706', Maqola: '#16a34a', Dars: '#2bb069', 'Öquv qöllanma': '#0d9488', // i18n-ignore (type id)
+  'Biznes reja': '#12b398',
   'Biznes taqdimot': '#12b398', Hisobot: '#f26b4b', Taklifnoma: '#e8456f', Portfolio: '#e5484d',
   Logo: '#f59e0b', 'Link in Bio': '#14b8a6', Rezyume: '#2563eb',
 }

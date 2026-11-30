@@ -21,6 +21,8 @@ export const COIN_COSTS = {
   maqola: { label: 'Maqola', cost: 40, note: '5–15 bet' },
   'mustaqil-ish': { label: 'Mustaqil iş', cost: 50, note: '5–30 bet' },
   'dars-ishlanma': { label: 'Dars işlanma', cost: 35, note: '1 dars' },
+  // OTM öquv-uslubiy qöllanma: ~15 bet matn + testlar ≈ 14k çiqiş token (Opus 5.5) ≈ $0,33 → 90 coin
+  'oquv-qollanma': { label: 'Öquv qöllanma', cost: 90, note: '10–40 bet' }, // i18n-ignore (shown via coin.note.*)
   'biznes-reja': { label: 'Biznes reja', cost: 80, note: '10–15 bet' },
   hisobot: { label: 'Hisobot', cost: 35, note: 'slaydlar' },
   taklifnoma: { label: 'Taklifnoma', cost: 10, note: '1 karta' },
@@ -44,6 +46,7 @@ export const ACTION_BY_TYPE = {
   Dissertatsiya: 'dissertatsiya',
   Maqola: 'maqola',
   'Dars işlanma': 'dars-ishlanma',
+  'Öquv qöllanma': 'oquv-qollanma', // i18n-ignore (type id)
   'Biznes reja': 'biznes-reja',
   Hisobot: 'hisobot',
   Taklifnoma: 'taklifnoma',

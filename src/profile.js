@@ -57,6 +57,13 @@ export const EMPTY_PROFILE = {
   group: '',
   fullName: '',
   supervisor: '',
+  // teaching manual (öquv qöllanma): department, who approves it, classifier codes, reviewers
+  department: '',
+  approver: '',
+  approverRole: '',
+  knowArea: '',
+  eduArea: '',
+  reviewers: '',
   // read when a new profile is created, so a new user's city starts in their own language
   get city() {
     return t('bp.city')

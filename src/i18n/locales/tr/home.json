@@ -127,5 +127,6 @@
   "mx.count": {"one": "{n} proje", "other": "{n} proje"},
   "mx.month": "Bu ay: +{n}",
   "mx.decks": "≈ {n} sunum",
-  "mx.menu": "Menü"
+  "mx.menu": "Menü",
+  "cs.d.Öquv qöllanma": "Üniversite ders kılavuzu: teori, uygulama, testler"
 }

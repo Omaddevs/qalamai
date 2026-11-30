@@ -9,6 +9,7 @@ const KIND_KEYS = {
   'Kurs işi': 'kind.coursework',
   Dars: 'kind.lesson',
   'Dars işlanma': 'kind.lessonPlan',
+  'Öquv qöllanma': 'kind.manual', // i18n-ignore (type id)
   'Biznes reja': 'kind.businessPlan',
   'Biznes taqdimot': 'kind.businessDeck',
   Hisobot: 'kind.report',

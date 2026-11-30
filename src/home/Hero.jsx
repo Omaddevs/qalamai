@@ -222,7 +222,8 @@ function DocPage({ html, i }) {
 
 /** What the AI should know about a type's options (in English, for the model). */
 const PERIOD_EN = { Oylik: 'monthly', Çoraklik: 'quarterly', Yillik: 'yearly' }
-function extraFor(id, o) {
+const LESSON_EN = { amaliy: 'practical class', laboratoriya: 'laboratory class', seminar: 'seminar', maruza: 'lecture' }
+function extraFor(id, o, pr = {}) {
   switch (id) {
     case 'Kurs işi': // i18n-ignore (type id)
     case 'Diplom işi': // i18n-ignore (type id)
@@ -230,6 +231,8 @@ function extraFor(id, o) {
       return `${o.chapters} chapters`
     case 'Dars işlanma': // i18n-ignore (type id)
       return `Grade: ${o.grade === 'OTM' ? 'university' : o.grade}; lesson length: ${o.minutes} minutes`
+    case 'Öquv qöllanma': // i18n-ignore (type id)
+      return `University (OTM) level. Class type: ${LESSON_EN[o.lesson] ?? o.lesson}, 80 minutes. Tests: exactly ${o.tests} questions${[pr.subject && `. Subject: ${pr.subject}`, pr.direction && `. Programme: ${pr.direction}`, pr.department && `. Department: ${pr.department}`].filter(Boolean).join('').slice(0, 160)}`
     case 'Biznes reja':
       return `Financial forecast for ${o.years} year(s)`
     case 'Hisobot':
@@ -402,7 +405,7 @@ export default function Hero({ mode, onMode, q, onQ, inputRef, typeLabel, onType
           out,
           format: bp.format,
           pages: opts.count ?? out.estPages,
-          extra: extraFor(type.id, opts),
+          extra: extraFor(type.id, opts, loadDocProfile()),
           templateId,
           deckKind: type.kind,
           onStart: () => setPaying(false),
@@ -633,7 +636,7 @@ export default function Hero({ mode, onMode, q, onQ, inputRef, typeLabel, onType
                   )}
 
                   {bp.lang && <DeckLangPicker langs={langs} value={deckLang} onChange={setDeckLang} variant="pill" />}
-                  {bp.titul && <TitulPill profile={docProfile} onClick={() => setTitulOpen(true)} />}
+                  {bp.titul && <TitulPill profile={docProfile} kindId={type.id} onClick={() => setTitulOpen(true)} />}
 
                   <button className="hx-go" disabled={(!topic && !fromFile) || paying}>
                     <span className="hx-go-label">{paying ? t('ui.wait') : t('ui.create')}</span>

@@ -45,5 +45,6 @@
   "app.costEach": "생성 1회당",
   "app.free": "이 앱은 무료예요. 코인을 사용하지 않아요",
   "app.premium": "Premium 사용자라서 워터마크가 없어요.",
-  "app.noWatermark": "코인을 한 번만 구매하면 다운로드에 워터마크가 붙지 않아요."
+  "app.noWatermark": "코인을 한 번만 구매하면 다운로드에 워터마크가 붙지 않아요.",
+  "coin.note.oquv-qollanma": "10–40쪽"
 }

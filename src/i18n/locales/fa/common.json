@@ -77,5 +77,6 @@
   "err.code.INVALID_CREDENTIALS": "نام کاربری یا رمز عبور اشتباه است.",
   "kind.diploma": "پایان‌نامه",
   "kind.dissertation": "رساله دکتری",
-  "kind.article": "مقاله"
+  "kind.article": "مقاله",
+  "kind.manual": "راهنمای آموزشی"
 }

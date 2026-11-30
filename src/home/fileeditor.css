@@ -583,6 +583,87 @@
   padding-inline-start: 32px;
 }
 
+/* teaching manual (öquv qöllanma): «TASDIQLAYMAN» block, classifier codes, formulas, captions, tests */
+.fe-page .ql .t-top p {
+  font-size: 18.67px;
+}
+
+.fe-page .t-ok {
+  align-self: flex-end;
+  width: 50%;
+  margin-top: 36px;
+}
+
+.fe-page .ql .t-mid p.t-subj {
+  margin: 0;
+  font-style: normal;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.fe-page .ql .t-type {
+  font-size: 21.3px;
+  letter-spacing: 0.04em;
+}
+
+.fe-page .ql .t-topic {
+  margin-top: 10px;
+}
+
+.fe-page table.codes {
+  width: auto;
+  margin: 24px 0 0 12%;
+}
+
+.fe-page .titul.ql p.t-city {
+  margin-top: 56px;
+}
+
+.fe-page .codes td {
+  padding: 2px 14px 2px 0;
+  border: 0;
+  text-align: start;
+}
+
+.fe-page p.formula {
+  margin: 8px 0;
+  font-style: italic;
+  text-align: center;
+  text-indent: 0;
+}
+
+.fe-page p.where {
+  font-style: italic;
+}
+
+.fe-page p.tcap {
+  margin-top: 10px;
+  font-weight: 700;
+  text-align: center;
+  text-indent: 0;
+}
+
+.fe-page table.grid,
+.fe-page table.map {
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.fe-page .grid th,
+.fe-page .map th {
+  background: #dbe5f1;
+  text-align: center;
+}
+
+.fe-page ol.tests li {
+  margin-bottom: 6px;
+}
+
+.fe-page p.answers {
+  margin-top: 6px;
+  text-indent: 0;
+}
+
 .fe-page .info td:first-child {
   width: 30%;
 }

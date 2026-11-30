@@ -127,5 +127,6 @@
   "mx.count": {"one": "{n} projekt", "few": "{n} projekty", "many": "{n} projektów", "other": "{n} projektu"},
   "mx.month": "W tym miesiącu: +{n}",
   "mx.decks": {"one": "≈ {n} prezentacja", "few": "≈ {n} prezentacje", "many": "≈ {n} prezentacji", "other": "≈ {n} prezentacji"},
-  "mx.menu": "Menu"
+  "mx.menu": "Menu",
+  "cs.d.Öquv qöllanma": "Podręcznik akademicki: teoria, praktyka, testy"
 }

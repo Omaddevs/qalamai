@@ -77,5 +77,6 @@
   "err.code.INVALID_CREDENTIALS": "로그인 정보 또는 비밀번호가 올바르지 않아요.",
   "kind.diploma": "졸업 논문",
   "kind.dissertation": "학위 논문",
-  "kind.article": "논문"
+  "kind.article": "논문",
+  "kind.manual": "교수 지침서"
 }

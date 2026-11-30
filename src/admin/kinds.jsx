@@ -1,6 +1,6 @@
 // Kinds of work in the admin panel: label, icon, colour — and the small per-kind count chips.
 import {
-  BookOpen, Briefcase, Contact, File, FileText, GraduationCap, Link2, Microscope, Newspaper, NotebookPen, Palette, PartyPopper, PenTool,
+  BookOpen, Briefcase, Library, Contact, File, FileText, GraduationCap, Link2, Microscope, Newspaper, NotebookPen, Palette, PartyPopper, PenTool,
   Presentation, ScrollText, Shapes, TrendingUp,
 } from 'lucide-react'
 
@@ -13,6 +13,7 @@ export const KINDS = {
   dissertatsiya: { label: 'Dissertatsiya', icon: Microscope, color: '#7c3aed' },
   maqola: { label: 'Maqola', icon: Newspaper, color: '#0891b2' },
   'dars-ishlanma': { label: 'Dars işlanma', icon: BookOpen, color: '#22c55e' },
+  'oquv-qollanma': { label: 'Öquv qöllanma', icon: Library, color: '#0d9488' },
   'biznes-reja': { label: 'Biznes reja', icon: Briefcase, color: '#14b8a6' },
   hisobot: { label: 'Hisobot', icon: TrendingUp, color: '#f97316' },
   taklifnoma: { label: 'Taklifnoma', icon: PartyPopper, color: '#e11d48' },

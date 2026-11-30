@@ -193,7 +193,9 @@ export function createAi(cfg, { log } = {}) {
     const tasks = new Map(o.tasks.map((x) => [x.id, x]))
     const done = new Set()
     // ~2.5 tokens per word for Uzbek/Russian, plus room for thinking
-    const maxTokens = Math.min(120_000, 8000 + Math.round(o.pages * 260 * 3.2))
+    // tests and lists add text beyond the page budget
+    const extraTokens = o.tasks.reduce((a, x) => a + (x.t === 'tests' ? (x.n ?? 10) * 180 : x.t === 'list' ? 400 : 0), 0)
+    const maxTokens = Math.min(120_000, 8000 + Math.round(o.pages * 260 * 3.2) + extraTokens)
     const final = await streamCall({ system: FILL_SYSTEM, user: docPrompt(o), maxTokens }, (line) => {
       const piece = cleanPiece(parseLine(line), tasks)
       if (!piece || done.has(piece.id)) return

@@ -77,5 +77,6 @@
   "err.code.INVALID_CREDENTIALS": "Nieprawidłowy login lub hasło.",
   "kind.diploma": "Praca dyplomowa",
   "kind.dissertation": "Rozprawa doktorska",
-  "kind.article": "Artykuł"
+  "kind.article": "Artykuł",
+  "kind.manual": "Podręcznik dydaktyczny"
 }

@@ -77,5 +77,6 @@
   "err.code.INVALID_CREDENTIALS": "Login o password errati.",
   "kind.diploma": "Tesi di laurea",
   "kind.dissertation": "Tesi di dottorato",
-  "kind.article": "Articolo"
+  "kind.article": "Articolo",
+  "kind.manual": "Manuale didattico"
 }

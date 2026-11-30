@@ -87,5 +87,6 @@
   "err.code.INVALID_CREDENTIALS": "Sai tên đăng nhập hoặc mật khẩu.",
   "kind.diploma": "Khóa luận tốt nghiệp",
   "kind.dissertation": "Luận án",
-  "kind.article": "Bài báo"
+  "kind.article": "Bài báo",
+  "kind.manual": "Giáo trình hướng dẫn"
 }

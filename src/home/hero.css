@@ -1413,6 +1413,69 @@
   font-weight: 700;
 }
 
+/* teaching manual (öquv qöllanma) */
+.mp .t-ok {
+  align-self: flex-end;
+  width: 50%;
+  margin-top: 4cqw;
+}
+
+.mp .ql .t-mid p.t-subj {
+  margin: 0;
+  font-style: normal;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.mp .ql .t-type {
+  font-size: 2.7cqw;
+  letter-spacing: 0.04em;
+}
+
+.mp .ql .t-topic {
+  margin-top: 1.2cqw;
+}
+
+.mp table.codes {
+  width: auto;
+  margin: 3cqw 0 0 12%;
+}
+
+.mp .titul.ql p.t-city {
+  margin-top: 5cqw;
+}
+
+.mp .codes td {
+  border: 0;
+}
+
+.mp p.formula {
+  font-style: italic;
+  text-align: center;
+  text-indent: 0;
+}
+
+.mp p.where {
+  font-style: italic;
+}
+
+.mp p.tcap {
+  margin-top: 1cqw;
+  font-weight: 700;
+  text-align: center;
+  text-indent: 0;
+}
+
+.mp .grid th,
+.mp .map th {
+  background: #dbe5f1;
+  text-align: center;
+}
+
+.mp p.answers {
+  text-indent: 0;
+}
+
 @keyframes hx-deal {
   from {
     opacity: 0;

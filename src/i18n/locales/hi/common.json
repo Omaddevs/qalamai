@@ -77,5 +77,6 @@
   "err.code.INVALID_CREDENTIALS": "गलत लॉगिन या पासवर्ड।",
   "kind.diploma": "डिप्लोमा थीसिस",
   "kind.dissertation": "शोध-प्रबंध",
-  "kind.article": "लेख"
+  "kind.article": "लेख",
+  "kind.manual": "शिक्षण पुस्तिका"
 }

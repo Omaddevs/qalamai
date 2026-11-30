@@ -97,5 +97,6 @@
   "err.code.INVALID_CREDENTIALS": "Identifiant ou mot de passe incorrect.",
   "kind.diploma": "Mémoire de fin d’études",
   "kind.dissertation": "Thèse",
-  "kind.article": "Article"
+  "kind.article": "Article",
+  "kind.manual": "Manuel pédagogique"
 }

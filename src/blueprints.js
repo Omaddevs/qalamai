@@ -95,6 +95,7 @@ function titul(type, topic, pr, role) {
 
 /** The title page alone (for the titul editor's live preview), as the document builder draws it. */
 export const titulPage = (id, topic, pr) => {
+  if (id === QL) return qollanmaTitul(topic, pr)
   const w = WORDS[id] ?? WORDS.Referat
   return titul(L(w.title), topic, pr, L(w.role))
 }
@@ -552,6 +553,102 @@ function biznesReja(topic, { years }, pr) {
   return { name: L('b.name', { topic: cap(topic) }), pages, estPages: 10 }
 }
 
+/* ───────────── Öquv qöllanma (OTM öquv-uslubiy qöllanma) ─────────────
+ * Follows the layout of OTM teaching manuals for one class (sample: a pharmacy department's manual,
+ * 2026): titul with «TASDIQLAYMAN», kafedra, fan, mavzu and the classifier codes → tuzuvçi,
+ * taqrizçilar, annotatsiya, kafedra / uslubiy kengaş approval → mundarija → kiriş (maqsad, vazifalar,
+ * what the student must know and be able to do, equipment, technological map) → nazariy qism
+ * (sub-sections, tables, formulas) → amaliy / laboratoriya qism (methods, formulas, worked examples,
+ * steps, cases) → glossariy → test savollari with the answer key → nazorat savollari → interaktiv
+ * metodlar → adabiyotlar and internet saytlari.
+ * The big sections are "rich" hints: the AI writes them as blocks (aiDoc.js), the short ones as lists. */
+export const QL = 'Öquv qöllanma' // i18n-ignore (type id)
+export const LESSONS = ['amaliy', 'laboratoriya', 'seminar', 'maruza']
+/** Minutes per stage of an 80-minute class (2 academic hours). */
+const QL_STAGES = {
+  amaliy: [5, 15, 20, 30, 10],
+  laboratoriya: [5, 15, 15, 35, 10],
+  seminar: [5, 20, 25, 20, 10],
+  maruza: [5, 10, 50, 5, 10],
+}
+const Q = (key, vars) => L(`ql.${key}`, vars)
+const lessonLabel = (v) => Q(`lesson.${v}`)
+/** A paragraph hint with its share of the words (weights: 4 = about a page of text). */
+const phint = (s, w) => `<p class="hint" data-k="p" data-w="${w}">✎ ${s}</p>`
+/** A hint the AI answers with a list (numbered when `ol`). */
+const lhint = (s, ol = false) => `<p class="hint" data-k="list"${ol ? ' data-ol="1"' : ''}>✎ ${s}</p>`
+/** A hint the AI answers with a whole section: sub-headings, paragraphs, tables, formulas, examples. */
+const bhint = (s, w) => `<p class="hint rich" data-k="blocks" data-w="${w}" data-ex="${esc(Q('example'))}">✎ ${s}</p>`
+/** Multiple-choice tests; the answer key is written under them. */
+const thint = (s, n) => `<p class="hint rich" data-k="tests" data-n="${n}" data-ans="${esc(Q('answers'))}">✎ ${s}</p>`
+
+function qollanmaTitul(topic, pr) {
+  const u = uniOf(pr)
+  const has = (k) => String(pr[k] ?? '').trim()
+  const val = (k, n = 20) => (has(k) ? esc(pr[k].trim()) : line(n))
+  const y = esc(pr.year || year())
+  const codes = [['know', 'knowArea'], ['edu', 'eduArea'], ['dir', 'direction']]
+  return `<div class="titul ql">
+<div class="t-top"><p>${L('ministry')}</p><p>${u.name.trim() ? esc(u.name.trim().toUpperCase()) : line(34)}</p><p>${Q('t.dept', { name: val('department', 16) })}</p></div>
+<div class="t-ok"><p><b>${Q('t.approve')}</b></p><p>${has('approverRole') ? esc(pr.approverRole.trim()) : Q('t.approverRole')}</p><p>${val('approver')} ${line(10)}</p><p>${Q('t.date', { year: y })}</p></div>
+<div class="t-mid">${has('subject') ? `<p class="t-subj">${L('t.subject', { name: esc(pr.subject.trim()) })}</p>` : ''}<p class="t-type">${Q('t.type')}</p><p class="t-topic">${L('t.topic', { topic: esc(cap(topic)) })}</p></div>
+<table class="codes"><tbody>${codes.map(([k, f]) => `<tr><td><b>${Q(`t.${k}`)}</b></td><td>${val(f, 30)}</td></tr>`).join('')}</tbody></table>
+<p class="t-city">${esc(has('city') ? pr.city.trim() : L('city'))} — ${y}</p>
+</div>`
+}
+
+function qollanma(topic, { lesson, count, tests }, pr) {
+  const T = esc(cap(topic))
+  const has = (k) => String(pr[k] ?? '').trim()
+  const kind = LESSONS.includes(lesson) ? lesson : 'amaliy'
+  const practice = Q(`H.practice.${kind}`)
+  const m = QL_STAGES[kind]
+  const u = uniOf(pr).name.trim()
+  // the share of the pages each section gets (the AI's word budget follows these weights; 4 ≈ a page)
+  const body = Math.max(4, count - 6 - Math.ceil(tests / 10))
+  const wTheory = Math.max(6, Math.round(body * 0.5 * 4))
+  const wPractice = Math.max(5, Math.round(body * 0.35 * 4))
+  const heads = [L('H.intro'), Q('H.theory'), practice, Q('H.gloss'), Q('H.tests'), Q('H.control'), L('H.refs')]
+  const pages = [
+    qollanmaTitul(topic, pr),
+    lead(Q('author'), `${has('fullName') ? esc(pr.fullName.trim()) : line(20)}${has('position') ? ` — ${esc(pr.position.trim())}` : ''}`) +
+      lead(Q('reviewers'), has('reviewers') ? esc(pr.reviewers.trim()) : line(30)) +
+      h2(Q('annot')) +
+      phint(Q('annotHint', { T }), 1) +
+      p(Q('approved', { dept: has('department') ? esc(pr.department.trim()) : line(16), uni: u ? esc(u) : line(24), year: esc(pr.year || year()) })),
+    h1(L('H.toc')) + ol(heads),
+    h1(L('H.intro')) +
+      phint(Q('introHint', { T }), 4) +
+      lead(Q('goal'), ihint(Q('goalHint'))) +
+      lead(Q('tasks')) +
+      lhint(Q('tasksHint')) +
+      lead(Q('know')) +
+      lhint(Q('knowHint')) +
+      lead(Q('can')) +
+      lhint(Q('canHint')) +
+      lead(Q('equip'), ihint(Q(kind === 'laboratoriya' ? 'equipLabHint' : 'equipHint'))) +
+      lead(Q('duration'), Q('durationText')) +
+      h2(Q('map')) +
+      table(
+        [Q('colStage'), L('d.colTeacher'), L('d.colStudent', { who: L('d.studentUni') }), L('d.colTime')],
+        Q('stages').split('|').map((s, i) => [`${i + 1}. ${s}`, '', '', `${m[i]}&nbsp;${L('d.min')}`]),
+        'map',
+      ),
+    h1(Q('H.theory')) + bhint(Q('theoryHint', { T }), wTheory),
+    h1(practice) +
+      bhint(Q(`practiceHint.${kind}`), wPractice) +
+      h2(Q('steps')) +
+      lhint(Q('stepsHint'), true) +
+      h2(Q('cases')) +
+      lhint(Q('casesHint'), true) +
+      h1(Q('H.gloss')) +
+      bhint(Q('glossHint'), 2),
+    h1(Q('H.tests')) + thint(Q('testsHint', { n: tests }), tests) + h2(Q('H.control')) + lhint(Q('controlHint'), true) + lead(Q('methods'), ihint(Q('methodsHint'))),
+    h1(L('H.refs')) + lhint(Q('refsHint'), true) + lead(Q('sites')) + lhint(Q('sitesHint'), true),
+  ]
+  return { name: Q('name', { topic: cap(topic) }), pages, estPages: count }
+}
+
 /* ───────────── registry (keyed by CREATE ids) ─────────────
  * Display texts are getters so they follow the interface language. */
 
@@ -672,6 +769,23 @@ export const BLUEPRINTS = {
       build: darsIshlanma,
     },
     'ui.dars', 'ui.dars.label',
+  ),
+  [QL]: withTexts(
+    {
+      format: 'doc',
+      controls: [
+        choice('lesson', LESSONS, lessonLabel),
+        Object.assign(stepper('count', [10, 15, 20, 25, 30, 40], 'page'), { kind: 'pages', low: 8, high: 60 }),
+        choice('tests', [5, 10, 15, 20, 30], (v) => Q('testsN', { n: v })),
+      ],
+      defaults: { lesson: 'amaliy', count: 15, tests: 10 },
+      lang: true,
+      titul: true,
+      outline: () => Q('ui.outline'),
+      meta: (o) => `${lessonLabel(o.lesson)} · ${Q('testsN', { n: o.tests })} · ${L('pages', { n: o.count })}`,
+      build: qollanma,
+    },
+    'ql.ui', 'ql.ui.label',
   ),
   'Biznes reja': withTexts(
     {

@@ -84,7 +84,7 @@ describe('brief: reading the task before the deck', () => {
     assert.equal(cleanBrief([1]), null)
     assert.equal(cleanBrief({ kind: 'proposal' }).kind, 'proposal')
     // the app adds the conclusion itself
-    assert.deepEqual(cleanBrief({ outline: ['Kiriş', 'Sabablari', 'Xulosa', '7. Conclusion', 'Заключение', '结论', 'Xulosalar tahlili', 'Manbalar'] }).outline, ['Kiriş', 'Sabablari', 'Xulosalar tahlili', 'Manbalar'])
+    assert.deepEqual(cleanBrief({ outline: ['Kiriş', 'Sabablari', 'Xulosa', '7. Conclusion', 'Заключение', '结论', 'Xulosa va takliflar', 'Xulosalar tahlili', 'Manbalar'] }).outline, ['Kiriş', 'Sabablari', 'Xulosalar tahlili', 'Manbalar'])
   })
 
   test('the answer object is found inside a fence or a sentence', () => {

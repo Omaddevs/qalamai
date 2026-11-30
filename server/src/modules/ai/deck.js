@@ -165,7 +165,7 @@ Answer language: ${LANG_NAMES[lang] ?? 'English'}.${uz}`
 }
 
 // i18n-ignore (the app adds the conclusion and thank-you slides itself: a section named so would repeat them)
-const FIXED_SECTION = /^\s*(\d+[.)]\s*)?(xulosa(?:lar)?|хулоса(?:лар)?|conclusions?|заключение|выводы|итоги|қорытынды|корутунду|summary and conclusion|kesimpulan|sonuç|fazit|conclusione|conclusión|conclusão|conclusie|wnioski|висновки|结论|結論|결론|خلاصه|الخلاصة|خاتمة|نتیجه‌گیری|निष्कर्ष|উপসংহার|kết luận|thank you|rahmat|спасибо)(?=$|[\s:.,;!?—–-])/iu
+const FIXED_SECTION = /^\s*(\d+[.)]\s*)?(xulosa(?:lar)?|хулоса(?:лар)?|conclusions?|заключение|выводы|итоги|қорытынды|корутунду|summary and conclusion|kesimpulan|sonuç|fazit|conclusione|conclusión|conclusão|conclusie|wnioski|висновки|结论|結論|결론|خلاصه|الخلاصة|خاتمة|نتیجه‌گیری|निष्कर्ष|উপসংহার|kết luận|thank you|rahmat|спасибо)(\s+(va|and|и|және|жана|ва|y|et|und|e|i|ve|dan)\s+\S+)?[\s.:!]*$/iu
 
 /** The model's analysis, checked and trimmed; null when it is not an object. */
 export function cleanBrief(raw) {

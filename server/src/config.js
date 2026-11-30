@@ -88,6 +88,16 @@ const schema = z.object({
   /** Free photos in the editor (unsplash.com/developers → your app → Access Key). Without it the editor uses Openverse. */
   UNSPLASH_ACCESS_KEY: z.string().optional(),
   UNSPLASH_API_URL: z.string().url().default('https://api.unsplash.com'),
+  /**
+   * Cloudflare R2 for invitation pictures and music (dash.cloudflare.com → R2 → bucket; R2 → Manage API tokens:
+   * Object Read & Write). With all five set, browsers upload straight to R2 and guests load files from
+   * R2_PUBLIC_URL (the bucket's r2.dev address or a custom domain) — none of it passes through this server.
+   */
+  R2_ACCOUNT_ID: z.string().optional(),
+  R2_ACCESS_KEY_ID: z.string().optional(),
+  R2_SECRET_ACCESS_KEY: z.string().optional(),
+  R2_BUCKET: z.string().optional(),
+  R2_PUBLIC_URL: z.string().url().optional(),
   /** Claude API key (platform.claude.com → API keys). Without it the AI features answer AI_OFF. */
   ANTHROPIC_API_KEY: z.string().optional(),
   /** Model for AI generation: the cheapest by default (Haiku 5.5, ~40× cheaper than Opus 5.5). */
@@ -184,6 +194,10 @@ function load() {
         }
       : null,
     support: { chatId: env.CONTACT_CHAT_ID || null },
+    r2:
+      env.R2_ACCOUNT_ID && env.R2_ACCESS_KEY_ID && env.R2_SECRET_ACCESS_KEY && env.R2_BUCKET && env.R2_PUBLIC_URL
+        ? { accountId: env.R2_ACCOUNT_ID, accessKeyId: env.R2_ACCESS_KEY_ID, secretAccessKey: env.R2_SECRET_ACCESS_KEY, bucket: env.R2_BUCKET, publicUrl: env.R2_PUBLIC_URL.replace(/\/+$/, '') }
+        : null,
     unsplash: env.UNSPLASH_ACCESS_KEY ? { key: env.UNSPLASH_ACCESS_KEY, apiUrl: env.UNSPLASH_API_URL.replace(/\/$/, '') } : null,
     ai: env.ANTHROPIC_API_KEY ? { key: env.ANTHROPIC_API_KEY, model: env.AI_MODEL, effort: env.AI_EFFORT, judgeModel: env.AI_JUDGE_MODEL } : null,
     ffmpeg: env.FFMPEG_PATH,

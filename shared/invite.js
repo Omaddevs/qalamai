@@ -62,10 +62,18 @@ export function suggestInviteSlug(names = {}) {
 
 /** Pictures and music uploaded for invitations (server/src/modules/invite). */
 export const INVITE_MEDIA_RE = /^\/api\/v1\/i\/media\/(img|aud)_[A-Za-z0-9]{16}\.(webp|mp3|m4a|ogg)$/
+/**
+ * The same files kept in Cloudflare R2 (uploaded by the browser straight to the bucket): its public
+ * r2.dev address or our own media domain, and only names the server handed out.
+ */
+export const INVITE_R2_RE = /^https:\/\/(pub-[0-9a-f]{32}\.r2\.dev|media\.qalamai\.uz)\/inv\/(img|aud)_[A-Za-z0-9]{16}\.(webp|mp3|m4a|ogg)$/
+/** Origins of R2 files, for the invitation page's Content-Security-Policy. */
+export const INVITE_R2_CSP = 'https://*.r2.dev https://media.qalamai.uz'
 /** Pictures that ship with the templates (public/invite). */
 const BUNDLED_RE = /^\/invite\/[a-z0-9-]{1,40}\.webp$/
-export const isInviteImage = (s) => typeof s === 'string' && (BUNDLED_RE.test(s) || (INVITE_MEDIA_RE.test(s) && s.includes('/img_')))
-export const isInviteAudio = (s) => typeof s === 'string' && INVITE_MEDIA_RE.test(s) && s.includes('/aud_')
+const uploaded = (s) => INVITE_MEDIA_RE.test(s) || INVITE_R2_RE.test(s)
+export const isInviteImage = (s) => typeof s === 'string' && (BUNDLED_RE.test(s) || (uploaded(s) && s.includes('/img_')))
+export const isInviteAudio = (s) => typeof s === 'string' && uploaded(s) && s.includes('/aud_')
 
 /* ───────────────────────── design ───────────────────────── */
 

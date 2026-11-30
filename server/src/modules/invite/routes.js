@@ -1,6 +1,8 @@
 // Taklifnoma — invitation websites published at qalamai.uz/<slug>.
 //   Authenticated  /api/v1/invites …  check a slug, publish/update, unpublish, upload pictures and music, guests' answers
-//   Public         /api/v1/i/media/:file      an uploaded picture or song (Range requests, so phones can play music)
+//                  POST /invites/media/upload  with Cloudflare R2 (config.r2): a signed address the browser puts the
+//                                              file to itself — pictures and music never pass through this server
+//   Public         /api/v1/i/media/:file      a picture or song stored here before R2 (Range requests, so phones can play music)
 //                  /api/v1/i/:slug/rsvp        a guest's answer
 //                  /:slug                      the page itself (nginx sends unknown single-segment addresses here)
 // The page is drawn by shared/invite.js — the same renderer the studio previews with.
@@ -9,9 +11,10 @@ import { randomBytes } from 'node:crypto'
 import sharp from 'sharp'
 import { and, count, desc, eq, sql } from 'drizzle-orm'
 import { schema } from '../../db/index.js'
-import { badRequest, conflict, notFound, tooLarge } from '../../lib/errors.js'
+import { AppError, badRequest, conflict, notFound, tooLarge } from '../../lib/errors.js'
 import { ID_PREFIX, newId } from '../../lib/ids.js'
-import { checkInviteSlug, invitePreviewImage, inviteTitle, normalizeInvite, renderInvitePage } from '../../../../shared/invite.js'
+import { INVITE_R2_CSP, INVITE_R2_RE, checkInviteSlug, invitePreviewImage, inviteTitle, normalizeInvite, renderInvitePage } from '../../../../shared/invite.js'
+import { createR2 } from '../../lib/r2.js'
 
 const { invitePages, inviteRsvps } = schema
 
@@ -20,6 +23,9 @@ const AUDIO_TYPES = { mp3: 'audio/mpeg', m4a: 'audio/mp4', ogg: 'audio/ogg' }
 const MAX_IMAGE = 15 * 1048576
 const MAX_AUDIO = 12 * 1048576
 const MAX_RSVPS = 3000
+// what the browser may put to R2: pictures already turned into WebP (≤ 1600 px) by the browser, songs as they are
+const R2_IMAGE_MAX = 4 * 1048576
+const R2_TYPES = { 'image/webp': ['img', 'webp'], 'audio/mpeg': ['aud', 'mp3'], 'audio/mp4': ['aud', 'm4a'], 'audio/x-m4a': ['aud', 'm4a'], 'audio/ogg': ['aud', 'ogg'] }
 
 const SLUG_REASON = {
   format: '3–40 belgi: kiçik lotin harflari, raqam va «-»',
@@ -40,6 +46,7 @@ function audioKind(buf) {
 /** /api/v1/invites */
 export async function inviteApiRoutes(app) {
   const { db, storage, config } = app.ctx
+  const r2 = config.r2 ? createR2(config.r2) : null
   app.addHook('preHandler', app.authenticate)
 
   const pageUrl = (slug) => `${config.appUrl}/${slug}`
@@ -141,6 +148,35 @@ export async function inviteApiRoutes(app) {
     return { ok: true }
   })
 
+  // Cloudflare R2: the browser asks for a signed address and uploads the file there itself. The size and the
+  // type are signed, so R2 refuses any other file. Without R2 the browser falls back to POST /media below.
+  app.post(
+    '/media/upload',
+    {
+      config: { rateLimit: { max: 40, timeWindow: '1 minute' } },
+      schema: {
+        tags: ['invites'],
+        summary: 'Rasm yoki musiqani Cloudflare R2 ga yuklaş uçun imzolangan manzil',
+        body: {
+          type: 'object',
+          required: ['type', 'size'],
+          additionalProperties: false,
+          properties: { type: { type: 'string', enum: Object.keys(R2_TYPES) }, size: { type: 'integer', minimum: 1, maximum: MAX_AUDIO } },
+        },
+      },
+    },
+    async (req) => {
+      if (!r2) throw new AppError(409, 'R2_OFF', 'R2 ulanmagan')
+      const { type, size } = req.body
+      const [prefix, ext] = R2_TYPES[type]
+      if (prefix === 'img' && size > R2_IMAGE_MAX) throw tooLarge('Rasm juda katta')
+      const key = `inv/${prefix}_${newId('x').slice(2)}.${ext}`
+      const url = r2.urlOf(key)
+      if (!INVITE_R2_RE.test(url)) throw new AppError(409, 'R2_OFF', 'R2_PUBLIC_URL r2.dev yoki media.qalamai.uz bölsin')
+      return { uploadUrl: r2.presignPut(key, { contentType: type, contentLength: size }), url, type }
+    },
+  )
+
   // A picture (→ WebP, at most 1600 px) or a song (MP3 / M4A / OGG, as is), sent as multipart field "file".
   app.post('/media', { config: { rateLimit: { max: 40, timeWindow: '1 minute' } }, schema: { tags: ['invites'], summary: 'Rasm yoki musiqa yuklaş' } }, async (req) => {
     const part = await req.file({ limits: { fileSize: MAX_IMAGE, files: 1 } })
@@ -173,12 +209,18 @@ export async function inviteApiRoutes(app) {
 
 /** /api/v1/i — open to everyone (guests). */
 export async function invitePublicApiRoutes(app) {
-  const { db, storage } = app.ctx
+  const { db, storage, config } = app.ctx
+  const r2 = config.r2 ? createR2(config.r2) : null
 
   app.get('/media/:file', { config: { rateLimit: { max: 1200, timeWindow: '1 minute' } }, schema: { hide: true } }, async (req, reply) => {
     const file = String(req.params.file)
     const key = `inv/${file}`
-    if (!MEDIA_FILE.test(file) || !(await storage.exists(key))) throw notFound('Fayl topilmadi')
+    if (!MEDIA_FILE.test(file)) throw notFound('Fayl topilmadi')
+    // moved to R2 (src/scripts/invite-media-to-r2.js): older designs still name this address — send them there
+    if (!(await storage.exists(key))) {
+      if (r2) return reply.header('cache-control', 'public, max-age=86400').redirect(r2.urlOf(key), 301)
+      throw notFound('Fayl topilmadi')
+    }
     const ext = file.split('.').pop()
     const size = await storage.size(key)
     reply
@@ -265,7 +307,7 @@ export function createInvitePage(app) {
       .header('content-type', 'text/html; charset=utf-8')
       .header(
         'content-security-policy',
-        `default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'nonce-${nonce}'; connect-src 'self'; frame-src https://maps.google.com https://www.google.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+        `default-src 'none'; img-src 'self' data: ${INVITE_R2_CSP}; media-src 'self' ${INVITE_R2_CSP}; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'nonce-${nonce}'; connect-src 'self'; frame-src https://maps.google.com https://www.google.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
       )
       .header('x-content-type-options', 'nosniff')
       .header('referrer-policy', 'strict-origin-when-cross-origin')
@@ -277,7 +319,7 @@ export function createInvitePage(app) {
       slug,
       rsvpUrl: `/api/v1/i/${slug}/rsvp`,
       canonicalUrl: `${config.appUrl}/${slug}`,
-      ogImage: img ? `${config.appUrl}${img}` : `${config.appUrl}/og-image.png`,
+      ogImage: img ? (img.startsWith('https://') ? img : `${config.appUrl}${img}`) : `${config.appUrl}/og-image.png`,
       credit: `${config.appUrl}/`,
       noindex: true,
       title: inviteTitle(row.data),

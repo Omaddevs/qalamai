@@ -85,6 +85,8 @@ export default {
   'iv.shape.rect': e('Törtburçak', 'Прямоугольник', 'Rectangle', 'Тіктөртбұрыш', 'Тик бурчтук', 'Росткунҷа'),
   'iv.err.image': e('Rasm faylini tanlang', 'Выберите файл изображения', 'Choose an image file', 'Сурет файлын таңдаңыз', 'Сүрөт файлын тандаңыз', 'Файли расмро интихоб кунед'),
   'iv.err.audioSize': e('Musiqa 12 MB dan oşmasin', 'Музыка не больше 12 МБ', 'Music must be under 12 MB', 'Музыка 12 МБ-тан аспасын', 'Музыка 12 МБдан ашпасын', 'Мусиқӣ набояд аз 12 МБ зиёд бошад'),
+  'iv.err.audioType': e('Musiqa MP3, M4A yoki OGG formatida bölsin', 'Музыка должна быть в формате MP3, M4A или OGG', 'Music must be MP3, M4A or OGG', 'Музыка MP3, M4A не OGG форматында болсын', 'Музыка MP3, M4A же OGG форматында болсун', 'Мусиқӣ бояд дар формати MP3, M4A ё OGG бошад'),
+  'iv.err.upload': e('Fayl yuklanmadi — internetni tekşirib, qayta urinib köring', 'Файл не загрузился — проверьте интернет и попробуйте снова', 'The file did not upload — check your connection and try again', 'Файл жүктелмеді — интернетті тексеріп, қайталап көріңіз', 'Файл жүктөлгөн жок — интернетти текшерип, кайра аракет кылыңыз', 'Файл бор нашуд — интернетро санҷида, бори дигар кӯшиш кунед'),
   'iv.loading': e('Yuklanmoqda…', 'Загрузка…', 'Loading…', 'Жүктелуде…', 'Жүктөлүүдө…', 'Бор шуда истодааст…'),
   'iv.undo': e('Ortga (⌘Z)', 'Отменить (⌘Z)', 'Undo (⌘Z)', 'Болдырмау (⌘Z)', 'Артка (⌘Z)', 'Бекор (⌘Z)'),
   'iv.redo': e('Qaytariş (⇧⌘Z)', 'Повторить (⇧⌘Z)', 'Redo (⇧⌘Z)', 'Қайталау (⇧⌘Z)', 'Кайталоо (⇧⌘Z)', 'Такрор (⇧⌘Z)'),

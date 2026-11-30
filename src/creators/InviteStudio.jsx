@@ -10,7 +10,8 @@ import {
   COLOR_KEYS, INVITE_FONTS, INVITE_LANGS, INVITE_LAYOUTS, INVITE_TEMPLATES, MANY_SECTIONS, SECTION_TYPES, autoDateText, checkInviteSlug,
   inviteFontsHref, inviteTitle, newSection, normalizeInvite, suggestInviteSlug,
 } from '../../shared/invite.js'
-import { checkInviteSlug as checkSlugApi, deleteInviteRsvp, getInvitePage, inviteRsvps, publishInvite, unpublishInvite, uploadInviteMedia } from '../api.js'
+import { checkInviteSlug as checkSlugApi, deleteInviteRsvp, getInvitePage, inviteRsvps, publishInvite, unpublishInvite } from '../api.js'
+import { uploadInviteFile } from './inviteMedia.js'
 import { t } from '../i18n/index.js'
 import { Area, Field, Input, Panel, Seg, Toggle } from './controls.jsx'
 import { InviteLive } from './InviteFrame.jsx'
@@ -32,7 +33,7 @@ function useUpload(notify) {
     if (kind === 'audio' && file.size > 12 * 1048576) return notify(t('iv.err.audioSize')), null
     setBusy(true)
     try {
-      return (await uploadInviteMedia(file)).url
+      return await uploadInviteFile(file)
     } catch (err) {
       notify(err.message)
       return null

@@ -4,8 +4,12 @@
   "fs.drop": "ここにファイルをドロップするか、選択してください",
   "fs.types": "PDF、DOCX、PPTX、TXT、MD · 最大 {mb} MB",
   "fs.reading": "ファイルを読み込んでいます…",
-  "fs.words": { "other": "{n} 語" },
-  "fs.pagesN": { "other": "{n} ページ" },
+  "fs.words": {
+    "other": "{n} 語"
+  },
+  "fs.pagesN": {
+    "other": "{n} ページ"
+  },
   "fs.removeFile": "ファイルを削除",
   "fs.private": "ファイルは保存されません。ブラウザー内で読み込まれ、プレゼンテーション作成のためにテキストだけが AI に送られます",
   "fs.topicOptional": "テーマ（任意）。未入力の場合はファイルから取得します",
@@ -16,5 +20,29 @@
   "fs.err.empty": "ファイルに読み取れるテキストがありません（スキャン画像の可能性があります）",
   "fs.err.read": "ファイルを読み込めませんでした。破損しているか、パスワードで保護されている可能性があります",
   "as.missing": "この画像は別の端末に保存されています",
-  "as.missingShort": "別の端末にあります"
+  "as.missingShort": "別の端末にあります",
+  "fs.roleLabel": "このファイルは何ですか？",
+  "fs.role.material": "資料",
+  "fs.role.brief": "課題・ブリーフ",
+  "fs.role.proposal": "企画書・提案",
+  "fs.roleHint.material": "ファイルの内容からスライドを作ります",
+  "fs.roleHint.brief": "AI が課題の条件を読み取り、それを満たすスライドを書きます（課題文そのものは載せません）",
+  "fs.roleHint.proposal": "AI がプロジェクトを発表・説明するためのスライドを作ります",
+  "fs.brief.busy": "AI が課題を分析しています…",
+  "fs.brief.busyProposal": "AI が企画書を分析しています…",
+  "fs.brief.failed": "分析できませんでした。設定はご自身で選んでください",
+  "fs.brief.retry": "再試行",
+  "fs.brief.title": "課題の分析",
+  "fs.brief.titleProposal": "企画書の分析",
+  "fs.brief.free": "無料",
+  "fs.brief.pickTopic": "テーマを選択",
+  "fs.brief.sections": "構成",
+  "fs.brief.needs": "条件",
+  "fs.brief.slidesSet": "スライド：{n}",
+  "fs.brief.isMaterial": "課題文ではないようです。資料として使います",
+  "fs.brief.wait": "分析が終わるまでお待ちください",
+  "fs.brief.topicHint": "テーマ（任意）— 空欄なら課題文から",
+  "fs.brief.planFrom": "構成は課題が求める項目になります",
+  "fs.brief.check": "課題チェック：{ok}/{n} 件の条件を満たしています",
+  "fs.brief.checkTodo": "[ ] の部分はご自身で記入してください"
 }

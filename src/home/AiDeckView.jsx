@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowRight, Sparkle, Shuffle, Minus, Plus, ListNumbers, Stack, Translate, Lightbulb, X, PresentationChart,
+  BookOpenText, ClipboardText, Briefcase, CheckCircle, CircleNotch, ArrowClockwise, UsersThree,
 } from '@phosphor-icons/react'
 import Slide from '../editor/Slide.jsx'
 import { getTemplate, sampleDeck, templatesFor } from '../editor/templates.js'
 import { GROUPS } from '../editor/studio.js'
 import { fitDeck } from '../editor/quality.js'
 import { CoinIcon } from '../components/Coins.jsx'
-import { ACTION_BY_TYPE, COIN_COSTS, aiDeck, refundCoins, spendCoins } from '../coins.js'
+import { ACTION_BY_TYPE, COIN_COSTS, aiDeck, analyzeBrief, refundCoins, spendCoins } from '../coins.js'
 import { ApiError } from '../api.js'
 import { blueprintOf, fileDeck, planDeck, planSplit, PLAN_FIXED, PLAN_MAX } from '../blueprints.js'
 import { loadDocProfile } from '../profile.js'
@@ -15,6 +16,7 @@ import { t, tr } from '../i18n/index.js'
 import { DeckLangPicker, buildIn, deckLangs, defaultDeckLang, fallbackOf } from './DeckLang.jsx'
 import GenerateOverlay from './GenerateOverlay.jsx'
 import FileSource, { PrivateNote } from './FileSource.jsx'
+import { BRIEF_MAX, ROLES, checkCount, guessRole } from './briefSource.js'
 import './aideck.css'
 
 const SLIDES_MIN = 5
@@ -113,6 +115,12 @@ function docText(doc) {
 }
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n))
 
+/** "Brifga moslik: 7/8 talab bajarildi · [ ] içidagi joylarni özingiz töldiring" */
+function checkNote(items) {
+  const { ok, n, todo } = checkCount(items)
+  return [t('fs.brief.check', { ok, n }), todo ? t('fs.brief.checkTodo') : null].filter(Boolean).join(' · ')
+}
+
 /** Live outline: one mini slide per slide, coloured by section, plus the plan legend. */
 function Structure({ plans, slides, lang }) {
   const split = planSplit(plans, slides)
@@ -186,6 +194,112 @@ function Structure({ plans, slides, lang }) {
   )
 }
 
+const ROLE_ICONS = { material: BookOpenText, brief: ClipboardText, proposal: Briefcase }
+
+/** "Bu fayl nima?" — the content to retell, the task to fulfil, or a project to present. */
+function RolePicker({ value, onChange }) {
+  return (
+    <div className="ad-role">
+      <span className="ad-role-label" id="ad-role">{t('fs.roleLabel')}</span>
+      <div className="ad-role-opts" role="radiogroup" aria-labelledby="ad-role">
+        {ROLES.map((r) => {
+          const Icon = ROLE_ICONS[r]
+          return (
+            <button key={r} type="button" role="radio" aria-checked={value === r} className={value === r ? 'on' : ''} onClick={() => onChange(r)}>
+              <Icon size={15} weight={value === r ? 'fill' : 'duotone'} /> {t(`fs.role.${r}`)}
+            </button>
+          )
+        })}
+      </div>
+      <p className="ad-hint">{t(`fs.roleHint.${value}`)}</p>
+    </div>
+  )
+}
+
+/** What the AI read in a brief: the task, a topic to pick, the sections and the requirements. */
+function BriefCard({ brief, role, topic, onTopic, onRetry }) {
+  if (!brief) return null
+  if (brief.status === 'busy') {
+    return (
+      <div className="ad-brief busy" aria-live="polite">
+        <CircleNotch size={16} weight="bold" className="fs-spin" /> {t(role === 'proposal' ? 'fs.brief.busyProposal' : 'fs.brief.busy')}
+      </div>
+    )
+  }
+  if (brief.status === 'error') {
+    return (
+      <div className="ad-brief failed" aria-live="polite">
+        <span>{t('fs.brief.failed')}</span>
+        {!brief.off && (
+          <button type="button" className="ad-brief-retry" onClick={onRetry}>
+            <ArrowClockwise size={13} weight="bold" /> {t('fs.brief.retry')}
+          </button>
+        )}
+      </div>
+    )
+  }
+  const d = brief.data
+  const choose = !d.topic && d.topics.length > 0
+  return (
+    <div className="ad-brief" aria-live="polite">
+      <div className="ad-brief-head">
+        <ClipboardText size={17} weight="duotone" />
+        <b>{t(role === 'proposal' ? 'fs.brief.titleProposal' : 'fs.brief.title')}</b>
+        <span className="ad-brief-free">{t('fs.brief.free')}</span>
+      </div>
+      {d.summary && <p className="ad-brief-sum">{d.summary}</p>}
+      {choose && (
+        <div className="ad-brief-block">
+          <span className="ad-brief-k">{t('fs.brief.pickTopic')}</span>
+          <div className="ad-brief-topics">
+            {d.topics.map((x, i) => (
+              <button key={x} type="button" className={`ad-idea${topic === x ? ' on' : ''}`} style={{ '--i': i }} onClick={() => onTopic(x)}>
+                {x}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {d.outline.length > 0 && (
+        <div className="ad-brief-block">
+          <span className="ad-brief-k">{t('fs.brief.sections')}</span>
+          <ol className="ad-brief-outline">
+            {d.outline.map((x, i) => (
+              <li key={i}>{x}</li>
+            ))}
+          </ol>
+        </div>
+      )}
+      {d.needs.length > 0 && (
+        <div className="ad-brief-block">
+          <span className="ad-brief-k">{t('fs.brief.needs')}</span>
+          <ul className="ad-brief-needs">
+            {d.needs.map((x, i) => (
+              <li key={i}>
+                <CheckCircle size={14} weight="fill" /> {x}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {(d.audience || d.slides) && (
+        <p className="ad-brief-meta">
+          {d.audience && (
+            <span>
+              <UsersThree size={13} weight="bold" /> {d.audience}
+            </span>
+          )}
+          {d.slides && (
+            <span>
+              <Stack size={13} weight="bold" /> {t('fs.brief.slidesSet', { n: d.slides })}
+            </span>
+          )}
+        </p>
+      )}
+    </div>
+  )
+}
+
 export default function AiDeckView({ initialTopic = '', onCreate, notify }) {
   const langs = useMemo(deckLangs, [])
   const bp = blueprintOf('Prezentatsiya')
@@ -213,9 +327,59 @@ export default function AiDeckView({ initialTopic = '', onCreate, notify }) {
 
   // a document to build from: read in the browser, only its text kept in memory until the deck is made
   const [doc, setDoc] = useState(null)
+  // what the file is: material to retell, a brief (the task) or a proposal; a guess until the user picks
+  const [role, setRole] = useState('material')
+  const roleSet = useRef(false)
+  // the AI's reading of a brief: { status: 'busy' } · { status: 'done', data } · { status: 'error', off }
+  const [brief, setBrief] = useState(null)
+  const briefRun = useRef(0)
+  const briefMode = Boolean(doc) && role !== 'material'
   const fileOutline = useMemo(() => (doc ? fileDeck(doc, { slides: SLIDES_MAX }, loadDocProfile()).outline : null), [doc])
-  // with a file, the plan points are the file's sections
-  const planCount = fileOutline ? fileOutline.length : plans
+  const briefOutline = briefMode && brief?.status === 'done' && brief.data.outline.length ? brief.data.outline.slice(0, PLAN_MAX) : null
+  // the plan points: a material file's sections, or the sections a brief asks for
+  const planOutline = doc ? (briefMode ? briefOutline : fileOutline) : null
+  const planCount = planOutline ? planOutline.length : plans
+
+  const takeDoc = (d) => {
+    briefRun.current++ // a reading still on its way is for the old file
+    setDoc(d)
+    setBrief(null)
+    roleSet.current = false
+    setRole(d ? guessRole(d) : 'material')
+  }
+  const pickRole = (r) => {
+    roleSet.current = true
+    setRole(r)
+  }
+
+  /** Free: a small model reads the brief, then its topic, slide count and sections fill the form. */
+  async function readBrief() {
+    if (!doc) return
+    const run = ++briefRun.current
+    setBrief({ status: 'busy' })
+    try {
+      const data = await analyzeBrief(docText(doc).slice(0, BRIEF_MAX), lang)
+      if (run !== briefRun.current) return
+      if (!roleSet.current && data.kind !== role) {
+        // the AI saw it differently from the first guess: follow it (the user can still switch)
+        setRole(data.kind)
+        if (data.kind === 'material') {
+          setBrief(null)
+          notify?.(t('fs.brief.isMaterial'))
+          return
+        }
+      }
+      setBrief({ status: 'done', data })
+      if (data.slides) setSlides(clamp(data.slides, SLIDES_MIN, SLIDES_MAX))
+      if (data.topic) setTopic((cur) => (cur.trim() ? cur : data.topic.slice(0, TOPIC_MAX)))
+    } catch (err) {
+      if (run !== briefRun.current) return
+      setBrief({ status: 'error', off: err?.code === 'AI_OFF' })
+    }
+  }
+  useEffect(() => {
+    if (briefMode && !brief) readBrief()
+  }, [briefMode, brief, doc])
 
   const action = doc ? 'prezentatsiya-fayl' : ACTION_BY_TYPE.Prezentatsiya
   const cost = COIN_COSTS[action]?.cost
@@ -251,6 +415,10 @@ export default function AiDeckView({ initialTopic = '', onCreate, notify }) {
   const submit = async (e) => {
     e?.preventDefault()
     if (paying) return
+    if (briefMode && brief?.status === 'busy') {
+      notify?.(t('fs.brief.wait'))
+      return
+    }
     if (!text && !doc) {
       topicBox.current?.animate?.(
         [{ transform: 'none' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(-3px)' }, { transform: 'none' }],
@@ -276,10 +444,12 @@ export default function AiDeckView({ initialTopic = '', onCreate, notify }) {
     }
     try {
       const out = await buildIn(lang, () =>
-        doc ? fileDeck(doc, { slides, topic: text }, loadDocProfile()) : planDeck(text, { plans, slides }, loadDocProfile()),
+        doc && !briefMode
+          ? fileDeck(doc, { slides, topic: text }, loadDocProfile())
+          : planDeck(text || brief?.data?.topic || doc?.title || doc?.name, { plans: planCount, slides }, loadDocProfile()),
       )
-      setGen({ out, paid, topic: text || out.slides[0]?.title || doc.name, lang, fromFile: Boolean(doc) })
-      setDoc(null) // the document's text is no longer needed: drop it
+      setGen({ out, paid, topic: text || out.slides[0]?.title || doc.name, lang, fromFile: Boolean(doc) && !briefMode })
+      takeDoc(null) // the document's text is no longer needed: drop it
     } catch (err) {
       if (paid.ref) refundCoins(paid.ref)
       notify?.(t('hx.createFailed'))
@@ -294,8 +464,17 @@ export default function AiDeckView({ initialTopic = '', onCreate, notify }) {
     const usePlans = Math.min(PLAN_MAX, Math.max(1, planCount))
     const total = Math.max(slides, minSlides(usePlans))
     // a file: only its text goes to the AI (not the file), and the page forgets it afterwards
-    const source = doc ? { name: (doc.name || doc.fileName || 'file').slice(0, 200), text: docText(doc), outline: (fileOutline ?? []).slice(0, PLAN_MAX).map((x) => String(x).slice(0, 120)) } : null
-    const title = text || doc?.title || doc?.name || ''
+    const needs = briefMode && brief?.status === 'done' ? brief.data.needs : []
+    const source = doc
+      ? {
+          name: (doc.name || doc.fileName || 'file').slice(0, 200),
+          text: docText(doc),
+          outline: (planOutline ?? []).slice(0, PLAN_MAX).map((x) => String(x).slice(0, 120)),
+          ...(briefMode ? { role } : {}),
+          ...(needs.length ? { needs: needs.map((x) => String(x).slice(0, 200)) } : {}),
+        }
+      : null
+    const title = text || brief?.data?.topic || doc?.title || doc?.name || ''
     const ctl = new AbortController()
     stop.current = ctl
     setPaying(true)
@@ -310,7 +489,7 @@ export default function AiDeckView({ initialTopic = '', onCreate, notify }) {
             if (ev.type === 'start') {
               setPaying(false)
               setGen({ live: { outline: null, written: 0, done: false }, slides: [], total, topic: title, named: Boolean(text), lang })
-              setDoc(null) // the document's text is no longer needed: drop it
+              takeDoc(null) // the document's text is no longer needed: drop it
             } else if (ev.type === 'outline') patch((g) => ({ ...g, live: { ...g.live, outline: ev.items } }))
             else if (ev.type === 'slide')
               patch((g) => {
@@ -324,6 +503,7 @@ export default function AiDeckView({ initialTopic = '', onCreate, notify }) {
                 list[ev.index] = { elements: [], ...(list[ev.index] ?? {}), image: ev.image, imageCredit: ev.credit }
                 return { ...g, slides: list }
               })
+            else if (ev.type === 'check') patch((g) => ({ ...g, check: ev.items }))
             else if (ev.type === 'done') patch((g) => ({ ...g, total: g.slides.filter(Boolean).length, live: { ...g.live, done: true } }))
             else if (ev.type === 'error') {
               failed = true
@@ -421,9 +601,11 @@ export default function AiDeckView({ initialTopic = '', onCreate, notify }) {
                   <Shuffle size={15} weight="bold" />
                 </button>
               </div>
-              <p className="ad-hint">{doc ? t('fs.topicOptional') : t('ad.topicHint')}</p>
+              <p className="ad-hint">{briefMode ? t('fs.brief.topicHint') : doc ? t('fs.topicOptional') : t('ad.topicHint')}</p>
               <div className="ad-file">
-                <FileSource doc={doc} onDoc={setDoc} notify={notify} variant="zone" />
+                <FileSource doc={doc} onDoc={takeDoc} notify={notify} variant="zone" />
+                {doc && <RolePicker value={role} onChange={pickRole} />}
+                {briefMode && <BriefCard brief={brief} role={role} topic={text} onTopic={(x) => setTopic(x.slice(0, TOPIC_MAX))} onRetry={readBrief} />}
                 <PrivateNote />
               </div>
             </div>
@@ -434,7 +616,7 @@ export default function AiDeckView({ initialTopic = '', onCreate, notify }) {
                 <span id="ad-plans">{t('ad.plans')}</span>
                 <span className="ad-value">{t('ad.plansN', { n: planCount })}</span>
               </div>
-              <div className={`ad-plans ${doc ? 'locked' : ''}`} role="radiogroup" aria-labelledby="ad-plans" aria-disabled={Boolean(doc)}>
+              <div className={`ad-plans ${planOutline ? 'locked' : ''}`} role="radiogroup" aria-labelledby="ad-plans" aria-disabled={Boolean(planOutline)}>
                 {PLAN_NUMS.map((n) => (
                   <button
                     key={n}
@@ -443,14 +625,14 @@ export default function AiDeckView({ initialTopic = '', onCreate, notify }) {
                     aria-checked={n === planCount}
                     className={`ad-plan ${n === planCount ? 'on' : n < planCount ? 'fill' : ''}`}
                     style={{ '--i': n }}
-                    disabled={Boolean(doc)}
+                    disabled={Boolean(planOutline)}
                     onClick={() => pickPlans(n)}
                   >
                     {n}
                   </button>
                 ))}
               </div>
-              <p className="ad-hint">{doc ? t('fs.planFromFile') : t('ad.plansHint')}</p>
+              <p className="ad-hint">{briefOutline ? t('fs.brief.planFrom') : doc && !briefMode ? t('fs.planFromFile') : t('ad.plansHint')}</p>
             </div>
 
             <div className="ad-row">
@@ -549,6 +731,7 @@ export default function AiDeckView({ initialTopic = '', onCreate, notify }) {
           total={gen.total}
           renderThumb={(i) => (gen.slides[i] ? <Slide slide={gen.slides[i]} theme={tpl.theme} index={i} preview /> : null)}
           templateName={tpl.name}
+          note={gen.check ? checkNote(gen.check) : null}
           onDone={async () => {
             // pages whose text runs over get a smaller type size (quality.js) before the editor opens
             const { slides } = await fitDeck(gen.slides.filter(Boolean), tpl.theme).catch(() => ({ slides: gen.slides.filter(Boolean) }))

@@ -94,6 +94,12 @@ export function aiDeck({ topic, plans, slides, lang, source = null, prefer = [] 
 }
 
 /**
+ * Reads a brief or proposal before the deck (/ai/brief, no coins):
+ * → { kind, summary, topic, topics, slides, outline, needs, audience }. Throws ApiError (AI_OFF …).
+ */
+export const analyzeBrief = (text, lang, opts) => api.post('/ai/brief', { text, lang }, opts)
+
+/**
  * A document type written by the AI (/ai/fill): { kind, topic, lang, pages?, extra?, tasks | slides }.
  * Events: start · fill (doc piece) · card (slide rewrite) · done · error. Same answers as aiDeck.
  */

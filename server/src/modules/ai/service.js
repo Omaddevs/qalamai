@@ -1,7 +1,7 @@
 // Claude for QalamAI. One call writes a whole presentation and streams it slide by slide; the
 // pictures are found while the next slides are still being written.
 import Anthropic from '@anthropic-ai/sdk'
-import { SYSTEM, cleanSlide, deckPrompt, lineReader, localize, parseLine, planSplit, PLAN_FIXED } from './deck.js'
+import { BRIEF_SYSTEM, SYSTEM, briefPrompt, cleanBrief, cleanCheck, cleanSlide, deckPrompt, lineReader, localize, parseLine, parseObject, planSplit, PLAN_FIXED } from './deck.js'
 import { pickImage } from './images.js'
 import { FILL_SYSTEM, cardsPrompt, cleanCard, cleanPiece, docPrompt } from './fill.js'
 import { cleanNarration, narratePrompt, narrateSystem } from './narrate.js'
@@ -54,6 +54,7 @@ export function createAi(cfg, { log } = {}) {
     const used = new Set() // picture addresses already on a slide of this deck
     const cover = {} // the cover's picture request: the deck's subject, a fallback for other slides
     let outline = null
+    let check = null // a brief's closing check: which requirement is met on which slide
 
     const reader = lineReader((line) => {
       const json = parseLine(line)
@@ -61,6 +62,12 @@ export function createAi(cfg, { log } = {}) {
       if (Array.isArray(json.outline) && !outline) {
         outline = local(json.outline.map((x) => String(x).slice(0, 80)).slice(0, plans))
         return emit({ type: 'outline', items: outline })
+      }
+      if (Array.isArray(json.check)) {
+        if (source?.role !== 'brief' || check) return
+        check = cleanCheck(json, total)
+        if (check) emit({ type: 'check', items: check.map((x) => ({ ...x, need: local(x.need) })) })
+        return
       }
       if (out.length >= total) return
       const cleaned = cleanSlide(json)
@@ -117,7 +124,23 @@ export function createAi(cfg, { log } = {}) {
     if (final.stop_reason === 'refusal') throw new AiError('AI_REFUSED', 'Bu mavzuda taqdimot yozib bölmadi — boşqa mavzu tanlang.')
     if (out.length < Math.min(3, total)) throw new AiError('AI_EMPTY', 'AI javobi töliq kelmadi — qaytadan urinib köring.')
     log?.info({ model: final.model, slides: out.length, stop: final.stop_reason, usage: final.usage }, 'ai deck done')
-    return { slides: out, outline, usage: final.usage, model: final.model }
+    return { slides: out, outline, check, usage: final.usage, model: final.model }
+  }
+
+  /**
+   * Reads an attached brief or proposal before the deck is written: what kind it is, the topic, the
+   * sections and the requirements. A small model and one short answer, so it costs no coins.
+   */
+  async function brief({ text, lang }, { signal } = {}) {
+    const res = await client.messages.create(
+      { model: cfg.judgeModel || cfg.model, max_tokens: 3000, system: BRIEF_SYSTEM, output_config: { effort: 'low' }, messages: [{ role: 'user', content: briefPrompt({ text, lang }) }] },
+      { signal },
+    )
+    if (res.stop_reason === 'refusal') throw new AiError('AI_REFUSED', 'Bu faylni tahlil qilib bölmadi.')
+    const out = cleanBrief(parseObject(res.content.filter((b) => b.type === 'text').map((b) => b.text).join('')))
+    if (!out) throw new AiError('AI_EMPTY', 'Tahlil javobi kelmadi — qaytadan urinib köring.')
+    log?.info({ model: res.model, kind: out.kind, outline: out.outline.length, needs: out.needs.length, usage: res.usage }, 'ai brief done')
+    return localize(lang)(out)
   }
 
   /**
@@ -218,5 +241,5 @@ export function createAi(cfg, { log } = {}) {
     return { slides: done.size }
   }
 
-  return { deck, doc, cards, narrate, model: cfg.model }
+  return { deck, brief, doc, cards, narrate, model: cfg.model }
 }

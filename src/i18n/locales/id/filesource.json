@@ -4,8 +4,12 @@
   "fs.drop": "Letakkan file di sini atau pilih file",
   "fs.types": "PDF, DOCX, PPTX, TXT, MD · hingga {mb} MB",
   "fs.reading": "Membaca file…",
-  "fs.words": { "other": "{n} kata" },
-  "fs.pagesN": { "other": "{n} halaman" },
+  "fs.words": {
+    "other": "{n} kata"
+  },
+  "fs.pagesN": {
+    "other": "{n} halaman"
+  },
   "fs.removeFile": "Hapus file",
   "fs.private": "File tidak disimpan — file dibaca di browser Anda, dan hanya teksnya yang dikirim ke AI untuk menulis presentasi",
   "fs.topicOptional": "Topik (opsional) — jika kosong, diambil dari file",
@@ -16,5 +20,29 @@
   "fs.err.empty": "Tidak ada teks yang dapat dibaca di file ini (mungkin hasil pindaian)",
   "fs.err.read": "Gagal membaca file — file mungkin rusak atau dilindungi kata sandi",
   "as.missing": "Gambar ini disimpan di perangkat lain",
-  "as.missingShort": "Di perangkat lain"
+  "as.missingShort": "Di perangkat lain",
+  "fs.roleLabel": "File apa ini?",
+  "fs.role.material": "Materi",
+  "fs.role.brief": "Brief · tugas",
+  "fs.role.proposal": "Proposal · proyek",
+  "fs.roleHint.material": "Presentasi dibuat dari isi file",
+  "fs.roleHint.brief": "AI membaca persyaratan tugas dan menulis presentasi yang memenuhinya — isi brief tidak disalin ke slide",
+  "fs.roleHint.proposal": "AI menyusun presentasi untuk memaparkan dan mempertahankan proyek",
+  "fs.brief.busy": "AI sedang menganalisis brief…",
+  "fs.brief.busyProposal": "AI sedang menganalisis proposal…",
+  "fs.brief.failed": "Gagal menganalisis — pilih pengaturan sendiri",
+  "fs.brief.retry": "Coba lagi",
+  "fs.brief.title": "Analisis brief",
+  "fs.brief.titleProposal": "Analisis proposal",
+  "fs.brief.free": "Gratis",
+  "fs.brief.pickTopic": "Pilih topik",
+  "fs.brief.sections": "Bagian",
+  "fs.brief.needs": "Persyaratan",
+  "fs.brief.slidesSet": "Slide: {n}",
+  "fs.brief.isMaterial": "File ini tidak tampak seperti tugas — dipakai sebagai materi",
+  "fs.brief.wait": "Tunggu hingga analisis selesai",
+  "fs.brief.topicHint": "Topik (opsional) — jika kosong, diambil dari brief",
+  "fs.brief.planFrom": "Poin rencana adalah bagian yang diminta brief",
+  "fs.brief.check": "Cek brief: {ok}/{n} persyaratan terpenuhi",
+  "fs.brief.checkTodo": "isi sendiri bagian di dalam [ ]"
 }

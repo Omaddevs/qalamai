@@ -146,4 +146,13 @@ describe('POST /voice/tts', () => {
     assert.equal((await c.req('GET', '/api/v1/coins')).body.balance, before)
     assert.ok(g.status < 300)
   })
+
+  test('the brief analysis checks its input and answers AI_OFF without the AI', async () => {
+    const c = client(srv.base)
+    await c.req('POST', '/api/v1/auth/guest')
+    assert.equal((await c.req('POST', '/api/v1/ai/brief', { json: { text: 'short', lang: 'uz' } })).status, 400)
+    const r = await c.req('POST', '/api/v1/ai/brief', { json: { text: 'Topşiriq: 10 slayd, manbalar röyxati bilan. '.repeat(3), lang: 'uz' } })
+    assert.equal(r.status, 503)
+    assert.equal(r.body.error.code, 'AI_OFF')
+  })
 })

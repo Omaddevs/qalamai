@@ -4,8 +4,14 @@
   "fs.drop": "Dosyayı buraya bırakın veya seçin",
   "fs.types": "PDF, DOCX, PPTX, TXT, MD · en fazla {mb} MB",
   "fs.reading": "Dosya okunuyor…",
-  "fs.words": { "one": "{n} kelime", "other": "{n} kelime" },
-  "fs.pagesN": { "one": "{n} sayfa", "other": "{n} sayfa" },
+  "fs.words": {
+    "one": "{n} kelime",
+    "other": "{n} kelime"
+  },
+  "fs.pagesN": {
+    "one": "{n} sayfa",
+    "other": "{n} sayfa"
+  },
   "fs.removeFile": "Dosyayı kaldır",
   "fs.private": "Dosya saklanmaz — tarayıcınızda okunur ve sunumu yazmak için yalnızca metni yapay zekâya gönderilir",
   "fs.topicOptional": "Konu (isteğe bağlı) — boş bırakılırsa dosyadan alınır",
@@ -16,5 +22,29 @@
   "fs.err.empty": "Dosyada okunabilir metin bulunamadı (taranmış bir belge olabilir)",
   "fs.err.read": "Dosya okunamadı — hasarlı veya parola korumalı olabilir",
   "as.missing": "Bu görsel başka bir cihazda saklanıyor",
-  "as.missingShort": "Başka bir cihazda"
+  "as.missingShort": "Başka bir cihazda",
+  "fs.roleLabel": "Bu dosya nedir?",
+  "fs.role.material": "Materyal",
+  "fs.role.brief": "Brif · ödev",
+  "fs.role.proposal": "Teklif · proje",
+  "fs.roleHint.material": "Sunum dosyanın içeriğinden hazırlanır",
+  "fs.roleHint.brief": "Yapay zekâ ödevin şartlarını okur ve bunlara uygun bir sunum yazar — brif metni slaytlara kopyalanmaz",
+  "fs.roleHint.proposal": "Yapay zekâ projeyi sunmak ve savunmak için bir sunum hazırlar",
+  "fs.brief.busy": "Yapay zekâ brifi inceliyor…",
+  "fs.brief.busyProposal": "Yapay zekâ teklifi inceliyor…",
+  "fs.brief.failed": "Analiz edilemedi — ayarları kendiniz seçin",
+  "fs.brief.retry": "Tekrar dene",
+  "fs.brief.title": "Brif analizi",
+  "fs.brief.titleProposal": "Teklif analizi",
+  "fs.brief.free": "Ücretsiz",
+  "fs.brief.pickTopic": "Bir konu seçin",
+  "fs.brief.sections": "Bölümler",
+  "fs.brief.needs": "Gereksinimler",
+  "fs.brief.slidesSet": "Slayt: {n}",
+  "fs.brief.isMaterial": "Bu dosya bir ödeve benzemiyor — materyal olarak kullanıldı",
+  "fs.brief.wait": "Analizin bitmesini bekleyin",
+  "fs.brief.topicHint": "Konu (isteğe bağlı) — yazılmazsa briften alınır",
+  "fs.brief.planFrom": "Plan maddeleri brifin istediği bölümlerdir",
+  "fs.brief.check": "Brif kontrolü: {ok}/{n} gereksinim karşılandı",
+  "fs.brief.checkTodo": "[ ] içindeki yerleri kendiniz doldurun"
 }

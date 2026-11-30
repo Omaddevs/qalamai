@@ -4,14 +4,15 @@
 // The charge happens before the stream starts, so "not enough coins" is an ordinary error answer.
 // A {"type":"ping"} line every 15 s keeps proxies from closing a quiet stream while the model thinks.
 //
-//   POST /ai/deck — a presentation (topic or a document's text)
+//   POST /ai/deck — a presentation (topic or a document's text: material, brief or proposal)
+//   POST /ai/brief — reads a brief / proposal before the deck (plain JSON, no coins)
 //   POST /ai/fill — the missing pieces of a document type (referat, kurs ishi …) or a small slide document
 //   POST /ai/narrate — «AI taqdimotchi»: the spoken script of a deck, with pen cues
 import { PassThrough } from 'node:stream'
 import { AppError } from '../../lib/errors.js'
 import { ACTION_BY_TYPE } from '../../../../shared/coins.js'
 import { createAi } from './service.js'
-import { DECK_LANGS, DECK_TYPES, PLAN_FIXED, PLAN_MAX, SOURCE_MAX } from './deck.js'
+import { BRIEF_MAX, DECK_LANGS, DECK_TYPES, NEEDS_MAX, PLAN_FIXED, PLAN_MAX, SOURCE_MAX, SOURCE_ROLES } from './deck.js'
 import { KIND_NAMES } from './fill.js'
 import { ANCHORS_MAX, LENGTHS, NARRATE_MAX_SLIDES, TONES } from './narrate.js'
 
@@ -104,6 +105,9 @@ export default async function aiRoutes(app) {
                 name: { type: 'string', minLength: 1, maxLength: 200 },
                 text: { type: 'string', minLength: 50, maxLength: SOURCE_MAX },
                 outline: { type: 'array', maxItems: PLAN_MAX, items: { type: 'string', maxLength: 120 } },
+                // 'brief': the task the deck must fulfil (its requirements in needs); 'proposal': a project to present
+                role: { type: 'string', enum: SOURCE_ROLES },
+                needs: { type: 'array', maxItems: NEEDS_MAX, items: { type: 'string', maxLength: 200 } },
               },
             },
           },
@@ -120,6 +124,42 @@ export default async function aiRoutes(app) {
         const res = await ai.deck({ topic, plans, slides, lang, source, prefer }, { emit: send, signal })
         return { slides: res.slides.length }
       })
+    },
+  )
+
+  // Free, so it is kept small: a small model, a short text and a tight rate limit per account.
+  app.post(
+    '/brief',
+    {
+      config: { rateLimit: { max: 5, timeWindow: '1 minute' } },
+      schema: {
+        tags: ['ai'],
+        summary: 'Brif / proposal tahlili: mavzu, bölimlar, talablar (bepul)',
+        body: {
+          type: 'object',
+          required: ['text', 'lang'],
+          additionalProperties: false,
+          properties: {
+            text: { type: 'string', minLength: 50, maxLength: BRIEF_MAX },
+            lang: { type: 'string', enum: DECK_LANGS },
+          },
+        },
+      },
+    },
+    async (req, reply) => {
+      if (!ai) throw off()
+      const abort = new AbortController()
+      // the browser went away before the answer: stop the model call too
+      reply.raw.on('close', () => {
+        if (!reply.raw.writableFinished) abort.abort()
+      })
+      try {
+        return await ai.brief({ text: req.body.text, lang: req.body.lang }, { signal: abort.signal })
+      } catch (err) {
+        if (err.code?.startsWith?.('AI_')) throw new AppError(502, err.code, err.message)
+        req.log.error({ err }, 'ai brief failed')
+        throw new AppError(502, 'AI_FAILED', 'AI javob bermadi — birozdan keyin qayta urinib köring.')
+      }
     },
   )
 

@@ -1123,3 +1123,55 @@
 .ad-families button { padding: 6px 12px; border: 1px solid #e6e3dc; border-radius: 999px; background: #fff; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--ink-2, #3f444d); cursor: pointer; }
 .ad-families button:hover { border-color: #d6d2c8; }
 .ad-families button.on { border-color: var(--ink, #0f1115); background: var(--ink, #0f1115); color: #fff; }
+
+/* ───────────── 01 Topic: a brief or a proposal instead of material ───────────── */
+.ad-role { margin-top: 12px; }
+.ad-role-label { display: block; margin-bottom: 7px; color: var(--ink-2); font-size: 12.5px; font-weight: 600; }
+.ad-role-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.ad-role-opts button {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px;
+  border: 1px solid #e8e5de; border-radius: 999px; background: #fff;
+  color: var(--ink-2); font-size: 13px; font-weight: 550;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+.ad-role-opts button:hover { border-color: var(--brand-strong); }
+.ad-role-opts button.on { border-color: var(--black); background: var(--black); color: #fff; }
+.ad-role-opts button.on svg { color: var(--brand); }
+.ad-role .ad-hint { margin-top: 7px; }
+
+.ad-brief {
+  margin-top: 12px; padding: 14px 16px; border: 1px solid var(--brand-line); border-radius: 16px;
+  background: linear-gradient(180deg, var(--brand-soft), #fff 70%);
+  animation: ad-chip 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.ad-brief.busy, .ad-brief.failed {
+  display: flex; align-items: center; gap: 9px; color: var(--ink-2); font-size: 13px;
+}
+.ad-brief.failed { justify-content: space-between; border-color: #ece7dc; background: #faf9f6; }
+.ad-brief-retry {
+  display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; padding: 5px 11px;
+  border: 1px solid #e0dccf; border-radius: 999px; background: #fff; color: var(--ink); font-size: 12.5px; font-weight: 600;
+}
+.ad-brief-retry:hover { border-color: var(--brand-strong); }
+.ad-brief-head { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 14px; }
+.ad-brief-head svg { color: var(--brand-fg); }
+.ad-brief-free {
+  margin-inline-start: auto; padding: 2px 9px; border-radius: 999px;
+  background: var(--brand); color: var(--brand-ink); font-size: 11.5px; font-weight: 650;
+}
+.ad-brief-sum { margin: 8px 0 0; color: var(--ink-2); font-size: 13px; line-height: 1.5; }
+.ad-brief-block { margin-top: 12px; }
+.ad-brief-k {
+  display: block; margin-bottom: 6px; color: var(--ink-3);
+  font-size: 11.5px; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase;
+}
+.ad-brief-topics { display: flex; flex-wrap: wrap; gap: 6px; }
+.ad-brief-topics .ad-idea { max-width: 100%; white-space: normal; text-align: start; }
+.ad-idea.on { border-color: var(--black); background: var(--black); color: #fff; }
+.ad-brief-outline { display: grid; gap: 4px; margin: 0; padding-inline-start: 20px; color: var(--ink); font-size: 13px; }
+.ad-brief-outline li::marker { color: var(--brand-fg); font-weight: 700; }
+.ad-brief-needs { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; color: var(--ink-2); font-size: 13px; line-height: 1.45; }
+.ad-brief-needs li { display: flex; gap: 7px; }
+.ad-brief-needs svg { flex-shrink: 0; margin-top: 2px; color: var(--brand-strong); }
+.ad-brief-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 12px 0 0; color: var(--ink-3); font-size: 12.5px; }
+.ad-brief-meta span { display: inline-flex; align-items: center; gap: 5px; }

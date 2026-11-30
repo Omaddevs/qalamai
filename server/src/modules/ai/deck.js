@@ -119,9 +119,100 @@ export const DECK_TYPES = AI_PAGE_TYPES
 export const SOURCE_MAX = 150_000
 
 /**
+ * What an attached document is: the content to retell ('material'), the assignment the deck must
+ * fulfil ('brief'), or a project proposal to present ('proposal').
+ */
+export const SOURCE_ROLES = ['material', 'brief', 'proposal']
+export const NEEDS_MAX = 12
+
+/* ───────── reading a brief (before the deck) ───────── */
+
+/** Longest brief text the analysis reads (~10k tokens): a brief is a page or two, not a book. */
+export const BRIEF_MAX = 40_000
+
+export const BRIEF_SYSTEM = `You read documents that students and teachers attach before QalamAI writes a presentation, and you say what the presentation must be. Answer with one JSON object and nothing else — no markdown, no code fences, no commentary.
+
+{"kind":"brief" | "proposal" | "material",
+ "summary":"one sentence: what is asked, ≤200 chars",
+ "topic":"the presentation topic if the document fixes one, else \\"\\" (≤150 chars)",
+ "topics":["3 good topics to choose from, only when the document leaves the topic open (≤100 chars each)"],
+ "slides":number of slides it asks for, or null,
+ "outline":["the content sections the presentation must have, in order, short (≤60 chars each), 2–15 items"],
+ "needs":["each concrete requirement, short (≤140 chars): required parts, elements (a chart, a case study, a list of sources), limits, style, audience — not deadlines or how to hand it in; at most 12"],
+ "audience":"who will watch it, ≤100 chars, or \\"\\""}
+
+KIND
+- "brief": an assignment, task, terms of reference or grading rubric — it says what to make, not the content itself.
+- "proposal": a project proposal or plan to present (problem, solution, plan, budget, results).
+- "material": ordinary content (an article, a chapter, lecture notes) — then outline its main sections and leave needs empty.
+
+OUTLINE
+- Only the content sections. The app adds the title slide, the agenda, the conclusion and the thank-you slide itself, so leave those out.
+- If a list of sources / references is required, make it the last outline item.
+- A proposal: follow its own structure, or problem → solution → implementation → resources → expected results.
+- Read the whole document, including grading criteria: what earns marks must show up in the outline or the needs.
+
+Write every text in the language asked for, whatever the document's language.`
+
+/** The analysis request: the brief's text and the language its answer must be in. */
+export function briefPrompt({ text, lang }) {
+  const uz = lang === 'uz' ? ' Use the standard Uzbek Latin alphabet (oʻ, gʻ, sh, ch).' : ''
+  return `<document>
+${text.slice(0, BRIEF_MAX)}
+</document>
+
+Answer language: ${LANG_NAMES[lang] ?? 'English'}.${uz}`
+}
+
+/** The model's analysis, checked and trimmed; null when it is not an object. */
+export function cleanBrief(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
+  const n = Math.round(Number(raw.slides))
+  return {
+    kind: SOURCE_ROLES.includes(raw.kind) ? raw.kind : 'brief',
+    summary: str(raw.summary, 220),
+    topic: str(raw.topic, 160),
+    topics: list(raw.topics, 0, 3, 110),
+    slides: Number.isFinite(n) && n > 0 ? Math.min(30, Math.max(5, n)) : null,
+    outline: list(raw.outline, 0, PLAN_MAX, 70),
+    needs: list(raw.needs, 0, NEEDS_MAX, 150),
+    audience: str(raw.audience, 110),
+  }
+}
+
+/** The first JSON object in a reply (a model may wrap it in a fence or a sentence). */
+export function parseObject(text) {
+  const s = String(text ?? '')
+  const a = s.indexOf('{')
+  const b = s.lastIndexOf('}')
+  if (a < 0 || b <= a) return null
+  try {
+    return JSON.parse(s.slice(a, b + 1))
+  } catch {
+    return null
+  }
+}
+
+/** The deck's closing check against the brief → [{ need, ok, slide? }], or null. */
+export function cleanCheck(raw, total) {
+  if (!Array.isArray(raw?.check)) return null
+  const items = raw.check
+    .map((x) => {
+      const need = str(x?.need, 100)
+      if (!need) return null
+      const slide = Math.round(Number(x.slide))
+      return { need, ok: x.ok !== false, ...(slide >= 1 && slide <= total ? { slide } : {}) }
+    })
+    .filter(Boolean)
+    .slice(0, NEEDS_MAX)
+  return items.length ? items : null
+}
+
+/**
  * The user message: topic, language, and the exact slide plan. With `source` (a document read in the
  * browser) the deck retells that document and its sections become the plan.
- * @param {{ topic: string, plans: number, slides: number, lang: string, source?: { name: string, text: string, outline?: string[] } }} o
+ * A 'brief' source is the task, not the content; a 'proposal' is presented and defended.
+ * @param {{ topic: string, plans: number, slides: number, lang: string, source?: { name: string, text: string, role?: string, outline?: string[], needs?: string[] } }} o
  */
 export function deckPrompt({ topic, plans, slides, lang, source = null, prefer = [] }) {
   const split = planSplit(plans, slides)
@@ -142,15 +233,30 @@ export function deckPrompt({ topic, plans, slides, lang, source = null, prefer =
   lines.push(`${n}. "content": the conclusion — title the word for "Conclusion" in the deck language, 3–5 key takeaways.`)
   lines.push(`${n + 1}. "end": "Thank you for your attention!" and "Questions?" in the deck language.`)
   const uz = lang === 'uz' ? `\nWrite Uzbek in the standard Latin alphabet (oʻ, gʻ, sh, ch).` : ''
-  const doc = source
-    ? `<document name="${source.name.replace(/"/g, "'")}">
+  const role = SOURCE_ROLES.includes(source?.role) ? source.role : 'material'
+  const name = source?.name.replace(/"/g, "'")
+  const plan = source?.outline?.length ? `The plan items are, in this order (phrase them in the deck language, short): ${source.outline.map((x) => `"${x}"`).join('; ')}.\n` : ''
+  const needs = source?.needs?.length ? `Requirements of the brief — meet every one of them:\n${source.needs.map((x) => `- ${x}`).join('\n')}\n` : ''
+  if (role === 'brief') {
+    lines.push(`${n + 2}. After the last slide, one more line — the check against the brief: {"check":[{"need":"requirement, ≤80 chars","ok":true,"slide":slide number}, one item per requirement]}. "ok" is false only where the student must still add something themselves.`)
+  }
+  const doc = !source
+    ? ''
+    : role === 'brief'
+      ? `<brief name="${name}">
+${source.text}
+</brief>
+
+The document above is the assignment brief — the task a student was given — not the content. Do not retell the brief and do not describe the assignment on the slides. Write the presentation that fulfils it: on its topic, with the sections and elements it asks for, for its audience, in its style and tone. The content comes from your own knowledge: correct, specific facts. Where the brief asks for something only the student can supply (their own survey or experiment results, personal or company-internal data), put a short placeholder in square brackets on that slide, e.g. "[your survey results]", instead of inventing it.
+${needs}${plan}${topic ? '' : 'Take the presentation topic from the brief.\n'}
+`
+      : `<document name="${name}">
 ${source.text}
 </document>
 
-Make the presentation from the document above. Use its content: its facts, names, numbers, examples and order. Do not add facts that are not in the document, except common knowledge needed to explain it. If the document is in another language, translate into the deck language.
-${source.outline?.length ? `The plan items are the document's sections, in this order (phrase them in the deck language, short): ${source.outline.map((x) => `"${x}"`).join('; ')}.\n` : ''}${topic ? '' : 'Take the presentation title from the document.\n'}
+${role === 'proposal' ? 'The document above is a project proposal. Make the presentation that presents and defends this project to a committee or investors: the problem, the solution, how it will be done, the resources and the expected results — in the order of the plan. Use the proposal\'s own facts, names, numbers and figures; do not invent numbers it does not give.' : 'Make the presentation from the document above. Use its content: its facts, names, numbers, examples and order. Do not add facts that are not in the document, except common knowledge needed to explain it.'} If the document is in another language, translate into the deck language.
+${needs}${plan}${topic ? '' : 'Take the presentation title from the document.\n'}
 `
-    : ''
   const fav = prefer.filter((x) => DECK_TYPES.includes(x) && !['title', 'agenda', 'end'].includes(x))
   const design = fav.length ? `\nDesign: the chosen design is made for ${fav.map((x) => `"${x}"`).join(', ')} pages — prefer them wherever the content truly fits; never force content into them.` : ''
   return `${doc}Topic: ${topic || '(take it from the document)'}

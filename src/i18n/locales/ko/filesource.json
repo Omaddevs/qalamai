@@ -4,8 +4,12 @@
   "fs.drop": "여기에 파일을 끌어다 놓거나 선택하세요",
   "fs.types": "PDF, DOCX, PPTX, TXT, MD · 최대 {mb} MB",
   "fs.reading": "파일을 읽는 중…",
-  "fs.words": { "other": "{n}단어" },
-  "fs.pagesN": { "other": "{n}페이지" },
+  "fs.words": {
+    "other": "{n}단어"
+  },
+  "fs.pagesN": {
+    "other": "{n}페이지"
+  },
   "fs.removeFile": "파일 제거",
   "fs.private": "파일은 저장되지 않습니다. 브라우저에서 읽히며, 프레젠테이션 작성을 위해 텍스트만 AI로 전송됩니다",
   "fs.topicOptional": "주제(선택) — 비워 두면 파일에서 가져와요",
@@ -16,5 +20,29 @@
   "fs.err.empty": "파일에서 읽을 수 있는 텍스트를 찾지 못했어요(스캔본일 수 있어요)",
   "fs.err.read": "파일을 읽지 못했어요. 파일이 손상되었거나 비밀번호로 보호되어 있을 수 있어요",
   "as.missing": "이 이미지는 다른 기기에 저장되어 있어요",
-  "as.missingShort": "다른 기기에 있음"
+  "as.missingShort": "다른 기기에 있음",
+  "fs.roleLabel": "어떤 파일인가요?",
+  "fs.role.material": "자료",
+  "fs.role.brief": "브리프 · 과제",
+  "fs.role.proposal": "제안서 · 프로젝트",
+  "fs.roleHint.material": "파일 내용으로 발표 자료를 만듭니다",
+  "fs.roleHint.brief": "AI가 과제 요구 사항을 읽고 그에 맞는 발표 자료를 씁니다 — 브리프 원문은 슬라이드에 옮기지 않습니다",
+  "fs.roleHint.proposal": "AI가 프로젝트를 소개하고 설득할 발표 자료를 만듭니다",
+  "fs.brief.busy": "AI가 브리프를 분석하는 중…",
+  "fs.brief.busyProposal": "AI가 제안서를 분석하는 중…",
+  "fs.brief.failed": "분석하지 못했습니다 — 설정을 직접 선택하세요",
+  "fs.brief.retry": "다시 시도",
+  "fs.brief.title": "브리프 분석",
+  "fs.brief.titleProposal": "제안서 분석",
+  "fs.brief.free": "무료",
+  "fs.brief.pickTopic": "주제를 고르세요",
+  "fs.brief.sections": "구성",
+  "fs.brief.needs": "요구 사항",
+  "fs.brief.slidesSet": "슬라이드: {n}",
+  "fs.brief.isMaterial": "과제 파일로 보이지 않아 자료로 사용합니다",
+  "fs.brief.wait": "분석이 끝날 때까지 기다려 주세요",
+  "fs.brief.topicHint": "주제(선택) — 비우면 브리프에서 가져옵니다",
+  "fs.brief.planFrom": "목차는 브리프가 요구하는 구성으로 정해집니다",
+  "fs.brief.check": "브리프 점검: 요구 사항 {ok}/{n} 충족",
+  "fs.brief.checkTodo": "[ ] 부분은 직접 채워 주세요"
 }

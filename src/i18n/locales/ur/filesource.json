@@ -4,8 +4,14 @@
   "fs.drop": "فائل یہاں چھوڑیں یا منتخب کریں",
   "fs.types": "PDF، DOCX، PPTX، TXT، MD · {mb} MB تک",
   "fs.reading": "فائل پڑھی جا رہی ہے…",
-  "fs.words": { "one": "{n} لفظ", "other": "{n} الفاظ" },
-  "fs.pagesN": { "one": "{n} صفحہ", "other": "{n} صفحات" },
+  "fs.words": {
+    "one": "{n} لفظ",
+    "other": "{n} الفاظ"
+  },
+  "fs.pagesN": {
+    "one": "{n} صفحہ",
+    "other": "{n} صفحات"
+  },
   "fs.removeFile": "فائل ہٹائیں",
   "fs.private": "فائل محفوظ نہیں کی جاتی — یہ آپ کے براؤزر میں پڑھی جاتی ہے، اور پریزنٹیشن لکھنے کے لیے صرف اس کا متن AI کو بھیجا جاتا ہے",
   "fs.topicOptional": "موضوع (اختیاری) — ورنہ فائل سے لیا جائے گا",
@@ -16,5 +22,29 @@
   "fs.err.empty": "فائل میں پڑھنے کے قابل متن نہیں ملا (شاید یہ اسکین ہے)",
   "fs.err.read": "فائل پڑھی نہیں جا سکی — شاید یہ خراب ہے یا پاس ورڈ سے محفوظ ہے",
   "as.missing": "یہ تصویر کسی دوسری ڈیوائس پر محفوظ ہے",
-  "as.missingShort": "دوسری ڈیوائس پر"
+  "as.missingShort": "دوسری ڈیوائس پر",
+  "fs.roleLabel": "یہ فائل کیا ہے؟",
+  "fs.role.material": "مواد",
+  "fs.role.brief": "بریف · اسائنمنٹ",
+  "fs.role.proposal": "تجویز · منصوبہ",
+  "fs.roleHint.material": "پریزنٹیشن فائل کے مواد سے بنتی ہے",
+  "fs.roleHint.brief": "AI اسائنمنٹ کی شرائط پڑھ کر ان کے مطابق پریزنٹیشن لکھتا ہے — بریف کا متن سلائیڈز پر نقل نہیں ہوتا",
+  "fs.roleHint.proposal": "AI منصوبہ پیش کرنے اور اس کا دفاع کرنے کے لیے پریزنٹیشن بناتا ہے",
+  "fs.brief.busy": "AI بریف کا تجزیہ کر رہا ہے…",
+  "fs.brief.busyProposal": "AI تجویز کا تجزیہ کر رہا ہے…",
+  "fs.brief.failed": "تجزیہ نہیں ہو سکا — ترتیبات خود منتخب کریں",
+  "fs.brief.retry": "دوبارہ کوشش کریں",
+  "fs.brief.title": "بریف کا تجزیہ",
+  "fs.brief.titleProposal": "تجویز کا تجزیہ",
+  "fs.brief.free": "مفت",
+  "fs.brief.pickTopic": "موضوع منتخب کریں",
+  "fs.brief.sections": "حصے",
+  "fs.brief.needs": "تقاضے",
+  "fs.brief.slidesSet": "سلائیڈز: {n}",
+  "fs.brief.isMaterial": "یہ فائل اسائنمنٹ جیسی نہیں لگی — اسے مواد کے طور پر لیا گیا",
+  "fs.brief.wait": "تجزیہ مکمل ہونے تک انتظار کریں",
+  "fs.brief.topicHint": "موضوع (اختیاری) — ورنہ بریف سے لیا جائے گا",
+  "fs.brief.planFrom": "منصوبے کے نکات وہی حصے ہیں جو بریف مانگتا ہے",
+  "fs.brief.check": "بریف جانچ: {ok}/{n} تقاضے پورے",
+  "fs.brief.checkTodo": "[ ] والی جگہیں خود پُر کریں"
 }

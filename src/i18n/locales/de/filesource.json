@@ -4,8 +4,14 @@
   "fs.drop": "Datei hierher ziehen oder auswählen",
   "fs.types": "PDF, DOCX, PPTX, TXT, MD · bis {mb} MB",
   "fs.reading": "Datei wird gelesen …",
-  "fs.words": { "one": "{n} Wort", "other": "{n} Wörter" },
-  "fs.pagesN": { "one": "{n} Seite", "other": "{n} Seiten" },
+  "fs.words": {
+    "one": "{n} Wort",
+    "other": "{n} Wörter"
+  },
+  "fs.pagesN": {
+    "one": "{n} Seite",
+    "other": "{n} Seiten"
+  },
   "fs.removeFile": "Datei entfernen",
   "fs.private": "Die Datei wird nicht gespeichert – sie wird in deinem Browser gelesen, und nur ihr Text geht an die KI, um die Präsentation zu schreiben",
   "fs.topicOptional": "Thema (optional) – sonst aus der Datei übernommen",
@@ -16,5 +22,29 @@
   "fs.err.empty": "In der Datei wurde kein lesbarer Text gefunden (vielleicht ist es ein Scan)",
   "fs.err.read": "Die Datei konnte nicht gelesen werden – sie ist möglicherweise beschädigt oder passwortgeschützt",
   "as.missing": "Dieses Bild ist auf einem anderen Gerät gespeichert",
-  "as.missingShort": "Auf anderem Gerät"
+  "as.missingShort": "Auf anderem Gerät",
+  "fs.roleLabel": "Was ist diese Datei?",
+  "fs.role.material": "Material",
+  "fs.role.brief": "Briefing · Aufgabe",
+  "fs.role.proposal": "Antrag · Projekt",
+  "fs.roleHint.material": "Die Präsentation entsteht aus dem Inhalt der Datei",
+  "fs.roleHint.brief": "Die KI liest die Anforderungen der Aufgabe und schreibt eine passende Präsentation – das Briefing selbst landet nicht auf den Folien",
+  "fs.roleHint.proposal": "Die KI erstellt eine Präsentation, um das Projekt vorzustellen und zu verteidigen",
+  "fs.brief.busy": "Die KI liest das Briefing…",
+  "fs.brief.busyProposal": "Die KI liest den Antrag…",
+  "fs.brief.failed": "Analyse nicht möglich – wählen Sie die Einstellungen selbst",
+  "fs.brief.retry": "Erneut versuchen",
+  "fs.brief.title": "Analyse des Briefings",
+  "fs.brief.titleProposal": "Analyse des Antrags",
+  "fs.brief.free": "Kostenlos",
+  "fs.brief.pickTopic": "Thema wählen",
+  "fs.brief.sections": "Abschnitte",
+  "fs.brief.needs": "Anforderungen",
+  "fs.brief.slidesSet": "Folien: {n}",
+  "fs.brief.isMaterial": "Die Datei wirkt nicht wie eine Aufgabe – sie wird als Material verwendet",
+  "fs.brief.wait": "Warten Sie, bis die Analyse fertig ist",
+  "fs.brief.topicHint": "Thema (optional) – sonst aus dem Briefing",
+  "fs.brief.planFrom": "Die Gliederung folgt den Abschnitten, die das Briefing verlangt",
+  "fs.brief.check": "Briefing-Check: {ok}/{n} Anforderungen erfüllt",
+  "fs.brief.checkTodo": "füllen Sie die Stellen in [ ] selbst aus"
 }

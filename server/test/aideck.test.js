@@ -1,7 +1,7 @@
 // The AI deck's slide checks (deck.js) and picture fallbacks (service.js): pure functions, no model calls.
 import { describe, test } from 'node:test'
 import assert from 'node:assert/strict'
-import { SYSTEM, cleanSlide, localize } from '../src/modules/ai/deck.js'
+import { SYSTEM, briefPrompt, cleanBrief, cleanCheck, cleanSlide, deckPrompt, localize, parseObject } from '../src/modules/ai/deck.js'
 import { withoutPicture } from '../src/modules/ai/service.js'
 import { CHART_KINDS, SLIDE_ICONS } from '../../shared/slideIcons.js'
 
@@ -67,5 +67,52 @@ describe('withoutPicture', () => {
     assert.deepEqual(withoutPicture({ type: 'chapter', title: 'T', text: 'x', num: 3 }), { type: 'section', title: 'T', subtitle: 'x', num: 3 })
     assert.deepEqual(withoutPicture({ type: 'features', title: 'T', features: [{ icon: 'gear', title: 'a', text: 'b' }] }).cards, [{ title: 'a', text: 'b' }])
     assert.deepEqual(withoutPicture({ type: 'media', title: 'T', text: 'A. B.', bullets: ['c'] }).bullets, ['A.', 'B.', 'c'])
+  })
+})
+
+describe('brief: reading the task before the deck', () => {
+  test('the analysis is checked and trimmed', () => {
+    const b = cleanBrief({ kind: 'nope', summary: 'x'.repeat(400), topic: 'Iqlim', topics: ['a', 'b', 'c', 'd'], slides: '45', outline: Array(20).fill('Bölim'), needs: ['Manbalar royxati', 7], audience: '' })
+    assert.equal(b.kind, 'brief')
+    assert.ok(b.summary.length <= 221)
+    assert.deepEqual(b.topics, ['a', 'b', 'c'])
+    assert.equal(b.slides, 30)
+    assert.equal(b.outline.length, 15)
+    assert.deepEqual(b.needs, ['Manbalar royxati', '7'])
+    assert.equal(cleanBrief({ slides: null }).slides, null)
+    assert.equal(cleanBrief({ slides: 3 }).slides, 5)
+    assert.equal(cleanBrief([1]), null)
+    assert.equal(cleanBrief({ kind: 'proposal' }).kind, 'proposal')
+  })
+
+  test('the answer object is found inside a fence or a sentence', () => {
+    assert.deepEqual(parseObject('Here:\n```json\n{"kind":"brief"}\n```'), { kind: 'brief' })
+    assert.equal(parseObject('no json'), null)
+    assert.equal(parseObject('{broken'), null)
+  })
+
+  test('the prompt carries the language and cuts a long brief', () => {
+    const p = briefPrompt({ text: 'a'.repeat(60_000), lang: 'ru' })
+    assert.ok(p.includes('Russian'))
+    assert.ok(p.length < 41_000)
+  })
+
+  test('a brief deck fulfils the task and ends with a check line', () => {
+    const p = deckPrompt({ topic: '', plans: 3, slides: 8, lang: 'en', source: { name: 'Task', text: 'Make a talk', role: 'brief', outline: ['A', 'B', 'C'], needs: ['Cite 5 sources'] } })
+    assert.ok(p.includes('<brief name="Task">'))
+    assert.ok(p.includes('- Cite 5 sources'))
+    assert.ok(p.includes('"check"'))
+    assert.ok(p.includes('Take the presentation topic from the brief'))
+    const m = deckPrompt({ topic: 'X', plans: 3, slides: 8, lang: 'en', source: { name: 'Doc', text: 'Body' } })
+    assert.ok(m.includes('<document name="Doc">'))
+    assert.ok(!m.includes('"check"'))
+    assert.ok(deckPrompt({ topic: 'X', plans: 3, slides: 8, lang: 'en', source: { name: 'P', text: 'Body', role: 'proposal' } }).includes('project proposal'))
+  })
+
+  test('the closing check keeps real slide numbers only', () => {
+    const c = cleanCheck({ check: [{ need: 'Sources', ok: true, slide: 9 }, { need: 'Survey', ok: false, slide: 40 }, { ok: true }] }, 10)
+    assert.deepEqual(c, [{ need: 'Sources', ok: true, slide: 9 }, { need: 'Survey', ok: false }])
+    assert.equal(cleanCheck({ check: [] }, 10), null)
+    assert.equal(cleanCheck({}, 10), null)
   })
 })

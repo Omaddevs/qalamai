@@ -4,8 +4,12 @@
   "fs.drop": "将文件拖到这里或点击选择",
   "fs.types": "PDF、DOCX、PPTX、TXT、MD · 最大 {mb} MB",
   "fs.reading": "正在读取文件…",
-  "fs.words": { "other": "{n} 字" },
-  "fs.pagesN": { "other": "{n} 页" },
+  "fs.words": {
+    "other": "{n} 字"
+  },
+  "fs.pagesN": {
+    "other": "{n} 页"
+  },
   "fs.removeFile": "移除文件",
   "fs.private": "文件不会被保存——它在你的浏览器中读取，只有其文本会发送给 AI 用于撰写演示文稿",
   "fs.topicOptional": "主题（可选），留空则从文件中提取",
@@ -16,5 +20,29 @@
   "fs.err.empty": "文件中没有可读取的文本（可能是扫描件）",
   "fs.err.read": "无法读取文件——文件可能已损坏或受密码保护",
   "as.missing": "这张图片保存在另一台设备上",
-  "as.missingShort": "在另一台设备上"
+  "as.missingShort": "在另一台设备上",
+  "fs.roleLabel": "这是什么文件？",
+  "fs.role.material": "资料",
+  "fs.role.brief": "任务要求",
+  "fs.role.proposal": "项目提案",
+  "fs.roleHint.material": "根据文件内容制作演示文稿",
+  "fs.roleHint.brief": "AI 会读懂任务要求并据此撰写演示文稿——不会把要求原文搬到幻灯片上",
+  "fs.roleHint.proposal": "AI 会制作用于展示和答辩项目的演示文稿",
+  "fs.brief.busy": "AI 正在分析任务要求…",
+  "fs.brief.busyProposal": "AI 正在分析项目提案…",
+  "fs.brief.failed": "无法分析——请自行选择设置",
+  "fs.brief.retry": "重试",
+  "fs.brief.title": "任务要求分析",
+  "fs.brief.titleProposal": "提案分析",
+  "fs.brief.free": "免费",
+  "fs.brief.pickTopic": "选择主题",
+  "fs.brief.sections": "章节",
+  "fs.brief.needs": "要求",
+  "fs.brief.slidesSet": "幻灯片：{n}",
+  "fs.brief.isMaterial": "该文件不像任务要求——已作为资料使用",
+  "fs.brief.wait": "请等待分析完成",
+  "fs.brief.topicHint": "主题（可选）——不填则取自任务要求",
+  "fs.brief.planFrom": "大纲取自任务要求中的章节",
+  "fs.brief.check": "要求符合度：已满足 {ok}/{n} 项",
+  "fs.brief.checkTodo": "请自行填写 [ ] 中的内容"
 }

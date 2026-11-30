@@ -57,5 +57,11 @@
   "fs.brief.checkTodo": "املأ المواضع بين [ ] بنفسك",
   "fs.roleLabelPre": "من أي شيء ننشئ العرض؟",
   "fs.zone.brief": "ارفع الموجز أو المهمة: PDF وWord وPowerPoint",
-  "fs.zone.proposal": "ارفع مقترح المشروع: PDF وWord وPowerPoint"
+  "fs.zone.proposal": "ارفع مقترح المشروع: PDF وWord وPowerPoint",
+  "fs.tooMany": "بحد أقصى {n} ملفات",
+  "fs.roleOf": "نوع الملف",
+  "fs.together": "تُحلَّل الملفات معًا: الموجز هو المهمة، والمقترح مشروعك، والمادة مصدر الحقائق",
+  "fs.zoneMore.material": "أضف مادة أخرى: PDF وWord وPowerPoint",
+  "fs.zoneMore.brief": "أضف الموجز أو المهمة: PDF وWord وPowerPoint",
+  "fs.zoneMore.proposal": "أضف المقترح (مشروعك): PDF وWord وPowerPoint"
 }

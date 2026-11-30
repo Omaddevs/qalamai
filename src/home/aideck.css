@@ -1176,3 +1176,78 @@
 .ad-brief-needs svg { flex-shrink: 0; margin-top: 2px; color: var(--brand-strong); }
 .ad-brief-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 12px 0 0; color: var(--ink-3); font-size: 12.5px; }
 .ad-brief-meta span { display: inline-flex; align-items: center; gap: 5px; }
+
+/* ───────────── 01 Topic: several files (a brief, its proposal, material) ───────────── */
+.ad-files { display: grid; gap: 8px; margin: 2px 0 12px; padding: 0; list-style: none; }
+.ad-file-row {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 10px;
+  padding: 9px 10px 9px 12px; border: 1px solid #e8e5de; border-radius: 14px; background: #fff;
+  animation: ad-chip 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.ad-file-row.r-brief { border-color: var(--brand-line); background: linear-gradient(90deg, var(--brand-soft), #fff 60%); }
+.ad-file-row.r-proposal { border-color: #d9d2f7; background: linear-gradient(90deg, #f3f0fe, #fff 60%); }
+.ad-file-ic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: #f3f1ec; color: #2f5bd3; }
+.ad-file-text { display: grid; min-width: 0; }
+.ad-file-text b { overflow: hidden; font-size: 13.5px; text-overflow: ellipsis; white-space: nowrap; }
+.ad-file-text small { color: var(--ink-3); font-size: 12px; }
+.ad-file-roles { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: #f3f1ec; }
+.ad-file-roles button {
+  display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--ink-2); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.ad-file-roles button.on { background: var(--black); color: #fff; }
+.ad-file-roles button.on svg { color: var(--brand); }
+.ad-file-x {
+  display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 50%;
+  background: #f3f1ec; color: var(--ink-2); cursor: pointer;
+}
+.ad-file-x:hover { background: #ebe7df; color: var(--ink); }
+@media (max-width: 640px) {
+  .ad-file-row { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .ad-file-roles { grid-column: 1 / -1; justify-self: start; }
+  .ad-file-roles button span { display: none; }
+  .ad-file-x { grid-row: 1; grid-column: 3; }
+}
+
+/* ───────────── 05 Design: «AI dizayn» ───────────── */
+.ad-ai-thumb {
+  display: grid; place-items: center;
+  background: radial-gradient(120% 120% at 0% 0%, #1b1f2a 0%, #0f1115 60%);
+}
+.ad-ai-orb { position: absolute; border-radius: 50%; filter: blur(14px); opacity: 0.85; animation: ad-ai-float 7s ease-in-out infinite; }
+.ad-ai-orb.o1 { width: 46%; aspect-ratio: 1; inset-inline-start: -6%; top: -12%; background: var(--brand, #c6f432); }
+.ad-ai-orb.o2 { width: 38%; aspect-ratio: 1; inset-inline-end: -4%; bottom: -14%; background: #8b6cff; animation-delay: -2.5s; }
+.ad-ai-orb.o3 { width: 26%; aspect-ratio: 1; inset-inline-end: 22%; top: 8%; background: #00d1b2; animation-delay: -4.5s; }
+.ad-ai-mark {
+  position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px;
+  background: rgba(255, 255, 255, 0.14); color: #fff; backdrop-filter: blur(6px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+@keyframes ad-ai-float {
+  50% { transform: translate(6%, 8%) scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ad-ai-orb { animation: none; }
+}
+
+/* ───────────── 06 Originality (anti-plagiarism) ───────────── */
+.ad-switch {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px;
+  border: 1px solid #e8e5de; border-radius: 14px; background: #fff; color: var(--ink-2);
+  font: inherit; text-align: start; cursor: pointer; transition: border-color 0.2s, background 0.2s;
+}
+.ad-switch:hover { border-color: var(--brand-strong); }
+.ad-switch.on { border-color: var(--brand-line); background: linear-gradient(90deg, var(--brand-soft), #fff 70%); color: var(--ink); }
+.ad-switch.on > svg { color: #4d6b00; }
+.ad-switch-text { display: grid; flex: 1; gap: 2px; }
+.ad-switch-text b { font-size: 14px; }
+.ad-switch-text small { color: var(--ink-3); font-size: 12.5px; line-height: 1.4; }
+.ad-switch-knob {
+  position: relative; flex-shrink: 0; width: 38px; height: 22px; border-radius: 999px; background: #dcd8cf; transition: background 0.2s;
+}
+.ad-switch-knob::after {
+  content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 16px; height: 16px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); transition: transform 0.2s;
+}
+.ad-switch.on .ad-switch-knob { background: var(--black); }
+.ad-switch.on .ad-switch-knob::after { transform: translateX(16px); background: var(--brand); }
+[dir='rtl'] .ad-switch.on .ad-switch-knob::after { transform: translateX(-16px); }

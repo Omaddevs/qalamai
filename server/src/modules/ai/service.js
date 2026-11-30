@@ -5,6 +5,7 @@ import { BRIEF_SYSTEM, SYSTEM, briefPrompt, cleanBrief, cleanCheck, cleanSlide, 
 import { pickImage } from './images.js'
 import { FILL_SYSTEM, cardsPrompt, cleanCard, cleanPiece, docPrompt } from './fill.js'
 import { cleanNarration, narratePrompt, narrateSystem } from './narrate.js'
+import { cleanDesign, encodeDesign } from '../../../../shared/aiDesign.js'
 
 // models that can hand a declined request to another model inside the same call
 const FALLBACK_MODELS = /^claude-(opus-5-5|sonnet-5-5|fable-5-[12]|opus-5)$/
@@ -43,10 +44,13 @@ export function createAi(cfg, { log } = {}) {
 
   /**
    * Writes a presentation. Calls `emit` with
+   *   { type: 'design', id } (with design: the deck's own design, an "ai-…" template id) ·
    *   { type: 'outline', items } · { type: 'slide', index, slide } · { type: 'image', index, image, credit }
    * and resolves with { slides, usage } when every slide and picture is in.
    */
-  async function deck({ topic, plans, slides, lang, source = null, prefer = [] }, { emit, signal }) {
+  async function deck({ topic, plans, slides, lang, source = null, sources = null, outline: planItems = null, needs = null, prefer = [], design = false, original = false }, { emit, signal }) {
+    const briefed = source?.role === 'brief' || Boolean(sources?.some((d) => d.role === 'brief'))
+    let designed = null
     const total = planSplit(plans, slides).reduce((a, b) => a + b, 0) + PLAN_FIXED
     const local = localize(lang)
     const out = []
@@ -59,12 +63,21 @@ export function createAi(cfg, { log } = {}) {
     const reader = lineReader((line) => {
       const json = parseLine(line)
       if (!json) return log?.warn({ line: line.slice(0, 200) }, 'ai deck: unreadable line')
+      if (json.design && typeof json.design === 'object') {
+        if (!design || designed) return
+        const spec = cleanDesign(json.design)
+        if (spec) {
+          designed = encodeDesign(spec)
+          emit({ type: 'design', id: designed })
+        }
+        return
+      }
       if (Array.isArray(json.outline) && !outline) {
         outline = local(json.outline.map((x) => String(x).slice(0, 80)).slice(0, plans))
         return emit({ type: 'outline', items: outline })
       }
       if (Array.isArray(json.check)) {
-        if (source?.role !== 'brief' || check) return
+        if (!briefed || check) return
         check = cleanCheck(json, total)
         if (check) emit({ type: 'check', items: check.map((x) => ({ ...x, need: local(x.need) })) })
         return
@@ -107,7 +120,7 @@ export function createAi(cfg, { log } = {}) {
       max_tokens: 32000,
       system: SYSTEM,
       output_config: { effort: cfg.effort },
-      messages: [{ role: 'user', content: deckPrompt({ topic, plans, slides, lang, source, prefer }) }],
+      messages: [{ role: 'user', content: deckPrompt({ topic, plans, slides, lang, source, sources, outline: planItems, needs, prefer, design, original }) }],
     }
     const withFallback = FALLBACK_MODELS.test(cfg.model)
     const stream = withFallback
@@ -124,16 +137,16 @@ export function createAi(cfg, { log } = {}) {
     if (final.stop_reason === 'refusal') throw new AiError('AI_REFUSED', 'Bu mavzuda taqdimot yozib bölmadi — boşqa mavzu tanlang.')
     if (out.length < Math.min(3, total)) throw new AiError('AI_EMPTY', 'AI javobi töliq kelmadi — qaytadan urinib köring.')
     log?.info({ model: final.model, slides: out.length, stop: final.stop_reason, usage: final.usage }, 'ai deck done')
-    return { slides: out, outline, check, usage: final.usage, model: final.model }
+    return { slides: out, outline, check, design: designed, usage: final.usage, model: final.model }
   }
 
   /**
    * Reads an attached brief or proposal before the deck is written: what kind it is, the topic, the
    * sections and the requirements. A small model and one short answer, so it costs no coins.
    */
-  async function brief({ text, lang }, { signal } = {}) {
+  async function brief({ text, docs = null, lang }, { signal } = {}) {
     const res = await client.messages.create(
-      { model: cfg.judgeModel || cfg.model, max_tokens: 3000, system: BRIEF_SYSTEM, output_config: { effort: 'low' }, messages: [{ role: 'user', content: briefPrompt({ text, lang }) }] },
+      { model: cfg.judgeModel || cfg.model, max_tokens: 3000, system: BRIEF_SYSTEM, output_config: { effort: 'low' }, messages: [{ role: 'user', content: briefPrompt({ text, docs, lang }) }] },
       { signal },
     )
     if (res.stop_reason === 'refusal') throw new AiError('AI_REFUSED', 'Bu faylni tahlil qilib bölmadi.')

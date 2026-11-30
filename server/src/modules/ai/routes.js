@@ -12,7 +12,7 @@ import { PassThrough } from 'node:stream'
 import { AppError } from '../../lib/errors.js'
 import { ACTION_BY_TYPE } from '../../../../shared/coins.js'
 import { createAi } from './service.js'
-import { BRIEF_MAX, DECK_LANGS, DECK_TYPES, NEEDS_MAX, PLAN_FIXED, PLAN_MAX, SOURCE_MAX, SOURCE_ROLES } from './deck.js'
+import { BRIEF_MAX, DECK_LANGS, DECK_TYPES, NEEDS_MAX, PLAN_FIXED, PLAN_MAX, SOURCE_MAX, SOURCE_ROLES, SOURCES_MAX } from './deck.js'
 import { KIND_NAMES } from './fill.js'
 import { ANCHORS_MAX, LENGTHS, NARRATE_MAX_SLIDES, TONES } from './narrate.js'
 
@@ -110,18 +110,45 @@ export default async function aiRoutes(app) {
                 needs: { type: 'array', maxItems: NEEDS_MAX, items: { type: 'string', maxLength: 200 } },
               },
             },
+            // several documents of one deck, each with its role (a brief with its proposal, and material)
+            sources: {
+              type: 'array',
+              minItems: 1,
+              maxItems: SOURCES_MAX,
+              items: {
+                type: 'object',
+                required: ['name', 'text'],
+                additionalProperties: false,
+                properties: {
+                  name: { type: 'string', minLength: 1, maxLength: 200 },
+                  text: { type: 'string', minLength: 50, maxLength: SOURCE_MAX },
+                  role: { type: 'string', enum: SOURCE_ROLES },
+                },
+              },
+            },
+            // the plan and the requirements read from the documents together (POST /brief with docs)
+            outline: { type: 'array', maxItems: PLAN_MAX, items: { type: 'string', maxLength: 120 } },
+            needs: { type: 'array', maxItems: NEEDS_MAX, items: { type: 'string', maxLength: 200 } },
+            // 'ai': the AI designs the deck for its topic (no template picked)
+            design: { type: 'string', enum: ['ai'] },
+            // write everything in its own words (anti-plagiarism)
+            original: { type: 'boolean' },
           },
         },
       },
     },
     async (req, reply) => {
-      const { plans, lang, ref, source = null, prefer = [] } = req.body
+      const { plans, lang, ref, source = null, sources = null, outline = null, needs = null, prefer = [] } = req.body
       const topic = (req.body.topic ?? '').trim()
-      if (topic.length < 2 && !source) throw new AppError(400, 'TOPIC_REQUIRED', 'Mavzuni yozing')
+      const files = sources ?? (source ? [source] : [])
+      if (topic.length < 2 && !files.length) throw new AppError(400, 'TOPIC_REQUIRED', 'Mavzuni yozing')
+      if (files.reduce((a, d) => a + d.text.length, 0) > SOURCE_MAX) throw new AppError(413, 'SOURCE_TOO_LONG', 'Fayllar matni juda uzun')
       const slides = Math.max(req.body.slides, plans + PLAN_FIXED)
-      const action = source ? 'prezentatsiya-fayl' : 'prezentatsiya'
-      return streamJob(req, reply, { action, ref, topic: topic || source.name }, async (send, signal) => {
-        const res = await ai.deck({ topic, plans, slides, lang, source, prefer }, { emit: send, signal })
+      const action = files.length ? 'prezentatsiya-fayl' : 'prezentatsiya'
+      const design = req.body.design === 'ai'
+      const original = req.body.original === true
+      return streamJob(req, reply, { action, ref, topic: topic || files[0].name }, async (send, signal) => {
+        const res = await ai.deck({ topic, plans, slides, lang, source, sources, outline, needs, prefer, design, original }, { emit: send, signal })
         return { slides: res.slides.length }
       })
     },
@@ -137,16 +164,31 @@ export default async function aiRoutes(app) {
         summary: 'Brif / proposal tahlili: mavzu, bölimlar, talablar (bepul)',
         body: {
           type: 'object',
-          required: ['text', 'lang'],
+          required: ['lang'],
           additionalProperties: false,
           properties: {
             text: { type: 'string', minLength: 50, maxLength: BRIEF_MAX },
+            // several documents read together (a brief and its proposal …); their texts share BRIEF_MAX
+            docs: {
+              type: 'array',
+              minItems: 1,
+              maxItems: SOURCES_MAX,
+              items: {
+                type: 'object',
+                required: ['name', 'text', 'role'],
+                additionalProperties: false,
+                properties: { name: { type: 'string', minLength: 1, maxLength: 200 }, text: { type: 'string', minLength: 50, maxLength: BRIEF_MAX }, role: { type: 'string', enum: SOURCE_ROLES } },
+              },
+            },
             lang: { type: 'string', enum: DECK_LANGS },
           },
         },
       },
     },
     async (req, reply) => {
+      const { text, docs } = req.body
+      if (!text && !docs?.length) throw new AppError(400, 'BAD_REQUEST', 'Matn kelmadi')
+      if (docs && docs.reduce((a, d) => a + d.text.length, 0) > BRIEF_MAX) throw new AppError(413, 'SOURCE_TOO_LONG', 'Fayllar matni juda uzun')
       if (!ai) throw off()
       const abort = new AbortController()
       // the browser went away before the answer: stop the model call too
@@ -154,7 +196,7 @@ export default async function aiRoutes(app) {
         if (!reply.raw.writableFinished) abort.abort()
       })
       try {
-        return await ai.brief({ text: req.body.text, lang: req.body.lang }, { signal: abort.signal })
+        return await ai.brief({ text, docs, lang: req.body.lang }, { signal: abort.signal })
       } catch (err) {
         if (err.code?.startsWith?.('AI_')) throw new AppError(502, err.code, err.message)
         req.log.error({ err }, 'ai brief failed')

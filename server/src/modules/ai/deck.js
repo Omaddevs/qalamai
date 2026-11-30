@@ -5,6 +5,7 @@
 import { LANGS } from '../../../../shared/i18n.js'
 import { convert } from '../../../../shared/alifbo.js'
 import { AI_PAGE_TYPES, CHART_KINDS, SLIDE_ICONS } from '../../../../shared/slideIcons.js'
+import { DESIGN_PROMPT } from '../../../../shared/aiDesign.js'
 
 /** Fixed slides around the plan: cover, agenda, conclusion, thanks (same as src/blueprints.js). */
 export const PLAN_FIXED = 4
@@ -123,6 +124,8 @@ export const SOURCE_MAX = 150_000
  * fulfil ('brief'), or a project proposal to present ('proposal').
  */
 export const SOURCE_ROLES = ['material', 'brief', 'proposal']
+/** How many documents one deck may be made from (a brief, its proposal and material). */
+export const SOURCES_MAX = 4
 export const NEEDS_MAX = 12
 
 /* ───────── reading a brief (before the deck) ───────── */
@@ -154,8 +157,30 @@ OUTLINE
 
 Write every text in the language asked for, whatever the document's language.`
 
-/** The analysis request: the brief's text and the language its answer must be in. */
-export function briefPrompt({ text, lang }) {
+/** Several documents read together (a brief with its proposal, and material): one analysis for one deck. */
+const BRIEF_TOGETHER = `
+The documents belong to ONE presentation. Read them together:
+- a brief (assignment, rubric) says what the presentation must be; a proposal is the student's own project; material is content to draw facts from.
+- With a brief and a proposal: "kind" is "brief"; "topic" is the proposal's project; "outline" is the structure the brief demands, filled with the proposal's subject; "needs" are the brief's requirements, plus what the proposal promises that the brief asks to show.
+- With only a proposal and material: "kind" is "proposal"; outline the proposal's own structure.
+- "summary" says in one sentence what the presentation will be, naming both documents' roles.`
+
+/** The analysis request: the brief's text (or several documents with their roles) and the answer language. */
+export function briefPrompt({ text, docs = null, lang }) {
+  if (docs?.length) {
+    const uz = lang === 'uz' ? `\nWrite Uzbek in the standard Latin alphabet (oʻ, gʻ, sh, ch).` : ''
+    const tag = (r) => (r === 'brief' ? 'brief' : r === 'proposal' ? 'proposal' : 'document')
+    let left = BRIEF_MAX
+    const parts = docs.map((d) => {
+      const body = d.text.slice(0, Math.max(0, Math.floor(left / 1)))
+      left -= body.length
+      return `<${tag(d.role)} name="${String(d.name).replace(/"/g, "'")}">\n${body}\n</${tag(d.role)}>`
+    })
+    return `${parts.join('\n\n')}
+${BRIEF_TOGETHER}
+
+Answer language: ${LANG_NAMES[lang] ?? 'English'}.${uz}`
+  }
   const uz = lang === 'uz' ? ' Use the standard Uzbek Latin alphabet (oʻ, gʻ, sh, ch).' : ''
   return `<document>
 ${text.slice(0, BRIEF_MAX)}
@@ -217,7 +242,41 @@ export function cleanCheck(raw, total) {
  * A 'brief' source is the task, not the content; a 'proposal' is presented and defended.
  * @param {{ topic: string, plans: number, slides: number, lang: string, source?: { name: string, text: string, role?: string, outline?: string[], needs?: string[] } }} o
  */
-export function deckPrompt({ topic, plans, slides, lang, source = null, prefer = [] }) {
+/** Writing in the deck's own words: nothing copied from the documents or from the usual sources. */
+export const ORIGINAL_RULE = `ORIGINALITY (anti-plagiarism): write every sentence in your own words. Never copy a sentence, or a run of more than five consecutive words, from the documents or from well-known texts (encyclopedias, textbooks, websites) — paraphrase, restructure and synthesise instead. Names, terms, titles, numbers and dates stay exact; a real quotation is allowed only on a "quote" slide, with its author. Vary sentence openings; no stock phrases.`
+
+/** Several documents of one deck, each with its role → the prompt's document part. */
+function sourcesBlock(docs, { topic, plan, needs }) {
+  const tag = (r) => (r === 'brief' ? 'brief' : r === 'proposal' ? 'proposal' : 'document')
+  const blocks = docs.map((d) => `<${tag(d.role)} name="${d.name.replace(/"/g, "'")}">\n${d.text}\n</${tag(d.role)}>`).join('\n\n')
+  const has = (r) => docs.some((d) => (d.role ?? 'material') === r)
+  const material = has('material')
+  let how
+  if (has('brief') && has('proposal')) {
+    how = `These documents belong together. The brief is the assignment — the task, its requirements and grading — not the content. The proposal is the student's own project. Make the presentation of the proposal's project that fulfils the brief: follow the structure and the elements the brief asks for and fill them with the proposal's own facts, names and numbers (never invent numbers the proposal does not give). Where the brief asks for something neither document provides, use correct general knowledge, or a short placeholder in square brackets for data only the student has. Do not retell or describe the assignment on the slides.${material ? ' The other documents are supporting material: use their facts where they fit.' : ''}`
+  } else if (has('brief')) {
+    how = `The brief is the assignment — the task, not the content. Make the presentation that fulfils it.${material ? ' Build it from the other documents first (their facts, names, numbers), adding correct knowledge only where the brief needs more.' : ''} Do not retell or describe the assignment on the slides; where only the student can supply data, put a short placeholder in square brackets.`
+  } else if (has('proposal')) {
+    how = `Present and defend the proposal's project to a committee or investors: the problem, the solution, how it will be done, the resources and the expected results. Use the proposal's own facts and numbers; do not invent numbers it does not give.${material ? ' Use the other documents as supporting evidence.' : ''}`
+  } else {
+    how = 'Make one presentation from these documents together: combine what they say, in a logical order, without repeating the same point. Use their facts, names, numbers and examples; do not add facts that are not in them, except common knowledge needed to explain.'
+  }
+  return `${blocks}
+
+${how} If a document is in another language, translate into the deck language.
+${needs}${plan}${topic ? '' : 'Take the presentation topic from the documents.\n'}
+`
+}
+
+/**
+ * @param {{ topic: string, plans: number, slides: number, lang: string, source?: object, sources?: object[],
+ *   outline?: string[], needs?: string[], prefer?: string[], design?: boolean, original?: boolean }} o
+ *   sources: several documents with their roles (a brief with its proposal …); design: the AI also
+ *   designs the deck (a design line before the outline); original: the anti-plagiarism rule.
+ */
+export function deckPrompt({ topic, plans, slides, lang, source = null, sources = null, outline = null, needs: needList = null, prefer = [], design = false, original = false }) {
+  if (sources?.length === 1 && !source) source = { ...sources[0], outline: outline ?? sources[0].outline, needs: needList ?? sources[0].needs }
+  const many = sources?.length > 1 ? sources : null
   const split = planSplit(plans, slides)
   const total = split.reduce((a, b) => a + b, 0) + PLAN_FIXED
   const lines = [
@@ -236,14 +295,18 @@ export function deckPrompt({ topic, plans, slides, lang, source = null, prefer =
   lines.push(`${n}. "content": the conclusion — title the word for "Conclusion" in the deck language, 3–5 key takeaways.`)
   lines.push(`${n + 1}. "end": "Thank you for your attention!" and "Questions?" in the deck language.`)
   const uz = lang === 'uz' ? `\nWrite Uzbek in the standard Latin alphabet (oʻ, gʻ, sh, ch).` : ''
-  const role = SOURCE_ROLES.includes(source?.role) ? source.role : 'material'
+  const role = many ? (many.some((d) => d.role === 'brief') ? 'brief' : 'material') : SOURCE_ROLES.includes(source?.role) ? source.role : 'material'
   const name = source?.name.replace(/"/g, "'")
-  const plan = source?.outline?.length ? `The plan items are, in this order (phrase them in the deck language, short): ${source.outline.map((x) => `"${x}"`).join('; ')}.\n` : ''
-  const needs = source?.needs?.length ? `Requirements of the brief — meet every one of them:\n${source.needs.map((x) => `- ${x}`).join('\n')}\n` : ''
+  const planItems = many ? outline : source?.outline
+  const needItems = many ? needList : source?.needs
+  const plan = planItems?.length ? `The plan items are, in this order (phrase them in the deck language, short): ${planItems.map((x) => `"${x}"`).join('; ')}.\n` : ''
+  const needs = needItems?.length ? `Requirements of the brief — meet every one of them:\n${needItems.map((x) => `- ${x}`).join('\n')}\n` : ''
   if (role === 'brief') {
     lines.push(`${n + 2}. After the last slide, one more line — the check against the brief: {"check":[{"need":"requirement, ≤80 chars","ok":true,"slide":slide number}, one item per requirement]}. "ok" is false only where the student must still add something themselves.`)
   }
-  const doc = !source
+  const doc = many
+    ? sourcesBlock(many, { topic, plan, needs })
+    : !source
     ? ''
     : role === 'brief'
       ? `<brief name="${name}">
@@ -261,9 +324,10 @@ ${role === 'proposal' ? 'The document above is a project proposal. Make the pres
 ${needs}${plan}${topic ? '' : 'Take the presentation title from the document.\n'}
 `
   const fav = prefer.filter((x) => DECK_TYPES.includes(x) && !['title', 'agenda', 'end'].includes(x))
-  const design = fav.length ? `\nDesign: the chosen design is made for ${fav.map((x) => `"${x}"`).join(', ')} pages — prefer them wherever the content truly fits; never force content into them.` : ''
+  const look = design ? `\n\n${DESIGN_PROMPT}\nSo the output starts with the design line, then the outline line, then the slides.` : ''
+  const own = original ? `\n\n${ORIGINAL_RULE}` : ''
   return `${doc}Topic: ${topic || '(take it from the document)'}
-Deck language: ${LANG_NAMES[lang] ?? 'English'}${uz}${design}
+Deck language: ${LANG_NAMES[lang] ?? 'English'}${uz}${design ? '' : fav.length ? `\nDesign: the chosen design is made for ${fav.map((x) => `"${x}"`).join(', ')} pages — prefer them wherever the content truly fits; never force content into them.` : ''}${look}${own}
 Plan items: ${plans}
 Slides: exactly ${total}, in this order:
 ${lines.join('\n')}`

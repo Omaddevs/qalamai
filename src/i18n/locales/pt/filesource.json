@@ -51,5 +51,11 @@
   "fs.brief.checkTodo": "preencha você os trechos entre [ ]",
   "fs.roleLabelPre": "Criar a partir de quê?",
   "fs.zone.brief": "Envie o briefing ou a tarefa: PDF, Word, PowerPoint",
-  "fs.zone.proposal": "Envie a proposta do projeto: PDF, Word, PowerPoint"
+  "fs.zone.proposal": "Envie a proposta do projeto: PDF, Word, PowerPoint",
+  "fs.tooMany": "No máximo {n} arquivos",
+  "fs.roleOf": "Tipo de arquivo",
+  "fs.together": "Os arquivos são analisados juntos: o brief é a tarefa, a proposta o seu projeto e o material a fonte dos fatos",
+  "fs.zoneMore.material": "Adicione mais material: PDF, Word, PowerPoint",
+  "fs.zoneMore.brief": "Adicione o brief ou a tarefa: PDF, Word, PowerPoint",
+  "fs.zoneMore.proposal": "Adicione a proposta (seu projeto): PDF, Word, PowerPoint"
 }

@@ -47,5 +47,11 @@
   "fs.brief.checkTodo": "请自行填写 [ ] 中的内容",
   "fs.roleLabelPre": "根据什么来制作？",
   "fs.zone.brief": "上传任务要求：PDF、Word、PowerPoint",
-  "fs.zone.proposal": "上传项目提案：PDF、Word、PowerPoint"
+  "fs.zone.proposal": "上传项目提案：PDF、Word、PowerPoint",
+  "fs.tooMany": "最多 {n} 个文件",
+  "fs.roleOf": "文件类型",
+  "fs.together": "文件会一起分析：简报是任务，提案是你的项目，资料是事实来源",
+  "fs.zoneMore.material": "再添加资料：PDF、Word、PowerPoint",
+  "fs.zoneMore.brief": "添加简报或作业：PDF、Word、PowerPoint",
+  "fs.zoneMore.proposal": "添加提案（项目）：PDF、Word、PowerPoint"
 }

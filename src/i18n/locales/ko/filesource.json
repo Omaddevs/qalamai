@@ -47,5 +47,11 @@
   "fs.brief.checkTodo": "[ ] 부분은 직접 채워 주세요",
   "fs.roleLabelPre": "무엇으로 만들까요?",
   "fs.zone.brief": "브리프나 과제를 올리세요: PDF, Word, PowerPoint",
-  "fs.zone.proposal": "프로젝트 제안서를 올리세요: PDF, Word, PowerPoint"
+  "fs.zone.proposal": "프로젝트 제안서를 올리세요: PDF, Word, PowerPoint",
+  "fs.tooMany": "파일은 최대 {n}개",
+  "fs.roleOf": "파일 종류",
+  "fs.together": "파일을 함께 분석합니다: 브리프는 과제, 제안서는 내 프로젝트, 자료는 사실의 출처입니다",
+  "fs.zoneMore.material": "자료 추가: PDF, Word, PowerPoint",
+  "fs.zoneMore.brief": "브리프나 과제 추가: PDF, Word, PowerPoint",
+  "fs.zoneMore.proposal": "제안서(프로젝트) 추가: PDF, Word, PowerPoint"
 }

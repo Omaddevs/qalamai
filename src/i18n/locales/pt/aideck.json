@@ -53,5 +53,12 @@
   "ad.family.education": "Educação e pesquisa",
   "ad.family.creative": "Criativo",
   "ad.family.tech": "Tecnologia",
-  "ad.family.industry": "Setores"
+  "ad.family.industry": "Setores",
+  "ad.aiDesign": "Design por IA",
+  "ad.aiDesignHint": "Sem modelo, a IA cria um design único para o tema: cores, fontes, fundo e estilo",
+  "ad.original": "Sem plágio",
+  "ad.originalOn": "Texto sem plágio ativado",
+  "ad.originalOff": "Texto sem plágio desativado",
+  "ad.originalHint": "A IA escreve tudo com as próprias palavras e não copia frases dos arquivos ou de outras fontes. A partir de arquivos, mostra a porcentagem de originalidade.",
+  "ad.originality": "Originalidade: {n}%"
 }

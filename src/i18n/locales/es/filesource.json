@@ -51,5 +51,11 @@
   "fs.brief.checkTodo": "completa tú los huecos entre [ ]",
   "fs.roleLabelPre": "¿A partir de qué creamos?",
   "fs.zone.brief": "Sube el brief o la consigna: PDF, Word, PowerPoint",
-  "fs.zone.proposal": "Sube la propuesta del proyecto: PDF, Word, PowerPoint"
+  "fs.zone.proposal": "Sube la propuesta del proyecto: PDF, Word, PowerPoint",
+  "fs.tooMany": "Como máximo {n} archivos",
+  "fs.roleOf": "Tipo de archivo",
+  "fs.together": "Los archivos se analizan juntos: el brief es la tarea, la propuesta tu proyecto y el material la fuente de datos",
+  "fs.zoneMore.material": "Añade más material: PDF, Word, PowerPoint",
+  "fs.zoneMore.brief": "Añade el brief o la tarea: PDF, Word, PowerPoint",
+  "fs.zoneMore.proposal": "Añade la propuesta (tu proyecto): PDF, Word, PowerPoint"
 }

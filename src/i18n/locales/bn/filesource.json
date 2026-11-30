@@ -49,5 +49,11 @@
   "fs.brief.checkTodo": "[ ] এর জায়গাগুলো নিজে পূরণ করুন",
   "fs.roleLabelPre": "কী থেকে তৈরি করবেন?",
   "fs.zone.brief": "ব্রিফ বা অ্যাসাইনমেন্ট আপলোড করুন: PDF, Word, PowerPoint",
-  "fs.zone.proposal": "প্রকল্প প্রস্তাব আপলোড করুন: PDF, Word, PowerPoint"
+  "fs.zone.proposal": "প্রকল্প প্রস্তাব আপলোড করুন: PDF, Word, PowerPoint",
+  "fs.tooMany": "সর্বোচ্চ {n}টি ফাইল",
+  "fs.roleOf": "ফাইলের ধরন",
+  "fs.together": "ফাইলগুলো একসাথে বিশ্লেষণ হয়: ব্রিফ — কাজ, প্রস্তাব — আপনার প্রকল্প, উপকরণ — তথ্যের উৎস",
+  "fs.zoneMore.material": "আরও উপকরণ যোগ করুন: PDF, Word, PowerPoint",
+  "fs.zoneMore.brief": "ব্রিফ বা অ্যাসাইনমেন্ট যোগ করুন: PDF, Word, PowerPoint",
+  "fs.zoneMore.proposal": "প্রস্তাব (প্রকল্প) যোগ করুন: PDF, Word, PowerPoint"
 }

@@ -53,5 +53,12 @@
   "ad.family.education": "শিক্ষা ও গবেষণা",
   "ad.family.creative": "সৃজনশীল",
   "ad.family.tech": "প্রযুক্তি",
-  "ad.family.industry": "শিল্পখাত"
+  "ad.family.industry": "শিল্পখাত",
+  "ad.aiDesign": "AI ডিজাইন",
+  "ad.aiDesignHint": "টেমপ্লেট না বাছলে AI বিষয় অনুযায়ী অনন্য ডিজাইন তৈরি করে: রং, ফন্ট, পটভূমি ও শৈলী",
+  "ad.original": "চৌর্যবৃত্তিমুক্ত",
+  "ad.originalOn": "চৌর্যবৃত্তিমুক্ত লেখা চালু",
+  "ad.originalOff": "চৌর্যবৃত্তিমুক্ত লেখা বন্ধ",
+  "ad.originalHint": "AI সবকিছু নিজের ভাষায় লেখে, ফাইল বা উৎস থেকে বাক্য নকল করে না। ফাইল থেকে তৈরি হলে মৌলিকতার হার দেখানো হয়।",
+  "ad.originality": "মৌলিকতা: {n}%"
 }

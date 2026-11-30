@@ -53,5 +53,12 @@
   "ad.family.education": "教育与科研",
   "ad.family.creative": "创意",
   "ad.family.tech": "科技",
-  "ad.family.industry": "行业"
+  "ad.family.industry": "行业",
+  "ad.aiDesign": "AI 设计",
+  "ad.aiDesignHint": "不选模板时，AI 会按主题设计独特的风格：配色、字体、背景与样式",
+  "ad.original": "无抄袭",
+  "ad.originalOn": "无抄袭文本已开启",
+  "ad.originalOff": "无抄袭文本已关闭",
+  "ad.originalHint": "AI 用自己的话撰写全部内容，不从文件或其他来源照搬句子。由文件生成时会显示原创度。",
+  "ad.originality": "原创度：{n}%"
 }

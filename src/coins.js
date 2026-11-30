@@ -88,16 +88,38 @@ export async function spendCoins(action, { qty = 1, topic, ref: fixedRef } = {})
  * start · outline · slide · image · done · error). Resolves true when it ran; null when it couldn't
  * be paid (the coin shop opens) — the server gives the coins back itself if the writing fails.
  */
-export function aiDeck({ topic, plans, slides, lang, source = null, prefer = [] }, opts = {}) {
-  const action = source ? 'prezentatsiya-fayl' : 'prezentatsiya'
-  return aiStream('/ai/deck', { topic: topic.slice(0, 300), plans, slides, lang, ...(source ? { source } : {}), ...(prefer.length ? { prefer: prefer.filter((x) => AI_PAGE_TYPES.includes(x)).slice(0, 12) } : {}) }, action, opts)
+/**
+ * sources: several documents with their roles (a brief, its proposal, material) with the plan and
+ * requirements read from them together; design 'ai': the AI designs the deck; original: own words only.
+ */
+export function aiDeck({ topic, plans, slides, lang, source = null, sources = null, outline = null, needs = null, prefer = [], design = null, original = false }, opts = {}) {
+  const action = source || sources?.length ? 'prezentatsiya-fayl' : 'prezentatsiya'
+  return aiStream(
+    '/ai/deck',
+    {
+      topic: topic.slice(0, 300),
+      plans,
+      slides,
+      lang,
+      ...(source ? { source } : {}),
+      ...(sources?.length ? { sources } : {}),
+      ...(sources?.length && outline?.length ? { outline } : {}),
+      ...(sources?.length && needs?.length ? { needs } : {}),
+      ...(prefer.length ? { prefer: prefer.filter((x) => AI_PAGE_TYPES.includes(x)).slice(0, 12) } : {}),
+      ...(design === 'ai' ? { design } : {}),
+      ...(original ? { original: true } : {}),
+    },
+    action,
+    opts,
+  )
 }
 
 /**
- * Reads a brief or proposal before the deck (/ai/brief, no coins):
- * → { kind, summary, topic, topics, slides, outline, needs, audience }. Throws ApiError (AI_OFF …).
+ * Reads a brief or proposal before the deck (/ai/brief, no coins): one text, or several documents with
+ * their roles ({ docs }) read together → { kind, summary, topic, topics, slides, outline, needs, audience }.
+ * Throws ApiError (AI_OFF …).
  */
-export const analyzeBrief = (text, lang, opts) => api.post('/ai/brief', { text, lang }, opts)
+export const analyzeBrief = (text, lang, { docs = null, ...opts } = {}) => api.post('/ai/brief', docs ? { docs, lang } : { text, lang }, opts)
 
 /**
  * A document type written by the AI (/ai/fill): { kind, topic, lang, pages?, extra?, tasks | slides }.

@@ -53,5 +53,12 @@
   "ad.family.education": "Eğitim ve araştırma",
   "ad.family.creative": "Yaratıcı",
   "ad.family.tech": "Teknoloji",
-  "ad.family.industry": "Sektörler"
+  "ad.family.industry": "Sektörler",
+  "ad.aiDesign": "AI tasarımı",
+  "ad.aiDesignHint": "Şablon seçilmezse AI konuya özel bir tasarım oluşturur: renkler, yazı tipleri, arka plan ve stil",
+  "ad.original": "İntihalsiz",
+  "ad.originalOn": "İntihalsiz metin açık",
+  "ad.originalOff": "İntihalsiz metin kapalı",
+  "ad.originalHint": "AI her şeyi kendi cümleleriyle yazar, dosyalardan ve kaynaklardan cümle kopyalamaz. Dosyadan oluşturulursa özgünlük oranı gösterilir.",
+  "ad.originality": "Özgünlük: %{n}"
 }

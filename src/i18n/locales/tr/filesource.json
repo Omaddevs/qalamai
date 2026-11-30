@@ -49,5 +49,11 @@
   "fs.brief.checkTodo": "[ ] içindeki yerleri kendiniz doldurun",
   "fs.roleLabelPre": "Neyden oluşturalım?",
   "fs.zone.brief": "Brifi veya ödevi yükleyin: PDF, Word, PowerPoint",
-  "fs.zone.proposal": "Proje teklifini yükleyin: PDF, Word, PowerPoint"
+  "fs.zone.proposal": "Proje teklifini yükleyin: PDF, Word, PowerPoint",
+  "fs.tooMany": "En fazla {n} dosya",
+  "fs.roleOf": "Dosya türü",
+  "fs.together": "Dosyalar birlikte incelenir: brief görev, proposal projeniz, materyal bilgi kaynağıdır",
+  "fs.zoneMore.material": "Daha fazla materyal ekleyin: PDF, Word, PowerPoint",
+  "fs.zoneMore.brief": "Brief veya ödevi ekleyin: PDF, Word, PowerPoint",
+  "fs.zoneMore.proposal": "Proposal (projeniz) ekleyin: PDF, Word, PowerPoint"
 }

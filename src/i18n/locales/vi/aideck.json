@@ -59,5 +59,12 @@
   "ad.family.education": "Giáo dục & nghiên cứu",
   "ad.family.creative": "Sáng tạo",
   "ad.family.tech": "Công nghệ",
-  "ad.family.industry": "Ngành nghề"
+  "ad.family.industry": "Ngành nghề",
+  "ad.aiDesign": "Thiết kế AI",
+  "ad.aiDesignHint": "Nếu không chọn mẫu, AI sẽ thiết kế riêng theo chủ đề: màu sắc, phông chữ, nền và phong cách",
+  "ad.original": "Không đạo văn",
+  "ad.originalOn": "Văn bản không đạo văn: bật",
+  "ad.originalOff": "Văn bản không đạo văn: tắt",
+  "ad.originalHint": "AI viết mọi thứ bằng lời của mình, không chép câu từ tệp hay nguồn khác. Khi tạo từ tệp sẽ hiển thị tỷ lệ độc đáo.",
+  "ad.originality": "Độ độc đáo: {n}%"
 }

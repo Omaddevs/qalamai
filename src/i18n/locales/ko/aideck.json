@@ -53,5 +53,12 @@
   "ad.family.education": "교육·연구",
   "ad.family.creative": "크리에이티브",
   "ad.family.tech": "기술",
-  "ad.family.industry": "산업"
+  "ad.family.industry": "산업",
+  "ad.aiDesign": "AI 디자인",
+  "ad.aiDesignHint": "템플릿을 고르지 않으면 AI가 주제에 맞는 고유 디자인(색상, 글꼴, 배경, 스타일)을 만듭니다",
+  "ad.original": "표절 없음",
+  "ad.originalOn": "표절 없는 문장: 켜짐",
+  "ad.originalOff": "표절 없는 문장: 꺼짐",
+  "ad.originalHint": "AI는 모든 내용을 자기 말로 쓰며 파일이나 다른 자료의 문장을 베끼지 않습니다. 파일로 만들면 독창성 비율을 보여 줍니다.",
+  "ad.originality": "독창성: {n}%"
 }

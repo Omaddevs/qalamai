@@ -49,5 +49,11 @@
   "fs.brief.checkTodo": "جاهای داخل [ ] را خودتان پر کنید",
   "fs.roleLabelPre": "از چه چیزی بسازیم؟",
   "fs.zone.brief": "بریف یا تکلیف را بارگذاری کنید: PDF، Word، PowerPoint",
-  "fs.zone.proposal": "پروپوزال پروژه را بارگذاری کنید: PDF، Word، PowerPoint"
+  "fs.zone.proposal": "پروپوزال پروژه را بارگذاری کنید: PDF، Word، PowerPoint",
+  "fs.tooMany": "حداکثر {n} فایل",
+  "fs.roleOf": "نوع فایل",
+  "fs.together": "فایل‌ها با هم تحلیل می‌شوند: بریف — تکلیف، پروپوزال — پروژه شما، منبع — منبع واقعیت‌ها",
+  "fs.zoneMore.material": "منبع دیگری اضافه کنید: PDF، Word، PowerPoint",
+  "fs.zoneMore.brief": "بریف یا تکلیف را اضافه کنید: PDF، Word، PowerPoint",
+  "fs.zoneMore.proposal": "پروپوزال (پروژه) را اضافه کنید: PDF، Word، PowerPoint"
 }

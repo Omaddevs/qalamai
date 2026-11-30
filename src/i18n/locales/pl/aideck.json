@@ -53,5 +53,12 @@
   "ad.family.education": "Edukacja i nauka",
   "ad.family.creative": "Kreatywne",
   "ad.family.tech": "Technologia",
-  "ad.family.industry": "Branże"
+  "ad.family.industry": "Branże",
+  "ad.aiDesign": "Projekt AI",
+  "ad.aiDesignHint": "Bez szablonu AI projektuje unikalny wygląd pod temat: kolory, czcionki, tło i styl",
+  "ad.original": "Bez plagiatu",
+  "ad.originalOn": "Tekst bez plagiatu: włączony",
+  "ad.originalOff": "Tekst bez plagiatu: wyłączony",
+  "ad.originalHint": "AI pisze wszystko własnymi słowami i nie kopiuje zdań z plików ani innych źródeł. Przy tworzeniu z plików pokazuje procent oryginalności.",
+  "ad.originality": "Oryginalność: {n}%"
 }

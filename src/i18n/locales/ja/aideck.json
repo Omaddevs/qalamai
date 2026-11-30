@@ -53,5 +53,12 @@
   "ad.family.education": "教育・研究",
   "ad.family.creative": "クリエイティブ",
   "ad.family.tech": "テクノロジー",
-  "ad.family.industry": "業界"
+  "ad.family.industry": "業界",
+  "ad.aiDesign": "AI デザイン",
+  "ad.aiDesignHint": "テンプレートを選ばなければ、AI がテーマに合う独自のデザイン（配色・フォント・背景・スタイル）を作ります",
+  "ad.original": "盗用なし",
+  "ad.originalOn": "盗用なしの文章：オン",
+  "ad.originalOff": "盗用なしの文章：オフ",
+  "ad.originalHint": "AI はすべて自分の言葉で書き、ファイルや他の資料から文をそのまま写しません。ファイルから作成した場合は独自性の割合を表示します。",
+  "ad.originality": "独自性：{n}%"
 }

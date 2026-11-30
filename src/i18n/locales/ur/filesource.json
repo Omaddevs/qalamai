@@ -49,5 +49,11 @@
   "fs.brief.checkTodo": "[ ] والی جگہیں خود پُر کریں",
   "fs.roleLabelPre": "کس چیز سے بنائیں؟",
   "fs.zone.brief": "بریف یا اسائنمنٹ اپ لوڈ کریں: PDF، Word، PowerPoint",
-  "fs.zone.proposal": "منصوبے کی تجویز اپ لوڈ کریں: PDF، Word، PowerPoint"
+  "fs.zone.proposal": "منصوبے کی تجویز اپ لوڈ کریں: PDF، Word، PowerPoint",
+  "fs.tooMany": "زیادہ سے زیادہ {n} فائلیں",
+  "fs.roleOf": "فائل کی قسم",
+  "fs.together": "فائلیں ایک ساتھ پڑھی جاتی ہیں: بریف — کام، پروپوزل — آپ کا منصوبہ، مواد — حقائق کا ماخذ",
+  "fs.zoneMore.material": "مزید مواد شامل کریں: PDF، Word، PowerPoint",
+  "fs.zoneMore.brief": "بریف یا اسائنمنٹ شامل کریں: PDF، Word، PowerPoint",
+  "fs.zoneMore.proposal": "پروپوزل (منصوبہ) شامل کریں: PDF، Word، PowerPoint"
 }

@@ -49,5 +49,11 @@
   "fs.brief.checkTodo": "füllen Sie die Stellen in [ ] selbst aus",
   "fs.roleLabelPre": "Woraus erstellen?",
   "fs.zone.brief": "Briefing oder Aufgabe hochladen: PDF, Word, PowerPoint",
-  "fs.zone.proposal": "Projektantrag hochladen: PDF, Word, PowerPoint"
+  "fs.zone.proposal": "Projektantrag hochladen: PDF, Word, PowerPoint",
+  "fs.tooMany": "Höchstens {n} Dateien",
+  "fs.roleOf": "Art der Datei",
+  "fs.together": "Die Dateien werden zusammen gelesen: das Briefing ist die Aufgabe, das Proposal Ihr Projekt, Material die Faktenquelle",
+  "fs.zoneMore.material": "Weiteres Material hinzufügen: PDF, Word, PowerPoint",
+  "fs.zoneMore.brief": "Briefing oder Aufgabe hinzufügen: PDF, Word, PowerPoint",
+  "fs.zoneMore.proposal": "Proposal (Ihr Projekt) hinzufügen: PDF, Word, PowerPoint"
 }

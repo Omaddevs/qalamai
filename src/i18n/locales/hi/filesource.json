@@ -49,5 +49,11 @@
   "fs.brief.checkTodo": "[ ] वाली जगहें ख़ुद भरें",
   "fs.roleLabelPre": "किससे बनाएँ?",
   "fs.zone.brief": "ब्रीफ़ या असाइनमेंट अपलोड करें: PDF, Word, PowerPoint",
-  "fs.zone.proposal": "परियोजना प्रस्ताव अपलोड करें: PDF, Word, PowerPoint"
+  "fs.zone.proposal": "परियोजना प्रस्ताव अपलोड करें: PDF, Word, PowerPoint",
+  "fs.tooMany": "अधिकतम {n} फ़ाइलें",
+  "fs.roleOf": "फ़ाइल का प्रकार",
+  "fs.together": "फ़ाइलें साथ में पढ़ी जाती हैं: ब्रीफ़ — कार्य, प्रस्ताव — आपकी परियोजना, सामग्री — तथ्यों का स्रोत",
+  "fs.zoneMore.material": "और सामग्री जोड़ें: PDF, Word, PowerPoint",
+  "fs.zoneMore.brief": "ब्रीफ़ या असाइनमेंट जोड़ें: PDF, Word, PowerPoint",
+  "fs.zoneMore.proposal": "प्रस्ताव (परियोजना) जोड़ें: PDF, Word, PowerPoint"
 }

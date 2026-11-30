@@ -53,5 +53,12 @@
   "ad.family.education": "Pendidikan & riset",
   "ad.family.creative": "Kreatif",
   "ad.family.tech": "Teknologi",
-  "ad.family.industry": "Industri"
+  "ad.family.industry": "Industri",
+  "ad.aiDesign": "Desain AI",
+  "ad.aiDesignHint": "Tanpa templat, AI merancang desain unik sesuai topik: warna, font, latar dan gaya",
+  "ad.original": "Bebas plagiat",
+  "ad.originalOn": "Teks bebas plagiat aktif",
+  "ad.originalOff": "Teks bebas plagiat nonaktif",
+  "ad.originalHint": "AI menulis semuanya dengan kata-katanya sendiri, tanpa menyalin kalimat dari file atau sumber lain. Jika dibuat dari file, persentase orisinalitas ditampilkan.",
+  "ad.originality": "Orisinalitas: {n}%"
 }

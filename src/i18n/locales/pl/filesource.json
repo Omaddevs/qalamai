@@ -53,5 +53,11 @@
   "fs.brief.checkTodo": "uzupełnij sam miejsca w [ ]",
   "fs.roleLabelPre": "Z czego tworzymy?",
   "fs.zone.brief": "Wgraj brief lub zadanie: PDF, Word, PowerPoint",
-  "fs.zone.proposal": "Wgraj propozycję projektu: PDF, Word, PowerPoint"
+  "fs.zone.proposal": "Wgraj propozycję projektu: PDF, Word, PowerPoint",
+  "fs.tooMany": "Najwyżej {n} pliki",
+  "fs.roleOf": "Rodzaj pliku",
+  "fs.together": "Pliki są czytane razem: brief to zadanie, propozycja to Twój projekt, materiał to źródło faktów",
+  "fs.zoneMore.material": "Dodaj kolejny materiał: PDF, Word, PowerPoint",
+  "fs.zoneMore.brief": "Dodaj brief lub zadanie: PDF, Word, PowerPoint",
+  "fs.zoneMore.proposal": "Dodaj propozycję (Twój projekt): PDF, Word, PowerPoint"
 }

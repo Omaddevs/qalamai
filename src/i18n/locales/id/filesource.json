@@ -47,5 +47,11 @@
   "fs.brief.checkTodo": "isi sendiri bagian di dalam [ ]",
   "fs.roleLabelPre": "Buat dari apa?",
   "fs.zone.brief": "Unggah brief atau tugas: PDF, Word, PowerPoint",
-  "fs.zone.proposal": "Unggah proposal proyek: PDF, Word, PowerPoint"
+  "fs.zone.proposal": "Unggah proposal proyek: PDF, Word, PowerPoint",
+  "fs.tooMany": "Maksimal {n} file",
+  "fs.roleOf": "Jenis file",
+  "fs.together": "File dibaca bersama: brief adalah tugas, proposal proyek Anda, materi sumber fakta",
+  "fs.zoneMore.material": "Tambah materi lain: PDF, Word, PowerPoint",
+  "fs.zoneMore.brief": "Tambah brief atau tugas: PDF, Word, PowerPoint",
+  "fs.zoneMore.proposal": "Tambah proposal (proyek Anda): PDF, Word, PowerPoint"
 }

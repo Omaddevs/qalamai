@@ -53,5 +53,12 @@
   "ad.family.education": "تعلیم و تحقیق",
   "ad.family.creative": "تخلیقی",
   "ad.family.tech": "ٹیکنالوجی",
-  "ad.family.industry": "صنعتیں"
+  "ad.family.industry": "صنعتیں",
+  "ad.aiDesign": "AI ڈیزائن",
+  "ad.aiDesignHint": "ٹیمپلیٹ نہ چننے پر AI موضوع کے مطابق منفرد ڈیزائن بناتا ہے: رنگ، فونٹ، پس منظر اور انداز",
+  "ad.original": "سرقہ سے پاک",
+  "ad.originalOn": "سرقہ سے پاک متن آن ہے",
+  "ad.originalOff": "سرقہ سے پاک متن آف ہے",
+  "ad.originalHint": "AI سب کچھ اپنے الفاظ میں لکھتا ہے اور فائلوں یا ماخذ سے جملے نقل نہیں کرتا۔ فائل سے بنانے پر اصلیت کا فیصد دکھایا جاتا ہے۔",
+  "ad.originality": "اصلیت: {n}%"
 }

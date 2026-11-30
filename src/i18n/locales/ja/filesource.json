@@ -47,5 +47,11 @@
   "fs.brief.checkTodo": "[ ] の部分はご自身で記入してください",
   "fs.roleLabelPre": "何をもとに作りますか？",
   "fs.zone.brief": "課題文をアップロード：PDF・Word・PowerPoint",
-  "fs.zone.proposal": "企画書をアップロード：PDF・Word・PowerPoint"
+  "fs.zone.proposal": "企画書をアップロード：PDF・Word・PowerPoint",
+  "fs.tooMany": "ファイルは最大 {n} 件",
+  "fs.roleOf": "ファイルの種類",
+  "fs.together": "ファイルはまとめて読み取られます：ブリーフは課題、プロポーザルはあなたの企画、資料は事実の出典です",
+  "fs.zoneMore.material": "資料を追加：PDF・Word・PowerPoint",
+  "fs.zoneMore.brief": "ブリーフ・課題を追加：PDF・Word・PowerPoint",
+  "fs.zoneMore.proposal": "プロポーザル（企画）を追加：PDF・Word・PowerPoint"
 }

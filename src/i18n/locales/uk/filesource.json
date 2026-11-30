@@ -53,5 +53,11 @@
   "fs.brief.checkTodo": "заповніть місця в [ ] самостійно",
   "fs.roleLabelPre": "З чого створюємо?",
   "fs.zone.brief": "Завантажте бриф або завдання: PDF, Word, PowerPoint",
-  "fs.zone.proposal": "Завантажте проєктну пропозицію: PDF, Word, PowerPoint"
+  "fs.zone.proposal": "Завантажте проєктну пропозицію: PDF, Word, PowerPoint",
+  "fs.tooMany": "Не більше {n} файлів",
+  "fs.roleOf": "Тип файлу",
+  "fs.together": "Файли аналізуються разом: бриф — завдання, proposal — ваш проєкт, матеріал — джерело фактів",
+  "fs.zoneMore.material": "Додайте ще матеріал: PDF, Word, PowerPoint",
+  "fs.zoneMore.brief": "Додайте бриф або завдання: PDF, Word, PowerPoint",
+  "fs.zoneMore.proposal": "Додайте proposal (проєкт): PDF, Word, PowerPoint"
 }

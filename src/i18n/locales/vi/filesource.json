@@ -47,5 +47,11 @@
   "fs.brief.checkTodo": "hãy tự điền các chỗ trong [ ]",
   "fs.roleLabelPre": "Tạo từ đâu?",
   "fs.zone.brief": "Tải đề bài lên: PDF, Word, PowerPoint",
-  "fs.zone.proposal": "Tải đề xuất dự án lên: PDF, Word, PowerPoint"
+  "fs.zone.proposal": "Tải đề xuất dự án lên: PDF, Word, PowerPoint",
+  "fs.tooMany": "Tối đa {n} tệp",
+  "fs.roleOf": "Loại tệp",
+  "fs.together": "Các tệp được phân tích cùng nhau: brief là nhiệm vụ, proposal là dự án của bạn, tài liệu là nguồn dữ kiện",
+  "fs.zoneMore.material": "Thêm tài liệu: PDF, Word, PowerPoint",
+  "fs.zoneMore.brief": "Thêm brief hoặc đề bài: PDF, Word, PowerPoint",
+  "fs.zoneMore.proposal": "Thêm proposal (dự án của bạn): PDF, Word, PowerPoint"
 }

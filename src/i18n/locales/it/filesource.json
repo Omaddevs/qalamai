@@ -51,5 +51,11 @@
   "fs.brief.checkTodo": "completa tu le parti tra [ ]",
   "fs.roleLabelPre": "Da cosa creiamo?",
   "fs.zone.brief": "Carica il brief o la consegna: PDF, Word, PowerPoint",
-  "fs.zone.proposal": "Carica la proposta di progetto: PDF, Word, PowerPoint"
+  "fs.zone.proposal": "Carica la proposta di progetto: PDF, Word, PowerPoint",
+  "fs.tooMany": "Al massimo {n} file",
+  "fs.roleOf": "Tipo di file",
+  "fs.together": "I file vengono letti insieme: il brief è il compito, la proposta il tuo progetto, il materiale la fonte dei fatti",
+  "fs.zoneMore.material": "Aggiungi altro materiale: PDF, Word, PowerPoint",
+  "fs.zoneMore.brief": "Aggiungi il brief o il compito: PDF, Word, PowerPoint",
+  "fs.zoneMore.proposal": "Aggiungi la proposta (il tuo progetto): PDF, Word, PowerPoint"
 }

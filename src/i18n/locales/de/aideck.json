@@ -53,5 +53,12 @@
   "ad.family.education": "Bildung & Forschung",
   "ad.family.creative": "Kreativ",
   "ad.family.tech": "Technologie",
-  "ad.family.industry": "Branchen"
+  "ad.family.industry": "Branchen",
+  "ad.aiDesign": "KI-Design",
+  "ad.aiDesignHint": "Ohne Vorlage gestaltet die KI ein eigenes Design zum Thema: Farben, Schriften, Hintergrund und Stil",
+  "ad.original": "Plagiatfrei",
+  "ad.originalOn": "Plagiatfreier Text ist an",
+  "ad.originalOff": "Plagiatfreier Text ist aus",
+  "ad.originalHint": "Die KI schreibt alles in eigenen Worten und übernimmt keine Sätze aus den Dateien oder anderen Quellen. Bei Dateien wird der Originalitätswert angezeigt.",
+  "ad.originality": "Originalität: {n} %"
 }

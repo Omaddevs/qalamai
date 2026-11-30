@@ -4,6 +4,7 @@
 import { getLang, t } from '../i18n/index.js'
 import { samplePage } from './layouts.jsx'
 import { STUDIO } from './studio.js'
+import { aiTemplate } from './aiDesign.js'
 import { newId } from '../lib/newId.js'
 
 const F = {
@@ -699,7 +700,8 @@ export const BLANK = {
   get sample() { return { title: t('design.untitled'), subtitle: '' } },
 }
 
-export const getTemplate = (id) => (id === BLANK.id ? BLANK : TEMPLATES.find((t) => t.id === (LEGACY[id] ?? id)) ?? TEMPLATES[0])
+export const getTemplate = (id) =>
+  id === BLANK.id ? BLANK : (id?.startsWith?.('ai-') && aiTemplate(id)) || TEMPLATES.find((t) => t.id === (LEGACY[id] ?? id)) || TEMPLATES[0]
 
 /** Template for create types that have none of their own yet (their designs come later). */
 export const DEFAULT_TEMPLATE = 'pitch'

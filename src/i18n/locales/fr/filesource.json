@@ -51,5 +51,11 @@
   "fs.brief.checkTodo": "complétez vous-même les passages entre [ ]",
   "fs.roleLabelPre": "À partir de quoi créer ?",
   "fs.zone.brief": "Importez le brief ou la consigne : PDF, Word, PowerPoint",
-  "fs.zone.proposal": "Importez la proposition de projet : PDF, Word, PowerPoint"
+  "fs.zone.proposal": "Importez la proposition de projet : PDF, Word, PowerPoint",
+  "fs.tooMany": "{n} fichiers au maximum",
+  "fs.roleOf": "Rôle du fichier",
+  "fs.together": "Les fichiers sont lus ensemble : le brief est la consigne, la proposition votre projet, le matériel la source des faits",
+  "fs.zoneMore.material": "Ajoutez du matériel : PDF, Word, PowerPoint",
+  "fs.zoneMore.brief": "Ajoutez le brief ou la consigne : PDF, Word, PowerPoint",
+  "fs.zoneMore.proposal": "Ajoutez la proposition (votre projet) : PDF, Word, PowerPoint"
 }

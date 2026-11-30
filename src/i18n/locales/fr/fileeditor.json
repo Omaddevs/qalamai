@@ -75,5 +75,8 @@
   "fe.typingOn": "Saisie : {name}",
   "fe.typingHead": "Convertir pendant la saisie en latin",
   "fe.typingOff": "Désactivée",
-  "fe.typingHint": "Tapez sur un clavier latin : sh → ş/ш, ch → ç/ч, oʻ → ö/ў, gʻ → ğ/ғ. Retour arrière annule le dernier remplacement."
+  "fe.typingHint": "Tapez sur un clavier latin : sh → ş/ш, ch → ç/ч, oʻ → ö/ў, gʻ → ğ/ғ. Retour arrière annule le dernier remplacement.",
+  "fe.exp.docx": "Word (.docx)",
+  "fe.exp.md": "Markdown (.md)",
+  "fe.exportFailed": "Impossible de préparer le fichier — réessayez"
 }

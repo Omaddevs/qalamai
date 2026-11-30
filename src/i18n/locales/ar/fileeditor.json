@@ -63,5 +63,8 @@
   "fe.typingOn": "الكتابة: {name}",
   "fe.typingHead": "التحويل أثناء الكتابة بالحروف اللاتينية",
   "fe.typingOff": "متوقف",
-  "fe.typingHint": "اكتب بلوحة مفاتيح لاتينية: sh → ş/ш، ch → ç/ч، oʻ → ö/ў، gʻ → ğ/ғ. زر Backspace يلغي آخر استبدال."
+  "fe.typingHint": "اكتب بلوحة مفاتيح لاتينية: sh → ş/ш، ch → ç/ч، oʻ → ö/ў، gʻ → ğ/ғ. زر Backspace يلغي آخر استبدال.",
+  "fe.exp.docx": "Word (.docx)",
+  "fe.exp.md": "Markdown (.md)",
+  "fe.exportFailed": "تعذّر تجهيز الملف — حاول مرة أخرى"
 }

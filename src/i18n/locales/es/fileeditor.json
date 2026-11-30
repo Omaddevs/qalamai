@@ -75,5 +75,8 @@
   "fe.typingOn": "Escritura: {name}",
   "fe.typingHead": "Convertir al escribir en latín",
   "fe.typingOff": "Desactivado",
-  "fe.typingHint": "Escribe con un teclado latino: sh → ş/ш, ch → ç/ч, oʻ → ö/ў, gʻ → ğ/ғ. Retroceso deshace el último cambio."
+  "fe.typingHint": "Escribe con un teclado latino: sh → ş/ш, ch → ç/ч, oʻ → ö/ў, gʻ → ğ/ғ. Retroceso deshace el último cambio.",
+  "fe.exp.docx": "Word (.docx)",
+  "fe.exp.md": "Markdown (.md)",
+  "fe.exportFailed": "No se pudo preparar el archivo; inténtalo de nuevo"
 }

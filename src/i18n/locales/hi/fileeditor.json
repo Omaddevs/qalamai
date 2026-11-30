@@ -63,5 +63,8 @@
   "fe.typingOn": "टाइपिंग: {name}",
   "fe.typingHead": "लैटिन में टाइप करते समय बदलें",
   "fe.typingOff": "बंद",
-  "fe.typingHint": "लैटिन कीबोर्ड पर टाइप करें: sh → ş/ш, ch → ç/ч, oʻ → ö/ў, gʻ → ğ/ғ। Backspace पिछला बदलाव वापस करता है।"
+  "fe.typingHint": "लैटिन कीबोर्ड पर टाइप करें: sh → ş/ш, ch → ç/ч, oʻ → ö/ў, gʻ → ğ/ғ। Backspace पिछला बदलाव वापस करता है।",
+  "fe.exp.docx": "Word (.docx)",
+  "fe.exp.md": "Markdown (.md)",
+  "fe.exportFailed": "फ़ाइल तैयार नहीं हो सकी — फिर से प्रयास करें"
 }

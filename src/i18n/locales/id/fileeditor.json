@@ -63,5 +63,8 @@
   "fe.typingOn": "Pengetikan: {name}",
   "fe.typingHead": "Ubah saat mengetik dalam Latin",
   "fe.typingOff": "Mati",
-  "fe.typingHint": "Ketik dengan keyboard Latin: sh → ş/ш, ch → ç/ч, oʻ → ö/ў, gʻ → ğ/ғ. Backspace membatalkan penggantian terakhir."
+  "fe.typingHint": "Ketik dengan keyboard Latin: sh → ş/ш, ch → ç/ч, oʻ → ö/ў, gʻ → ğ/ғ. Backspace membatalkan penggantian terakhir.",
+  "fe.exp.docx": "Word (.docx)",
+  "fe.exp.md": "Markdown (.md)",
+  "fe.exportFailed": "File tidak dapat disiapkan — coba lagi"
 }

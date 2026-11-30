@@ -69,5 +69,8 @@
   "fe.typingOn": "Gõ chữ: {name}",
   "fe.typingHead": "Chuyển đổi khi gõ bằng chữ Latin",
   "fe.typingOff": "Tắt",
-  "fe.typingHint": "Gõ trên bàn phím Latin: sh → ş/ш, ch → ç/ч, oʻ → ö/ў, gʻ → ğ/ғ. Phím Backspace hoàn tác lần thay thế gần nhất."
+  "fe.typingHint": "Gõ trên bàn phím Latin: sh → ş/ш, ch → ç/ч, oʻ → ö/ў, gʻ → ğ/ғ. Phím Backspace hoàn tác lần thay thế gần nhất.",
+  "fe.exp.docx": "Word (.docx)",
+  "fe.exp.md": "Markdown (.md)",
+  "fe.exportFailed": "Không thể tạo tệp — vui lòng thử lại"
 }

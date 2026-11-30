@@ -63,5 +63,8 @@
   "fe.typingOn": "Digitazione: {name}",
   "fe.typingHead": "Converti mentre scrivi in latino",
   "fe.typingOff": "Disattivata",
-  "fe.typingHint": "Scrivi con una tastiera latina: sh → ş/ш, ch → ç/ч, oʻ → ö/ў, gʻ → ğ/ғ. Backspace annulla l’ultima sostituzione."
+  "fe.typingHint": "Scrivi con una tastiera latina: sh → ş/ш, ch → ç/ч, oʻ → ö/ў, gʻ → ğ/ғ. Backspace annulla l’ultima sostituzione.",
+  "fe.exp.docx": "Word (.docx)",
+  "fe.exp.md": "Markdown (.md)",
+  "fe.exportFailed": "Impossibile preparare il file: riprova"
 }

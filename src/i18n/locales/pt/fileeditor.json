@@ -63,5 +63,8 @@
   "fe.typingOn": "Digitação: {name}",
   "fe.typingHead": "Converter ao digitar em latim",
   "fe.typingOff": "Desligado",
-  "fe.typingHint": "Digite em um teclado latino: sh → ş/ш, ch → ç/ч, oʻ → ö/ў, gʻ → ğ/ғ. Backspace desfaz a última troca."
+  "fe.typingHint": "Digite em um teclado latino: sh → ş/ш, ch → ç/ч, oʻ → ö/ў, gʻ → ğ/ғ. Backspace desfaz a última troca.",
+  "fe.exp.docx": "Word (.docx)",
+  "fe.exp.md": "Markdown (.md)",
+  "fe.exportFailed": "Não foi possível preparar o arquivo — tente novamente"
 }

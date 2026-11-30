@@ -63,5 +63,8 @@
   "fe.typingOn": "输入：{name}",
   "fe.typingHead": "用拉丁字母输入时自动转换",
   "fe.typingOff": "关闭",
-  "fe.typingHint": "用拉丁键盘输入：sh → ş/ш，ch → ç/ч，oʻ → ö/ў，gʻ → ğ/ғ。退格键可撤销上一次替换。"
+  "fe.typingHint": "用拉丁键盘输入：sh → ş/ш，ch → ç/ч，oʻ → ö/ў，gʻ → ğ/ғ。退格键可撤销上一次替换。",
+  "fe.exp.docx": "Word (.docx)",
+  "fe.exp.md": "Markdown (.md)",
+  "fe.exportFailed": "无法生成文件，请重试"
 }

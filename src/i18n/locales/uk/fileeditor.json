@@ -78,5 +78,8 @@
   "fe.typingOn": "Введення: {name}",
   "fe.typingHead": "Перетворення під час набору латиницею",
   "fe.typingOff": "Вимкнено",
-  "fe.typingHint": "Друкуйте на латинській клавіатурі: sh → ş/ш, ch → ç/ч, oʻ → ö/ў, gʻ → ğ/ғ. Backspace скасовує останню заміну."
+  "fe.typingHint": "Друкуйте на латинській клавіатурі: sh → ş/ш, ch → ç/ч, oʻ → ö/ў, gʻ → ğ/ғ. Backspace скасовує останню заміну.",
+  "fe.exp.docx": "Word (.docx)",
+  "fe.exp.md": "Markdown (.md)",
+  "fe.exportFailed": "Не вдалося підготувати файл — спробуйте ще раз"
 }

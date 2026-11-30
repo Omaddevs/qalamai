@@ -171,10 +171,20 @@ p.hint{text-indent:0}
 .toc td{border:0;padding:2pt 0}.toc td.pg{width:40pt;text-align:right}.toc td.l2{padding-left:1cm}
 .info td:first-child{width:30%}.swot{table-layout:fixed}
 .pb{page-break-after:always;break-after:page;height:0;margin:0;border:0}
+.ql .t-top p{font-size:14pt}
+.t-ok{margin:28pt 0 0 auto;width:50%}.titul .t-ok p{text-align:center}
+.ql .t-mid p.t-subj{font-style:normal;font-weight:bold;text-transform:uppercase;margin:0}
+.ql .t-type{font-size:16pt;letter-spacing:1pt}.ql .t-topic{margin-top:8pt}
+table.codes{width:auto;margin:20pt 0 0 15%}.titul.ql p.t-city{margin-top:48pt}.codes td{border:0;padding:1pt 10pt 1pt 0;text-align:left}
+p.formula{text-align:center;text-indent:0;font-style:italic;margin:6pt 0}
+p.where{font-style:italic}
+p.tcap{text-align:center;text-indent:0;font-weight:bold;margin-top:8pt}
+table.grid,table.map{font-size:12pt;line-height:1.15}.grid th,.map th{background:#dbe5f1;text-align:center}
+ol.tests li{margin-bottom:4pt}p.answers{text-indent:0;margin-top:4pt}
 `
 
 // Word ignores flexbox, so its title page gets fixed spacing instead.
-const WORD_CSS = '.t-mid{margin-top:150pt}.t-who{margin-top:90pt}.t-city{margin-top:60pt}'
+const WORD_CSS = '.t-mid{margin-top:150pt}.t-who{margin-top:90pt}.t-city{margin-top:60pt}.t-ok{margin-left:230pt}.ql .t-mid{margin-top:70pt}table.codes{margin-left:60pt}'
 
 /** Generated documents mark pages with <hr class="pb">; print/Word need a real page break. */
 const forExport = (html) => html.replace(/<hr class="pb"[^>]*>/g, '<div class="pb" style="page-break-after:always;break-after:page"></div>')
@@ -190,9 +200,85 @@ function save(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
+/** Markdown of a document: headings, bold / italic, lists, tables (pipe tables), formulas, page breaks. */
+export function htmlToMd(html) {
+  const root = new DOMParser().parseFromString(`<div id="qai-md">${html}</div>`, 'text/html').getElementById('qai-md')
+  // **bold** around the words only: the spaces around them stay outside the marks
+  const wrap = (s, mark) => (s.trim() ? s.replace(/^(\s*)([\s\S]*?)(\s*)$/, `$1${mark}$2${mark}$3`) : s)
+  const inline = (node) =>
+    [...node.childNodes]
+      .map((n) => {
+        if (n.nodeType === 3) return n.textContent.replace(/\s+/g, ' ').replace(/([*_`|\\])/g, '\\$1')
+        if (n.nodeType !== 1) return ''
+        const inner = inline(n)
+        switch (n.tagName) {
+          case 'BR':
+            return '  \n'
+          case 'B':
+          case 'STRONG':
+            return wrap(inner, '**')
+          case 'I':
+          case 'EM':
+            return wrap(inner, '*')
+          case 'A':
+            return `[${inner}](${n.getAttribute('href') ?? ''})`
+          case 'SUB':
+          case 'SUP':
+            return inner
+          case 'UL':
+          case 'OL':
+          case 'TABLE':
+            return ''
+          default:
+            return inner
+        }
+      })
+      .join('')
+      .replace(/ +/g, ' ')
+  const out = []
+  const list = (el, depth) => {
+    ;[...el.children].forEach((li, i) => {
+      out.push(`${'   '.repeat(depth)}${el.tagName === 'OL' ? `${i + 1}.` : '-'} ${inline(li).trim()}`)
+      li.querySelectorAll(':scope > ul, :scope > ol').forEach((sub) => list(sub, depth + 1))
+    })
+  }
+  const block = (el) => {
+    const tag = el.tagName
+    if (/^H[1-6]$/.test(tag)) return out.push('', `${'#'.repeat(Number(tag[1]))} ${inline(el).trim()}`, '')
+    if (tag === 'HR' || el.classList.contains('pb')) return out.push('', '---', '')
+    if (tag === 'UL' || tag === 'OL') {
+      list(el, 0)
+      return out.push('')
+    }
+    if (tag === 'TABLE') {
+      const rows = [...el.querySelectorAll('tr')].map((tr) => [...tr.children].map((c) => inline(c).trim().replace(/\n/g, ' ') || ' '))
+      if (!rows.length) return
+      const cols = Math.max(...rows.map((r) => r.length))
+      const pad = (r) => [...r, ...Array(cols - r.length).fill(' ')]
+      const head = el.querySelector('thead') ? rows.shift() : Array(cols).fill(' ')
+      out.push(`| ${pad(head).join(' | ')} |`, `|${' --- |'.repeat(cols)}`, ...rows.map((r) => `| ${pad(r).join(' | ')} |`), '')
+      return
+    }
+    if (tag === 'DIV' || tag === 'BLOCKQUOTE' || tag === 'SECTION') return [...el.children].forEach(block)
+    const text = inline(el).trim()
+    if (!text) return
+    if (el.classList.contains('formula')) return out.push(`$$ ${el.textContent.trim()} $$`, '')
+    out.push(el.closest('blockquote') ? `> ${text}` : text, '')
+  }
+  ;[...root.children].forEach(block)
+  return `${out.join('\n').replace(/\n{3,}/g, '\n\n').trim()}\n`
+}
+
 export function exportDoc(doc, format) {
   const base = fileSafe(doc.name)
   const body = forExport(doc.html)
+  if (format === 'docx') {
+    // a real Word file, built in the browser (the library loads only when asked for)
+    return import('./lib/docxExport.js')
+      .then(({ htmlToDocx }) => htmlToDocx(doc.html, { title: doc.name }))
+      .then((blob) => (save(blob, `${base}.docx`), true))
+  }
+  if (format === 'md') return save(new Blob([htmlToMd(doc.html)], { type: 'text/markdown' }), `${base}.md`)
   const page = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(doc.name)}</title><style>${PAGE_CSS}</style></head><body>${body}</body></html>`
   if (format === 'html') return save(new Blob([page], { type: 'text/html' }), `${base}.html`)
   if (format === 'txt') {

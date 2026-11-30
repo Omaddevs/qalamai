@@ -63,5 +63,8 @@
   "fe.typingOn": "ٹائپنگ: {name}",
   "fe.typingHead": "لاطینی میں ٹائپ کرتے وقت تبدیل کریں",
   "fe.typingOff": "بند",
-  "fe.typingHint": "لاطینی کی بورڈ پر ٹائپ کریں: sh → ş/ш، ch → ç/ч، oʻ → ö/ў، gʻ → ğ/ғ۔ Backspace آخری تبدیلی واپس کرتا ہے۔"
+  "fe.typingHint": "لاطینی کی بورڈ پر ٹائپ کریں: sh → ş/ш، ch → ç/ч، oʻ → ö/ў، gʻ → ğ/ғ۔ Backspace آخری تبدیلی واپس کرتا ہے۔",
+  "fe.exp.docx": "Word (.docx)",
+  "fe.exp.md": "Markdown (.md)",
+  "fe.exportFailed": "فائل تیار نہیں ہو سکی — دوبارہ کوشش کریں"
 }

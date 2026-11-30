@@ -63,5 +63,8 @@
   "fe.typingOn": "Pisanie: {name}",
   "fe.typingHead": "Zamieniaj podczas pisania alfabetem łacińskim",
   "fe.typingOff": "Wyłączone",
-  "fe.typingHint": "Pisz na łacińskiej klawiaturze: sh → ş/ш, ch → ç/ч, oʻ → ö/ў, gʻ → ğ/ғ. Backspace cofa ostatnią zamianę."
+  "fe.typingHint": "Pisz na łacińskiej klawiaturze: sh → ş/ш, ch → ç/ч, oʻ → ö/ў, gʻ → ğ/ғ. Backspace cofa ostatnią zamianę.",
+  "fe.exp.docx": "Word (.docx)",
+  "fe.exp.md": "Markdown (.md)",
+  "fe.exportFailed": "Nie udało się przygotować pliku — spróbuj ponownie"
 }

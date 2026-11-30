@@ -63,5 +63,8 @@
   "fe.typingOn": "Yazım: {name}",
   "fe.typingHead": "Latin harfleriyle yazarken dönüştür",
   "fe.typingOff": "Kapalı",
-  "fe.typingHint": "Latin klavyeyle yazın: sh → ş/ш, ch → ç/ч, oʻ → ö/ў, gʻ → ğ/ғ. Geri tuşu son değişikliği geri alır."
+  "fe.typingHint": "Latin klavyeyle yazın: sh → ş/ш, ch → ç/ч, oʻ → ö/ў, gʻ → ğ/ғ. Geri tuşu son değişikliği geri alır.",
+  "fe.exp.docx": "Word (.docx)",
+  "fe.exp.md": "Markdown (.md)",
+  "fe.exportFailed": "Dosya hazırlanamadı — tekrar deneyin"
 }

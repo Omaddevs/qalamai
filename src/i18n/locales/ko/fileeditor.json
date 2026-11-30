@@ -63,5 +63,8 @@
   "fe.typingOn": "입력: {name}",
   "fe.typingHead": "라틴 문자로 입력할 때 변환",
   "fe.typingOff": "끄기",
-  "fe.typingHint": "라틴 키보드로 입력하세요: sh → ş/ш, ch → ç/ч, oʻ → ö/ў, gʻ → ğ/ғ. 백스페이스로 마지막 바꿈을 되돌립니다."
+  "fe.typingHint": "라틴 키보드로 입력하세요: sh → ş/ш, ch → ç/ч, oʻ → ö/ў, gʻ → ğ/ғ. 백스페이스로 마지막 바꿈을 되돌립니다.",
+  "fe.exp.docx": "Word (.docx)",
+  "fe.exp.md": "Markdown (.md)",
+  "fe.exportFailed": "파일을 만들지 못했습니다. 다시 시도하세요"
 }

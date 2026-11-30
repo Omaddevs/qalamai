@@ -3,7 +3,7 @@ import {
   FilePlus, FolderOpen, FileText, Trash, MagnifyingGlass, DownloadSimple, CaretDown, CheckCircle,
   TextB, TextItalic, TextUnderline, TextStrikethrough, ListBullets, ListNumbers, TextAlignLeft,
   TextAlignCenter, TextAlignRight, TextAlignJustify, ArrowCounterClockwise, ArrowClockwise, Eraser,
-  Table, Quotes, TextAa, FilePdf, FileDoc, FileHtml, FileTxt, CloudArrowUp, Printer, Keyboard, Check,
+  Table, Quotes, TextAa, FilePdf, FileDoc, FileHtml, FileTxt, FileMd, MicrosoftWordLogo, CloudArrowUp, Printer, Keyboard, Check,
 } from '@phosphor-icons/react'
 import { Dropdown } from '../components/ui.jsx'
 import { SCRIPTS, convert, detectScript } from '../lib/alifbo.js'
@@ -329,10 +329,14 @@ export default function FileEditorView({ notify }) {
     onInput()
   }
 
-  const doExport = (format) => {
+  const doExport = async (format) => {
     if (!active) return
-    const ok = exportDoc({ ...active, html: editor.current.innerHTML }, format)
-    if (ok === false) notify(t('fe.popupBlocked'))
+    try {
+      const ok = await exportDoc({ ...active, html: editor.current.innerHTML }, format)
+      if (ok === false) notify(t('fe.popupBlocked'))
+    } catch {
+      notify(t('fe.exportFailed'))
+    }
   }
 
   const shown = useMemo(() => {
@@ -500,7 +504,9 @@ export default function FileEditorView({ notify }) {
                       <div className="pop-label">{t('fe.format')}</div>
                       {[
                         ['pdf', FilePdf],
+                        ['docx', MicrosoftWordLogo],
                         ['word', FileDoc],
+                        ['md', FileMd],
                         ['html', FileHtml],
                         ['txt', FileTxt],
                       ].map(([id, Icon]) => (

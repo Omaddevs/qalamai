@@ -63,5 +63,8 @@
   "fe.typingOn": "تایپ: {name}",
   "fe.typingHead": "تبدیل هنگام تایپ با حروف لاتین",
   "fe.typingOff": "خاموش",
-  "fe.typingHint": "با صفحه‌کلید لاتین تایپ کنید: sh → ş/ш، ch → ç/ч، oʻ → ö/ў، gʻ → ğ/ғ. کلید Backspace آخرین جایگزینی را برمی‌گرداند."
+  "fe.typingHint": "با صفحه‌کلید لاتین تایپ کنید: sh → ş/ш، ch → ç/ч، oʻ → ö/ў، gʻ → ğ/ғ. کلید Backspace آخرین جایگزینی را برمی‌گرداند.",
+  "fe.exp.docx": "Word (.docx)",
+  "fe.exp.md": "Markdown (.md)",
+  "fe.exportFailed": "آماده‌سازی فایل ممکن نشد — دوباره تلاش کنید"
 }

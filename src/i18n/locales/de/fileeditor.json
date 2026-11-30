@@ -63,5 +63,8 @@
   "fe.typingOn": "Eingabe: {name}",
   "fe.typingHead": "Beim Tippen in Latein umwandeln",
   "fe.typingOff": "Aus",
-  "fe.typingHint": "Tippen Sie auf einer lateinischen Tastatur: sh → ş/ш, ch → ç/ч, oʻ → ö/ў, gʻ → ğ/ғ. Die Rücktaste macht die letzte Ersetzung rückgängig."
+  "fe.typingHint": "Tippen Sie auf einer lateinischen Tastatur: sh → ş/ш, ch → ç/ч, oʻ → ö/ў, gʻ → ğ/ғ. Die Rücktaste macht die letzte Ersetzung rückgängig.",
+  "fe.exp.docx": "Word (.docx)",
+  "fe.exp.md": "Markdown (.md)",
+  "fe.exportFailed": "Die Datei konnte nicht erstellt werden – bitte erneut versuchen"
 }

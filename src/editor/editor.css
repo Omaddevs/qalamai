@@ -931,6 +931,151 @@
   box-shadow: 0 0 0 1px rgba(16, 24, 40, 0.08);
 }
 
+/* a project row: open on the left, «add its slides» on the right */
+.proj-item {
+  border-radius: 12px;
+}
+
+.proj-item.on {
+  background: var(--hover);
+}
+
+.proj {
+  padding: 4px;
+}
+
+.proj-open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.proj-add {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line, rgba(16, 24, 40, 0.12));
+  border-radius: 9px;
+  background: #fff;
+  color: inherit;
+  cursor: pointer;
+}
+
+.proj-add:hover,
+.proj-add.on {
+  border-color: #111;
+  background: var(--brand, #c6f432);
+  color: #111;
+}
+
+.proj-hint,
+.proj-pick-note {
+  margin: 4px 4px 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.proj-pick {
+  padding: 4px 8px 10px;
+}
+
+.proj-pick-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 2px 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.proj-pick-bar button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.proj-slides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.proj-slide {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  box-shadow: 0 0 0 1px rgba(16, 24, 40, 0.1);
+  cursor: pointer;
+}
+
+.proj-slide.on {
+  box-shadow: 0 0 0 2px #111, 0 0 0 4px var(--brand, #c6f432);
+}
+
+.proj-slide-n {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(17, 17, 17, 0.72);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.proj-slide-check {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid #fff;
+  border-radius: 6px;
+  background: rgba(17, 17, 17, 0.35);
+  color: #111;
+}
+
+.proj-slide.on .proj-slide-check {
+  border-color: #111;
+  background: var(--brand, #c6f432);
+}
+
+.proj-pick-go {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.proj-pick-go .btn {
+  flex: 1;
+  justify-content: center;
+  font-size: 12.5px;
+}
+
 .proj-meta,
 .app-row > span:last-child {
   display: flex;

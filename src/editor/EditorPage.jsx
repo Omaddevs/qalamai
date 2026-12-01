@@ -610,6 +610,20 @@ export default function EditorPage({ initialDeck, initialPanel, onHome, onSave, 
     setCurrent(i + 1)
   }
 
+  // slides copied from another of the user's designs (the «Loyihalar» panel), placed after the
+  // current one; their layout fit was measured for the other design's theme, so it is dropped
+  const insertSlides = (slides) => {
+    const at = current + 1
+    const copies = slides.map(({ fit: _fit, ...sl }) => ({
+      ...structuredClone(sl),
+      id: newId('s'),
+      elements: (sl.elements ?? []).map((e) => ({ ...structuredClone(e), id: newId('el') })),
+    }))
+    set((d) => ({ ...d, slides: [...d.slides.slice(0, at), ...copies, ...d.slides.slice(at)] }))
+    setCurrent(at)
+    notify(`${copies.length} ta slayd qöşildi`)
+  }
+
   const deleteSlide = (i) => {
     if (deck.slides.length === 1) return notify('Taqdimotda kamida bitta slayd bölişi kerak')
     set((d) => ({ ...d, slides: d.slides.filter((_, j) => j !== i) }))
@@ -780,7 +794,7 @@ export default function EditorPage({ initialDeck, initialPanel, onHome, onSave, 
       />
     ),
     alifbo: <AlifboPanel onConvert={convertDeck} />,
-    projects: <ProjectsPanel currentId={deck.id} onOpen={onOpenDesign} />,
+    projects: <ProjectsPanel currentId={deck.id} onOpen={onOpenDesign} onInsert={insertSlides} />,
     apps: <AppsPanel onOpenApp={setOpenAppId} />,
   }[panel]
 

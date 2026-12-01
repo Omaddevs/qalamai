@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import AssetImg from '../components/AssetImg.jsx'
 import ProBadge from '../components/ProBadge.jsx'
-import { Search, SlidersHorizontal, Play, CloudUpload, Wand2, X, Check, Link2, Loader2 } from 'lucide-react'
+import { Search, SlidersHorizontal, Play, CloudUpload, Wand2, X, Check, Link2, Loader2, Plus } from 'lucide-react'
 import { isImageLink } from './linkImage.js'
 import { CoinPrice } from '../components/Coins.jsx'
 import { COIN_COSTS } from '../coins.js'
@@ -11,6 +11,9 @@ import { SCRIPTS } from '../lib/alifbo.js'
 import Slide from './Slide.jsx'
 import { BRAND_COLORS, CATEGORIES, TEMPLATES, deckTheme, getTemplate } from './templates.js'
 import { loadDesigns, timeAgo } from '../store.js'
+import { DesignThumb } from '../home/DesignCard.jsx'
+import { isKit } from '../creators/kitTypes.js'
+import { kindLabel } from '../i18n/kinds.js'
 import { t } from '../i18n/index.js'
 import { fontCss, loadFonts } from './fonts.js'
 import { COMBOS } from './fontCombos.js'
@@ -400,25 +403,96 @@ export function AlifboPanel({ onConvert }) {
 }
 
 /* ───────── Loyihalar ───────── */
-export function ProjectsPanel({ currentId, onOpen }) {
+/**
+ * «Loyihalar»: the user's other designs. A click opens one; a presentation can also be opened up here
+ * to pick some of its slides (or all) and copy them into this deck, after the current slide — they
+ * take this deck's design. Logo, bio and CV kits have no slides: they only open.
+ */
+export function ProjectsPanel({ currentId, onOpen, onInsert }) {
   const designs = useMemo(() => loadDesigns().filter((d) => d.id !== currentId), [currentId])
+  const [openId, setOpenId] = useState(null)
+  const [picked, setPicked] = useState(() => new Set())
+  const open = designs.find((d) => d.id === openId)
+
+  const toggleOpen = (id) => {
+    setOpenId((o) => (o === id ? null : id))
+    setPicked(new Set())
+  }
+  const togglePick = (sid) =>
+    setPicked((p) => {
+      const next = new Set(p)
+      if (next.has(sid)) next.delete(sid)
+      else next.add(sid)
+      return next
+    })
+  const insert = (slides) => {
+    if (!slides.length) return
+    onInsert?.(slides)
+    setPicked(new Set())
+  }
+
   return (
     <div className="pn-scroll">
       {designs.length === 0 && <p className="pn-empty">Boşqa loyiha yöq.</p>}
+      {designs.length > 0 && onInsert && <p className="proj-hint">Loyihani oçing yoki undagi slaydlarni şu taqdimotga qöşing.</p>}
       <div className="proj-list">
-        {designs.map((d) => (
-          <button key={d.id} className="proj" onClick={() => onOpen(d.id)}>
-            <span className="proj-thumb">
-              <Slide slide={d.slides[0]} theme={deckTheme(d)} preview />
-            </span>
-            <span className="proj-meta">
-              <b>{d.name}</b>
-              <span>
-                {d.kind} · {timeAgo(d.updatedAt)}
-              </span>
-            </span>
-          </button>
-        ))}
+        {designs.map((d) => {
+          const deck = !isKit(d) && d.slides?.length > 0
+          const expanded = deck && d.id === openId
+          return (
+            <div key={d.id} className={`proj-item ${expanded ? 'on' : ''}`}>
+              <div className="proj">
+                <button type="button" className="proj-open" onClick={() => onOpen(d.id)} title="Oçiş">
+                  <span className="proj-thumb">
+                    <DesignThumb d={d} />
+                  </span>
+                  <span className="proj-meta">
+                    <b>{d.name}</b>
+                    <span>
+                      {kindLabel(d.kind)} · {deck ? `${d.slides.length} slayd · ` : ''}
+                      {timeAgo(d.updatedAt)}
+                    </span>
+                  </span>
+                </button>
+                {deck && onInsert && (
+                  <button type="button" className={`proj-add ${expanded ? 'on' : ''}`} onClick={() => toggleOpen(d.id)} aria-expanded={expanded}
+                    title="Slaydlarini şu taqdimotga qöşiş">
+                    {expanded ? <X size={15} /> : <Plus size={15} />}
+                  </button>
+                )}
+              </div>
+              {expanded && open && (
+                <div className="proj-pick">
+                  <div className="proj-pick-bar">
+                    <button type="button" onClick={() => setPicked(picked.size === open.slides.length ? new Set() : new Set(open.slides.map((x) => x.id)))}>
+                      {picked.size === open.slides.length ? 'Tanlovni bekor qiliş' : 'Hammasini tanlaş'}
+                    </button>
+                    <span>{picked.size ? `${picked.size} ta tanlandi` : 'Slaydlarni tanlang'}</span>
+                  </div>
+                  <div className="proj-slides">
+                    {open.slides.map((sl, i) => (
+                      <button type="button" key={sl.id} className={`proj-slide ${picked.has(sl.id) ? 'on' : ''}`} onClick={() => togglePick(sl.id)}
+                        aria-pressed={picked.has(sl.id)} title={`${i + 1}-slayd`}>
+                        <Slide slide={sl} theme={deckTheme(open)} index={i} preview />
+                        <span className="proj-slide-n">{i + 1}</span>
+                        <span className="proj-slide-check">{picked.has(sl.id) && <Check size={12} strokeWidth={3} />}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <div className="proj-pick-go">
+                    <button type="button" className="btn primary" disabled={!picked.size} onClick={() => insert(open.slides.filter((x) => picked.has(x.id)))}>
+                      {picked.size ? `${picked.size} ta slaydni qöşiş` : 'Qöşiş'}
+                    </button>
+                    <button type="button" className="btn" onClick={() => insert(open.slides)}>
+                      Hammasini qöşiş
+                    </button>
+                  </div>
+                  <p className="proj-pick-note">Joriy slayddan keyin qöşiladi va şu taqdimot dizaynini oladi.</p>
+                </div>
+              )}
+            </div>
+          )
+        })}
       </div>
     </div>
   )

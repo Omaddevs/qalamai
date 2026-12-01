@@ -512,6 +512,37 @@ export async function trackRoutes(app) {
   )
 }
 
+/**
+ * POST /api/v1/t/err — a screen fell to the error card in someone's browser. Only written to the
+ * log (no database), so a crash we can't reproduce here can still be read on the server.
+ */
+export async function uiErrorRoutes(app) {
+  app.post(
+    '/t/err',
+    {
+      config: { rateLimit: { max: 20, timeWindow: '1 minute' } },
+      schema: {
+        hide: true,
+        body: {
+          type: 'object',
+          properties: {
+            m: { type: 'string', maxLength: 500 },
+            st: { type: 'string', maxLength: 3000 },
+            cs: { type: 'string', maxLength: 3000 },
+            p: { type: 'string', maxLength: 300 },
+            b: { type: 'string', maxLength: 64 },
+          },
+        },
+      },
+    },
+    async (req, reply) => {
+      const { m, st, cs, p, b } = req.body ?? {}
+      req.log.warn({ ui: { message: m, stack: st, components: cs, page: p, build: b } }, 'ui error')
+      return reply.status(204).send()
+    },
+  )
+}
+
 /** GET /google….html — Search Console "HTML file" verification. */
 export async function verificationRoutes(app, opts = {}) {
   app.get('/:file', { schema: { hide: true } }, async (req, reply) => {

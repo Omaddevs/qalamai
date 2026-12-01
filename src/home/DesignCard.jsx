@@ -96,7 +96,7 @@ export function NameField({ value, onDone }) {
 
 export default function DesignCard({ d, onOpen, onDuplicate, onDelete, onRename }) {
   const theme = useMemo(() => deckTheme(d), [d])
-  const { idx, start, stop } = useHoverPreview(d.slides.length)
+  const { idx, start, stop } = useHoverPreview(d.slides?.length ?? 0)
   const [renaming, setRenaming] = useState(false)
 
   return (
@@ -105,12 +105,12 @@ export default function DesignCard({ d, onOpen, onDuplicate, onDelete, onRename 
         <div className={`dz-frame ${isKit(d) ? 'kit' : ''}`} key={idx}>
           <DesignThumb d={d} idx={idx} theme={theme} />
         </div>
-        {d.slides.length > 1 && (
+        {d.slides?.length > 1 && (
           <span className="dz-count">
             {idx > 0 ? `${idx + 1} / ${d.slides.length}` : t('dz.slides', { n: d.slides.length })}
           </span>
         )}
-        {d.slides.length > 1 && (
+        {d.slides?.length > 1 && (
           <span className="dz-progress" aria-hidden="true">
             {d.slides.slice(0, 6).map((s, i) => (
               <i key={s.id} className={i === idx ? 'on' : ''} />

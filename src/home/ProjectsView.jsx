@@ -97,7 +97,7 @@ function Spark({ days }) {
 
 function DesignRow({ d, onOpen, onDuplicate, onDelete, onRename }) {
   const theme = useMemo(() => deckTheme(d), [d])
-  const { idx, start, stop } = useHoverPreview(d.slides.length)
+  const { idx, start, stop } = useHoverPreview(d.slides?.length ?? 0)
   const [renaming, setRenaming] = useState(false)
   return (
     <div className="pj-row" onClick={() => !renaming && onOpen(d.id)} onPointerEnter={start} onPointerLeave={stop} role="button" tabIndex={0}
@@ -115,7 +115,7 @@ function DesignRow({ d, onOpen, onDuplicate, onDelete, onRename }) {
       <span className="pj-row-kind">
         <span className="pj-kind" style={{ '--k': KIND_COLOR[d.kind] ?? '#8b919a' }}>{kindLabel(d.kind)}</span>
       </span>
-      <span className="pj-row-num">{isKit(d) ? '—' : d.slides.length}</span>
+      <span className="pj-row-num">{isKit(d) ? '—' : d.slides?.length ?? 0}</span>
       <span className="pj-row-tpl">{isKit(d) ? kitTemplate(d.templateId)?.name ?? KIT_TYPES[d.type].label : getTemplate(d.templateId).name}</span>
       <span className="pj-row-time">{timeAgo(d.updatedAt)}</span>
       <span className="pj-row-actions" onClick={(e) => e.stopPropagation()}>
@@ -129,7 +129,7 @@ function DesignRow({ d, onOpen, onDuplicate, onDelete, onRename }) {
  * A quiet panel with the three latest designs as rows: thumbnail (plays its slides on hover),
  * name, kind, size and when it was last edited. One click opens the design. */
 function ResumeRow({ d, onOpen, i }) {
-  const { idx, start, stop } = useHoverPreview(d.slides.length)
+  const { idx, start, stop } = useHoverPreview(d.slides?.length ?? 0)
   const theme = useMemo(() => deckTheme(d), [d])
   const color = KIND_COLOR[d.kind] ?? '#8b919a'
   return (
@@ -148,7 +148,7 @@ function ResumeRow({ d, onOpen, i }) {
         <b title={d.name}>{d.name}</b>
         <span className="pj-resume-meta">
           <span className="pj-resume-kind"><i />{kindLabel(d.kind)}</span>
-          {!isKit(d) && <span>{t('dz.slides', { n: d.slides.length })}</span>}
+          {!isKit(d) && <span>{t('dz.slides', { n: d.slides?.length ?? 0 })}</span>}
           <span>{timeAgo(d.updatedAt)}</span>
         </span>
       </span>
@@ -215,7 +215,7 @@ export default function ProjectsView({ designs, onTab, onCreate, onOpen, onDupli
 
   /* ───── stats ───── */
   const stats = useMemo(() => {
-    const slides = designs.reduce((sum, d) => sum + d.slides.length, 0)
+    const slides = designs.reduce((sum, d) => sum + (d.slides?.length ?? 0), 0)
     const week = designs.filter((d) => d.updatedAt >= Date.now() - 7 * DAY).length
     const byTpl = {}
     designs.filter((d) => !isKit(d)).forEach((d) => (byTpl[d.templateId] = (byTpl[d.templateId] || 0) + 1))
@@ -257,8 +257,8 @@ export default function ProjectsView({ designs, onTab, onCreate, onOpen, onDupli
     const cmp = {
       recent: (a, b) => b.updatedAt - a.updatedAt,
       oldest: (a, b) => a.updatedAt - b.updatedAt,
-      name: (a, b) => a.name.localeCompare(b.name, localeOf(getLang())),
-      slides: (a, b) => b.slides.length - a.slides.length,
+      name: (a, b) => String(a.name ?? '').localeCompare(String(b.name ?? ''), localeOf(getLang())),
+      slides: (a, b) => (b.slides?.length ?? 0) - (a.slides?.length ?? 0),
     }[sort]
     return [...out].sort(cmp)
   }, [designs, q, kind, sort])

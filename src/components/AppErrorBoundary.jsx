@@ -39,6 +39,24 @@ export function watchNewVersion() {
   })
 }
 
+const API = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
+
+/** Sends what broke to the server log (POST /api/v1/t/err), so a crash on someone's data can be read. */
+function reportUiError(error, components) {
+  try {
+    const body = {
+      m: String(error?.message ?? error).slice(0, 500),
+      st: String(error?.stack ?? '').slice(0, 3000),
+      cs: String(components ?? '').slice(0, 3000),
+      p: `${location.pathname}${location.hash}`.slice(0, 300),
+      b: document.querySelector('script[type=module][src]')?.getAttribute('src')?.slice(-40) ?? '',
+    }
+    fetch(`${API}/api/v1/t/err`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), keepalive: true }).catch(() => {})
+  } catch {
+    /* reporting must never break the card */
+  }
+}
+
 const dict = (key, fallback) => (has(key) ? t(key) : fallback)
 
 export default class AppErrorBoundary extends Component {
@@ -51,6 +69,7 @@ export default class AppErrorBoundary extends Component {
   componentDidCatch(error, info) {
     if (isChunkError(error) && reloadForNewVersion()) return
     console.error('UI error', error, info?.componentStack)
+    reportUiError(error, info?.componentStack)
   }
 
   componentDidMount() {

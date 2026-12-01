@@ -43,7 +43,7 @@ import { createNotifier } from './modules/notifications/service.js'
 import { createCoinService } from './modules/coins/service.js'
 import { createPromoService } from './modules/promos/service.js'
 import promoRoutes from './modules/promos/routes.js'
-import { adminRoutes, createAnalytics, trackRoutes, verificationRoutes } from './modules/admin/routes.js'
+import { adminRoutes, createAnalytics, trackRoutes, uiErrorRoutes, verificationRoutes } from './modules/admin/routes.js'
 import { COIN_COSTS, COIN_PACKS, SIGNUP_BONUS } from '../../shared/coins.js'
 
 const SEEN_EVERY_MS = 5 * 60_000
@@ -172,6 +172,7 @@ export async function buildApp(config) {
       await api.register(sharedDesignRoutes, { prefix: '/shared' })
       await api.register(bioApiRoutes, { prefix: '/bio' })
       await api.register(trackRoutes)
+      await api.register(uiErrorRoutes)
       await api.register(adminRoutes, { prefix: '/admin' })
       await api.register(supportRoutes, { prefix: '/support' })
       await api.register(notificationRoutes, { prefix: '/notifications' })

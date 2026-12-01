@@ -127,6 +127,13 @@
       "when": 1795956495880,
       "tag": "0017_bot_users",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796142954308,
+      "tag": "0018_promo_codes",
+      "breakpoints": true
     }
   ]
 }

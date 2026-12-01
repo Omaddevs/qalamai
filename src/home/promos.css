@@ -419,3 +419,21 @@
 @media (prefers-reduced-motion: reduce) {
   .ak *, .ak-pop, .ak-pop * { animation: none !important; }
 }
+
+/* ── promo code (src/components/PromoCodeBox.jsx) ── */
+.ak-promo { margin-top: 16px; }
+.pk-pop { max-width: 460px; }
+.pk-pop-tile {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin: 6px auto 14px;
+  border-radius: 24px 24px 24px 8px;
+  background: #0b0b0d;
+  color: var(--brand);
+  transform: rotate(-8deg);
+  box-shadow: 0 18px 40px -16px rgba(11, 11, 13, 0.55);
+  animation: ak-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.pk-pop-box { width: 100%; margin-top: 14px; text-align: left; }

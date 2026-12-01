@@ -323,9 +323,77 @@ export const paymentOrders = pgTable(
     /** Cancelling an approved payment: when, and how many of its coins could be taken back. */
     cancelledAt: ts('cancelled_at'),
     revertedCoins: integer('reverted_coins'),
+    /** The promo code the buyer used (promo_codes), if any: the payment counts for that code's partner. */
+    promoCodeId: text('promo_code_id').references(() => promoCodes.id, { onDelete: 'set null' }),
+    /** A promo discount: the percentage and the price before it (amount is what was paid). */
+    discount: integer('discount').notNull().default(0),
+    listAmount: integer('list_amount'),
     createdAt: createdAt(),
   },
-  (t) => [index('payment_orders_user_idx').on(t.userId, t.createdAt), index('payment_orders_status_idx').on(t.status, t.createdAt)],
+  (t) => [
+    index('payment_orders_user_idx').on(t.userId, t.createdAt),
+    index('payment_orders_status_idx').on(t.status, t.createdAt),
+    index('payment_orders_promo_idx').on(t.promoCodeId, t.status),
+  ],
+)
+
+/**
+ * Promokodlar (shared/promoCodes.js): made in the admin panel, often for a partner who advertises
+ * the site. A user picks one reward: `coins` at once or a `discount` % on coin purchases.
+ * `commission` is the partner's percentage of the payments of the accounts that used the code.
+ */
+export const promoCodes = pgTable(
+  'promo_codes',
+  {
+    id: text('id').primaryKey(),
+    code: text('code').notNull(),
+    partner: text('partner').notNull().default(''),
+    contact: text('contact'),
+    note: text('note'),
+    coins: integer('coins').notNull().default(0),
+    discount: integer('discount').notNull().default(0),
+    /** false: the discount is for one purchase; true: for every purchase. */
+    discountRepeat: boolean('discount_repeat').notNull().default(false),
+    commission: integer('commission').notNull().default(0),
+    /** 0 = no limit. */
+    maxUses: integer('max_uses').notNull().default(0),
+    expiresAt: ts('expires_at'),
+    active: boolean('active').notNull().default(true),
+    createdAt: createdAt(),
+    updatedAt: ts('updated_at').notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex('promo_codes_code_uq').on(t.code), index('promo_codes_created_idx').on(t.createdAt)],
+)
+
+/** One promo code per account: which one, the reward picked, and whether a one-time discount is spent. */
+export const promoRedemptions = pgTable(
+  'promo_redemptions',
+  {
+    userId: text('user_id').primaryKey().references(() => users.id, { onDelete: 'cascade' }),
+    codeId: text('code_id').notNull().references(() => promoCodes.id, { onDelete: 'cascade' }),
+    choice: text('choice', { enum: ['coins', 'discount'] }).notNull(),
+    coins: integer('coins').notNull().default(0),
+    discount: integer('discount').notNull().default(0),
+    discountRepeat: boolean('discount_repeat').notNull().default(false),
+    /** A one-time discount: the payment it went to (cleared again if that payment is rejected). */
+    discountOrderId: text('discount_order_id'),
+    discountUsedAt: ts('discount_used_at'),
+    createdAt: createdAt(),
+  },
+  (t) => [index('promo_redemptions_code_idx').on(t.codeId, t.createdAt)],
+)
+
+/** Money paid out to a code's partner (recorded by hand in the admin panel). */
+export const promoPayouts = pgTable(
+  'promo_payouts',
+  {
+    id: text('id').primaryKey(),
+    codeId: text('code_id').notNull().references(() => promoCodes.id, { onDelete: 'cascade' }),
+    amount: integer('amount').notNull(),
+    note: text('note'),
+    createdAt: createdAt(),
+  },
+  (t) => [index('promo_payouts_code_idx').on(t.codeId, t.createdAt)],
 )
 
 /** QalamChat: messages a registered user sends to the team (partnership, complaint …). Forwarded to CONTACT_CHAT_ID in Telegram. */

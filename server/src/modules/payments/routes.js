@@ -12,6 +12,7 @@ import { ID_PREFIX, newId } from '../../lib/ids.js'
 import { R2_MARK, privateR2 } from '../../lib/r2.js'
 import { readFile } from 'node:fs/promises'
 import { COIN_PACKS, CUSTOM_COINS, MAX_PENDING_PAYMENTS, PAY_METHODS, RECEIPT_MAX_MB, priceFor } from '../../../../shared/coins.js'
+import { discountedPrice } from '../../../../shared/promoCodes.js'
 
 const { paymentOrders } = schema
 const RECEIPT_TYPES = new Set(['pdf', 'png', 'jpg', 'webp', 'heic'])
@@ -40,6 +41,8 @@ export const orderOut = (o) => ({
   id: o.id,
   coins: o.coins,
   amount: o.amount,
+  listAmount: o.listAmount ?? o.amount,
+  discount: o.discount ?? 0,
   pack: o.pack,
   method: o.method,
   status: o.status,
@@ -52,7 +55,7 @@ export const orderOut = (o) => ({
 
 /** @param {import('fastify').FastifyInstance} app */
 export default async function paymentRoutes(app) {
-  const { db, storage, bot, config } = app.ctx
+  const { db, storage, bot, config, promoCodes } = app.ctx
   // receipts go to the private R2 bucket when there is one (nothing kept on this server); else to local storage
   const vault = privateR2(config.r2)
 
@@ -118,7 +121,7 @@ export default async function paymentRoutes(app) {
             throw new AppError(400, 'COINS_RANGE', `Coin soni ${CUSTOM_COINS.min} dan ${CUSTOM_COINS.max} gaça bölişi kerak`, CUSTOM_COINS)
           }
         }
-        const amount = priceFor(coins)
+        const listAmount = priceFor(coins)
 
         const card = liveCards(await readCards(db)).find((c) => c.id === fields.method)
         if (!card) throw new AppError(400, 'PAY_METHOD_OFF', 'Bu karta orqali tölov hozir qabul qilinmaydi', { method: fields.method })
@@ -135,6 +138,9 @@ export default async function paymentRoutes(app) {
           key = `${R2_MARK}${key}`
         } else await storage.putFile(key, storage.pathOf(tmpKey))
         const note = fields.note?.trim().slice(0, 300) || null
+        // a promo code: the order counts for its partner, and the discount (if any) lowers the price
+        const promo = promoCodes ? await promoCodes.forOrder(req.user.id, id) : { promoCodeId: null, discount: 0 }
+        const amount = discountedPrice(listAmount, promo.discount)
         const [order] = await db
           .insert(paymentOrders)
           .values({
@@ -149,6 +155,9 @@ export default async function paymentRoutes(app) {
             receiptMime: receipt.type.mime,
             receiptSize: receipt.size,
             note,
+            promoCodeId: promo.promoCodeId,
+            discount: promo.discount,
+            listAmount,
           })
           .returning()
 
@@ -157,7 +166,7 @@ export default async function paymentRoutes(app) {
           const text = [
             `💳 <b>Yangi tölov</b> · ${esc(card.id.toUpperCase())}`,
             '',
-            `🪙 <b>${fmtSom(coins)} coin</b> — ${fmtSom(amount)} söm${pack ? ` (${esc(pack)})` : ''}`,
+            `🪙 <b>${fmtSom(coins)} coin</b> — ${fmtSom(amount)} söm${pack ? ` (${esc(pack)})` : ''}${promo.discount ? ` · promokod −${promo.discount}%` : ''}`,
             `👤 ${esc(u.name || u.email || u.phone || u.id)}`,
             u.telegramUsername && `💬 @${esc(u.telegramUsername)}`,
             note && `📝 ${esc(note)}`,
@@ -170,6 +179,7 @@ export default async function paymentRoutes(app) {
         return { order: orderOut(order) }
       } catch (err) {
         await storage.remove(tmpKey).catch(() => {})
+        await promoCodes?.releaseDiscount(id) // a one-time discount reserved for this order is free again
         throw err
       }
     },

@@ -8,6 +8,7 @@ import { CoinIcon } from '../components/Coins.jsx'
 import { SIGNUP_BONUS } from '../coins.js'
 import { claimFriday, getPromos, referralLink, useCountdown } from '../promos.js'
 import { formatDate, formatNumber, t } from '../i18n/index.js'
+import PromoCodeBox from '../components/PromoCodeBox.jsx'
 import './promos.css'
 
 const pad = (n) => String(n).padStart(2, '0')
@@ -64,10 +65,17 @@ export default function PromosView({ notify }) {
           <div className="ak-card ak-sk" />
         </div>
       ) : (
+        <>
+          {data.registered && (
+            <div className="ak-promo">
+              <PromoCodeBox autoCheck />
+            </div>
+          )}
         <div className="ak-grid">
           <FridayCard f={data.friday} onClaimed={load} notify={notify} />
           <ReferralCard r={data.referral} notify={notify} />
         </div>
+        </>
       )}
     </div>
   )

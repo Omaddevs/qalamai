@@ -31,6 +31,7 @@ import LangSwitch from '../landing/LangSwitch.jsx'
 import { trackView } from '../track.js'
 import { onUnread, watchUnread } from '../notifications.js'
 import { fridaySeen, useFridayGift } from '../promos.js'
+import { linkedPromo, useMyPromo } from '../promoCodes.js'
 
 // Tabs other than the start screen load their code when first opened.
 const ProjectsView = lazy(() => import('./ProjectsView.jsx'))
@@ -44,6 +45,7 @@ const NotificationsView = lazy(() => import('./NotificationsView.jsx'))
 const AiDeckView = lazy(() => import('./AiDeckView.jsx'))
 const PromosView = lazy(() => import('./PromosView.jsx'))
 const FridayGift = lazy(() => import('./FridayGift.jsx'))
+const PromoLinkPop = lazy(() => import('./PromoLinkPop.jsx'))
 const TabLoading = () => <div className="page-loading" role="status" aria-busy="true" />
 
 const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform)
@@ -179,6 +181,13 @@ export default function HomePage({
   }, [gift?.canClaim, gift?.endsAt])
   const [me, setMe] = useState(currentUser)
   useEffect(() => onUser(setMe), [])
+  // a partner's link (?promo=CODE): once signed in, offer the code's reward (once per session)
+  const myPromo = useMyPromo()
+  const [promoPop, setPromoPop] = useState(false)
+  useEffect(() => {
+    if (myPromo === null && linkedPromo() && !giftPop && !sessionStorage.getItem('qalam.promoPop')) setPromoPop(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [myPromo])
   const [unread, setUnread] = useState(0)
   useEffect(() => onUnread(setUnread), [])
   const meId = me?.id
@@ -436,6 +445,12 @@ export default function HomePage({
       {giftPop && (
         <Suspense fallback={null}>
           <FridayGift gift={gift} notify={notify} onClose={() => setGiftPop(false)} onOpen={() => { setTab('promos'); setQ('') }} />
+        </Suspense>
+      )}
+
+      {promoPop && !giftPop && (
+        <Suspense fallback={null}>
+          <PromoLinkPop onClose={() => setPromoPop(false)} />
         </Suspense>
       )}
 

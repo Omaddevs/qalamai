@@ -2713,3 +2713,19 @@
   .ad-pr-row { grid-template-columns: minmax(0, 1fr); }
   .ad-pr-card { padding: 18px; }
 }
+
+/* a payment that came with a promo code (Promokodlar) */
+.ad-pay-promo {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 7px;
+  background: #0b0d12;
+  color: #c6f432;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+:root[data-ad-theme='dark'] .ad-pay-promo { background: #c6f432; color: #0b0d12; }

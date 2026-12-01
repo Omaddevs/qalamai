@@ -284,6 +284,12 @@ function Payment({ p, onDecide, onUser, onView }) {
           <span className="ad-pay-coins">
             <Coins size={14} /> {fmt(p.coins)} coin{p.pack ? ` · ${p.pack}` : ' · istalgan miqdor'}
           </span>
+          {p.promoCode && (
+            <span className="ad-pay-promo" title={p.discount ? `Çegirmasiz: ${fmt(p.listAmount)} söm` : 'Hamkor kodi bilan kelgan'}>
+              {p.promoCode}
+              {p.discount ? ` · −${p.discount}%` : ''}
+            </span>
+          )}
           <span className={`ad-pay-status st-${p.status}`}>
             <StatusIcon s={p.status} size={13} />
             {STATUS[p.status]}
@@ -360,6 +366,11 @@ function ReceiptViewer({ p, onClose, onDecide }) {
           <span className="ad-pay-coins">
             <Coins size={14} /> {fmt(p.coins)} coin
           </span>
+          {p.discount > 0 && (
+            <span className="ad-pay-promo">
+              {p.promoCode} · −{p.discount}% · çegirmasiz {fmt(p.listAmount)} söm
+            </span>
+          )}
           <dl>
             <dt>Karta</dt>
             <dd>

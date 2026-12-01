@@ -23,7 +23,7 @@ const idParams = { type: 'object', properties: { id: { type: 'string', maxLength
  * @param {import('fastify').FastifyInstance} admin  the guarded admin scope
  */
 export async function paymentAdminRoutes(admin) {
-  const { db, storage, coins, notifier, config } = admin.ctx
+  const { db, storage, coins, notifier, config, promoCodes } = admin.ctx
   const vault = privateR2(config.r2)
 
   admin.get(
@@ -54,9 +54,10 @@ export async function paymentAdminRoutes(admin) {
       dayStart.setHours(0, 0, 0, 0)
       const [rows, [{ total }], byStatus, [today], [all]] = await Promise.all([
         db
-          .select({ o: po, u: { id: users.id, name: users.name, email: users.email, phone: users.phone, telegramUsername: users.telegramUsername, avatarKey: users.avatarKey, avatarAt: users.avatarAt, coins: users.coins } })
+          .select({ o: po, promo: schema.promoCodes.code, u: { id: users.id, name: users.name, email: users.email, phone: users.phone, telegramUsername: users.telegramUsername, avatarKey: users.avatarKey, avatarAt: users.avatarAt, coins: users.coins } })
           .from(po)
           .leftJoin(users, eq(users.id, po.userId))
+          .leftJoin(schema.promoCodes, eq(schema.promoCodes.id, po.promoCodeId))
           .where(cond)
           // waiting ones oldest first (first come, first served); the rest newest first
           .orderBy(status === 'pending' ? po.createdAt : desc(po.createdAt))
@@ -81,10 +82,13 @@ export async function paymentAdminRoutes(admin) {
         amounts,
         today: { n: Number(today?.n ?? 0), som: Number(today?.som ?? 0), coins: Number(today?.coins ?? 0) },
         coinsSold: Number(all?.coins ?? 0),
-        items: rows.map(({ o, u }) => ({
+        items: rows.map(({ o, u, promo }) => ({
           id: o.id,
           coins: o.coins,
           amount: o.amount,
+          listAmount: o.listAmount ?? o.amount,
+          discount: o.discount ?? 0,
+          promoCode: promo ?? null,
           pack: o.pack,
           method: o.method,
           card: o.card,
@@ -166,6 +170,7 @@ export async function paymentAdminRoutes(admin) {
         if (!o) throw notFound('Tölov topilmadi')
         throw new AppError(409, 'NOT_PENDING', o.status === 'approved' ? 'Bu tölov allaqaçon tasdiqlangan' : o.status === 'cancelled' ? 'Bu tölov öçirilgan' : 'Bu tölov allaqaçon rad etilgan')
       }
+      await promoCodes?.releaseDiscount(row.id) // a one-time promo discount can be used again
       await notifier.send(row.userId, 'payment.rejected', { coins: row.coins, amount: row.amount, reason }, '#/')
       return { id: row.id, status: row.status, reason: row.reason, reviewedAt: row.reviewedAt }
     },
@@ -193,6 +198,7 @@ export async function paymentAdminRoutes(admin) {
         .where(and(eq(po.id, o.id), eq(po.status, o.status)))
         .returning()
       if (!row) throw new AppError(409, 'CHANGED', 'Tölov holati özgardi — sahifani yangilang')
+      await promoCodes?.releaseDiscount(o.id)
       let taken = 0
       let balance = null
       if (o.status === 'approved') {

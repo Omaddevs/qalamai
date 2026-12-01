@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronDown, Clock, Copy, FileText, Gift, History, ImagePlus, Loader2,
-  Minus, Plus, ShieldCheck, Sparkles, Upload, X, XCircle,
+  Minus, Plus, ShieldCheck, Sparkles, TicketPercent, Upload, X, XCircle,
 } from 'lucide-react'
 import { CoinIcon, CoinPrice } from './Coins.jsx'
 import {
@@ -11,6 +11,8 @@ import {
   priceFor, sendPayment, som, useWallet,
 } from '../coins.js'
 import { formatDate, t, tr } from '../i18n/index.js'
+import PromoCodeBox from './PromoCodeBox.jsx'
+import { discountedPrice, promoChanged, useMyPromo } from '../promoCodes.js'
 import './checkout.css'
 
 const BASE_RATE = coinRate(CUSTOM_COINS.min) // the dearest söm per coin: savings are counted from it
@@ -114,11 +116,17 @@ function Calculator({ value, onChange, active, onFocus }) {
   )
 }
 
-function PickStep({ choice, setChoice, onNext, pending, onHistory }) {
+/** The promo discount this account gets on its next purchase (0 when none). */
+const discountOf = (promo) => (promo?.discountAvailable ? promo.discount : 0)
+
+function PickStep({ choice, setChoice, onNext, pending, onHistory, promo }) {
   const coins = choice.pack ? COIN_PACKS.find((p) => p.id === choice.pack).coins : choice.coins
-  const price = priceFor(coins)
+  const list = priceFor(coins)
+  const off = discountOf(promo)
+  const price = discountedPrice(list, off)
   const saved = Math.max(0, coins * BASE_RATE - price)
   const [costsOpen, setCostsOpen] = useState(false)
+  const [codeOpen, setCodeOpen] = useState(false)
   return (
     <div className="ck-pick">
       <div className="ck-left">
@@ -185,9 +193,18 @@ function PickStep({ choice, setChoice, onNext, pending, onHistory }) {
           <span>coin</span>
         </div>
         <p className="ck-sum-fits">{t('lp.pr.hint', { p: fits(coins, 'prezentatsiya'), r: fits(coins, 'referat'), k: fits(coins, 'kurs-ishi') })}</p>
+        {off > 0 && (
+          <div className="ck-sum-promo">
+            <TicketPercent size={15} />
+            <span>{t('pk.applied', { code: promo.code, n: off })}</span>
+            <s>
+              {som(list)} {t('lp.pr.som')}
+            </s>
+          </div>
+        )}
         <div className="ck-sum-line">
           <span>{t('pay.toPay')}</span>
-          <b>
+          <b key={price}>
             {som(price)} <small>{t('lp.pr.som')}</small>
           </b>
         </div>
@@ -207,6 +224,16 @@ function PickStep({ choice, setChoice, onNext, pending, onHistory }) {
             <Check size={14} strokeWidth={2.8} /> {t('pay.noExpiry')}
           </li>
         </ul>
+        {promo === null &&
+          (codeOpen ? (
+            <div className="ck-sum-code">
+              <PromoCodeBox compact />
+            </div>
+          ) : (
+            <button type="button" className="ck-sum-have" onClick={() => setCodeOpen(true)}>
+              <TicketPercent size={15} /> {t('pk.have')}
+            </button>
+          ))}
         <button type="button" className="ck-cta" onClick={onNext}>
           {t('pay.toPayment')} <ArrowRight size={18} />
         </button>
@@ -295,14 +322,15 @@ function Dropzone({ file, onFile, error }) {
   )
 }
 
-function PayStep({ coins, pack, methods, onBack, onSent }) {
+function PayStep({ coins, pack, methods, onBack, onSent, promo }) {
   const [method, setMethod] = useState(methods?.[0]?.id ?? null)
   const [file, setFile] = useState(null)
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const [copied, copy] = useCopy()
-  const price = priceFor(coins)
+  const off = discountOf(promo)
+  const price = discountedPrice(priceFor(coins), off)
   const m = methods?.find((x) => x.id === method)
   useEffect(() => {
     if (!method && methods?.length) setMethod(methods[0].id)
@@ -321,6 +349,7 @@ function PayStep({ coins, pack, methods, onBack, onSent }) {
     setError(null)
     try {
       const order = await sendPayment({ coins, pack, method, note, receipt: file })
+      if (off) promoChanged() // a one-time discount is taken by this order
       onSent(order)
     } catch (err) {
       setError(err.message)
@@ -379,7 +408,10 @@ function PayStep({ coins, pack, methods, onBack, onSent }) {
           </span>
           <div>
             <b>{t('pay.orderCoins', { n: som(coins) })}</b>
-            <small>{pack ? COIN_PACKS.find((p) => p.id === pack)?.label : t('pay.custom')}</small>
+            <small>
+              {pack ? COIN_PACKS.find((p) => p.id === pack)?.label : t('pay.custom')}
+              {off > 0 && <em className="ck-order-promo"> · {t('pk.applied', { code: promo.code, n: off })}</em>}
+            </small>
           </div>
           <span className="ck-order-sum">
             {som(price)} <small>{t('lp.pr.som')}</small>
@@ -506,6 +538,7 @@ function HistoryView({ orders, onBack }) {
 
 export default function CoinCheckout({ reason, intent, onClose }) {
   const { coins: balance, premium, guest } = useWallet()
+  const promo = useMyPromo()
   const short = reason?.code === 'NOT_ENOUGH_COINS'
   // a shortfall suggests at least what is missing
   const startCoins = intent?.coins ?? (short ? Math.max(CUSTOM_COINS.min, Math.ceil((reason.need - balance) / 10) * 10) : 150)
@@ -605,12 +638,13 @@ export default function CoinCheckout({ reason, intent, onClose }) {
               </ul>
             </div>
           ) : step === 'pick' ? (
-            <PickStep choice={choice} setChoice={setChoice} onNext={() => setStep('pay')} pending={pending} onHistory={() => setStep('history')} />
+            <PickStep choice={choice} setChoice={setChoice} onNext={() => setStep('pay')} pending={pending} onHistory={() => setStep('history')} promo={promo} />
           ) : step === 'pay' ? (
             <PayStep
               coins={coins}
               pack={choice.pack}
               methods={methods}
+              promo={promo}
               onBack={() => setStep('pick')}
               onSent={(o) => {
                 setOrder(o)

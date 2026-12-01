@@ -28,4 +28,6 @@ export const ID_PREFIX = {
   media: 'img',
   invite: 'inv',
   rsvp: 'rsv',
+  promoCode: 'pcd',
+  promoPayout: 'pco',
 }

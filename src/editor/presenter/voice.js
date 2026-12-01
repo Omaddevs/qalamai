@@ -6,6 +6,7 @@
 // level() (0…1, how loud right now) moves the character's mouth.
 import { api, postForBlob } from '../../api.js'
 import { convert, detectScript } from '../../lib/alifbo.js'
+import { uzSpoken } from '../../../shared/uzSpoken.js'
 
 let info = null
 /** Which languages the server can speak: { on, langs }. Asked once per page load. */
@@ -42,12 +43,13 @@ export const speaksLang = (voice, lang) => Boolean(voice) && baseOf(voice.lang) 
 /**
  * The text as a device voice should read it. An Uzbek voice (Microsoft Edge has Madina and
  * Sardor) knows the current Latin spelling oʻ gʻ sh ch, not the new letters Ö Ğ Ş Ç or Cyrillic;
- * a Turkish voice standing in for Uzbek reads the new letters best, so they stay.
+ * a Turkish voice standing in for Uzbek reads the new letters best, so they stay. Numbers, dates
+ * and percentages are written out as Uzbek words for the Uzbek voice.
  */
 export function readable(text, voice) {
   if (baseOf(voice?.lang) !== 'uz') return text
   const from = detectScript(text)
-  return from === 'old' ? text : convert(text, from, 'old')
+  return uzSpoken(from === 'old' ? text : convert(text, from, 'old'))
 }
 
 /** The device voice for a language and gender, or null. */

@@ -2,6 +2,7 @@
 // f = a woman's voice, m = a man's. A language missing here (Kyrgyz, Tajik) has no server voice:
 // the player falls back to the browser's own speech for it.
 import { convert, detectScript } from '../../../../shared/alifbo.js'
+import { uzSpoken } from '../../../../shared/uzSpoken.js'
 
 export const VOICES = {
   uz: { locale: 'uz-UZ', f: 'uz-UZ-MadinaNeural', m: 'uz-UZ-SardorNeural' },
@@ -31,13 +32,14 @@ export const VOICES = {
 
 /**
  * The text as the voice should read it. The Uzbek voice knows the current Latin spelling
- * (oʻ gʻ sh ch), not the new letters (Ö Ğ Ş Ç) or Cyrillic, so Uzbek is converted to it.
+ * (oʻ gʻ sh ch), not the new letters (Ö Ğ Ş Ç) or Cyrillic, so Uzbek is converted to it, and its
+ * numbers, dates and percentages are written out as words (the voices read digits poorly).
  */
 export function spoken(text, lang) {
   const s = String(text).replace(/\s+/g, ' ').trim()
   if (lang !== 'uz' && lang !== 'uz-cyrl') return s
   const from = detectScript(s)
-  return from === 'old' ? s : convert(s, from, 'old')
+  return uzSpoken(from === 'old' ? s : convert(s, from, 'old'))
 }
 
 const XML = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }

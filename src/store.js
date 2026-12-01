@@ -3,6 +3,7 @@ import { convert } from './lib/alifbo.js'
 import { newId } from './lib/newId.js'
 import { formatDate, t } from './i18n/index.js'
 import { markChanged } from './changes.js'
+import { isKit } from './creators/kitTypes.js'
 
 const KEY = 'qalamai.designs.v1'
 
@@ -14,7 +15,17 @@ const MIN = 60_000 // used by timeAgo()
 const OLD_SCRIPT = /[ʻ‘]|sh|ch/i
 // Example decks that older versions put into every new browser (flag `seed`) are not the
 // user's work: drop the ones never edited (an edit removes the flag), so lists and stats are real.
-const migrate = (list) => list.filter((d) => !d.seed).map((d) => (d.kind && OLD_SCRIPT.test(d.kind) ? { ...d, kind: convert(d.kind, 'old', 'new') } : d))
+// A deck must have at least one slide (lists, thumbnails and the editor draw slides[0]); one left
+// without any — a generation cut off midway, an old sync — gets a blank page. Kits have none on purpose.
+// (its id comes from the deck's, so every read gives the same page)
+const blankSlide = (d) => ({ id: `s-${d.id}-1`, type: 'title', title: '', subtitle: '', free: true, elements: [] })
+const whole = (d) => {
+  if (isKit(d)) return d
+  const slides = Array.isArray(d.slides) ? d.slides.filter(Boolean).map((s) => (Array.isArray(s.elements) ? s : { ...s, elements: [] })) : []
+  return { ...d, slides: slides.length ? slides : [blankSlide(d)] }
+}
+const migrate = (list) =>
+  list.filter((d) => d && !d.seed).map((d) => whole(d.kind && OLD_SCRIPT.test(d.kind) ? { ...d, kind: convert(d.kind, 'old', 'new') } : d))
 
 function read() {
   try {

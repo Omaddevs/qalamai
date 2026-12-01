@@ -13,7 +13,9 @@ import { kindLabel } from '../i18n/kinds.js'
 /** Thumbnail for any design: slide decks show a slide, kits (logo, bio, CV) their own preview. */
 export function DesignThumb({ d, idx = 0, theme }) {
   if (isKit(d)) return <KitThumb type={d.type} data={d.data} />
-  return <Slide slide={d.slides[idx] ?? d.slides[0]} theme={theme ?? deckTheme(d)} index={idx} preview />
+  const slide = d.slides?.[idx] ?? d.slides?.[0]
+  if (!slide) return <span className="dz-thumb-empty" aria-hidden="true" />
+  return <Slide slide={slide} theme={theme ?? deckTheme(d)} index={idx} preview />
 }
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches

@@ -27,6 +27,7 @@ import { normalizePhone } from '../auth/service.js'
 import { broadcast } from './broadcast.js'
 import { createBotAdmin } from './admin.js'
 import { createChannels } from './channels.js'
+import { createPaymentAlerts } from './payments.js'
 import { SCRIPT_BUTTONS, botType, buttonOf, dateIn, langFromTelegram, langKeyboard, mainKeyboard, plain, tx } from './texts.js'
 
 const { botUsers, users, adminSettings } = schema
@@ -45,9 +46,10 @@ const NOTICE_TEXT = {
   'referral.welcome': 'coinsIn',
   'coins.purchase': 'coinsIn',
   'coins.grant': 'coinsIn',
+  'payment.rejected': 'payRejected',
 }
 
-export function createQalamBot({ db, api, auth, promos, config, storage, log }) {
+export function createQalamBot({ db, api, auth, promos, config, storage, log, payReview }) {
   const appUrl = config.appUrl
   const webApps = appUrl.startsWith('https://') // Telegram opens Mini Apps only over HTTPS
   const state = new Map()
@@ -337,7 +339,8 @@ export function createQalamBot({ db, api, auth, promos, config, storage, log }) 
   /* ───────── updates ───────── */
 
   const channels = createChannels({ db, api, log })
-  const admin = createBotAdmin({ db, api, config, log, send, broadcast, botUsers, channels })
+  const payments = payReview ? createPaymentAlerts({ db, api, config, log, review: payReview, botUsers }) : null
+  const admin = createBotAdmin({ db, api, config, log, send, broadcast, botUsers, channels, payments })
 
   async function onCallback(q) {
     const bu = await upsert(q.from)
@@ -346,6 +349,7 @@ export function createQalamBot({ db, api, auth, promos, config, storage, log }) 
     const chatId = q.message?.chat?.id ?? q.from.id
 
     if (data.startsWith('adm:')) return admin.onCallback(q, bu)
+    if (data.startsWith('pay:') && payments) return payments.onCallback(q, bu, admin.isAdmin(bu))
 
     if (data === 'langs:more' || data === 'langs:main') {
       await answer(q)
@@ -406,7 +410,8 @@ export function createQalamBot({ db, api, auth, promos, config, storage, log }) 
     const lang = langOf(bu, msg.from)
     const text = String(msg.text ?? '').trim()
 
-    // admin conversations (password, broadcast content) come first
+    // admin conversations (a payment's reject reason, password, broadcast content) come first
+    if (payments && (await payments.onMessage(msg, bu, admin.isAdmin(bu)))) return
     if (await admin.onMessage(msg, bu)) return
 
     const cmd = /^\/([A-Za-z_]+)(?:@\w+)?(?:\s+([\s\S]+))?$/.exec(text)
@@ -481,7 +486,7 @@ export function createQalamBot({ db, api, auth, promos, config, storage, log }) 
       const rows = await db.select().from(botUsers).where(and(eq(botUsers.userId, userId), isNull(botUsers.blockedAt)))
       for (const bu of rows) {
         const lang = langOf(bu)
-        await send(bu.telegramId, tx(lang, key, { coins: data.coins ?? 0, balance: data.balance ?? 0, name: data.name ?? '' })).catch((err) => {
+        await send(bu.telegramId, tx(lang, key, { coins: data.coins ?? 0, balance: data.balance ?? 0, name: data.name ?? '', reason: data.reason ?? '' })).catch((err) => {
           if (err.status === 403) return db.update(botUsers).set({ blockedAt: new Date() }).where(eq(botUsers.telegramId, bu.telegramId))
         })
       }
@@ -600,5 +605,5 @@ export function createQalamBot({ db, api, auth, promos, config, storage, log }) 
       .where(and(eq(botUsers.telegramId, String(telegramId)), isNull(botUsers.userId)))
   }
 
-  return { handleUpdate, notify, fridayTick, setup, forMiniApp, linkAccount }
+  return { handleUpdate, notify, fridayTick, setup, forMiniApp, linkAccount, payments }
 }

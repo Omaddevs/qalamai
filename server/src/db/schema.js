@@ -328,6 +328,8 @@ export const paymentOrders = pgTable(
     /** A promo discount: the percentage and the price before it (amount is what was paid). */
     discount: integer('discount').notNull().default(0),
     listAmount: integer('list_amount'),
+    /** The receipt as sent to the bot admins: [{ chat, msg, kind: 'photo' | 'doc' | 'text' }], so a decision updates every copy. */
+    botMessages: jsonb('bot_messages').notNull().default([]),
     createdAt: createdAt(),
   },
   (t) => [

@@ -1,0 +1,1 @@
+ALTER TABLE "payment_orders" ADD COLUMN "bot_messages" jsonb DEFAULT '[]'::jsonb NOT NULL;

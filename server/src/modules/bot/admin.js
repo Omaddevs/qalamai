@@ -1,6 +1,6 @@
 // Admin side of the QalamAI bot (Uzbek only, like the web admin panel):
 //   /admin → the admin panel password (or a Telegram id listed in BOT_ADMIN_IDS) → admin menu:
-//   📊 Statistika · 📨 Xabar yuboriş (copy: the message arrives from the bot) · ↪️ Forward xabar
+//   📊 Statistika · 💳 Tölovlar (receipts waiting; new ones arrive by themselves, payments.js) · 📨 Xabar yuboriş (copy: the message arrives from the bot) · ↪️ Forward xabar
 //   (forwarded with its source) · 👮 Adminlar (add by Telegram id / forwarded message, remove) ·
 //   📢 Majburiy obuna (channels: link, @name, id or a forwarded post; any number) · 🚪 Çiqiş. A broadcast goes to everyone who started the bot and has
 //   not blocked it, with a preview + confirm step, live progress and a stop button.
@@ -25,7 +25,10 @@ const TRY_WINDOW_MS = 60 * 60_000
 
 const PANEL = {
   inline_keyboard: [
-    [{ text: '📊 Statistika', callback_data: 'adm:stats' }],
+    [
+      { text: '📊 Statistika', callback_data: 'adm:stats' },
+      { text: '💳 Tölovlar', callback_data: 'adm:pays' },
+    ],
     [
       { text: '📨 Xabar yuboriş', callback_data: 'adm:bc:copy' },
       { text: '↪️ Forward xabar', callback_data: 'adm:bc:forward' },
@@ -38,7 +41,7 @@ const PANEL = {
   ],
 }
 
-export function createBotAdmin({ db, api, config, log, send, broadcast, botUsers, channels }) {
+export function createBotAdmin({ db, api, config, log, send, broadcast, botUsers, channels, payments }) {
   const waiting = new Map() // telegramId → 'password' | 'addAdmin' | 'addChannel' | { mode: 'copy' | 'forward' }
   const pending = new Map() // telegramId → { mode, fromChat, messageId }
   const tries = new Map() // telegramId → [timestamps]
@@ -289,6 +292,11 @@ export function createBotAdmin({ db, api, config, log, send, broadcast, botUsers
       if (data === 'adm:stats') {
         await ack()
         return send(chatId, await statsText(), { reply_markup: { inline_keyboard: [[{ text: '🔄 Yangilaş', callback_data: 'adm:stats' }], [{ text: '🛠 Admin panel', callback_data: 'adm:panel' }]] } })
+      }
+      if (data === 'adm:pays') {
+        await ack()
+        if (!payments) return send(chatId, 'Tölovlar bu serverda ulanmagan.')
+        return payments.pendingView(chatId)
       }
       if (data === 'adm:admins') {
         await ack()

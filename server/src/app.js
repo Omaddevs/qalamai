@@ -19,6 +19,7 @@ import { createGoogleClient } from './modules/auth/google.js'
 import { createBotApi } from './modules/telegram/bot.js'
 import { createTelegramLogin } from './modules/telegram/login.js'
 import { createQalamBot } from './modules/bot/service.js'
+import { createPaymentReview } from './modules/payments/review.js'
 import userRoutes from './modules/users/routes.js'
 import avatarRoutes from './modules/users/avatar.js'
 import fileRoutes from './modules/files/routes.js'
@@ -93,7 +94,9 @@ export async function buildApp(config) {
   const telegram = bot ? createTelegramLogin({ db, bot, auth, secret: config.auth.jwtSecret, storage, log: app.log }) : null
   // The QalamAI bot for users (@qalamaii_bot); polling, its commands and the Friday reminders start in index.js
   const botApi = config.bot ? createBotApi(config.bot.token, { apiUrl: config.bot.apiUrl, apiIp: config.bot.apiIp, log: app.log }) : null
-  const qalamBot = botApi ? createQalamBot({ db, api: botApi, auth, promos, config, storage, log: app.log }) : null
+  // approving / rejecting a card payment, shared by the web admin panel and the bot
+  const payReview = createPaymentReview({ db, coins, notifier, promoCodes, storage, config, log: app.log })
+  const qalamBot = botApi ? createQalamBot({ db, api: botApi, auth, promos, config, storage, log: app.log, payReview }) : null
   if (qalamBot) {
     // notices (coins credited, a friend signed up …) are repeated in the bot chat as well
     const sendNotice = notifier.send.bind(notifier)
@@ -112,7 +115,7 @@ export async function buildApp(config) {
   purgeTimer.unref()
   // designs and documents made before the creations log existed are counted too (admin panel)
   backfillCreations(db, app.log).catch((err) => app.log.warn({ err }, 'creations backfill failed'))
-  app.decorate('ctx', { config, db, storage, tokens, pool, files, jobs, auth, coins, promos, promoCodes, originality, notifier, google, bot, telegram, botApi, qalamBot, driver, analytics })
+  app.decorate('ctx', { config, db, storage, tokens, pool, files, jobs, auth, coins, promos, promoCodes, payReview, originality, notifier, google, bot, telegram, botApi, qalamBot, driver, analytics })
 
   /* ── auth decorators ── */
   const loadUser = async (req) => {

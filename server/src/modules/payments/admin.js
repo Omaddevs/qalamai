@@ -23,7 +23,7 @@ const idParams = { type: 'object', properties: { id: { type: 'string', maxLength
  * @param {import('fastify').FastifyInstance} admin  the guarded admin scope
  */
 export async function paymentAdminRoutes(admin) {
-  const { db, storage, coins, notifier, config, promoCodes } = admin.ctx
+  const { db, storage, coins, notifier, config, promoCodes, payReview } = admin.ctx
   const vault = privateR2(config.r2)
 
   admin.get(
@@ -128,25 +128,10 @@ export async function paymentAdminRoutes(admin) {
     return reply.send(body ?? storage.stream(o.key))
   })
 
-  admin.post(
-    '/payments/:id/approve',
-    { schema: { hide: true, params: idParams } },
-    async (req) => {
-      const [o] = await db.select().from(po).where(eq(po.id, req.params.id)).limit(1)
-      if (!o) throw notFound('Tölov topilmadi')
-      if (o.status === 'rejected') throw new AppError(409, 'ALREADY_REJECTED', 'Bu tölov rad etilgan')
-      if (o.status === 'cancelled') throw new AppError(409, 'ALREADY_CANCELLED', 'Bu tölov öçirilgan')
-      // the credit is keyed by the payment id: a double click or a retry adds the coins once
-      const res = await coins.credit(o.userId, o.coins, { item: o.pack ?? 'custom', ref: `pay:${o.id}`, meta: { payment: o.id, amount: o.amount, method: o.method } })
-      const [row] = await db
-        .update(po)
-        .set({ status: 'approved', reviewedAt: sql`coalesce(${po.reviewedAt}, now())`, reason: null })
-        .where(and(eq(po.id, o.id), sql`${po.status} <> 'cancelled'`))
-        .returning()
-      if (!row) throw new AppError(409, 'ALREADY_CANCELLED', 'Bu tölov öçirilgan')
-      return { id: row.id, status: row.status, reviewedAt: row.reviewedAt, balance: res.balance, repeated: res.repeated }
-    },
-  )
+  admin.post('/payments/:id/approve', { schema: { hide: true, params: idParams } }, async (req) => {
+    const { row, balance, repeated } = await payReview.approve(req.params.id, { via: 'web' })
+    return { id: row.id, status: row.status, reviewedAt: row.reviewedAt, balance, repeated }
+  })
 
   admin.post(
     '/payments/:id/reject',
@@ -158,20 +143,7 @@ export async function paymentAdminRoutes(admin) {
       },
     },
     async (req) => {
-      const reason = req.body.reason.trim()
-      if (reason.length < 2) throw badRequest('Sababini yozing')
-      const [row] = await db
-        .update(po)
-        .set({ status: 'rejected', reason, reviewedAt: new Date() })
-        .where(and(eq(po.id, req.params.id), eq(po.status, 'pending')))
-        .returning()
-      if (!row) {
-        const [o] = await db.select({ status: po.status }).from(po).where(eq(po.id, req.params.id)).limit(1)
-        if (!o) throw notFound('Tölov topilmadi')
-        throw new AppError(409, 'NOT_PENDING', o.status === 'approved' ? 'Bu tölov allaqaçon tasdiqlangan' : o.status === 'cancelled' ? 'Bu tölov öçirilgan' : 'Bu tölov allaqaçon rad etilgan')
-      }
-      await promoCodes?.releaseDiscount(row.id) // a one-time promo discount can be used again
-      await notifier.send(row.userId, 'payment.rejected', { coins: row.coins, amount: row.amount, reason }, '#/')
+      const row = await payReview.reject(req.params.id, req.body.reason, { via: 'web' })
       return { id: row.id, status: row.status, reason: row.reason, reviewedAt: row.reviewedAt }
     },
   )
@@ -198,6 +170,7 @@ export async function paymentAdminRoutes(admin) {
         .where(and(eq(po.id, o.id), eq(po.status, o.status)))
         .returning()
       if (!row) throw new AppError(409, 'CHANGED', 'Tölov holati özgardi — sahifani yangilang')
+      payReview.changed(row, { via: 'web' })
       await promoCodes?.releaseDiscount(o.id)
       let taken = 0
       let balance = null

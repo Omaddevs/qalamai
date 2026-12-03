@@ -3,7 +3,8 @@
 //   POST /payments/orders   — multipart: coins | pack, method, note, receipt (photo or PDF)
 //   GET  /payments/orders   — the buyer's own payments and where each one stands
 // An admin checks every receipt (admin.js) and approves it — the coins arrive then — or rejects it
-// with a reason. The team hears about each new receipt in Telegram when CONTACT_CHAT_ID is set.
+// with a reason — in the web panel or with the buttons under the receipt the bot sends every admin
+// (bot/payments.js). CONTACT_CHAT_ID, when set, also gets a short text notice.
 import { and, count, desc, eq } from 'drizzle-orm'
 import { schema } from '../../db/index.js'
 import { AppError, badRequest } from '../../lib/errors.js'
@@ -55,7 +56,7 @@ export const orderOut = (o) => ({
 
 /** @param {import('fastify').FastifyInstance} app */
 export default async function paymentRoutes(app) {
-  const { db, storage, bot, config, promoCodes } = app.ctx
+  const { db, storage, bot, config, promoCodes, qalamBot } = app.ctx
   // receipts go to the private R2 bucket when there is one (nothing kept on this server); else to local storage
   const vault = privateR2(config.r2)
 
@@ -175,6 +176,8 @@ export default async function paymentRoutes(app) {
           ].filter((x) => x !== null && x !== undefined && x !== false)
           bot.sendMessage(config.support.chatId, text.join('\n')).catch((err) => req.log.warn({ err }, 'payments: telegram notify failed'))
         }
+        // the receipt itself, with approve / reject buttons, to every admin of @qalamaii_bot
+        qalamBot?.payments?.announce(order.id).catch((err) => req.log.warn({ err }, 'payments: bot alert failed'))
         reply.status(201)
         return { order: orderOut(order) }
       } catch (err) {

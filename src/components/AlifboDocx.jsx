@@ -4,6 +4,7 @@ import { SCRIPTS } from '../lib/alifbo.js'
 import { readDocx, convertDocx } from '../lib/alifboDocx.js'
 import { TYPE_KEY } from '../../shared/alifboTyping.js'
 import { importFile } from '../docs.js'
+import { saveBlob } from '../lib/saveFile.js'
 import { t } from '../i18n/index.js'
 
 // Word file → chosen alphabet → download. Everything happens in the browser; the file never leaves the device.
@@ -50,16 +51,7 @@ export default function AlifboDocx({ onOpenDoc }) {
     }
   }, [doc, source, to])
 
-  const download = () => {
-    const url = URL.createObjectURL(result.blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = result.fileName
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
-    setTimeout(() => URL.revokeObjectURL(url), 2000)
-  }
+  const download = () => saveBlob(result.blob, result.fileName).catch((err) => console.error('download failed', err))
 
   // Open the converted file in the Word-like editor (Fayllar). Typing there follows the target script.
   const edit = async () => {

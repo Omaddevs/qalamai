@@ -125,11 +125,8 @@ function UserTable() {
       ]
       const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`
       const csv = [cols.map(([h]) => esc(h)).join(','), ...all.items.map((u) => cols.map(([, f]) => esc(f(u))).join(','))].join('\n')
-      const a = document.createElement('a')
-      a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }))
-      a.download = `qalamai-foydalanuvcilar-${new Date().toISOString().slice(0, 10)}.csv`
-      a.click()
-      URL.revokeObjectURL(a.href)
+      const { saveBlob } = await import('../lib/saveFile.js')
+      await saveBlob(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }), `qalamai-foydalanuvcilar-${new Date().toISOString().slice(0, 10)}.csv`)
     } finally {
       setExporting(false)
     }

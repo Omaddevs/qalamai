@@ -4,6 +4,7 @@ import {
   SortDescending, SortAscending, ImageSquare, Images, CloudArrowUp, ArrowsOut, Checks,
 } from '@phosphor-icons/react'
 import { QalamNib } from '../components/ui.jsx'
+import { saveUrl } from '../lib/saveFile.js'
 import {
   ASPECTS, MAX_UPLOAD, STYLES, deleteMedia, fromFile, generateImages, listMedia, putMedia,
 } from '../media.js'
@@ -37,10 +38,7 @@ const KINDS = [
 ]
 
 function download(item, url) {
-  const a = document.createElement('a')
-  a.href = url
-  a.download = `${item.name.replace(/[\\/:*?"<>|]/g, '')}.${extOf(item.type)}`
-  a.click()
+  saveUrl(url, `${item.name.replace(/[\\/:*?"<>|]/g, '')}.${extOf(item.type)}`).catch((err) => console.error('download failed', err))
 }
 
 /* ───────────── AI composer (inline, not a modal) ───────────── */

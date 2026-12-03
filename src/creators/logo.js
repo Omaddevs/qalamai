@@ -192,10 +192,4 @@ export async function logoPng(svgString, width = 2048) {
   return new Promise((resolve) => c.toBlob(resolve, 'image/png'))
 }
 
-export function saveBlob(blob, filename) {
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(blob)
-  a.download = filename
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000)
-}
+export { saveBlob } from '../lib/saveFile.js'

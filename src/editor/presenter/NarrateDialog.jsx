@@ -94,7 +94,7 @@ export default function NarrateDialog({ deck, theme, narration: n, onChange, onS
         signal: ctl.signal,
       })
       const { fileBase, saveBlob } = await import('../exporter.jsx')
-      saveBlob(blob, `${fileBase(deck.name)}.mp4`)
+      await saveBlob(blob, `${fileBase(deck.name)}.mp4`)
       notify(silent ? t('pr.videoSilent') : voiceFailed ? t('pr.videoSomeSilent', { n: voiceFailed }) : t('pr.videoDone'))
     } catch (err) {
       if (err.name !== 'AbortError') {

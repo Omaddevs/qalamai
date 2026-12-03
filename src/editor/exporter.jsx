@@ -161,6 +161,12 @@ export async function capture(page, scale = 1, fonts = '') {
   return domToCanvas(page, { width: W, height: H, scale, backgroundColor: '#ffffff', font: { cssText: fonts } })
 }
 
+/** Give a canvas's pixels back now. iOS Safari caps all canvases of a page together (a few hundred MB)
+ * and frees them only on garbage collection, so a 15-page PDF at 3840×2160 ran out halfway. */
+const release = (canvas) => {
+  if (canvas) canvas.width = canvas.height = 0
+}
+
 const toBlob = (canvas, type, quality) => new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error(`encode ${type}`))), type, quality))
 const bytes = async (blob) => new Uint8Array(await blob.arrayBuffer())
 
@@ -176,16 +182,7 @@ export function fileBase(name) {
   return clean || 'taqdimot'
 }
 
-export function saveBlob(blob, name) {
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = name
-  document.body.append(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 60_000)
-}
+export { saveBlob } from '../lib/saveFile.js'
 
 async function zipped(files) {
   const { zipSync } = await import('fflate')
@@ -224,7 +221,9 @@ export async function exportDeck({ format, slides, theme, indexes, name, waterma
         const { type, quality } = IMAGE[format]
         const files = []
         for (const [k, page] of pages.entries()) {
-          const blob = await toBlob(await shoot(page, scale), type, quality)
+          const canvas = await shoot(page, scale)
+          const blob = await toBlob(canvas, type, quality)
+          release(canvas)
           files.push({ name: `${base}-${indexes[k] + 1}.${format}`, data: await bytes(blob), blob })
           tick(k + 1)
         }
@@ -256,7 +255,9 @@ export async function exportDeck({ format, slides, theme, indexes, name, waterma
         // 16 × 9 inches, like the print layout; pages are 2× images so text stays crisp
         const [pw, ph] = [1152, 648]
         for (const [k, page] of pages.entries()) {
-          const jpg = await doc.embedJpg(await bytes(await toBlob(await shoot(page, 2), 'image/jpeg', 0.9)))
+          const canvas = await shoot(page, 2)
+          const jpg = await doc.embedJpg(await bytes(await toBlob(canvas, 'image/jpeg', 0.9)))
+          release(canvas)
           doc.addPage([pw, ph]).drawImage(jpg, { x: 0, y: 0, width: pw, height: ph })
           tick(k + 1)
         }
@@ -273,6 +274,7 @@ export async function exportDeck({ format, slides, theme, indexes, name, waterma
           const canvas = await shoot(page, 1.5)
           const slide = pptx.addSlide()
           slide.addImage({ data: canvas.toDataURL('image/jpeg', 0.92), x: 0, y: 0, w: 13.333, h: 7.5 })
+          release(canvas)
           // the page's text goes into the speaker notes, so it can still be copied
           const text = page.innerText.replace(/\n{3,}/g, '\n\n').trim()
           if (text) slide.addNotes(text.slice(0, 20_000))
@@ -291,6 +293,7 @@ export async function exportDeck({ format, slides, theme, indexes, name, waterma
         for (const [k, page] of pages.entries()) {
           const canvas = await shoot(page, w / W)
           const { data } = canvas.getContext('2d').getImageData(0, 0, w, h)
+          release(canvas)
           const palette = quantize(data, 256)
           gif.writeFrame(applyPalette(data, palette), w, h, { palette, delay: seconds * 1000 })
           tick(k + 1)
@@ -360,9 +363,12 @@ async function video(pages, seconds, tick, shoot) {
       // don't run ahead of the encoder
       while (encoder.encodeQueueSize > 8 && !failure) await new Promise((r) => setTimeout(r, 4))
     }
+    release(prev)
     prev = cur
     tick(k + 1)
   }
+  release(prev)
+  release(frame)
   await encoder.flush()
   encoder.close()
   if (failure) throw failure

@@ -414,14 +414,11 @@ export async function fetchFile(file) {
   return new File([await res.blob()], file.name, { type: file.mime })
 }
 
-/** Trigger a browser download of a stored file. */
+/** Trigger a browser download of a stored file (or, in the Telegram Mini App, Telegram's own download). */
 export function downloadFile(file) {
-  const a = document.createElement('a')
-  a.href = apiUrl(file.downloadUrl)
-  a.download = file.name
-  document.body.append(a)
-  a.click()
-  a.remove()
+  return import('./lib/saveFile.js')
+    .then(({ saveUrl }) => saveUrl(apiUrl(file.downloadUrl), file.name))
+    .catch((err) => console.error('download failed', err))
 }
 
 /* ───────── tools & jobs ───────── */

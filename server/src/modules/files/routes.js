@@ -1,8 +1,25 @@
-import { contentDisposition } from '../../lib/filetypes.js'
+import { randomBytes } from 'node:crypto'
+import { readdir, stat } from 'node:fs/promises'
+import { sign, verifySignature } from '../../lib/crypto.js'
+import { cleanName, contentDisposition } from '../../lib/filetypes.js'
 import { badRequest, notFound } from '../../lib/errors.js'
 import { limitsFor } from '../plans/plans.js'
 
 const fileParams = { type: 'object', required: ['id'], properties: { id: { type: 'string', pattern: '^fil_[A-Za-z0-9]{16}$' } } }
+// Hand-off: a file made in the browser (a deck's PDF, a .docx …) parked for a few minutes under a signed
+// https link, for clients that can't save a blob: the Telegram Mini App (WebApp.downloadFile wants a URL).
+const HANDOFF_DIR = '.handoff'
+const HANDOFF_TTL_MS = 30 * 60_000
+const HANDOFF_MAX_MB = 200
+const handoffParams = { type: 'object', required: ['id'], properties: { id: { type: 'string', pattern: '^[A-Za-z0-9_-]{22}$' } } }
+const handoffQuery = {
+  type: 'object',
+  required: ['exp', 'sig', 'name'],
+  properties: { exp: { type: 'string' }, sig: { type: 'string' }, name: { type: 'string', maxLength: 200 }, type: { type: 'string', maxLength: 120 } },
+}
+// anything a browser could run as a page or script goes out as plain bytes (it is a download either way)
+const safeMime = (m) => (/^[a-z]+\/[a-z0-9.+-]+$/i.test(m ?? '') && !/html|svg|xml|javascript|ecmascript/i.test(m) ? m : 'application/octet-stream')
+
 const signedQuery = {
   type: 'object',
   required: ['exp', 'sig'],
@@ -14,6 +31,44 @@ export default async function fileRoutes(app) {
   const { files, storage, pool } = app.ctx
   const rendering = new Map() // thumbKey → in-flight render, so a burst of requests renders once
   const signedLimit = { rateLimit: { max: 1500, timeWindow: '1 minute' } } // grids load many thumbnails
+  const handoffSecret = `${app.ctx.config.auth.jwtSecret}:handoff`
+  const handoffPayload = (id, name, type, exp) => `${id}\n${name}\n${type}\n${exp}`
+
+  /** Drop hand-off files older than their link. */
+  async function sweepHandoffs() {
+    let names = []
+    try {
+      names = await readdir(storage.pathOf(HANDOFF_DIR))
+    } catch {
+      return
+    }
+    const cutoff = Date.now() - HANDOFF_TTL_MS - 60_000
+    for (const n of names) {
+      const key = `${HANDOFF_DIR}/${n}`
+      try {
+        if ((await stat(storage.pathOf(key))).mtimeMs < cutoff) await storage.remove(key)
+      } catch {
+        /* already gone */
+      }
+    }
+  }
+
+  app.get('/handoff/:id', { config: signedLimit, schema: { tags: ['files'], summary: 'Brauzerda yaratilgan faylni yuklab oliş (imzolangan havola)', params: handoffParams, querystring: handoffQuery } }, async (req, reply) => {
+    const { id } = req.params
+    const { exp, sig, name, type = '' } = req.query
+    const e = Number(exp)
+    if (!Number.isFinite(e) || e < Date.now() || !verifySignature(handoffSecret, handoffPayload(id, name, type, exp), sig)) throw notFound('Havola eskirgan — faylni qaytadan yuklab oling')
+    const key = `${HANDOFF_DIR}/${id}`
+    if (!(await storage.exists(key))) throw notFound('Fayl topilmadi — qaytadan yuklab oling')
+    reply
+      .header('Content-Type', safeMime(type))
+      .header('Content-Length', await storage.size(key))
+      .header('Content-Disposition', contentDisposition(name))
+      .header('Cache-Control', 'private, no-store')
+      .header('X-Content-Type-Options', 'nosniff')
+      .header('Content-Security-Policy', "default-src 'none'; sandbox")
+    return reply.send(storage.stream(key))
+  })
 
   /* ── Signed (header-less) routes: <img src>, <a download>, pdf.js ── */
 
@@ -85,6 +140,31 @@ export default async function fileRoutes(app) {
         if (!saved.length) throw badRequest('Heç qanday fayl yuborilmadi')
         reply.status(201)
         return { files: saved.map(files.toPublic) }
+      },
+    )
+
+    authed.post(
+      '/handoff',
+      { schema: { tags: ['files'], summary: 'Brauzerda yaratilgan faylni qisqa muddatli havolaga aylantiriş (Telegram ilovasi uçun)', consumes: ['multipart/form-data'] } },
+      async (req, reply) => {
+        if (!req.isMultipart()) throw badRequest('Fayl multipart/form-data körinişida yuborilişi kerak')
+        sweepHandoffs().catch(() => {})
+        const part = await req.file({ limits: { fileSize: HANDOFF_MAX_MB * 1048576, files: 1 } })
+        if (!part) throw badRequest('Heç qanday fayl yuborilmadi')
+        const id = randomBytes(16).toString('base64url')
+        const key = `${HANDOFF_DIR}/${id}`
+        const { size } = await storage.putStream(key, part.file, { maxBytes: HANDOFF_MAX_MB * 1048576 })
+        if (!size) {
+          await storage.remove(key)
+          throw badRequest('Fayl böş')
+        }
+        const name = cleanName(part.filename, 'fayl').slice(0, 160)
+        const type = safeMime(part.mimetype)
+        const exp = String(Date.now() + HANDOFF_TTL_MS)
+        const sig = sign(handoffSecret, handoffPayload(id, name, type, exp))
+        const q = new URLSearchParams({ name, type, exp, sig })
+        reply.status(201)
+        return { url: `/api/v1/files/handoff/${id}?${q}`, name, size }
       },
     )
 

@@ -1,5 +1,6 @@
 import { markChanged } from './changes.js'
 import { t } from './i18n/index.js'
+import { saveBlob } from './lib/saveFile.js'
 // Text documents for the file editor (Fayl muharriri). HTML bodies are small enough for localStorage.
 const KEY = 'qalamai.docs.v1'
 
@@ -191,14 +192,7 @@ const forExport = (html) => html.replace(/<hr class="pb"[^>]*>/g, '<div class="p
 
 const fileSafe = (s) => s.replace(/[\\/:*?"<>|]/g, '').trim() || 'hujjat'
 
-function save(blob, filename) {
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
+const save = (blob, filename) => saveBlob(blob, filename)
 
 /** Markdown of a document: headings, bold / italic, lists, tables (pipe tables), formulas, page breaks. */
 export function htmlToMd(html) {

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { DownloadSimple, Drop, CaretLeft, CaretRight } from '@phosphor-icons/react'
 import { apiUrl, downloadFile } from '../api.js'
+import { saveBlob } from '../lib/saveFile.js'
 import { t } from '../i18n/index.js'
 
 const PRESETS = [
@@ -82,13 +83,7 @@ export default function BgCompare({ original, result, notify }) {
       }
       ctx.drawImage(img, 0, 0)
       c.toBlob(
-        (blob) => {
-          const a = document.createElement('a')
-          a.href = URL.createObjectURL(blob)
-          a.download = result.name.replace(/\.[^.]+$/, '') + '.jpg'
-          a.click()
-          setTimeout(() => URL.revokeObjectURL(a.href), 2000)
-        },
+        (blob) => saveBlob(blob, result.name.replace(/\.[^.]+$/, '') + '.jpg').catch((err) => console.error('download failed', err)),
         'image/jpeg',
         0.93,
       )

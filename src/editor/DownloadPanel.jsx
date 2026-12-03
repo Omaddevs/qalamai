@@ -81,7 +81,7 @@ export default function DownloadPanel({ slides, theme, current, name, premium, b
         seconds,
         onProgress: (done, all) => setBusy({ done, total: all }),
       })
-      saveBlob(blob, file)
+      await saveBlob(blob, file)
       notify(t('ex.done'))
       close()
     } catch (err) {

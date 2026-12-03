@@ -182,6 +182,10 @@ p.where{font-style:italic}
 p.tcap{text-align:center;text-indent:0;font-weight:bold;margin-top:8pt}
 table.grid,table.map{font-size:12pt;line-height:1.15}.grid th,.map th{background:#dbe5f1;text-align:center}
 ol.tests li{margin-bottom:4pt}p.answers{text-indent:0;margin-top:4pt}
+.titul.ql{min-height:24cm;border:4px double #000;padding:28pt 24pt}.ql .t-ok p{text-align:left}
+h1.ql-lesson{font-size:14pt;margin:12pt 0 4pt}p.ql-topic{text-align:center;text-indent:0;margin-bottom:4pt}
+h2.sec,h2.ql-center{text-align:center}h2.sec{text-transform:uppercase;margin-top:14pt}
+ul.dash{list-style:none;padding-left:0}ul.dash li{padding-left:1.25cm;text-indent:-0.6cm;text-align:justify}ul.dash li::before{content:"– "}
 `
 
 // Word ignores flexbox, so its title page gets fixed spacing instead.

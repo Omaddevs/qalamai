@@ -15,6 +15,7 @@
   "bp.ql.t.approverRole": "Vicerrector de Asuntos Académicos",
   "bp.ql.t.date": "«____» __________ de {year}",
   "bp.ql.t.type": "MANUAL DIDÁCTICO",
+  "bp.ql.t.subjType": "MANUAL DIDÁCTICO-METODOLÓGICO DE LA ASIGNATURA «{name}»",
   "bp.ql.t.know": "Área de conocimiento:",
   "bp.ql.t.edu": "Área de formación:",
   "bp.ql.t.dir": "Titulación:",

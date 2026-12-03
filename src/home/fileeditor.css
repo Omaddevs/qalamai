@@ -664,6 +664,54 @@
   text-indent: 0;
 }
 
+/* the manual's title page sits in a double frame; its text runs on without page breaks */
+.fe-page .titul.ql {
+  min-height: 900px;
+  padding: 36px 32px;
+  border: 5px double #111;
+  box-sizing: border-box;
+}
+
+.fe-page .ql .t-ok p {
+  text-align: start;
+}
+
+.fe-page h1.ql-lesson {
+  margin: 20px 0 4px;
+  font-size: 18.67px;
+}
+
+.fe-page p.ql-topic {
+  margin-bottom: 6px;
+  text-align: center;
+  text-indent: 0;
+}
+
+.fe-page h2.sec,
+.fe-page h2.ql-center {
+  text-align: center;
+}
+
+.fe-page h2.sec {
+  margin-top: 20px;
+  text-transform: uppercase;
+}
+
+.fe-page ul.dash {
+  padding-inline-start: 0;
+  list-style: none;
+}
+
+.fe-page ul.dash li {
+  padding-inline-start: 47px;
+  text-align: justify;
+  text-indent: -22px;
+}
+
+.fe-page ul.dash li::before {
+  content: '– ';
+}
+
 .fe-page .info td:first-child {
   width: 30%;
 }

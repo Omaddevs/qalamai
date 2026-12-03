@@ -30,9 +30,12 @@ JSON Lines: one JSON object per line, nothing else — no markdown, no code fenc
 - piece type "inline": {"id": N, "text": "a phrase or one or two sentences"}
 - piece type "cell":   {"id": N, "text": "short table cell text"}
 - piece type "blocks": {"id": N, "blocks": [block, block, ...]} — a whole section, block by block, in reading order:
+    {"H": "SECTION HEADING"}              a larger part of the section in capitals, centred (e.g. "QUALITY ASSESSMENT OF …"); numbering of "h" restarts after it
     {"h": "1. Sub-section heading"}      numbered sub-section headings (1., 2., 3. …)
-    {"p": "paragraph"}                    60–140 words; mark a key term where it is defined as **term**
-    {"list": ["item", "item"]}            a short list inside the section
+    {"b": "Procedure:"}                   a bold lead line on its own (before a numbered list of steps, "Sample:" lines etc.)
+    {"p": "paragraph"}                    60–140 words; mark a key term where it is defined as **term**; a paragraph may open with a bold label: "**Method of …** text"
+    {"list": ["item", "item"]}            a dash list (kinds, types, requirements: "**term** – explanation")
+    {"ol": ["step", "step"]}              a numbered list (steps of a procedure, things the student does)
     {"table": {"title": "1-jadval. Table title", "head": ["Column", ...], "rows": [["cell", ...], ...]}}
                                           tables are numbered through the whole document, title in the document's language
     {"f": "X = (m₁ – m₂) / (m₁ – m₃) × 100 %"}   a formula on its own line (Unicode sub/superscripts, × ÷ ≈ ≤ ≥ ± °)
@@ -49,7 +52,14 @@ RULES
 - References lists: only real, well-known works you are certain exist (laws, decrees, textbooks, classic books), formatted "Author. Title. — City: Publisher, Year." Never invent authors, titles or URLs. Fewer real items is better than more invented ones.
 - Business plans: figures are clearly realistic estimates for Uzbekistan in so'm; keep them consistent between tables.
 - Lesson plans: fit the grade and the lesson length.
-- Teaching manuals (öquv-uslubiy qöllanma): university level, the register of an approved departmental manual. Theory goes from definitions and classification to composition, properties and requirements; the practical or laboratory part gives real methods step by step with the formulas, the norms they are checked against and worked examples with numbers. Use tables where the material is a comparison or a list of properties (part — purpose — examples; indicator — method). Tests check the material of this manual, one right answer each. Review questions follow the order of the manual.
+- Teaching manuals (öquv-uslubiy qöllanma): university level, the register of an approved departmental manual, dense with concrete professional detail — real norms, sizes, temperatures, times, tolerances (± values), instruments, standards and pharmacopoeia/GOST/ISO requirements where the field has them, never vague filler.
+  · Aim: one paragraph of 40–70 words ("To teach students …"). "Should know" / "should be able to": 4–5 full items each, specific to this topic.
+  · Equipment: one paragraph listing real instruments, materials, reagents and samples for this class.
+  · Theory ("blocks"): start with the numbered sub-sections of the basics (1. general notion, 2. the specific object/kind …) — definition with **term**, classification as a dash list "**kind** – explanation", composition, mechanism, use and contraindications or limits. Then, where the topic has them, further parts with an "H" heading in capitals, e.g. one on quality assessment / methods of analysis (a numbered table "1-jadval. Main quality indicators …" with columns № — indicator — norm/how it is checked, 8–12 rows, then a numbered sub-section per method: what is measured, how, with what, the norm; formulas with "where"; a worked example with numbers and the conclusion whether the norm is met) and one on the next big practical subject of the topic (e.g. packaging, labelling and storage; design and calculation; technology and stages "A → B → C"). Use 2–3 tables in the whole theory, numbered through the document.
+  · Practical part ("blocks"): 2–3 tasks, each an "h" heading "1-topshiriq. …" (in the document's language: "Task 1. …"), then a "p" with the sample/object and its data (e.g. "**Namuna:** … , size …"), a "p" with what it is used for, a "b" lead "Ishni bajarish tartibi:" and an "ol" of 5–7 concrete steps with numbers (temperatures, times, quantities). After the tasks: a table "N-jadval. Tahlil natijalarini qayd etish bayonnomasi" (columns № — indicator — norm — result obtained — conclusion; 6–8 rows; only № and indicator filled, the rest "") and one "p" on how the conclusion is drawn ("meets / does not meet the requirements"). For a seminar or lecture: discussion questions or independent tasks with the same care.
+  · Case problems ("blocks"): 4 cases, each one "p" opening with a bold label "**1-masala.**" (in the document's language), a realistic situation with numbers and the questions to answer; no solutions.
+  · Tests check the material of this manual, one right answer each, options short. Review questions: 10, in the order of the manual. Interactive methods: one sentence naming how brainstorming, cluster, Venn diagram, case study and 3×3 deepen this class.
+  · References: 5–8 real sources (pharmacopoeias, laws, standards, well-known textbooks in Uzbek, Russian and English). Websites: 3–4 real official addresses (ministry, WHO, standards bodies, ziyonet.uz, lex.uz) — only ones you are sure exist.
 - Things only the user knows (their name, a date, an address, a phone) stay as they are or as "____".`
 
 const per = (n) => Math.max(60, Math.round(n))
@@ -122,7 +132,13 @@ const richArr = (v, n, max) => (Array.isArray(v) ? v.map((x) => cleanRich(x, max
 /** One block of a "blocks" section → a clean block, or null. */
 function cleanBlock(b) {
   if (!b || typeof b !== 'object') return null
+  if (b.H != null) return (b.H = clean(b.H, 200)) ? { H: b.H.toLocaleUpperCase() } : null
   if (b.h != null) return (b.h = clean(b.h, 160)) ? { h: b.h } : null
+  if (b.b != null) return (b.b = clean(b.b, 160)) ? { b: b.b } : null
+  if (b.ol != null) {
+    const ol = richArr(b.ol, 24, 600)
+    return ol.length ? { ol } : null
+  }
   if (b.p != null) return (b.p = cleanRich(b.p, 2400)) ? { p: b.p } : null
   if (b.list != null) {
     const list = richArr(b.list, 20, 420)

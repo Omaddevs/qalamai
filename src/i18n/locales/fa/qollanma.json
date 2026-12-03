@@ -15,6 +15,7 @@
   "bp.ql.t.approverRole": "معاون آموزشی دانشگاه",
   "bp.ql.t.date": "«____» __________ {year}",
   "bp.ql.t.type": "راهنمای آموزشی-روشی",
+  "bp.ql.t.subjType": "راهنمای آموزشی-روشی درس «{name}»",
   "bp.ql.t.know": "حوزه دانش:",
   "bp.ql.t.edu": "حوزه آموزش:",
   "bp.ql.t.dir": "رشته تحصیلی:",

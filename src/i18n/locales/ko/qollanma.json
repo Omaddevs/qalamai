@@ -15,6 +15,7 @@
   "bp.ql.t.approverRole": "교무 부총장",
   "bp.ql.t.date": "{year}년 ____월 ____일",
   "bp.ql.t.type": "교수·학습 지침서",
+  "bp.ql.t.subjType": "「{name}」 교과 교수·학습 지침서",
   "bp.ql.t.know": "지식 분야:",
   "bp.ql.t.edu": "교육 분야:",
   "bp.ql.t.dir": "전공:",

@@ -15,6 +15,7 @@
   "bp.ql.t.approverRole": "Prorektor für Studium und Lehre",
   "bp.ql.t.date": "„____“ __________ {year}",
   "bp.ql.t.type": "LEHR- UND METHODENHANDBUCH",
+  "bp.ql.t.subjType": "LEHR- UND METHODENHANDBUCH ZUM FACH „{name}“",
   "bp.ql.t.know": "Wissensgebiet:",
   "bp.ql.t.edu": "Bildungsbereich:",
   "bp.ql.t.dir": "Studiengang:",

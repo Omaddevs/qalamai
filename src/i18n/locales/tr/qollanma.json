@@ -15,6 +15,7 @@
   "bp.ql.t.approverRole": "Eğitim-Öğretimden Sorumlu Rektör Yardımcısı",
   "bp.ql.t.date": "“____” __________ {year}",
   "bp.ql.t.type": "ÖĞRETİM-YÖNTEM KILAVUZU",
+  "bp.ql.t.subjType": "«{name}» DERSİ ÖĞRETİM-YÖNTEM KILAVUZU",
   "bp.ql.t.know": "Bilim alanı:",
   "bp.ql.t.edu": "Eğitim alanı:",
   "bp.ql.t.dir": "Program:",

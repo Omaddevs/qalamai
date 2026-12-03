@@ -16,6 +16,7 @@ export default {
   'bp.ql.t.approverRole': { uz: 'Öquv işlar böyiça prorektor', ru: 'Проректор по учебной работе', en: 'Vice-Rector for Academic Affairs', kk: 'Оқу ісі жөніндегі проректор', ky: 'Окуу иштери боюнча проректор', tg: 'Муовини ректор оид ба корҳои таълимӣ' },
   'bp.ql.t.date': { uz: '“____” __________ {year} yil', ru: '«____» __________ {year} г.', en: '“____” __________ {year}', kk: '«____» __________ {year} ж.', ky: '«____» __________ {year}-ж.', tg: '«____» __________ соли {year}' },
   'bp.ql.t.type': { uz: 'ÖQUV-USLUBIY QÖLLANMA', ru: 'УЧЕБНО-МЕТОДИЧЕСКОЕ ПОСОБИЕ', en: 'TEACHING MANUAL', kk: 'ОҚУ-ӘДІСТЕМЕЛІК ҚҰРАЛ', ky: 'ОКУУ-МЕТОДИКАЛЫК КУРАЛ', tg: 'ДАСТУРИ ТАЪЛИМӢ-МЕТОДӢ' },
+  'bp.ql.t.subjType': { uz: '{name} FANIDAN ÖQUV-USLUBIY QÖLLANMA', ru: 'УЧЕБНО-МЕТОДИЧЕСКОЕ ПОСОБИЕ ПО ДИСЦИПЛИНЕ «{name}»', en: 'TEACHING MANUAL FOR {name}', kk: '{name} ПӘНІНЕН ОҚУ-ӘДІСТЕМЕЛІК ҚҰРАЛ', ky: '{name} САБАГЫНАН ОКУУ-МЕТОДИКАЛЫК КУРАЛ', tg: 'ДАСТУРИ ТАЪЛИМӢ-МЕТОДӢ АЗ ФАННИ «{name}»' },
   'bp.ql.t.know': { uz: 'Bilim sohasi:', ru: 'Область знаний:', en: 'Field of knowledge:', kk: 'Білім саласы:', ky: 'Билим чөйрөсү:', tg: 'Соҳаи дониш:' },
   'bp.ql.t.edu': { uz: 'Taʼlim sohasi:', ru: 'Область образования:', en: 'Field of education:', kk: 'Білім беру саласы:', ky: 'Билим берүү чөйрөсү:', tg: 'Соҳаи таҳсилот:' },
   'bp.ql.t.dir': { uz: 'Taʼlim yönalişi:', ru: 'Направление образования:', en: 'Study programme:', kk: 'Білім беру бағыты:', ky: 'Билим берүү багыты:', tg: 'Самти таҳсил:' },

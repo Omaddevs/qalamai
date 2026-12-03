@@ -15,6 +15,7 @@
   "bp.ql.t.approverRole": "Prorektor ds. kształcenia",
   "bp.ql.t.date": "„____” __________ {year} r.",
   "bp.ql.t.type": "PODRĘCZNIK DYDAKTYCZNY",
+  "bp.ql.t.subjType": "PODRĘCZNIK DYDAKTYCZNO-METODYCZNY Z PRZEDMIOTU „{name}”",
   "bp.ql.t.know": "Dziedzina wiedzy:",
   "bp.ql.t.edu": "Obszar kształcenia:",
   "bp.ql.t.dir": "Kierunek studiów:",

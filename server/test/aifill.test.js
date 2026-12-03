@@ -113,3 +113,8 @@ describe('docPrompt: the manual', () => {
     assert.match(prompt, /university \(OTM\) teaching manual/)
   })
 })
+
+test('teaching-manual blocks: capital section headings, bold leads and numbered steps survive cleaning', () => {
+  const out = cleanPiece({ id: 0, blocks: [{ H: 'Sifatini baholash' }, { b: 'Ishni bajarish tartibi:' }, { ol: ['Plasterni **37 °C** li suvga botiring', ''] }, { p: '**1-masala.** Matn' }] }, tasks({ id: 0, t: 'blocks' }))
+  assert.deepEqual(out.blocks, [{ H: 'SIFATINI BAHOLASH' }, { b: 'Ishni bajarish tartibi:' }, { ol: ['Plasterni **37 °C** li suvga botiring'] }, { p: '**1-masala.** Matn' }])
+})

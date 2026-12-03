@@ -15,6 +15,7 @@
   "bp.ql.t.approverRole": "主管教学副校长",
   "bp.ql.t.date": "{year} 年 ____ 月 ____ 日",
   "bp.ql.t.type": "教学指导书",
+  "bp.ql.t.subjType": "《{name}》课程教学指导手册",
   "bp.ql.t.know": "知识领域：",
   "bp.ql.t.edu": "教育领域：",
   "bp.ql.t.dir": "专业方向：",

@@ -15,6 +15,7 @@
   "bp.ql.t.approverRole": "Wakil Rektor Bidang Akademik",
   "bp.ql.t.date": "“____” __________ {year}",
   "bp.ql.t.type": "BUKU AJAR",
+  "bp.ql.t.subjType": "BUKU PANDUAN AJAR MATA KULIAH «{name}»",
   "bp.ql.t.know": "Bidang ilmu:",
   "bp.ql.t.edu": "Bidang pendidikan:",
   "bp.ql.t.dir": "Program studi:",

@@ -15,6 +15,7 @@
   "bp.ql.t.approverRole": "教務担当副学長",
   "bp.ql.t.date": "{year} 年 ____ 月 ____ 日",
   "bp.ql.t.type": "教育指導書",
+  "bp.ql.t.subjType": "「{name}」教育・指導マニュアル",
   "bp.ql.t.know": "学問分野：",
   "bp.ql.t.edu": "教育分野：",
   "bp.ql.t.dir": "専攻：",

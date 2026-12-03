@@ -15,6 +15,7 @@
   "bp.ql.t.approverRole": "Prorettore alla didattica",
   "bp.ql.t.date": "«____» __________ {year}",
   "bp.ql.t.type": "MANUALE DIDATTICO",
+  "bp.ql.t.subjType": "MANUALE DIDATTICO-METODOLOGICO DELLA DISCIPLINA «{name}»",
   "bp.ql.t.know": "Area del sapere:",
   "bp.ql.t.edu": "Area di formazione:",
   "bp.ql.t.dir": "Corso di studi:",

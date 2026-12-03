@@ -96,15 +96,19 @@ const rich = (s = '') => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
 
 /**
  * A section written as blocks → HTML:
- *   { h } sub-heading · { p } paragraph · { list } · { table: { title, head, rows } } · { f } formula ·
+ *   { H } a section heading in capitals · { h } sub-heading · { b } a bold lead line ("Procedure:") ·
+ *   { p } paragraph · { list } dash list · { ol } numbered list · { table: { title, head, rows } } · { f } formula ·
  *   { where } what a formula's letters mean · { ex } a worked example (led by `exLabel`, e.g. "Misol.")
  */
 export function blocksHtml(blocks, exLabel = '') {
   return blocks
     .map((b) => {
+      if (b.H) return `<h2 class="sec">${esc(b.H)}</h2>`
       if (b.h) return `<h2>${esc(b.h)}</h2>`
+      if (b.b) return `<p class="lead"><b>${esc(b.b)}</b></p>`
       if (b.p) return `<p>${rich(b.p)}</p>`
-      if (b.list) return `<ul>${b.list.map((x) => `<li>${rich(x)}</li>`).join('')}</ul>`
+      if (b.list) return `<ul class="dash">${b.list.map((x) => `<li>${rich(x)}</li>`).join('')}</ul>`
+      if (b.ol) return `<ol>${b.ol.map((x) => `<li>${rich(x)}</li>`).join('')}</ol>`
       if (b.f) return `<p class="formula">${esc(b.f)}</p>`
       if (b.where) return `<p class="where">${rich(b.where)}</p>`
       if (b.ex) return `<p>${exLabel ? `<b>${esc(exLabel)}</b> ` : ''}${rich(b.ex)}</p>`

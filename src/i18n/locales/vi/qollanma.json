@@ -15,6 +15,7 @@
   "bp.ql.t.approverRole": "Phó Hiệu trưởng phụ trách đào tạo",
   "bp.ql.t.date": "Ngày ____ tháng ____ năm {year}",
   "bp.ql.t.type": "GIÁO TRÌNH HƯỚNG DẪN",
+  "bp.ql.t.subjType": "TÀI LIỆU HƯỚNG DẪN GIẢNG DẠY MÔN «{name}»",
   "bp.ql.t.know": "Lĩnh vực kiến thức:",
   "bp.ql.t.edu": "Lĩnh vực đào tạo:",
   "bp.ql.t.dir": "Ngành đào tạo:",

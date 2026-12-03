@@ -1449,6 +1449,16 @@
   border: 0;
 }
 
+.mp .titul.ql {
+  padding: 3cqw 2.6cqw;
+  border: 0.5cqw double #111;
+  box-sizing: border-box;
+}
+
+.mp .ql .t-ok p {
+  text-align: start;
+}
+
 .mp p.formula {
   font-style: italic;
   text-align: center;

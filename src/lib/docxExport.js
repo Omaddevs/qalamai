@@ -6,8 +6,8 @@
 // tables, and the generated documents' own blocks (title page, «TASDIQLAYMAN», formulas, table
 // captions, tests) keep their layout.
 import {
-  AlignmentType, BorderStyle, Document, ExternalHyperlink, Footer, HeadingLevel, ImageRun, LevelFormat, Packer, PageBreak,
-  PageNumber, Paragraph, ShadingType, Table, TableCell, TableRow, TextRun, VerticalAlign, WidthType,
+  AlignmentType, BorderStyle, Document, ExternalHyperlink, Footer, HeadingLevel, ImageRun, LevelFormat, Packer, PageBorderDisplay,
+  PageBorderOffsetFrom, PageBreak, PageNumber, Paragraph, ShadingType, Table, TableCell, TableRow, TextRun, VerticalAlign, WidthType,
 } from 'docx'
 
 const FONT = 'Times New Roman'
@@ -187,6 +187,10 @@ export async function htmlToDocx(html, { title = '' } = {}) {
       o.keepNext = true
     }
     if (has(el, 'answers')) o.indent = undefined
+    if (has(el, 'ql-topic')) {
+      o.alignment = ALIGN.center
+      o.indent = undefined
+    }
     if (ctx.quote) {
       o.indent = { left: CM(1) }
       o.f.italics = true
@@ -206,8 +210,10 @@ export async function htmlToDocx(html, { title = '' } = {}) {
   function heading(el, ctx) {
     const level = Number(el.tagName[1])
     if (ctx.cell) return paragraph(el, { ...ctx, bold: true })
-    const base = { keepNext: true, keepLines: true, ...brk(ctx), children: runs(el, { bold: true, upper: level === 1, italics: level >= 3 }) }
-    if (level === 1) return new Paragraph({ ...base, heading: HeadingLevel.HEADING_1, alignment: ALIGN.center, spacing: { line: LINE, before: 0, after: 240 } })
+    // a section heading in capitals inside a text (teaching manuals) or a centred sub-heading
+    const centred = has(el, 'sec') || has(el, 'ql-center')
+    const base = { keepNext: true, keepLines: true, ...brk(ctx), children: runs(el, { bold: true, upper: level === 1 || has(el, 'sec'), italics: level >= 3 }) }
+    if (level === 1 || centred) return new Paragraph({ ...base, heading: level === 1 ? HeadingLevel.HEADING_1 : HeadingLevel.HEADING_2, alignment: ALIGN.center, spacing: { line: LINE, before: level === 1 && !has(el, 'ql-lesson') ? 0 : 200, after: 120 } })
     return new Paragraph({ ...base, heading: level === 2 ? HeadingLevel.HEADING_2 : HeadingLevel.HEADING_3, alignment: ALIGN.justify, indent: { firstLine: INDENT }, spacing: { line: LINE, before: 200, after: 80 } })
   }
 
@@ -342,6 +348,11 @@ export async function htmlToDocx(html, { title = '' } = {}) {
   }
 
   container(root, {}, out)
+  // a teaching manual's title page sits in a double frame, as the departments print it
+  const frame = { style: BorderStyle.DOUBLE, size: 12, color: '000000', space: 24 }
+  const borders = root.querySelector('.titul.ql')
+    ? { pageBorders: { display: PageBorderDisplay.FIRST_PAGE, offsetFrom: PageBorderOffsetFrom.PAGE }, pageBorderTop: frame, pageBorderBottom: frame, pageBorderLeft: frame, pageBorderRight: frame }
+    : undefined
 
   const levels = (ordered) =>
     [0, 1, 2].map((level) => ({
@@ -368,7 +379,7 @@ export async function htmlToDocx(html, { title = '' } = {}) {
       {
         properties: {
           titlePage: true,
-          page: { size: { width: 11906, height: 16838 }, margin: { top: CM(2), right: CM(1.5), bottom: CM(2), left: CM(3), footer: CM(1) } },
+          page: { size: { width: 11906, height: 16838 }, margin: { top: CM(2), right: CM(1.5), bottom: CM(2), left: CM(3), footer: CM(1) }, borders },
         },
         footers: {
           default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 24 })] })] }),

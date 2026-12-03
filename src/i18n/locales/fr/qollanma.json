@@ -15,6 +15,7 @@
   "bp.ql.t.approverRole": "Vice-recteur chargé de la pédagogie",
   "bp.ql.t.date": "« ____ » __________ {year}",
   "bp.ql.t.type": "MANUEL PÉDAGOGIQUE",
+  "bp.ql.t.subjType": "MANUEL PÉDAGOGIQUE ET MÉTHODOLOGIQUE DE LA DISCIPLINE « {name} »",
   "bp.ql.t.know": "Domaine de connaissances :",
   "bp.ql.t.edu": "Domaine de formation :",
   "bp.ql.t.dir": "Filière :",

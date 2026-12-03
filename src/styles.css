@@ -522,6 +522,12 @@ p {
   box-shadow: var(--shadow-pop);
   transform: translateX(-50%);
   animation: toast 0.2s ease-out;
+  pointer-events: none; /* a message only: it never takes the click meant for what lies under it */
+}
+
+/* in the editor the message sits above the page strip, not on top of the thumbnails */
+body:has(.ed-strip) .toast {
+  bottom: 128px;
 }
 
 @keyframes toast {

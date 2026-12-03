@@ -1184,6 +1184,11 @@
 }
 
 .ed-thumb-btn {
+  /* the slide's own layers (decor, pictures, z-indexed elements) stay inside the thumbnail,
+     so the number, the hidden mark and the "…" button always paint above them */
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
   display: block;
   width: 100%;
   padding: 0;
@@ -1203,6 +1208,7 @@
 }
 
 .ed-thumb-num {
+  z-index: 2;
   position: absolute;
   bottom: 5px;
   left: 5px;
@@ -1214,31 +1220,81 @@
   pointer-events: none;
 }
 
-.ed-thumb-actions {
+.ed-thumb.is-hidden .ed-thumb-btn > * {
+  opacity: 0.35;
+}
+
+.ed-thumb-hidden {
+  z-index: 2;
   position: absolute;
-  top: 4px;
-  right: 4px;
-  display: none;
-  gap: 3px;
-}
-
-.ed-thumb:hover .ed-thumb-actions {
-  display: flex;
-}
-
-.ed-thumb-actions button {
+  bottom: 5px;
+  right: 5px;
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
-  border: 0;
-  border-radius: 6px;
-  background: #fff;
-  box-shadow: 0 1px 4px rgba(16, 24, 40, 0.2);
+  width: 20px;
+  height: 18px;
+  border-radius: 4px;
+  background: rgba(17, 17, 17, 0.78);
+  color: #fff;
+  pointer-events: none;
 }
 
-.ed-thumb-actions button:hover {
-  color: var(--brand-fg);
+/* the page's "…" menu button: shown on hover, on the current page and while its menu is open */
+.ed-thumb-more {
+  z-index: 2;
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #111;
+  box-shadow: 0 1px 4px rgba(16, 24, 40, 0.22);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 0.12s, background 0.12s;
+}
+
+.ed-thumb:hover .ed-thumb-more,
+.ed-thumb.on .ed-thumb-more,
+.ed-thumb.menu-open .ed-thumb-more,
+.ed-thumb-more:focus-visible {
+  opacity: 1;
+}
+
+.ed-thumb-more:hover,
+.ed-thumb.menu-open .ed-thumb-more {
+  background: var(--brand, #c6f432);
+}
+
+/* touch screens have no hover: the button stays visible */
+@media (hover: none) {
+  .ed-thumb-more {
+    opacity: 1;
+  }
+}
+
+/* the page menu and the page's download panel live in a portal above everything in the editor */
+.pm-menu {
+  min-width: 232px;
+  animation: pop 0.12s ease-out;
+}
+
+.pm-head {
+  padding: 6px 10px 8px;
+  color: #6b7280;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.popover.pm-pop {
+  position: fixed;
+  z-index: calc(var(--z-popup) + 1);
 }
 
 .ed-add {

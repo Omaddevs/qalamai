@@ -358,5 +358,19 @@
   "el.ph.topics": "Doğa|Şehir|İnsanlar|İş|Eğitim|Teknoloji|Uzay|Yemek|Çiçekler|Dağlar|Deniz|Hayvanlar|Seyahat|Spor|Soyut|Mimari",
   "el.ph.by": "{name} — fotoğrafçının sayfası (Unsplash)",
   "el.ph.unsplashNote": "Fotoğraflar ticari kullanım dahil ücretsiz olarak kullanılabilir. Fotoğrafçıyı görmek için fotoğrafın üzerine gelin. Kaynak:",
-  "el.ph.credit": "Fotoğraf:"
+  "el.ph.credit": "Fotoğraf:",
+  "pm.title": "Sayfa {n}",
+  "pm.more": "Sayfa işlemleri",
+  "pm.duplicate": "Sayfayı çoğalt",
+  "pm.delete": "Sayfayı sil",
+  "pm.add": "Sonrasına sayfa ekle",
+  "pm.left": "Sola taşı",
+  "pm.right": "Sağa taşı",
+  "pm.hide": "Sayfayı gizle",
+  "pm.show": "Sayfayı göster",
+  "pm.download": "Bu sayfayı indir",
+  "pm.copied": "Sayfa kopyalandı — başka bir sayfanın menüsünden Yapıştır’ı seçin",
+  "pm.hidden": "Sayfa gizlendi: sunumda, paylaşılan bağlantıda ve indirmelerde yer almaz",
+  "pm.shown": "Sayfa yeniden görünür",
+  "pm.hiddenBadge": "Gizli sayfa"
 }

@@ -358,5 +358,19 @@
   "el.ph.topics": "Przyroda|Miasto|Ludzie|Biznes|Edukacja|Technologia|Kosmos|Jedzenie|Kwiaty|Góry|Morze|Zwierzęta|Podróże|Sport|Abstrakcja|Architektura",
   "el.ph.by": "{name} — strona fotografa (Unsplash)",
   "el.ph.unsplashNote": "Zdjęcia są darmowe, również do użytku komercyjnego. Najedź na zdjęcie, aby zobaczyć jego autora. Źródło:",
-  "el.ph.credit": "Zdjęcie:"
+  "el.ph.credit": "Zdjęcie:",
+  "pm.title": "Strona {n}",
+  "pm.more": "Akcje strony",
+  "pm.duplicate": "Duplikuj stronę",
+  "pm.delete": "Usuń stronę",
+  "pm.add": "Dodaj stronę za tą",
+  "pm.left": "Przesuń w lewo",
+  "pm.right": "Przesuń w prawo",
+  "pm.hide": "Ukryj stronę",
+  "pm.show": "Pokaż stronę",
+  "pm.download": "Pobierz tę stronę",
+  "pm.copied": "Strona skopiowana — wybierz Wklej w menu innej strony",
+  "pm.hidden": "Strona ukryta: nie pojawi się w pokazie, udostępnionym linku ani w pobieraniu",
+  "pm.shown": "Strona znów jest widoczna",
+  "pm.hiddenBadge": "Ukryta strona"
 }

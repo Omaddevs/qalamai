@@ -358,5 +358,19 @@
   "el.ph.topics": "Natur|Stadt|Menschen|Business|Bildung|Technologie|Weltraum|Essen|Blumen|Berge|Meer|Tiere|Reisen|Sport|Abstrakt|Architektur",
   "el.ph.by": "{name} – Seite des Fotografen (Unsplash)",
   "el.ph.unsplashNote": "Die Fotos sind frei nutzbar, auch kommerziell. Fahre mit der Maus über ein Foto, um den Fotografen zu sehen. Quelle:",
-  "el.ph.credit": "Foto:"
+  "el.ph.credit": "Foto:",
+  "pm.title": "Seite {n}",
+  "pm.more": "Seitenaktionen",
+  "pm.duplicate": "Seite duplizieren",
+  "pm.delete": "Seite löschen",
+  "pm.add": "Seite danach hinzufügen",
+  "pm.left": "Nach links verschieben",
+  "pm.right": "Nach rechts verschieben",
+  "pm.hide": "Seite ausblenden",
+  "pm.show": "Seite einblenden",
+  "pm.download": "Diese Seite herunterladen",
+  "pm.copied": "Seite kopiert – wähle „Einfügen“ im Menü einer anderen Seite",
+  "pm.hidden": "Seite ausgeblendet: Sie fehlt in der Präsentation, im geteilten Link und in Downloads",
+  "pm.shown": "Die Seite ist wieder sichtbar",
+  "pm.hiddenBadge": "Ausgeblendete Seite"
 }

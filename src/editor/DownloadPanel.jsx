@@ -2,6 +2,7 @@
 // (src/editor/exporter.jsx) and saved. Nothing goes to the server, nothing is printed.
 import { useEffect, useMemo, useState } from 'react'
 import { Check, ChevronDown, Crown, FileText, Film, Image as ImageIcon, Images, Loader2, Presentation, Printer, ShieldCheck } from 'lucide-react'
+import { shownIndexes } from './PageMenu.jsx'
 import { parsePageRange } from '../../server/src/converters/core/ranges.js'
 import { openCoinShop } from '../coins.js'
 import { t } from '../i18n/index.js'
@@ -34,11 +35,12 @@ function customPages(text, total) {
   return pages.length ? pages : null
 }
 
-export default function DownloadPanel({ slides, theme, current, name, premium, beforeDownload, onPrint, notify, close }) {
+/** `only`: opened from a page's own menu, so that page is picked (and the choice isn't remembered as the default). */
+export default function DownloadPanel({ slides, theme, current, name, premium, beforeDownload, onPrint, notify, close, only = false }) {
   const saved = useMemo(loadSaved, [])
   const [format, setFormat] = useState(saved?.format ?? 'pdf')
   const [picking, setPicking] = useState(false)
-  const [which, setWhich] = useState(saved?.which === 'custom' ? 'all' : saved?.which ?? 'all') // all | this | custom
+  const [which, setWhich] = useState(only ? 'this' : saved?.which === 'custom' ? 'all' : saved?.which ?? 'all') // all | this | custom
   const [range, setRange] = useState('')
   const [seconds, setSeconds] = useState(saved?.seconds ?? 3)
   const [scale, setScale] = useState(saved?.scale ?? 1)
@@ -54,14 +56,14 @@ export default function DownloadPanel({ slides, theme, current, name, premium, b
   }, [])
 
   const total = slides.length
-  const indexes = which === 'this' ? [current] : which === 'custom' ? customPages(range, total) : slides.map((_, i) => i)
+  const indexes = which === 'this' ? [current] : which === 'custom' ? customPages(range, total) : shownIndexes(slides) // hidden pages stay out
   const rangeBad = which === 'custom' && range.trim() !== '' && !indexes
 
   async function run() {
     if (!indexes?.length || busy) return
     if (remember) {
       try {
-        localStorage.setItem(KEY, JSON.stringify({ format, which, seconds, scale }))
+        localStorage.setItem(KEY, JSON.stringify({ format, which: only ? saved?.which ?? 'all' : which, seconds, scale }))
       } catch {
         /* storage unavailable */
       }

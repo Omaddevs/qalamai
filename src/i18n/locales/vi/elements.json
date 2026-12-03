@@ -358,5 +358,19 @@
   "el.ph.topics": "Thiên nhiên|Thành phố|Con người|Kinh doanh|Giáo dục|Công nghệ|Vũ trụ|Ẩm thực|Hoa|Núi|Biển|Động vật|Du lịch|Thể thao|Trừu tượng|Kiến trúc",
   "el.ph.by": "{name} — trang của nhiếp ảnh gia (Unsplash)",
   "el.ph.unsplashNote": "Ảnh được dùng miễn phí, kể cả cho mục đích thương mại. Di chuột lên ảnh để xem tên nhiếp ảnh gia. Nguồn:",
-  "el.ph.credit": "Ảnh:"
+  "el.ph.credit": "Ảnh:",
+  "pm.title": "Trang {n}",
+  "pm.more": "Thao tác trang",
+  "pm.duplicate": "Nhân bản trang",
+  "pm.delete": "Xóa trang",
+  "pm.add": "Thêm trang phía sau",
+  "pm.left": "Chuyển sang trái",
+  "pm.right": "Chuyển sang phải",
+  "pm.hide": "Ẩn trang",
+  "pm.show": "Hiện trang",
+  "pm.download": "Tải trang này",
+  "pm.copied": "Đã sao chép trang — chọn Dán trong menu của trang khác",
+  "pm.hidden": "Đã ẩn trang: trang không xuất hiện khi trình chiếu, trong liên kết chia sẻ và khi tải xuống",
+  "pm.shown": "Trang đã hiện lại",
+  "pm.hiddenBadge": "Trang bị ẩn"
 }

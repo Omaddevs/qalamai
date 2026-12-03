@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { preloadDeck } from '../assets.js'
 import {
   LayoutTemplate, Shapes, Type, Briefcase, CloudUpload, CaseSensitive, Folder, LayoutGrid,
-  Undo2, Redo2, Download, Share2, Plus, Minus, Trash2, Copy, ChevronLeft, Crown, BringToFront,
-  MousePointerClick, Play, Presentation, Loader2, Layers, PaintBucket, ChevronDown, Mic,
+  Undo2, Redo2, Download, Share2, Plus, Minus, ChevronLeft, Crown, BringToFront,
+  MousePointerClick, Play, Presentation, Loader2, Layers, PaintBucket, ChevronDown, Mic, MoreHorizontal, EyeOff,
 } from 'lucide-react'
 import { Dropdown, QalamNib, Wordmark } from '../components/ui.jsx'
 import { AppModal } from '../components/Modals.jsx'
@@ -31,6 +31,7 @@ import ProBadge from '../components/ProBadge.jsx'
 import LayoutPicker from './LayoutPicker.jsx'
 import { ElementBar, ElementContextMenu } from './ElementMenu.jsx'
 import DownloadPanel from './DownloadPanel.jsx'
+import { PageMenu, PagePopover, shownIndexes, shownSlides } from './PageMenu.jsx'
 import { getLang, t } from '../i18n/index.js'
 import {
   AiPanel, AlifboPanel, AppsPanel, BrandPanel, ProjectsPanel, TemplatesPanel,
@@ -164,6 +165,9 @@ export default function EditorPage({ initialDeck, initialPanel, onHome, onSave, 
   const [zoom, setZoom] = useState(1)
   const [recent, setRecent] = useState(['pitch', 'brand'])
   const [picker, setPicker] = useState(null) // the "+" button while the layout menu is open
+  const [pageMenu, setPageMenu] = useState(null) // { index, at } while a page's "…" menu is open
+  const [pageDl, setPageDl] = useState(null) // { index, at } while a page's own download panel is open
+  const pageClip = useRef(null) // a copied page (the page menu's Copy / Paste)
   const [uploads, setUploads] = useState([])
 
   const tpl = getTemplate(deck.templateId)
@@ -630,6 +634,67 @@ export default function EditorPage({ initialDeck, initialPanel, onHome, onSave, 
     setCurrent((c) => Math.max(0, c > i ? c - 1 : Math.min(c, deck.slides.length - 2)))
   }
 
+  // the page strip's "…" menu (PageMenu.jsx); every action works on the page it was opened on
+  const closePageMenu = useCallback(() => setPageMenu(null), [])
+  const closePageDl = useCallback(() => setPageDl(null), [])
+  const copyOfPage = (sl) => ({
+    ...structuredClone(sl),
+    id: newId('s'),
+    elements: (sl.elements ?? []).map((e) => ({ ...structuredClone(e), id: newId('el') })),
+  })
+  const pageAct = {
+    copy: (i) => {
+      pageClip.current = structuredClone(deck.slides[i])
+      notify(t('pm.copied'))
+    },
+    paste: (i) => {
+      if (!pageClip.current) return
+      const copy = copyOfPage(pageClip.current)
+      set((d) => ({ ...d, slides: [...d.slides.slice(0, i + 1), copy, ...d.slides.slice(i + 1)] }))
+      setCurrent(i + 1)
+    },
+    duplicate: (i) => duplicateSlide(i),
+    remove: (i) => deleteSlide(i),
+    add: (i) => {
+      const sl = { ...samplePage('blank'), id: newId('s'), elements: [] }
+      set((d) => ({ ...d, slides: [...d.slides.slice(0, i + 1), sl, ...d.slides.slice(i + 1)] }))
+      setCurrent(i + 1)
+    },
+    move: (i, by) => {
+      const j = i + by
+      if (j < 0 || j >= deck.slides.length) return
+      set((d) => {
+        const slides = [...d.slides]
+        ;[slides[i], slides[j]] = [slides[j], slides[i]]
+        return { ...d, slides }
+      })
+      setCurrent(j)
+    },
+    toggleHidden: (i) => {
+      const hide = !deck.slides[i].hidden
+      set((d) => ({ ...d, slides: d.slides.map((sl, k) => (k === i ? { ...sl, hidden: hide || undefined } : sl)) }))
+      notify(t(hide ? 'pm.hidden' : 'pm.shown'))
+    },
+    download: (i) => {
+      setPageDl({ index: i, at: pageMenu?.at ?? { left: 24, top: window.innerHeight - 120, bottom: window.innerHeight - 120 } })
+      setPageMenu(null)
+    },
+  }
+  // opens the menu above the thumbnail's "…" button, or where the right-click was
+  const openPageMenu = (i, el, point) => {
+    if (pageMenu?.index === i && !point) return setPageMenu(null)
+    const r = el.getBoundingClientRect()
+    const at = point ? { left: point.x, top: point.y, bottom: point.y } : { left: r.left, top: r.top, bottom: r.bottom }
+    setPageDl(null)
+    setPageMenu({ index: i, at })
+  }
+  // a show starts on the current page, or on the next page that isn't hidden
+  const showStart = () => {
+    const shown = shownIndexes(deck.slides)
+    const k = shown.findIndex((i) => i >= slideIdx)
+    return k < 0 ? shown.length - 1 : k
+  }
+
   // AI: Claude writes the deck on the server and the slides replace this deck one by one, live.
   // The first change is one undo step, so Ctrl+Z brings the old deck back.
   const [aiBusy, setAiBusy] = useState(null) // { written, total } while writing
@@ -1042,19 +1107,33 @@ export default function EditorPage({ initialDeck, initialPanel, onHome, onSave, 
           {/* ───── Page strip ───── */}
           <div className="ed-strip">
             {deck.slides.map((s, i) => (
-              <div key={s.id} className={`ed-thumb ${i === slideIdx ? 'on' : ''}`}>
-                <button className="ed-thumb-btn" onClick={() => { setCurrent(i); setSelectedId(null) }}>
+              <div
+                key={s.id}
+                className={`ed-thumb ${i === slideIdx ? 'on' : ''} ${s.hidden ? 'is-hidden' : ''} ${pageMenu?.index === i || pageDl?.index === i ? 'menu-open' : ''}`}
+                onContextMenu={(e) => {
+                  e.preventDefault()
+                  openPageMenu(i, e.currentTarget, { x: e.clientX, y: e.clientY })
+                }}
+              >
+                <button className="ed-thumb-btn" onClick={() => { setCurrent(i); setSelectedId(null) }} aria-label={t('pm.title', { n: i + 1 })}>
                   <Slide slide={s} theme={theme} index={i} />
                 </button>
                 <span className="ed-thumb-num">{i + 1}</span>
-                <span className="ed-thumb-actions">
-                  <button onClick={() => duplicateSlide(i)} title="Nusxa">
-                    <Copy size={12} />
-                  </button>
-                  <button onClick={() => deleteSlide(i)} title="Öçiriş">
-                    <Trash2 size={12} />
-                  </button>
-                </span>
+                {s.hidden && (
+                  <span className="ed-thumb-hidden" title={t('pm.hiddenBadge')}>
+                    <EyeOff size={12} />
+                  </span>
+                )}
+                <button
+                  type="button"
+                  className="ed-thumb-more"
+                  onClick={(e) => openPageMenu(i, e.currentTarget)}
+                  aria-label={t('pm.more')}
+                  aria-haspopup="menu"
+                  aria-expanded={pageMenu?.index === i}
+                >
+                  <MoreHorizontal size={16} />
+                </button>
               </div>
             ))}
             {/* "+" adds an empty white page; the arrow next to it offers the template's page layouts */}
@@ -1074,6 +1153,33 @@ export default function EditorPage({ initialDeck, initialPanel, onHome, onSave, 
             </span>
             {picker && <LayoutPicker anchor={picker} theme={theme} onPick={addSlide} onClose={() => setPicker(null)} />}
           </div>
+          {pageMenu && deck.slides[pageMenu.index] && (
+            <PageMenu
+              at={pageMenu.at}
+              index={pageMenu.index}
+              total={deck.slides.length}
+              hidden={Boolean(deck.slides[pageMenu.index].hidden)}
+              canPaste={Boolean(pageClip.current)}
+              act={pageAct}
+              onClose={closePageMenu}
+            />
+          )}
+          {pageDl && deck.slides[pageDl.index] && (
+            <PagePopover at={pageDl.at} onClose={closePageDl} className="ex-pop">
+              <DownloadPanel
+                only
+                slides={deck.slides}
+                theme={theme}
+                current={pageDl.index}
+                name={deck.name}
+                premium={premium}
+                beforeDownload={beforeDownload}
+                onPrint={download}
+                notify={notify}
+                close={closePageDl}
+              />
+            </PagePopover>
+          )}
         </main>
       </div>
 
@@ -1096,7 +1202,7 @@ export default function EditorPage({ initialDeck, initialPanel, onHome, onSave, 
       )}
       {autoShow && (
         <AutoPresent
-          slides={deck.slides}
+          slides={shownSlides(deck.slides)}
           theme={theme}
           narration={narration}
           title={deck.name}
@@ -1106,9 +1212,9 @@ export default function EditorPage({ initialDeck, initialPanel, onHome, onSave, 
           onClose={closeAutoShow}
         />
       )}
-      {presenting && <Present slides={deck.slides} theme={theme} start={slideIdx} transition={transitionOf(deck)} motion={motionOf(deck)} onClose={closePresent} />}
+      {presenting && <Present slides={shownSlides(deck.slides)} theme={theme} start={showStart()} transition={transitionOf(deck)} motion={motionOf(deck)} onClose={closePresent} />}
       {sharing && <ShareDialog deckId={deck.id} flush={flushSave} onClose={() => setSharing(false)} notify={notify} />}
-      {printing && <PrintDeck slides={deck.slides} theme={theme} watermark={!premium} onDone={donePrinting} />}
+      {printing && <PrintDeck slides={shownSlides(deck.slides)} theme={theme} watermark={!premium} onDone={donePrinting} />}
       {proAsk && (
         <div className="pro-modal" role="dialog" aria-modal="true" onPointerDown={(e) => e.target === e.currentTarget && (proAsk === 'open' ? closeProNotice() : (answerPro(false), setProAsk(null)))}>
           <div className="pro-modal-box">

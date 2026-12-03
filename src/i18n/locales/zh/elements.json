@@ -358,5 +358,19 @@
   "el.ph.topics": "自然|城市|人物|商务|教育|科技|太空|美食|花卉|山峦|大海|动物|旅行|运动|抽象|建筑",
   "el.ph.by": "{name} — 摄影师主页（Unsplash）",
   "el.ph.unsplashNote": "照片可免费使用，包括商业用途。将鼠标悬停在照片上可查看摄影师。来源：",
-  "el.ph.credit": "照片："
+  "el.ph.credit": "照片：",
+  "pm.title": "第 {n} 页",
+  "pm.more": "页面操作",
+  "pm.duplicate": "复制页面",
+  "pm.delete": "删除页面",
+  "pm.add": "在后面添加页面",
+  "pm.left": "左移",
+  "pm.right": "右移",
+  "pm.hide": "隐藏页面",
+  "pm.show": "显示页面",
+  "pm.download": "下载此页",
+  "pm.copied": "页面已复制 — 在另一页的菜单中选择“粘贴”",
+  "pm.hidden": "页面已隐藏：放映、分享链接和下载中都不会出现",
+  "pm.shown": "页面已重新显示",
+  "pm.hiddenBadge": "隐藏的页面"
 }

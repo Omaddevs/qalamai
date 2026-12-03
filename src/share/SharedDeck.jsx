@@ -8,6 +8,7 @@ import { t } from '../i18n/index.js'
 import { applySeo, NOINDEX } from '../seo.js'
 import Slide from '../editor/Slide.jsx'
 import { Present } from '../editor/Present.jsx'
+import { shownSlides } from '../editor/PageMenu.jsx'
 import { motionOf, transitionOf } from '../editor/motion.js'
 import { getTemplate } from '../editor/templates.js'
 import '../editor/editor.css'
@@ -35,7 +36,7 @@ export default function SharedDeck({ shareId }) {
   useEffect(() => applySeo({ title: 'QalamAI', path: null, robots: NOINDEX }), [])
 
   const design = state.design
-  const slides = design?.deck.slides ?? []
+  const slides = shownSlides(design?.deck.slides ?? []) // pages hidden in the editor aren't shown
   const theme = useMemo(() => {
     if (!design) return null
     const tpl = getTemplate(design.deck.templateId ?? design.templateId)

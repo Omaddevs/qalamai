@@ -358,5 +358,19 @@
   "el.ph.topics": "Natura|Città|Persone|Business|Istruzione|Tecnologia|Spazio|Cibo|Fiori|Montagne|Mare|Animali|Viaggi|Sport|Astratto|Architettura",
   "el.ph.by": "{name}: pagina del fotografo (Unsplash)",
   "el.ph.unsplashNote": "Le foto si possono usare gratuitamente, anche a fini commerciali. Passa il mouse su una foto per vederne il fotografo. Fonte:",
-  "el.ph.credit": "Foto:"
+  "el.ph.credit": "Foto:",
+  "pm.title": "Pagina {n}",
+  "pm.more": "Azioni pagina",
+  "pm.duplicate": "Duplica pagina",
+  "pm.delete": "Elimina pagina",
+  "pm.add": "Aggiungi pagina dopo",
+  "pm.left": "Sposta a sinistra",
+  "pm.right": "Sposta a destra",
+  "pm.hide": "Nascondi pagina",
+  "pm.show": "Mostra pagina",
+  "pm.download": "Scarica questa pagina",
+  "pm.copied": "Pagina copiata: scegli Incolla nel menu di un’altra pagina",
+  "pm.hidden": "Pagina nascosta: esclusa da presentazione, link condiviso e download",
+  "pm.shown": "La pagina è di nuovo visibile",
+  "pm.hiddenBadge": "Pagina nascosta"
 }

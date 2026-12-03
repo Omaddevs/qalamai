@@ -358,5 +358,19 @@
   "el.ph.topics": "Alam|Kota|Orang|Bisnis|Pendidikan|Teknologi|Antariksa|Makanan|Bunga|Gunung|Laut|Hewan|Perjalanan|Olahraga|Abstrak|Arsitektur",
   "el.ph.by": "{name} — halaman fotografer (Unsplash)",
   "el.ph.unsplashNote": "Foto bebas digunakan, termasuk untuk keperluan komersial. Arahkan kursor ke foto untuk melihat fotografernya. Sumber:",
-  "el.ph.credit": "Foto:"
+  "el.ph.credit": "Foto:",
+  "pm.title": "Halaman {n}",
+  "pm.more": "Tindakan halaman",
+  "pm.duplicate": "Duplikat halaman",
+  "pm.delete": "Hapus halaman",
+  "pm.add": "Tambah halaman setelahnya",
+  "pm.left": "Geser ke kiri",
+  "pm.right": "Geser ke kanan",
+  "pm.hide": "Sembunyikan halaman",
+  "pm.show": "Tampilkan halaman",
+  "pm.download": "Unduh halaman ini",
+  "pm.copied": "Halaman disalin — pilih Tempel di menu halaman lain",
+  "pm.hidden": "Halaman disembunyikan: tidak muncul di presentasi, tautan bersama, dan unduhan",
+  "pm.shown": "Halaman terlihat lagi",
+  "pm.hiddenBadge": "Halaman tersembunyi"
 }

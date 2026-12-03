@@ -44,3 +44,75 @@ export const SCRIPT_SPECS = {
   showcase: `{"type":"showcase","title":"≤38","tag":"≤34","image":IMG,"cards":[{"title":"≤28","text":"≤100"}, exactly 3]}`,
   end: `{"type":"end","title":"≤22, Thank you in the deck language","subtitle":"","points":["≤60, a closing line: a key takeaway or a question to discuss", 2–3 items],"image":IMG}`,
 }
+
+/* ───────── «Qizil innovatsiya» (crimson): page shapes ─────────
+ * A shape says what a page holds; the prompt line and the server check are both made from it:
+ *   number → text of at most that many characters · { max, hint } → the same with a hint
+ *   'img' → a picture (IMG) · 'icon' → an icon name (ICON) · 'pct' → a whole number 0–100
+ *   [n, shape] → exactly n items · { … } → an object
+ */
+const h = (max, hint) => ({ max, hint })
+const FIG = (max = 8) => h(max, 'a real figure, year or count')
+
+export const CRIMSON_SHAPES = {
+  title: { kicker: h(24, "the deck's field"), title: h(20, 'one or two words, shown in capitals'), subtitle: 40, text: 90, tag: h(22, 'a short fact, e.g. a founding year'), stats: [2, { label: 16, value: FIG() }], image: 'img' },
+  contents: { title: h(14, 'the word for Contents'), tag: 24, sub: 60, items: [4, { label: h(22, 'a short English-style caption in capitals'), title: h(22, 'the plan item'), text: 60 }] },
+  opener: { kicker: h(18, 'one word'), title: 30, text: 90, label: h(16, 'a short rubric'), note: 60, image: 'img' },
+  trio: { cards: [3, { label: 22, title: 24, text: 90, icon: 'icon', image: 'img' }], label: 16, note: 60 },
+  dashboard: {
+    title: 30, sub: 30, items: [3, { title: 26, text: 80, icon: 'icon' }],
+    pair: { caption: 30, stats: [2, { value: h(5, 'a percentage, e.g. 60%'), label: 22 }] },
+    bars: { caption: 30, items: [5, { label: 10, value: h(8, 'a number with its unit') }] },
+    donut: { caption: 30, value: 'pct', label: 22, text: 90 },
+  },
+  sidepanel: { tiles: [3, { code: h(5, 'a short code or abbreviation'), label: 16, icon: 'icon' }], tag: 20, title: 26, text: 70, steps: [3, { title: 20, sub: 22, text: 80, icon: 'icon' }], image: 'img' },
+  market: {
+    title: 30, sub: 30, text: 160, icons: [3, { label: 12, icon: 'icon' }], stats: [2, { value: FIG(), label: 30, tag: 14 }],
+    chart: { tag: 20, value: FIG(), label: 24, points: [5, { label: 10, value: h(8, 'a number') }] },
+    progress: [2, { label: 22, value: 'pct', note: 26 }],
+  },
+  spotlight: { title: 30, sub: 30, text: 160, tiles: [3, { value: FIG(6), label: 14 }], points: [2, { text: 60, icon: 'icon' }], word: h(12, 'one big word in capitals'), marks: [2, { label: 14, title: 20, icon: 'icon' }], image: 'img' },
+  lineup: { title: 30, sub: 30, text: 140, icons: [3, { label: 12, icon: 'icon' }], cards: [4, { title: 18, text: 40, icon: 'icon' }], image: 'img' },
+  hub: {
+    cards: [2, { title: 22, label: 24, text: 90, icon: 'icon' }], center: { sub: 18, title: 18 }, ribbons: [2, h(90, 'one sentence')], glyphs: [3, 'icon'],
+    stat: { value: FIG(), label: 26, text: 30 }, stat2: { value: FIG(), label: 26, text: 30 }, tags: [3, 14], note: 90,
+  },
+  hexcards: { title: 30, sub: 30, image: 'img', cards: [4, { title: 20, label: 24, text: 90, icon: 'icon' }] },
+  orbit: { image: 'img', stats: [4, { tag: 16, value: FIG(), label: 24, icon: 'icon' }] },
+  banner: { title: 30, sub: 30, image: 'img', lead: { title: 30, text: 90, icon: 'icon' }, text: 220, word: h(10, 'one big word in capitals'), marks: [3, { label: 14, title: 20, icon: 'icon' }] },
+  focus: { title: 30, sub: 30, text: 160, image: 'img', stats: [3, { value: FIG(6), label: 14 }], cards: [2, { title: 22, label: 24, text: 80 }] },
+  services: { title: 30, sub: 30, text: 160, tops: [3, { title: 16, label: 20 }], cards: [3, { title: 22, label: 22, text: 70, icon: 'icon' }], image: 'img' },
+  halfimage: { title: 30, sub: 30, text: 180, stat: { value: FIG(), label: 30 }, tags: [2, { label: 10, value: FIG(6) }], closing: h(26, 'a short closing phrase'), image: 'img' },
+  coop: { title: 30, sub: 30, text: 180, image: 'img', stat: { value: FIG(), label: 30 }, tags: [2, 10], stats: [3, { value: FIG(6), label: 20, text: 30 }] },
+  talent: { title: 30, sub: 30, text: 180, stats: [3, { value: FIG(6), label: 20, text: 26 }], image: 'img', points: [3, { title: 26, text: 80, icon: 'icon' }] },
+  end: { title: h(20, 'Thank you in the deck language, shown in capitals'), subtitle: 40, text: 90, tag: 22, image: 'img' },
+}
+
+/** A shape → the JSON line the model writes (IMG and ICON are explained in the main prompt). */
+export function shapeSpec(type, shape) {
+  const val = (v) => {
+    if (v === 'img') return 'IMG'
+    if (v === 'icon') return 'ICON'
+    if (v === 'pct') return '0–100 (a whole number)'
+    if (typeof v === 'number') return `"≤${v}"`
+    if (Array.isArray(v)) return `[${val(v[1])}, exactly ${v[0]}]`
+    if (v && typeof v === 'object' && 'max' in v) return `"≤${v.max}, ${v.hint}"`
+    return `{${Object.entries(v).map(([k, x]) => `"${k}":${val(x)}`).join(',')}}`
+  }
+  return `{"type":"${type}",${val(shape).slice(1)}`
+}
+
+SCRIPTS.crimson = {
+  body: ['contents', 'opener', 'trio', 'dashboard', 'sidepanel', 'market', 'spotlight', 'lineup', 'hub', 'hexcards', 'orbit', 'banner', 'focus', 'services', 'halfimage', 'coop', 'talent'],
+  // the contents page shows the plan items: four at most
+  maxPlans: 4,
+  shapes: CRIMSON_SHAPES,
+}
+SCRIPT_IDS.push('crimson')
+SCRIPT_TYPES.push(...Object.keys(CRIMSON_SHAPES).filter((k) => k !== 'title' && k !== 'end'))
+
+/** The prompt line of one scripted page. */
+export const scriptSpec = (id, kind) => {
+  const shape = SCRIPTS[id]?.shapes?.[kind]
+  return shape ? shapeSpec(kind, shape) : SCRIPT_SPECS[kind] ?? SCRIPT_SPECS[kind.split(':')[0]]
+}

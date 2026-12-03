@@ -3,6 +3,7 @@
 export default {
   'tpl.premium': { uz: 'Premium', ru: 'Премиум', en: 'Premium', kk: 'Премиум', ky: 'Премиум', tg: 'Премиум' },
 
+  'tpl.name.crimson': { uz: 'Qizil innovatsiya', ru: 'Красная инновация', en: 'Crimson Innovation', kk: 'Қызыл инновация', ky: 'Кызыл инновация', tg: 'Инноватсияи сурх' },
   'tpl.name.azure': { uz: 'Moviy biznes', ru: 'Синий бизнес', en: 'Azure Business', kk: 'Көк бизнес', ky: 'Көк бизнес', tg: 'Тиҷорати кабуд' },
   'tpl.name.monolith': { uz: 'Monolit', ru: 'Монолит', en: 'Monolith', kk: 'Монолит', ky: 'Монолит', tg: 'Монолит' },
   'tpl.name.noir': { uz: 'Noir', ru: 'Нуар', en: 'Noir', kk: 'Нуар', ky: 'Нуар', tg: 'Нуар' },
@@ -15,6 +16,14 @@ export default {
   'tpl.name.neon': { uz: 'Neon', ru: 'Неон', en: 'Neon', kk: 'Неон', ky: 'Неон', tg: 'Неон' },
   'tpl.name.executive': { uz: 'Korporativ', ru: 'Корпоративный', en: 'Executive', kk: 'Корпоративтік', ky: 'Корпоративдик', tg: 'Корпоративӣ' },
 
+  'tpl.sample.crimson': {
+    uz: 'Innovatsiya|Yangiliklar orqali rivojlaniş',
+    ru: 'Инновации|Развитие через новое',
+    en: 'Innovation|Growth through new ideas',
+    kk: 'Инновация|Жаңалық арқылы даму',
+    ky: 'Инновация|Жаңылык аркылуу өнүгүү',
+    tg: 'Инноватсия|Рушд тавассути навоварӣ',
+  },
   'tpl.sample.azure': {
     uz: 'Biznes model|Barqaror rivojlaniş taqdimoti',
     ru: 'Бизнес-модель|Презентация устойчивого развития',

@@ -6,7 +6,7 @@ import { LANGS } from '../../../../shared/i18n.js'
 import { convert } from '../../../../shared/alifbo.js'
 import { AI_PAGE_TYPES, CHART_KINDS, SLIDE_ICONS } from '../../../../shared/slideIcons.js'
 import { DESIGN_PROMPT } from '../../../../shared/aiDesign.js'
-import { SCRIPT_SPECS, scriptPages } from '../../../../shared/deckScripts.js'
+import { SCRIPTS, scriptPages, scriptSpec } from '../../../../shared/deckScripts.js'
 
 /** Fixed slides around the plan: cover, agenda, conclusion, thanks (same as src/blueprints.js). */
 export const PLAN_FIXED = 4
@@ -282,16 +282,22 @@ export const SCRIPT_RULES = `FIXED DESIGN: this design draws every page with its
 /** The slide plan of a scripted deck: the cover, the script's pages spread over the plan items, the closing page. */
 export function scriptLines(script, plans, slides) {
   const kinds = scriptPages(script, slides)
-  const body = kinds.length - 2
+  // the contents page belongs to no plan item: the other body pages are spread over them
+  const body = kinds.length - 2 - kinds.filter((k) => k === 'contents').length
   // body pages per plan item, in order (e.g. 8 pages over 3 items → 3, 3, 2)
   const per = Array.from({ length: plans }, (_, i) => Math.floor(body / plans) + (i < body % plans ? 1 : 0))
   const owner = per.flatMap((c, i) => Array(c).fill(i + 1))
+  let k = 0 // body pages handed out so far
   return kinds.map((kind, i) => {
-    const spec = SCRIPT_SPECS[kind] ?? SCRIPT_SPECS[kind.split(':')[0]]
+    // the contents page lists exactly the plan items
+    const spec = kind === 'contents' ? scriptSpec(script, kind).replace(/exactly \d+/, `exactly ${plans}`) : scriptSpec(script, kind)
     if (i === 0) return `1. the cover — ${spec}`
     if (i === kinds.length - 1) return `${i + 1}. the closing page — ${spec}`
-    const item = owner[i - 1] ?? plans
-    return `${i + 1}. about plan item ${item}${owner[i - 2] !== item ? ' (its first page: its title names the plan item)' : ''} — ${spec}`
+    if (kind === 'contents') return `${i + 1}. the contents page: its items are the plan items, in order — ${spec}`
+    const item = owner[k] ?? plans
+    const first = owner[k - 1] !== item
+    k++
+    return `${i + 1}. about plan item ${item}${first ? ' (its first page: its title names the plan item)' : ''} — ${spec}`
   })
 }
 
@@ -403,8 +409,17 @@ function asContent(raw) {
 /**
  * A model line → a slide our layouts can draw (plus `_img`, the picture to look up), or null.
  */
-export function cleanSlide(raw) {
+export function cleanSlide(raw, script = null) {
   if (!raw || typeof raw !== 'object') return null
+  // a design described by page shapes (shared/deckScripts.js) checks its pages against them
+  const shape = SCRIPTS[script]?.shapes?.[raw.type]
+  if (shape) {
+    const imgs = []
+    const out = cleanShape(raw, shape, '', imgs)
+    if (out) return { type: raw.type, ...out, ...(imgs.length ? { _imgs: imgs } : {}) }
+    const c = asContent(raw)
+    return c.bullets.length || c.title ? c : null
+  }
   const title = str(raw.title, 70)
   switch (raw.type) {
     case 'title': {
@@ -637,8 +652,52 @@ export function cleanSlide(raw) {
   return c.bullets.length || c.title ? c : null
 }
 
+/**
+ * A value checked against its shape (see shared/deckScripts.js): texts cut to length, pictures asked
+ * for at their place (collected into `imgs`, the field left empty), icon names from the list, lists
+ * of the asked length (one short is accepted). Returns undefined when a list is too short.
+ */
+export function cleanShape(v, shape, path, imgs, about = '') {
+  if (shape === 'img') {
+    const want = img(v)
+    if (want) imgs.push({ ...want, path: path || 'image', ...(about ? { about } : {}) })
+    return null
+  }
+  if (shape === 'icon') {
+    const name = String(v ?? '').toLowerCase()
+    return SLIDE_ICONS.includes(name) ? name : SLIDE_ICONS[(path.length * 7) % SLIDE_ICONS.length]
+  }
+  if (shape === 'pct') {
+    const n = Math.round(Number(String(v ?? '').replace(/[^\d.]/g, '')))
+    return Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : 50
+  }
+  if (typeof shape === 'number') return str(v, shape)
+  if (shape && typeof shape === 'object' && 'max' in shape) return str(v, shape.max)
+  const at = (k) => (path ? `${path}.${k}` : String(k))
+  if (Array.isArray(shape)) {
+    const [n, item] = shape
+    const list = (Array.isArray(v) ? v : []).slice(0, n)
+    const out = []
+    for (let i = 0; i < list.length; i++) {
+      const name = list[i] && typeof list[i] === 'object' ? str(list[i].title ?? list[i].label ?? '', 40) : ''
+      const x = cleanShape(list[i], item, at(i), imgs, name)
+      if (x === undefined) return undefined
+      if (x !== '' && x !== null || item === 'img') out.push(x)
+    }
+    return out.length >= Math.max(1, n - 1) ? out : undefined
+  }
+  const src = v && typeof v === 'object' ? v : {}
+  const out = {}
+  for (const [k, sub] of Object.entries(shape)) {
+    const x = cleanShape(src[k], sub, at(k), imgs, about)
+    if (x === undefined) return undefined
+    out[k] = x
+  }
+  return out
+}
+
 // fields that hold ids, not words: the alphabet converter must not touch them ('shield' → 'şield')
-const NOT_TEXT = new Set(['type', 'side', '_img', '_imgs', 'image', 'images', 'kind', 'icon', 'hi', 'num'])
+const NOT_TEXT = new Set(['type', 'side', '_img', '_imgs', 'image', 'images', 'kind', 'icon', 'glyphs', 'hi', 'num'])
 
 /** Every text in a slide through fn (for the Uzbek alphabet). */
 export function mapTexts(v, fn) {

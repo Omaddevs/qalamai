@@ -6,43 +6,10 @@
 import { ArrowUpLeft, ArrowUpRight, CheckCircle, Globe, Info } from '@phosphor-icons/react'
 import { t } from '../../i18n/index.js'
 import { ImageSlot, T, get } from '../layoutKit.jsx'
+import { at, bs, fitSize, fs } from '../scriptKit.jsx'
 import './azure.css'
 
 /* ───────── helpers ───────── */
-
-/** A box at page coordinates (in %). */
-const at = (l, tp, w, h) => ({ left: `${l}%`, top: `${tp}%`, width: `${w}%`, ...(h != null ? { height: `${h}%` } : {}) })
-
-/** Lines a text needs at `perLine` characters a line, wrapping at spaces. */
-function linesFor(text, perLine) {
-  let lines = 1
-  let used = 0
-  for (const word of String(text).split(/\s+/).filter(Boolean)) {
-    const n = [...word].length
-    if (used && used + 1 + n > perLine) {
-      lines++
-      used = n
-    } else used += used ? 1 + n : n
-    while (used > perLine) {
-      lines++
-      used -= perLine
-    }
-  }
-  return lines
-}
-
-/**
- * The type size (cqw) at which `text` fits `lines` lines of `width` cqw: from `base` down to `min`.
- * `em` is the font's average character width (Poppins is wide: ~0.58em, capitals ~0.7em).
- */
-export function fitSize(text, base, width, lines, { em = 0.58, min = base * 0.5 } = {}) {
-  let size = base
-  while (size > min && linesFor(text ?? '', Math.max(1, Math.floor(width / (size * em)))) > lines) size *= 0.94
-  return Math.round(Math.max(size, min) * 100) / 100
-}
-
-const fs = (cqw) => ({ fontSize: `calc(${cqw}cqw * var(--ts))` })
-const bs = (cqw) => ({ fontSize: `calc(${cqw}cqw * var(--bs))` })
 
 /** The page header: the deck's field with its mark (on every page but the cover). */
 function Brand({ ctx, style }) {

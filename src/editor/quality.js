@@ -83,7 +83,7 @@ export function overflowOf(slideEl) {
   if (!area) return 0
   const page = slideEl.getBoundingClientRect()
   // a page laid out on the whole slide in fixed boxes («Moviy biznes»): its text must stay inside its own boxes
-  if (area.querySelector('.ly.az')) return boxedOverflow(area, page)
+  if (area.querySelector('.ly.az, .ly.cr')) return boxedOverflow(area, page)
   const a = area.getBoundingClientRect()
   let over = 0
   for (const el of area.querySelectorAll('*')) {
@@ -102,7 +102,7 @@ export function overflowOf(slideEl) {
 /** How far the text of a page drawn in fixed boxes runs out of its boxes (cards, columns) or off the page. */
 function boxedOverflow(area, page) {
   let over = 0
-  for (const box of area.querySelectorAll('.az-col, .az-card, .az-seg, .az-res, .az-badge, .az-values, .az-row')) {
+  for (const box of area.querySelectorAll('.az-col, .az-card, .az-seg, .az-res, .az-badge, .az-values, .az-row, .cr-card, .cr-col, .cr-ribbon, .cr-redblock')) {
     const r = box.getBoundingClientRect()
     for (const el of box.querySelectorAll('[data-path]')) {
       if (el.closest('.ly-img')) continue
@@ -110,6 +110,12 @@ function boxedOverflow(area, page) {
       if (!t.width || !t.height) continue
       over = Math.max(over, t.bottom - Math.min(r.bottom, page.bottom), r.top - t.top)
     }
+  }
+  // any text of the page past the page's bottom edge
+  for (const el of area.querySelectorAll('[data-path]')) {
+    if (el.closest('.ly-img')) continue
+    const t = el.getBoundingClientRect()
+    if (t.width && t.height) over = Math.max(over, t.bottom - page.bottom)
   }
   return page.height ? over / page.height : 0
 }

@@ -94,15 +94,21 @@ export function createAi(cfg, { log } = {}) {
         return
       }
       if (out.length >= total) return
-      const cleaned = cleanSlide(json)
+      const cleaned = cleanSlide(json, script)
       if (!cleaned) return log?.warn({ line: line.slice(0, 200) }, 'ai deck: slide dropped')
       const { _img, _imgs, ...slide } = local(cleaned)
       if (script && slide.type === 'title' && slide.kicker) brand = slide.kicker
       if (script && brand && slide.type !== 'title') slide.brand = brand
+      // a chapter opener shows its number: the openers are counted in order
+      if (slide.type === 'opener') slide.num = out.filter((x) => x.type === 'opener').length + 1
+      // the header's three section names: the plan items (crimson pages show them top right)
+      if (script === 'crimson' && outline?.length && slide.type !== 'title') slide.nav = outline.slice(0, 3).map((x) => String(x).slice(0, 24))
       const index = out.length
       out.push(slide)
       emit({ type: 'slide', index, slide })
-      if (_img && slide.type === 'title' && !cover.q) Object.assign(cover, _img)
+      // the cover's picture request (also when it comes with the page's other pictures)
+      const coverWant = _img ?? _imgs?.find((x) => x.path === 'image')
+      if (coverWant && slide.type === 'title' && !cover.q) Object.assign(cover, { q: coverWant.q, alt: coverWant.alt, kind: coverWant.kind })
       // the page's pictures: its main one ('image') and, on some scripted pages, more at other places
       const wants = [...(_img ? [{ ..._img, path: 'image' }] : []), ...(_imgs ?? [])]
       for (const want of wants) pictures.push(findPicture(index, slide, want))

@@ -273,4 +273,9 @@ function Azure({ theme, cover }) {
   )
 }
 
-export const PREMIUM_DECORS = { azure: Azure, monolith: Monolith, noir: Noir, aurora: Aurora, terra: Terra, blueprint: Blueprint, pastel: Pastel, editorial: Editorial, forest: Forest, neon: Neon, executive: Executive }
+/* ───────── Qizil innovatsiya: a soft white haze over the misty ground ───────── */
+function Crimson() {
+  return <div style={abs({ inset: 0, background: 'radial-gradient(ellipse 60% 50% at 18% 12%, rgba(255,255,255,.9), rgba(255,255,255,0) 70%)' })} />
+}
+
+export const PREMIUM_DECORS = { azure: Azure, crimson: Crimson, monolith: Monolith, noir: Noir, aurora: Aurora, terra: Terra, blueprint: Blueprint, pastel: Pastel, editorial: Editorial, forest: Forest, neon: Neon, executive: Executive }

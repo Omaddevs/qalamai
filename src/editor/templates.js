@@ -6,6 +6,7 @@ import { samplePage } from './layouts.jsx'
 import { STUDIO } from './studio.js'
 import { aiTemplate } from './aiDesign.js'
 import { AZ_OWN } from './azure/AzureLayouts.jsx'
+import { CR_OWN } from './crimson/CrimsonLayouts.jsx'
 import { newId } from '../lib/newId.js'
 
 const F = {
@@ -77,11 +78,12 @@ const P = {
 
 // fonts the backgrounds use besides the title and body fonts
 // (Poppins has no Cyrillic: Montserrat draws those letters in «Moviy biznes»)
-const EXTRA_FONTS = { blueprint: ["'IBM Plex Mono', monospace"], neon: ["'JetBrains Mono', monospace"], azure: ["'Montserrat', sans-serif"] }
+const EXTRA_FONTS = { blueprint: ["'IBM Plex Mono', monospace"], neon: ["'JetBrains Mono', monospace"], azure: ["'Montserrat', sans-serif"], crimson: ["'Anton', sans-serif", "'Montserrat', sans-serif"] }
 
 // the ten decks' place in the collection: family and the layouts the AI favours for each
 const PREMIUM_FAMILY = {
   azure: { group: 'business', motion: 'professional', prefer: [] },
+  crimson: { group: 'business', motion: 'professional', prefer: [] },
   monolith: { group: 'business', motion: 'minimal', prefer: ['statement', 'kpi', 'table', 'timeline', 'summary'] },
   noir: { group: 'creative', motion: 'cinematic', prefer: ['photo', 'quote', 'statement', 'gallery', 'media'] },
   borealis: { group: 'tech', motion: 'professional', prefer: ['features', 'chart', 'kpi', 'roadmap', 'process'] },
@@ -120,6 +122,23 @@ const PREMIUM = [
       placeholder: 'linear-gradient(135deg, #cfe3fb, #8fbff3)',
       own: AZ_OWN,
       byType: { title: AZURE_BLUE, segments: AZURE_BLUE, resources: AZURE_BLUE, end: AZURE_BLUE },
+      area: { l: 6, t: 14, w: 88, h: 76 }, ...classic,
+    },
+  },
+  {
+    // the second scripted design: a crimson corporate deck (crimson/CrimsonLayouts.jsx)
+    id: 'crimson',
+    cat: 'biznes',
+    script: 'crimson',
+    pages: ['title', 'contents', 'opener', 'trio', 'dashboard', 'sidepanel', 'market', 'spotlight', 'lineup', 'hub', 'hexcards', 'orbit', 'banner', 'focus', 'services', 'halfimage', 'coop', 'talent', 'end'],
+    theme: {
+      layouts: true, skin: 'crimson', decor: 'crimson', frame: 'round', cover: 'split',
+      bg: 'linear-gradient(180deg, #fbfbfc 0%, #f1f2f5 60%, #e9ebef 100%)',
+      text: '#26262b', muted: '#8b8e97', accent: '#a3161f', accent2: '#7a0f16', onAccent: '#ffffff',
+      titleFont: "'Playfair Display', Georgia, serif", bodyFont: "'Inter', system-ui, sans-serif", titleWeight: 800, titleScale: 1,
+      card: '#ffffff', cardText: '#26262b', cardBorder: 'rgba(163,22,31,.1)', radius: 1.1,
+      placeholder: 'linear-gradient(135deg, #ece4e5, #d9c3c6)',
+      own: CR_OWN,
       area: { l: 6, t: 14, w: 88, h: 76 }, ...classic,
     },
   },
@@ -756,14 +775,23 @@ export function templatePages(tpl, { title, subtitle } = {}) {
       page.title = title || tpl.sample.title
       page.subtitle = subtitle ?? tpl.sample.subtitle
     }
-    if (tpl.script) scriptSample(page, i === 0, i === tpl.pages.length - 1)
+    if (tpl.script) scriptSample(page, i === 0, i === tpl.pages.length - 1, tpl.script)
     return { ...page, id: newId('s'), elements: [] }
   })
 }
 
 /** A scripted design's sample page: the cover's fact card, the header line, the closing lines. */
-function scriptSample(page, first, last) {
+function scriptSample(page, first, last, script) {
   const [kicker] = t('ly.kicker').split('|')
+  if (script === 'crimson') {
+    // the header's section names, the cover's fact pill and figures, the closing page's pill
+    if (!first) page.nav = t('ly.agenda.items').split('|').slice(0, 3)
+    if (first || last) {
+      const kpi = t('ly.kpi.items').split('|')
+      Object.assign(page, { text: t('ly.summary.text'), tag: t('ly.bignum').split('|')[3] })
+      if (first) page.stats = [{ label: kpi[3], value: kpi[4] }, { label: kpi[9], value: kpi[10] }]
+    }
+  }
   if (first) {
     const [title, text] = t('ly.statement').split('|')
     page.kicker = kicker

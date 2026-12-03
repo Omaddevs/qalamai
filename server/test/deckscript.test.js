@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import { cleanSlide, deckPrompt, localize, scriptLines } from '../src/modules/ai/deck.js'
 import { setPath } from '../src/modules/ai/service.js'
 import { SCRIPTS, scriptPages } from '../../shared/deckScripts.js'
+import { SLIDE_ICONS } from '../../shared/slideIcons.js'
 
 const IMG = { q: 'judo throw competition', alt: 'judoka throw tatami', kind: 'real' }
 
@@ -92,4 +93,33 @@ test('setPath puts a picture at a nested place and keeps its credit', () => {
   assert.equal(out.items[0].image, null)
   assert.deepEqual(out.imageCredits, { 'items.1.image': 'Wikimedia' })
   assert.equal(s.items[1].image, null) // the original is untouched
+})
+
+describe('«Qizil innovatsiya» (crimson): pages from shapes', () => {
+  test('every page shape becomes a prompt line, and the contents lists exactly the plan items', () => {
+    const lines = scriptLines('crimson', 3, 10)
+    assert.equal(lines.length, 10)
+    assert.match(lines[1], /the contents page: .*"type":"contents".*exactly 3\]/)
+    assert.match(lines[2], /plan item 1 \(its first page.*"type":"opener"/)
+    assert.match(lines[9], /"type":"end"/)
+    for (const kind of SCRIPTS.crimson.body) assert.ok(scriptPages('crimson', 19).includes(kind), kind)
+  })
+
+  test('a page is checked against its shape: texts cut, icons from the list, pictures at their places', () => {
+    const IMG2 = { q: 'judo throw', kind: 'real' }
+    const s = cleanSlide({ type: 'trio', cards: ['Kano', 'Kodokan', 'Olimpiya'].map((title) => ({ label: 'x', title, text: 't'.repeat(300), icon: 'nope', image: IMG2 })), label: 'L', note: 'n' }, 'crimson')
+    assert.equal(s.cards.length, 3)
+    assert.ok(s.cards[0].text.length <= 91)
+    assert.ok(SLIDE_ICONS.includes(s.cards[0].icon))
+    assert.deepEqual(s._imgs.map((x) => [x.path, x.about]), [['cards.0.image', 'Kano'], ['cards.1.image', 'Kodokan'], ['cards.2.image', 'Olimpiya']])
+    const d = cleanSlide({ type: 'dashboard', title: 'T', sub: 's', items: [1, 2, 3].map(() => ({ title: 'a', text: 'b', icon: 'star' })), pair: { caption: 'c', stats: [{ value: '60%', label: 'x' }, { value: '40%', label: 'y' }] }, bars: { caption: 'b', items: [1, 2, 3, 4, 5].map((i) => ({ label: `${2000 + i}`, value: `${i * 3}` })) }, donut: { caption: 'd', value: '62%', label: 'l', text: 't' } }, 'crimson')
+    assert.equal(d.donut.value, 62)
+    assert.equal(d.bars.items.length, 5)
+    // a list far too short: the page falls back to bullets
+    assert.equal(cleanSlide({ type: 'trio', cards: [{ title: 'a', text: 'b' }] }, 'crimson').type, 'content')
+    // the cover follows its own shape in this design (figures and a pill), and the cover picture is asked for
+    const c = cleanSlide({ type: 'title', kicker: 'Sport', title: 'Dzyudo', subtitle: 's', text: 't', tag: '1882', stats: [{ label: 'a', value: '1' }, { label: 'b', value: '2' }], image: IMG2 }, 'crimson')
+    assert.equal(c.stats.length, 2)
+    assert.deepEqual(c._imgs.map((x) => x.path), ['image'])
+  })
 })

@@ -177,6 +177,11 @@ function makeWalker(slideEl, out, extra = {}) {
     for (const c of n.children) {
       const cs = getComputedStyle(c)
       if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) continue
+      // a group without a box of its own (display: contents): its children are what is drawn
+      if (cs.display === 'contents') {
+        walk(c)
+        continue
+      }
       if (c.offsetWidth === 0 && c.offsetHeight === 0 && c.tagName.toLowerCase() !== 'svg') continue
 
       // image frame (photo or empty placeholder)

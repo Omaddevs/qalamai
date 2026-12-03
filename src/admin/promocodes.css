@@ -587,3 +587,86 @@
 @media (prefers-reduced-motion: reduce) {
   .apc-hero, .apc-ticket, .apc-hero-glow, .apc-empty-art span, .apc-state.ok i, .apc-reward-body { animation: none; }
 }
+
+/* ───── Originallik ───── */
+.ad-or-integrations {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+.ad-or-int {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--ad-line, #e6e8ec);
+  border-radius: 12px;
+}
+.ad-or-int div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+}
+.ad-or-int span {
+  opacity: 0.7;
+  font-size: 12px;
+}
+.ad-or-int.ok svg {
+  color: #16a34a;
+}
+.ad-or-int.off svg {
+  color: #dc2626;
+}
+.ad-or-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+.ad-or-num small {
+  opacity: 0.6;
+  font-size: 11px;
+}
+.ad-or-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.ad-or-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+.ad-or-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  align-items: end;
+  gap: 10px;
+  margin-top: 10px;
+}
+.ad-or-model {
+  padding-bottom: 10px;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+.ad-or-errors {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ad-or-errors li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.ad-or-errors li svg {
+  color: #d97706;
+}
+.ad-or-errors li strong {
+  margin-inline-start: auto;
+}

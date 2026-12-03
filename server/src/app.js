@@ -45,6 +45,8 @@ import { createPromoService } from './modules/promos/service.js'
 import promoRoutes from './modules/promos/routes.js'
 import { createPromoCodeService } from './modules/promocodes/service.js'
 import promoCodeRoutes from './modules/promocodes/routes.js'
+import originalityRoutes from './modules/originality/routes.js'
+import { createOriginalityService } from './modules/originality/service.js'
 import { adminRoutes, createAnalytics, trackRoutes, uiErrorRoutes, verificationRoutes } from './modules/admin/routes.js'
 import { COIN_COSTS, COIN_PACKS, SIGNUP_BONUS } from '../../shared/coins.js'
 
@@ -102,9 +104,15 @@ export async function buildApp(config) {
     }
   }
   const analytics = createAnalytics({ db, config })
+  // Originality suite: plagiarism / AI estimate / Humanizer runs in a background queue
+  const originality = createOriginalityService({ db, coins, config, log: app.log })
+  originality.recover().catch((err) => app.log.warn({ err }, 'originality recover failed'))
+  originality.purge().catch(() => {})
+  const purgeTimer = setInterval(() => originality.purge().catch((err) => app.log.warn({ err }, 'originality purge failed')), 3_600_000)
+  purgeTimer.unref()
   // designs and documents made before the creations log existed are counted too (admin panel)
   backfillCreations(db, app.log).catch((err) => app.log.warn({ err }, 'creations backfill failed'))
-  app.decorate('ctx', { config, db, storage, tokens, pool, files, jobs, auth, coins, promos, promoCodes, notifier, google, bot, telegram, botApi, qalamBot, driver, analytics })
+  app.decorate('ctx', { config, db, storage, tokens, pool, files, jobs, auth, coins, promos, promoCodes, originality, notifier, google, bot, telegram, botApi, qalamBot, driver, analytics })
 
   /* ── auth decorators ── */
   const loadUser = async (req) => {
@@ -182,6 +190,7 @@ export async function buildApp(config) {
       await api.register(notificationRoutes, { prefix: '/notifications' })
       await api.register(photoRoutes, { prefix: '/photos' })
       await api.register(aiRoutes, { prefix: '/ai' })
+      await api.register(originalityRoutes, { prefix: '/originality' })
       await api.register(voiceRoutes, { prefix: '/voice' })
       await api.register(siteRoutes, { prefix: '/site' })
       await api.register(inviteApiRoutes, { prefix: '/invites' })
@@ -195,6 +204,8 @@ export async function buildApp(config) {
   await app.register(verificationRoutes, { fallback: createInvitePage(app) })
 
   app.addHook('onClose', async () => {
+    clearInterval(purgeTimer)
+    originality.close()
     app.ctx.bot?.stopPolling()
     app.ctx.botApi?.stopPolling()
     await pool.destroy()

@@ -76,6 +76,8 @@ export const admin = {
   addPromoPayout: (id, amount, note) => request('POST', `/promocodes/${encodeURIComponent(id)}/payouts`, { amount, note }),
   deletePromoPayout: (id, pid) => request('DELETE', `/promocodes/${encodeURIComponent(id)}/payouts/${encodeURIComponent(pid)}`),
   savePromos: (settings) => request('PUT', '/promos', settings),
+  originality: (days) => request('GET', `/originality?days=${days}`),
+  saveOriginality: (settings) => request('PUT', '/originality/settings', settings),
   settings: () => request('GET', '/settings'),
   saveSettings: (patch) => request('PATCH', '/settings', patch),
 }

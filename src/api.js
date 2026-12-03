@@ -212,6 +212,25 @@ export async function postForBlob(path, json, { signal, retry = true } = {}) {
   return res.blob()
 }
 
+/** GET that answers with bytes (a report PDF): resolves to a Blob, errors like request(). */
+export async function getBlob(path, { signal, retry = true } = {}) {
+  if (!access) await startSession()
+  let res
+  try {
+    res = await fetch(`${BASE}${path}`, { headers: H({ authorization: `Bearer ${access}` }), credentials: 'include', signal })
+  } catch (err) {
+    if (err.name === 'AbortError') throw err
+    throw offline()
+  }
+  if (res.status === 401 && retry) {
+    access = null
+    await startSession()
+    return getBlob(path, { signal, retry: false })
+  }
+  if (!res.ok) return parse(res)
+  return res.blob()
+}
+
 /** A shared design for its public view page — no account, no session. */
 export async function getSharedDesign(shareId) {
   let res

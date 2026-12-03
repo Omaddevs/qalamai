@@ -576,3 +576,50 @@ export const botUsers = pgTable(
   },
   (t) => [index('bot_users_user_idx').on(t.userId), index('bot_users_created_idx').on(t.createdAt)],
 )
+
+/**
+ * Originality suite (modules/originality): one row per run — plagiarism check, AI-writing estimate
+ * or Humanizer rewrite. Only the owner can read it. `input` / `result` hold the text and the report;
+ * they are wiped when the owner deletes the report or when it expires (`expiresAt`, admin setting),
+ * and `deletedAt` is set — the row's numbers stay for the admin's usage and cost statistics.
+ */
+export const originalityReports = pgTable(
+  'originality_reports',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    kind: text('kind', { enum: ['plagiarism', 'ai', 'humanize'] }).notNull(),
+    status: text('status', { enum: ['queued', 'running', 'done', 'failed'] }).notNull().default('queued'),
+    title: text('title').notNull().default(''),
+    lang: text('lang').notNull().default('uz'),
+    options: jsonb('options').notNull().default({}),
+    words: integer('words').notNull().default(0),
+    input: text('input'),
+    result: jsonb('result'),
+    /** Similarity % (plagiarism) or AI probability % (ai); null for a rewrite. */
+    score: integer('score'),
+    progress: integer('progress').notNull().default(0),
+    stage: text('stage'),
+    cost: integer('cost').notNull().default(0),
+    free: boolean('free').notNull().default(false),
+    refunded: boolean('refunded').notNull().default(false),
+    errorCode: text('error_code'),
+    provider: text('provider'),
+    model: text('model'),
+    queries: integer('queries').notNull().default(0),
+    tokensIn: integer('tokens_in').notNull().default(0),
+    tokensOut: integer('tokens_out').notNull().default(0),
+    apiCostMicros: integer('api_cost_micros').notNull().default(0),
+    durationMs: integer('duration_ms'),
+    createdAt: createdAt(),
+    finishedAt: ts('finished_at'),
+    expiresAt: ts('expires_at'),
+    deletedAt: ts('deleted_at'),
+  },
+  (t) => [
+    index('originality_user_idx').on(t.userId, t.createdAt),
+    index('originality_kind_idx').on(t.kind, t.createdAt),
+    index('originality_status_idx').on(t.status),
+    index('originality_expires_idx').on(t.expiresAt),
+  ],
+)

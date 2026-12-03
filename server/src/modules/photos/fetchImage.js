@@ -44,7 +44,7 @@ export function isPrivateAddress(address) {
 }
 
 /** dns.lookup that refuses names pointing (even partly) at a private address. */
-function safeLookup(hostname, options, cb) {
+export function safeLookup(hostname, options, cb) {
   dnsLookup(hostname, { ...options, all: true }, (err, addrs) => {
     if (err) return cb(err)
     if (!addrs.length || addrs.some((a) => isPrivateAddress(a.address))) return cb(Object.assign(new Error('blocked address'), { code: 'EBLOCKED' }))

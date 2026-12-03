@@ -58,9 +58,10 @@ export function createCoinService({ db, notifier = null }) {
       db.select().from(coinLedger).where(eq(coinLedger.userId, userId)).orderBy(desc(coinLedger.createdAt)).limit(limit),
 
     /** Charge for an AI action. `ref` (e.g. a client request id) makes retries free. */
-    async spend(user, action, { qty = 1, ref = null, meta = {} } = {}) {
+    // `price`: a cost set elsewhere (the admin panel's Originality prices) instead of shared/coins.js
+    async spend(user, action, { qty = 1, ref = null, meta = {}, price = null } = {}) {
       if (user.isGuest) throw new AppError(403, 'REGISTER_REQUIRED', `AI imkoniyatlari uçun röyxatdan öting — sovğa sifatida ${SIGNUP_BONUS} coin beriladi.`)
-      const cost = costOf(action, qty)
+      const cost = price != null && Number.isInteger(price) && price > 0 ? price : costOf(action, qty)
       if (cost == null) throw badRequest('Bunday amal yöq', { action })
       const r = await moveOnce(user.id, -cost, 'spend', { item: action, ref, meta: { ...meta, qty } })
       return { ...r, cost }

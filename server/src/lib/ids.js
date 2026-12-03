@@ -30,4 +30,5 @@ export const ID_PREFIX = {
   rsvp: 'rsv',
   promoCode: 'pcd',
   promoPayout: 'pco',
+  originality: 'orr',
 }

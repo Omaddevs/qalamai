@@ -3,7 +3,7 @@ import ProBadge from '../components/ProBadge.jsx'
 // Icons: Phosphor (rounded duotone set) — https://phosphoricons.com
 import {
   TextAa, FilePdf, Translate, FileMagnifyingGlass, SquaresFour,
-  HouseSimple, FolderSimple, Layout, Images, FileText, Bell, CaretLeft, CaretRight, SignOut, SignIn, Plus, MagicWand, Gift,
+  HouseSimple, FolderSimple, Layout, Images, FileText, Bell, CaretLeft, CaretRight, SignOut, SignIn, Plus, MagicWand, Gift, ShieldCheck,
 } from '@phosphor-icons/react'
 import { blueprintOf } from '../blueprints.js'
 import { CoinChip } from '../components/Coins.jsx'
@@ -43,6 +43,7 @@ const AlifboView = lazy(() => import('./AlifboView.jsx'))
 const CreateSheet = lazy(() => import('./CreateSheet.jsx'))
 const NotificationsView = lazy(() => import('./NotificationsView.jsx'))
 const AiDeckView = lazy(() => import('./AiDeckView.jsx'))
+const OriginalityView = lazy(() => import('./OriginalityView.jsx'))
 const PromosView = lazy(() => import('./PromosView.jsx'))
 const FridayGift = lazy(() => import('./FridayGift.jsx'))
 const PromoLinkPop = lazy(() => import('./PromoLinkPop.jsx'))
@@ -333,6 +334,16 @@ export default function HomePage({
 
   // Alifbo and PDF tools have their own pages; other apps still open as a modal.
   const openApp = (id) => {
+    // Plagiat and Qayta yoziş open the Originality suite on that tool
+    if (id === 'plagiat' || id === 'qaytayozish') {
+      const tool = id === 'plagiat' ? 'plagiarism' : 'humanize'
+      sessionStorage.setItem('qalamai.or.tab', tool)
+      window.dispatchEvent(new CustomEvent('qalam:or-tab', { detail: tool }))
+      setTab('originality')
+      setQ('')
+      window.scrollTo({ top: 0 })
+      return
+    }
     if (id === 'alifbo' || id === 'pdf') {
       setTab(id === 'pdf' ? 'files' : 'alifbo')
       setFilesTab('tools')
@@ -344,6 +355,7 @@ export default function HomePage({
   const RAIL = [
     { id: 'home', label: t('hm.rail.home'), icon: HouseSimple, onClick: () => { setTab('home'); setQ('') } },
     { id: 'aideck', label: t('ad.rail'), icon: MagicWand, onClick: () => { setDeckTopic(''); setTab('aideck'); setQ('') } },
+    { id: 'originality', label: t('or.rail'), icon: ShieldCheck, onClick: () => { setTab('originality'); setQ('') } },
     { id: 'projects', label: t('hm.rail.projects'), icon: FolderSimple, onClick: () => { setTab('projects'); setQ('') } },
     { id: 'templates', label: t('hm.rail.templates'), icon: Layout, onClick: () => { setTab('templates'); setQ('') } },
     { id: 'media', label: t('hm.rail.media'), icon: Images, onClick: () => { setTab('media'); setQ('') } },
@@ -497,6 +509,10 @@ export default function HomePage({
         {tab === 'aideck' ? (
           <Suspense fallback={<TabLoading />}>
           <AiDeckView key={deckTopic} initialTopic={deckTopic} onCreate={onCreate} notify={notify} />
+          </Suspense>
+        ) : tab === 'originality' ? (
+          <Suspense fallback={<TabLoading />}>
+          <OriginalityView notify={notify} />
           </Suspense>
         ) : tab === 'projects' ? (
           <Suspense fallback={<TabLoading />}>

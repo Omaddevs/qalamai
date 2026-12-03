@@ -110,6 +110,13 @@ const schema = z.object({
   AI_EFFORT: z.enum(['low', 'medium', 'high', 'xhigh', 'max']).default('low'),
   /** Small model that looks at candidate pictures and keeps only one that really shows the slide's subject. */
   AI_JUDGE_MODEL: z.string().default('claude-haiku-5-5'),
+  /** Originality suite — plagiarism web search. serper.dev (Google results, ~$1 / 1 000 searches) or Brave Search API. */
+  SERPER_API_KEY: z.string().optional(),
+  BRAVE_SEARCH_API_KEY: z.string().optional(),
+  /** Which search to use when both keys are set. */
+  ORIGINALITY_SEARCH: z.enum(['serper', 'brave']).optional(),
+  /** Checks run in the background, this many at once on this server. */
+  ORIGINALITY_CONCURRENCY: z.coerce.number().int().min(1).max(16).default(2),
   /** «AI taqdimotçi» voice: Azure AI Speech (portal.azure.com → Speech service → Keys and Endpoint). Without it the browser's own voice speaks. */
   AZURE_SPEECH_KEY: z.string().optional(),
   AZURE_SPEECH_REGION: z.string().default('westeurope'),
@@ -204,6 +211,15 @@ function load() {
         : null,
     unsplash: env.UNSPLASH_ACCESS_KEY ? { key: env.UNSPLASH_ACCESS_KEY, apiUrl: env.UNSPLASH_API_URL.replace(/\/$/, '') } : null,
     ai: env.ANTHROPIC_API_KEY ? { key: env.ANTHROPIC_API_KEY, model: env.AI_MODEL, effort: env.AI_EFFORT, judgeModel: env.AI_JUDGE_MODEL } : null,
+    originality: {
+      concurrency: env.ORIGINALITY_CONCURRENCY,
+      search: (() => {
+        const want = env.ORIGINALITY_SEARCH ?? (env.SERPER_API_KEY ? 'serper' : env.BRAVE_SEARCH_API_KEY ? 'brave' : null)
+        if (want === 'serper' && env.SERPER_API_KEY) return { provider: 'serper', key: env.SERPER_API_KEY }
+        if (want === 'brave' && env.BRAVE_SEARCH_API_KEY) return { provider: 'brave', key: env.BRAVE_SEARCH_API_KEY }
+        return null
+      })(),
+    },
     ffmpeg: env.FFMPEG_PATH,
     localTts: env.LOCAL_TTS_URL ? { url: env.LOCAL_TTS_URL.replace(/\/$/, ''), dailyChars: env.TTS_DAILY_CHARS } : null,
     aisha: env.AISHA_API_KEY ? { key: env.AISHA_API_KEY, url: env.AISHA_API_URL.replace(/\/$/, ''), maleVoiceId: env.AISHA_MALE_VOICE_ID ?? null, mood: env.AISHA_MOOD, dailyChars: env.TTS_DAILY_CHARS } : null,

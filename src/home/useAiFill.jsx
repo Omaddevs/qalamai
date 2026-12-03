@@ -4,6 +4,7 @@
 //   cards (hisobot, portfolio, taklifnoma) — the sample slides rewritten for the topic.
 // The server charges and gives the coins back itself if the writing fails or is cancelled.
 import { useRef, useState } from 'react'
+import { useNoReload } from '../lib/reloadGuard.js'
 import Slide from '../editor/Slide.jsx'
 import { getTemplate } from '../editor/templates.js'
 import { ApiError } from '../api.js'
@@ -15,6 +16,7 @@ import { cleanPages, docHeadings, fillPiece, prepareDoc } from './aiDoc.js'
 
 export function useAiFill(notify) {
   const [gen, setGen] = useState(null)
+  useNoReload(Boolean(gen))
   const stop = useRef(null)
 
   /**

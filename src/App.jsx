@@ -49,6 +49,8 @@ function prefetchAfter(page) {
   else setTimeout(run, 1500)
 }
 
+const PENDING_KEY = 'qalam.pendingDeck'
+
 const PageLoading = () => <div className="page-loading" role="status" aria-busy="true" />
 
 // Routes. The app lives behind "#/": "#/" → home, "#/d/<id>" → editor for that design,
@@ -142,7 +144,21 @@ function Pages() {
     // a new invitation (not an AI-written one) opens the invitation website studio
     if (kind === 'Taklifnoma' && !ai && !slides) return createKit('invite')
     // the template catalog loads on demand, so it stays out of the home page's first bundle
-    const { newDeck } = await import('./newDeck.js')
+    let newDeck
+    try {
+      ;({ newDeck } = await import('./newDeck.js'))
+    } catch (err) {
+      // the site was updated while this tab was open and its old piece is gone: keep the (paid, AI-written)
+      // deck in this tab's storage, load the new version and finish creating it there
+      if (!slides) throw err
+      try {
+        sessionStorage.setItem(PENDING_KEY, JSON.stringify({ topic, templateId, kind, count, ai, slides, at: Date.now() }))
+      } catch {
+        throw err
+      }
+      window.location.reload()
+      return
+    }
     const deck = newDeck({ topic, templateId, kind, count, slides, blank: blank && !ai })
     saveDesign(deck)
     setNextPanel(ai ? 'ai' : 'templates')
@@ -167,6 +183,19 @@ function Pages() {
     window.dispatchEvent(new CustomEvent('qalam:ai-deck', { detail: { topic: topic ?? '' } }))
     if (designId) goHome()
   }
+
+  // a deck that could not be created before a reload to the new version (see create)
+  useEffect(() => {
+    if (!meId) return
+    let pending = null
+    try {
+      pending = JSON.parse(sessionStorage.getItem(PENDING_KEY) || 'null')
+      sessionStorage.removeItem(PENDING_KEY)
+    } catch {
+      /* nothing kept */
+    }
+    if (pending?.slides && Date.now() - (pending.at ?? 0) < 30 * 60_000) create(pending).catch(() => {})
+  }, [meId])
 
   const deck = useMemo(() => (designId ? getDesign(designId) : null), [designId])
 

@@ -2,6 +2,7 @@
 // Shared by the AI taqdimot page and the home composer, so both pay and write the same way:
 // the server charges the coins and gives them back itself if the writing fails or is cancelled.
 import { useRef, useState } from 'react'
+import { useNoReload } from '../lib/reloadGuard.js'
 import Slide from '../editor/Slide.jsx'
 import { getTemplate } from '../editor/templates.js'
 import { fitDeck } from '../editor/quality.js'
@@ -29,6 +30,7 @@ export function docText(doc) {
 export function useAiDeck(notify) {
   const [gen, setGen] = useState(null)
   const stop = useRef(null)
+  useNoReload(Boolean(gen))
 
   /**
    * Starts writing. Resolves false only when the AI is not connected (AI_OFF) — the caller then uses
@@ -55,6 +57,9 @@ export function useAiDeck(notify) {
           onEvent: (ev) => {
             if (ev.type === 'start') {
               onStart?.()
+              // the pieces that open the finished deck, fetched now rather than at the very end
+              import('../newDeck.js').catch(() => {})
+              import('../editor/EditorPage.jsx').catch(() => {})
               setGen({ live: { outline: null, written: 0, done: false }, slides: [], total, topic: title, named: Boolean(topic), lang, templateId, kind })
             } else if (ev.type === 'outline') patch((g) => ({ ...g, live: { ...g.live, outline: ev.items } }))
             else if (ev.type === 'slide')

@@ -124,6 +124,15 @@ async function candidates(queries, kind, log) {
   return out.slice(0, MAX_CANDIDATES)
 }
 
+/** The image type from a file's first bytes (null when it is none of the four the judge reads). */
+export function sniffImage(buf) {
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'image/jpeg'
+  if (buf[0] === 0x89 && buf.toString('latin1', 1, 4) === 'PNG') return 'image/png'
+  if (buf.toString('latin1', 0, 4) === 'GIF8') return 'image/gif'
+  if (buf.toString('latin1', 0, 4) === 'RIFF' && buf.toString('latin1', 8, 12) === 'WEBP') return 'image/webp'
+  return null
+}
+
 /** A small copy of a candidate for the judge, as base64. */
 async function thumbOf(c) {
   try {
@@ -132,7 +141,8 @@ async function thumbOf(c) {
     if (!res.ok || !/^image\/(jpeg|png|webp|gif)$/.test(type)) return null
     const buf = Buffer.from(await res.arrayBuffer())
     if (buf.length > THUMB_MAX_BYTES || buf.length < 500) return null
-    return { ...c, media: type, data: buf.toString('base64') }
+    // servers sometimes label a PNG as JPEG: the judge refuses a wrong type, so read it from the bytes
+    return { ...c, media: sniffImage(buf) ?? type, data: buf.toString('base64') }
   } catch {
     return null
   }

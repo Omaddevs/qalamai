@@ -1,7 +1,8 @@
 // The AI deck's slide checks (deck.js) and picture fallbacks (service.js): pure functions, no model calls.
 import { describe, test } from 'node:test'
 import assert from 'node:assert/strict'
-import { SYSTEM, briefPrompt, cleanBrief, cleanCheck, cleanSlide, deckPrompt, localize, parseObject } from '../src/modules/ai/deck.js'
+import { SYSTEM, briefPrompt, cleanBrief, cleanCheck, cleanSlide, deckPrompt, jsonLineReader, localize, parseObject } from '../src/modules/ai/deck.js'
+import { sniffImage } from '../src/modules/ai/images.js'
 import { withoutPicture } from '../src/modules/ai/service.js'
 import { CHART_KINDS, SLIDE_ICONS } from '../../shared/slideIcons.js'
 
@@ -116,5 +117,23 @@ describe('brief: reading the task before the deck', () => {
     assert.deepEqual(c, [{ need: 'Sources', ok: true, slide: 9 }, { need: 'Survey', ok: false }])
     assert.equal(cleanCheck({ check: [] }, 10), null)
     assert.equal(cleanCheck({}, 10), null)
+  })
+})
+
+describe('model output and pictures', () => {
+  test('a JSON line the model broke in two is joined, not dropped', () => {
+    const got = []
+    const bad = []
+    const r = jsonLineReader((j) => got.push(j), (l) => bad.push(l))
+    r.push('{"a":1}\n{"type":"overlay","text":"Judo jiu\njitsu"}\n{"b":2}\n{"broken\n{"c":3}\n')
+    r.end()
+    assert.deepEqual(got, [{ a: 1 }, { type: 'overlay', text: 'Judo jiu jitsu' }, { b: 2 }, { c: 3 }])
+    assert.deepEqual(bad, ['{"broken'])
+  })
+
+  test('the picture type is read from its bytes', () => {
+    assert.equal(sniffImage(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a])), 'image/png')
+    assert.equal(sniffImage(Buffer.from([0xff, 0xd8, 0xff, 0xe0])), 'image/jpeg')
+    assert.equal(sniffImage(Buffer.from('hello world!')), null)
   })
 })

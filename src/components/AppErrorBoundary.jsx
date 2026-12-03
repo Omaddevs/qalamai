@@ -4,6 +4,7 @@
 //  • Any other error while drawing shows a small card with "Reload" instead of an empty screen.
 import { Component } from 'react'
 import { has, t } from '../i18n/index.js'
+import { reloadHeld } from '../lib/reloadGuard.js'
 import './error-boundary.css'
 
 const RELOAD_KEY = 'qalam.versionReload'
@@ -13,6 +14,8 @@ export const isChunkError = (e) => CHUNK_ERROR.test(String(e?.message ?? e ?? ''
 
 /** Reload to the new version — once per 30 s, so a real outage never loops. Returns true when it reloads. */
 export function reloadForNewVersion() {
+  // the AI is writing a paid piece: never throw it away (the caller's own error handling takes over)
+  if (reloadHeld()) return false
   let last = 0
   try {
     last = Number(sessionStorage.getItem(RELOAD_KEY) || 0)

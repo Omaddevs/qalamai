@@ -19,6 +19,7 @@ import FileSource, { PrivateNote, docMeta } from './FileSource.jsx'
 import { originality, sourcePhrases } from './originality.js'
 import { BRIEF_MAX, ROLES, checkCount, guessRole } from './briefSource.js'
 import { keepImages, withAiImage } from '../editor/aiImage.js'
+import { useNoReload } from '../lib/reloadGuard.js'
 import './aideck.css'
 
 const SLIDES_MIN = 5
@@ -377,6 +378,7 @@ export default function AiDeckView({ initialTopic = '', onCreate, notify }) {
   const [ideaPage, setIdeaPage] = useState(0)
   const [bumped, setBumped] = useState(0)
   const [paying, setPaying] = useState(false)
+  useNoReload(Boolean(gen) || paying)
   const area = useRef(null)
   const topicBox = useRef(null)
   const stop = useRef(null) // aborts the AI stream
@@ -602,6 +604,9 @@ export default function AiDeckView({ initialTopic = '', onCreate, notify }) {
             if (ev.type === 'start') {
               setPaying(false)
               setGen({ live: { outline: null, written: 0, done: false }, slides: [], total, topic: title, named: Boolean(text), lang, design: null, aiDesign })
+              // the pieces that open the finished deck, fetched now rather than at the very end
+              import('../newDeck.js').catch(() => {})
+              import('../editor/EditorPage.jsx').catch(() => {})
               takeDoc(null) // the documents' text is no longer needed: drop it
             } else if (ev.type === 'design') patch((g) => ({ ...g, design: ev.id }))
             else if (ev.type === 'outline') patch((g) => ({ ...g, live: { ...g.live, outline: ev.items } }))

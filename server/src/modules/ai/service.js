@@ -1,7 +1,7 @@
 // Claude for QalamAI. One call writes a whole presentation and streams it slide by slide; the
 // pictures are found while the next slides are still being written.
 import Anthropic from '@anthropic-ai/sdk'
-import { BRIEF_SYSTEM, SYSTEM, briefPrompt, cleanBrief, cleanCheck, cleanSlide, deckPrompt, lineReader, localize, parseLine, parseObject, planSplit, PLAN_FIXED } from './deck.js'
+import { BRIEF_SYSTEM, SYSTEM, briefPrompt, cleanBrief, cleanCheck, cleanSlide, deckPrompt, jsonLineReader, lineReader, localize, parseLine, parseObject, planSplit, PLAN_FIXED } from './deck.js'
 import { pickImage } from './images.js'
 import { FILL_SYSTEM, cardsPrompt, cleanCard, cleanPiece, docPrompt } from './fill.js'
 import { cleanNarration, narratePrompt, narrateSystem } from './narrate.js'
@@ -73,9 +73,7 @@ export function createAi(cfg, { log } = {}) {
     let outline = null
     let check = null // a brief's closing check: which requirement is met on which slide
 
-    const reader = lineReader((line) => {
-      const json = parseLine(line)
-      if (!json) return log?.warn({ line: line.slice(0, 200) }, 'ai deck: unreadable line')
+    const reader = jsonLineReader((json, line) => {
       if (json.design && typeof json.design === 'object') {
         if (!design || designed) return
         const spec = cleanDesign(json.design)
@@ -108,7 +106,7 @@ export function createAi(cfg, { log } = {}) {
       // the page's pictures: its main one ('image') and, on some scripted pages, more at other places
       const wants = [...(_img ? [{ ..._img, path: 'image' }] : []), ...(_imgs ?? [])]
       for (const want of wants) pictures.push(findPicture(index, slide, want))
-    })
+    }, (line) => log?.warn({ line: line.slice(0, 200) }, 'ai deck: unreadable line'))
 
     /** Looks up one picture of a slide and puts it at its place (`want.path`), or leaves the page without it. */
     function findPicture(index, slide, { path, about: what, ...want }) {

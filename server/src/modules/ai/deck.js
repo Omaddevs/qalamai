@@ -674,6 +674,48 @@ export function lineReader(onLine) {
   }
 }
 
+/**
+ * Like lineReader, but for JSON Lines from the model: a JSON line the model broke in two (a raw line break
+ * inside a string) is joined with the lines after it until it reads, so the slide is not lost.
+ * onJson gets each object; onBad each line that never became one.
+ */
+export function jsonLineReader(onJson, onBad = () => {}) {
+  let held = ''
+  const reader = lineReader((line) => {
+    if (held) {
+      const joined = parseLine(`${held} ${line}`)
+      if (joined) {
+        held = ''
+        return onJson(joined, line)
+      }
+      const alone = parseLine(line)
+      if (alone) {
+        onBad(held)
+        held = ''
+        return onJson(alone, line)
+      }
+      if (held.length + line.length < 20_000) {
+        held = `${held} ${line}`
+        return
+      }
+      onBad(held)
+      held = ''
+    }
+    const json = parseLine(line)
+    if (json) return onJson(json, line)
+    if (line.replace(/^```(?:json)?/, '').trim().startsWith('{')) held = line
+    else onBad(line)
+  })
+  return {
+    push: reader.push,
+    end() {
+      reader.end()
+      if (held) onBad(held)
+      held = ''
+    },
+  }
+}
+
 /** One model line → parsed JSON or null (tolerates a stray code fence or trailing comma). */
 export function parseLine(line) {
   const s = line.replace(/^```(?:json)?/, '').replace(/```$/, '').trim().replace(/,$/, '')

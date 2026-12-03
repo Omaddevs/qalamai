@@ -95,15 +95,6 @@
 .ab-value h3 { margin: 6px 0 0 !important; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
 .ab-value p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--lp-text-2); }
 
-/* ───────── team teaser ───────── */
-.ab-team-strip { display: flex; align-items: center; gap: 18px; padding: 18px 22px; border-radius: 22px; background: var(--lp-surface); box-shadow: 0 0 0 1px var(--lp-line); color: var(--lp-ink); text-decoration: none; transition: box-shadow 0.25s; }
-.ab-team-strip:hover { box-shadow: 0 0 0 1px #d3d7de, 0 16px 32px -18px rgba(16, 24, 40, 0.3); }
-.ab-stack { display: flex; flex: none; }
-.ab-stack-av { display: grid; place-items: center; width: 48px; height: 48px; margin-inline-start: -12px; border-radius: 50%; overflow: hidden; background: linear-gradient(135deg, #e9ffa6, #c6f432); box-shadow: 0 0 0 3px var(--lp-surface); font-size: 14px; font-weight: 700; color: #000; }
-.ab-stack-av:first-child { margin-inline-start: 0; }
-.ab-stack-av img { width: 100%; height: 100%; object-fit: cover; }
-.ab-team-names { flex: 1; min-width: 0; font-size: 15px; font-weight: 500; color: var(--lp-text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
 /* ───────── news ───────── */
 .ab-news-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
 .ab-news-card { display: flex; flex-direction: column; border-radius: 24px; background: var(--lp-surface); box-shadow: 0 0 0 1px var(--lp-line); color: var(--lp-ink); text-decoration: none; overflow: hidden; transition: transform 0.35s var(--lp-ease), box-shadow 0.35s; }
@@ -252,7 +243,6 @@ a.ab-partner:hover { transform: translateY(-4px); box-shadow: 0 0 0 1px #d3d7de,
   .ab-values, .ab-news-grid, .ab-skel-grid, .ab-skel-grid.team { grid-template-columns: 1fr; }
   .ab-num { padding: 26px 20px; }
   .ab-sec-head { flex-direction: column; align-items: flex-start; }
-  .ab-team-names { display: none; }
   .ab-prose { font-size: 17px; }
 }
 @media (prefers-reduced-motion: reduce) {

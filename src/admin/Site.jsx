@@ -1,4 +1,4 @@
-// Sayt: the content of the site's "Haqimizda" menu — Yangiliklar (/yangiliklar), Jamoa (/jamoa),
+// Sayt: the content of the site's "Haqimizda" menu — Yangiliklar (/yangiliklar) and
 // Hamkorlar (/hamkorlar). Texts are written per language (Özbekça is required, Rusça and Inglizça are
 // optional; Cyrillic Uzbek is made from Özbekça automatically). Pictures are uploaded first, then saved.
 import { useEffect, useRef, useState } from 'react'
@@ -15,20 +15,18 @@ const LANGS = [
 ]
 const TABS = [
   { value: 'news', label: 'Yangiliklar' },
-  { value: 'team', label: 'Jamoa' },
   { value: 'partners', label: 'Hamkorlar' },
 ]
 
 export default function SitePage() {
-  const [tab, setTab] = useState(() => sessionStorage.getItem('qalam.admin.site') || 'news')
+  const [tab, setTab] = useState(() => TABS.some((x) => x.value === sessionStorage.getItem('qalam.admin.site')) ? sessionStorage.getItem('qalam.admin.site') : 'news')
   useEffect(() => sessionStorage.setItem('qalam.admin.site', tab), [tab])
   return (
     <div className="ad-page ad-site">
-      <PageHead title="Sayt" sub="Saytdagi «Haqimizda» bölimi: yangiliklar, jamoa va hamkorlar. Özgarişlar saytda darhol körinadi.">
+      <PageHead title="Sayt" sub="Saytdagi «Haqimizda» bölimi: yangiliklar va hamkorlar. Özgarişlar saytda darhol körinadi.">
         <Segmented value={tab} onChange={setTab} options={TABS} />
       </PageHead>
       {tab === 'news' && <NewsTab />}
-      {tab === 'team' && <ListTab kind="team" />}
       {tab === 'partners' && <ListTab kind="partners" />}
     </div>
   )

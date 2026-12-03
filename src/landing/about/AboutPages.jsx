@@ -1,10 +1,10 @@
-// The "Haqimizda" pages: /haqimizda, /jamoa, /yangiliklar, /yangiliklar/<slug>, /hamkorlar.
-// Fixed texts: src/i18n/msg/about.js. Team, news and partners come from /api/v1/site and are edited in
+// The "Haqimizda" pages: /haqimizda, /yangiliklar, /yangiliklar/<slug>, /hamkorlar.
+// Fixed texts: src/i18n/msg/about.js. News and partners come from /api/v1/site and are edited in
 // the admin panel (src/admin/Site.jsx); every block hides itself while there is nothing to show.
 import { useEffect, useMemo, useState } from 'react'
 import {
   ArrowRight, ArrowUpRight, ArrowLeft, Sparkle, PaintBrush, Files, Translate, Target, ShieldCheck, Coins, Lightning,
-  TelegramLogo, Clock, LinkSimple, Check, Quotes, Handshake, UsersThree, Newspaper,
+  TelegramLogo, Clock, LinkSimple, Check, Quotes, Handshake, Newspaper,
 } from '@phosphor-icons/react'
 import { formatDate, getLang, t } from '../../i18n/index.js'
 import { go, linkClick } from '../../nav.js'
@@ -20,7 +20,6 @@ import NotFound from '../../components/NotFound.jsx'
 import './about.css'
 
 import { CONTACT_TG } from './contact.js'
-import TeamShowcase from './TeamShowcase.jsx'
 
 /* ───────────────────────── shared pieces ───────────────────────── */
 
@@ -81,7 +80,6 @@ const Loading = ({ rows = 3, kind = 'card' }) => (
   </div>
 )
 
-const initials = (name) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
 const date = (d) => (d ? formatDate(new Date(d), { day: 'numeric', month: 'long', year: 'numeric' }) : '')
 
 /** "title|text|title|text" → [[title, text], …] */
@@ -217,24 +215,6 @@ export function AboutPage({ page }) {
         </div>
       </section>
 
-      {data?.team?.length > 0 && (
-        <section className="ab-sec">
-          <SectionHead title={t('ab.about.teamT')} to={pathOf('team')} />
-          <Link to={pathOf('team')} className="ab-team-strip">
-            <span className="ab-stack">
-              {data.team.slice(0, 6).map((m) => (
-                <span key={m.id} className="ab-stack-av">{m.photo ? <img src={m.photo} alt="" loading="lazy" /> : initials(m.name)}</span>
-              ))}
-            </span>
-            <span className="ab-team-names">
-              {data.team.slice(0, 4).map((m) => m.name).join(' · ')}
-              {data.team.length > 4 && ` +${data.team.length - 4}`}
-            </span>
-            <ArrowRight size={18} weight="bold" aria-hidden="true" />
-          </Link>
-        </section>
-      )}
-
       {data?.news?.length > 0 && (
         <section className="ab-sec">
           <SectionHead title={t('ab.about.newsT')} to={pathOf('news')} />
@@ -265,25 +245,6 @@ function PartnerMarquee({ items }) {
           </span>
         ))}
       </div>
-    </div>
-  )
-}
-
-/* ───────────────────────── /jamoa ───────────────────────── */
-
-export function TeamPage({ page }) {
-  const { data, error, reload } = useSite('/team')
-  return (
-    <div className="ab">
-      <Hero page={page} eyebrow={t('ab.nav.team')} Icon={UsersThree} lead={t('ab.team.lead')}>
-        {t('ab.page.team.h1')}
-      </Hero>
-      <section className="ab-sec">
-        {!data && error && <Failed onRetry={reload} />}
-        {!data && !error && <Loading rows={4} kind="team" />}
-        {data && (data.items.length ? <div className="crew-list">{data.items.map((m, i) => <TeamShowcase key={m.id} m={m} flip={i % 2 === 1} />)}</div> : <Empty Icon={UsersThree} />)}
-      </section>
-      <ContactCta title={t('ab.team.joinT')} text={t('ab.team.join')} Icon={UsersThree} />
     </div>
   )
 }
@@ -434,7 +395,7 @@ export function PartnersPage({ page }) {
 /** The page component for an about-menu page (or a news post). */
 export function AboutSection({ page }) {
   if (page.newsPost) return <NewsPostPage page={page} />
-  const P = { about: AboutPage, team: TeamPage, news: NewsPage, partners: PartnersPage }[page.id]
+  const P = { about: AboutPage, news: NewsPage, partners: PartnersPage }[page.id]
   return P ? <P page={page} /> : null
 }
 

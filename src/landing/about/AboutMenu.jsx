@@ -1,7 +1,7 @@
 // "Haqimizda" in the landing header: a dropdown on wide screens (hover, click or keyboard), a group of
 // links in the mobile menu. The items are real <a href> links, so crawlers follow them too.
 import { useEffect, useRef, useState } from 'react'
-import { CaretDown, Info, UsersThree, Newspaper, Handshake } from '@phosphor-icons/react'
+import { CaretDown, Info, Newspaper, Handshake } from '@phosphor-icons/react'
 import { t } from '../../i18n/index.js'
 import { go, linkClick } from '../../nav.js'
 import { pathOf } from '../pages.js'
@@ -9,7 +9,6 @@ import './about.css'
 
 const ITEMS = [
   { id: 'about', key: 'about', Icon: Info },
-  { id: 'team', key: 'team', Icon: UsersThree },
   { id: 'news', key: 'news', Icon: Newspaper },
   { id: 'partners', key: 'partners', Icon: Handshake },
 ]

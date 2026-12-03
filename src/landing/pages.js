@@ -66,13 +66,12 @@ export const PRODUCT_PAGES = [
 ].map((p) => ({ ...p, id: `prod:${p.product}`, path: `/${p.slug}`, productPage: true, langs: REGIONAL_LANGS }))
 
 /**
- * The "Haqimizda" menu: about, team, news, partners. Texts: ab.page.<id>.* (src/i18n/msg/about.js, regional
- * languages; world-language visitors read English). Team, news and partners are edited in the admin panel and
+ * The "Haqimizda" menu: about, news, partners. Texts: ab.page.<id>.* (src/i18n/msg/about.js, regional
+ * languages; world-language visitors read English). News and partners are edited in the admin panel and
  * loaded from /api/v1/site. `parent`: the page above it in breadcrumbs.
  */
 export const ABOUT_PAGES = [
   { id: 'about', path: '/haqimizda' },
-  { id: 'team', path: '/jamoa', parent: 'about' },
   { id: 'news', path: '/yangiliklar', parent: 'about' },
   { id: 'partners', path: '/hamkorlar', parent: 'about' },
 ].map((p) => ({ ...p, title: `ab.page.${p.id}.title`, desc: `ab.page.${p.id}.desc`, h1: `ab.page.${p.id}.h1`, aboutPage: true, langs: REGIONAL_LANGS }))

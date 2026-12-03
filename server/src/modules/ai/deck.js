@@ -6,6 +6,7 @@ import { LANGS } from '../../../../shared/i18n.js'
 import { convert } from '../../../../shared/alifbo.js'
 import { AI_PAGE_TYPES, CHART_KINDS, SLIDE_ICONS } from '../../../../shared/slideIcons.js'
 import { DESIGN_PROMPT } from '../../../../shared/aiDesign.js'
+import { SCRIPT_SPECS, scriptPages } from '../../../../shared/deckScripts.js'
 
 /** Fixed slides around the plan: cover, agenda, conclusion, thanks (same as src/blueprints.js). */
 export const PLAN_FIXED = 4
@@ -269,31 +270,59 @@ ${needs}${plan}${topic ? '' : 'Take the presentation topic from the documents.\n
 }
 
 /**
+ * A scripted design (shared/deckScripts.js) draws every page with its own composition: the model
+ * writes exactly the script's pages, in order, with the counts each one draws.
+ */
+export const SCRIPT_RULES = `FIXED DESIGN: this design draws every page with its own fixed composition. For these slides the page types and their fields are given below instead of the usual SLIDE TYPES — write exactly that type on exactly that slide, fill every field, and give exactly the number of items asked (never fewer, never more). Never use another type.
+- Every text is about the topic, specific and correct; titles are short section names without numbering.
+- "tag" is a short label for the page, like a rubric. "kicker" names the deck's field.
+- Every IMG shows this page's own subject (for a list item: that item's own subject), so pictures differ from page to page and within a page; for a person, place, sport or object use the precise name.
+- Figures ("value"): only real figures, years, dates or counts you are sure of — a founding year, a number of members, a record — never invented percentages.`
+
+/** The slide plan of a scripted deck: the cover, the script's pages spread over the plan items, the closing page. */
+export function scriptLines(script, plans, slides) {
+  const kinds = scriptPages(script, slides)
+  const body = kinds.length - 2
+  // body pages per plan item, in order (e.g. 8 pages over 3 items → 3, 3, 2)
+  const per = Array.from({ length: plans }, (_, i) => Math.floor(body / plans) + (i < body % plans ? 1 : 0))
+  const owner = per.flatMap((c, i) => Array(c).fill(i + 1))
+  return kinds.map((kind, i) => {
+    const spec = SCRIPT_SPECS[kind] ?? SCRIPT_SPECS[kind.split(':')[0]]
+    if (i === 0) return `1. the cover — ${spec}`
+    if (i === kinds.length - 1) return `${i + 1}. the closing page — ${spec}`
+    const item = owner[i - 1] ?? plans
+    return `${i + 1}. about plan item ${item}${owner[i - 2] !== item ? ' (its first page: its title names the plan item)' : ''} — ${spec}`
+  })
+}
+
+/**
  * @param {{ topic: string, plans: number, slides: number, lang: string, source?: object, sources?: object[],
  *   outline?: string[], needs?: string[], prefer?: string[], design?: boolean, original?: boolean }} o
  *   sources: several documents with their roles (a brief with its proposal …); design: the AI also
  *   designs the deck (a design line before the outline); original: the anti-plagiarism rule.
  */
-export function deckPrompt({ topic, plans, slides, lang, source = null, sources = null, outline = null, needs: needList = null, prefer = [], design = false, original = false }) {
+export function deckPrompt({ topic, plans, slides, lang, source = null, sources = null, outline = null, needs: needList = null, prefer = [], design = false, original = false, script = null }) {
   if (sources?.length === 1 && !source) source = { ...sources[0], outline: outline ?? sources[0].outline, needs: needList ?? sources[0].needs }
   const many = sources?.length > 1 ? sources : null
   const split = planSplit(plans, slides)
-  const total = split.reduce((a, b) => a + b, 0) + PLAN_FIXED
-  const lines = [
+  const total = script ? slides : split.reduce((a, b) => a + b, 0) + PLAN_FIXED
+  const lines = script ? scriptLines(script, plans, slides) : [
     `1. "title": the presentation title (the topic, well phrased) and a one-line subtitle; with an image.`,
     `2. "agenda": the ${plans} plan items, exactly as in the outline line.`,
   ]
-  let n = 3
-  split.forEach((count, i) => {
+  let n = script ? total - 1 : 3
+  if (!script) split.forEach((count, i) => {
     const range = count === 1 ? `${n}` : `${n}–${n + count - 1}`
     lines.push(`${range}. plan item ${i + 1} (${count} slide${count > 1 ? 's' : ''}); the first of them is titled "${i + 1}. <plan item ${i + 1}>"; choose the best type for each.`)
     n += count
   })
-  const content = split.reduce((a, b) => a + b, 0)
-  const media = Math.min(content, Math.max(1, Math.ceil(content * 0.45)))
-  lines.push(`Pictures: at least ${media} of the ${content} plan-item slides carry an image ("media", "photo", "chapter" or "features"), spread over the deck; most of them "media".`)
-  lines.push(`${n}. "content": the conclusion — title the word for "Conclusion" in the deck language, 3–5 key takeaways.`)
-  lines.push(`${n + 1}. "end": "Thank you for your attention!" and "Questions?" in the deck language.`)
+  if (!script) {
+    const content = split.reduce((a, b) => a + b, 0)
+    const media = Math.min(content, Math.max(1, Math.ceil(content * 0.45)))
+    lines.push(`Pictures: at least ${media} of the ${content} plan-item slides carry an image ("media", "photo", "chapter" or "features"), spread over the deck; most of them "media".`)
+    lines.push(`${n}. "content": the conclusion — title the word for "Conclusion" in the deck language, 3–5 key takeaways.`)
+    lines.push(`${n + 1}. "end": "Thank you for your attention!" and "Questions?" in the deck language.`)
+  }
   const uz = lang === 'uz' ? `\nWrite Uzbek in the standard Latin alphabet (oʻ, gʻ, sh, ch).` : ''
   const role = many ? (many.some((d) => d.role === 'brief') ? 'brief' : 'material') : SOURCE_ROLES.includes(source?.role) ? source.role : 'material'
   const name = source?.name.replace(/"/g, "'")
@@ -323,12 +352,12 @@ ${source.text}
 ${role === 'proposal' ? 'The document above is a project proposal. Make the presentation that presents and defends this project to a committee or investors: the problem, the solution, how it will be done, the resources and the expected results — in the order of the plan. Use the proposal\'s own facts, names, numbers and figures; do not invent numbers it does not give.' : 'Make the presentation from the document above. Use its content: its facts, names, numbers, examples and order. Do not add facts that are not in the document, except common knowledge needed to explain it.'} If the document is in another language, translate into the deck language.
 ${needs}${plan}${topic ? '' : 'Take the presentation title from the document.\n'}
 `
-  const fav = prefer.filter((x) => DECK_TYPES.includes(x) && !['title', 'agenda', 'end'].includes(x))
-  const look = design ? `\n\n${DESIGN_PROMPT}\nSo the output starts with the design line, then the outline line, then the slides.` : ''
+  const fav = script ? [] : prefer.filter((x) => DECK_TYPES.includes(x) && !['title', 'agenda', 'end'].includes(x))
+  const look = design && !script ? `\n\n${DESIGN_PROMPT}\nSo the output starts with the design line, then the outline line, then the slides.` : script ? `\n\n${SCRIPT_RULES}` : ''
   const own = original ? `\n\n${ORIGINAL_RULE}` : ''
   return `${doc}Topic: ${topic || '(take it from the document)'}
 Deck language: ${LANG_NAMES[lang] ?? 'English'}${uz}${design ? '' : fav.length ? `\nDesign: the chosen design is made for ${fav.map((x) => `"${x}"`).join(', ')} pages — prefer them wherever the content truly fits; never force content into them.` : ''}${look}${own}
-Plan items: ${plans}
+Plan items: ${plans}${script ? ' (the outline line lists them; the pages below are spread over them in order)' : ''}
 Slides: exactly ${total}, in this order:
 ${lines.join('\n')}`
 }
@@ -378,8 +407,15 @@ export function cleanSlide(raw) {
   if (!raw || typeof raw !== 'object') return null
   const title = str(raw.title, 70)
   switch (raw.type) {
-    case 'title':
-      return { type: 'title', title: title || '…', subtitle: str(raw.subtitle, 110), image: null, _img: img(raw.image) }
+    case 'title': {
+      // a scripted cover also has the deck's field (kicker) and a fact card (badge)
+      const badge = raw.badge && typeof raw.badge === 'object' ? { title: str(raw.badge.title, 26), text: str(raw.badge.text, 120) } : null
+      return {
+        type: 'title', title: title || '…', subtitle: str(raw.subtitle, 110), image: null, _img: img(raw.image),
+        ...(raw.kicker ? { kicker: str(raw.kicker, 32) } : {}),
+        ...(badge?.title && badge.text ? { badge } : {}),
+      }
+    }
     case 'agenda': {
       const items = list(raw.items, 1, PLAN_MAX, 80)
       return items.length ? { type: 'agenda', title: str(raw.title, 40), items } : null
@@ -531,8 +567,66 @@ export function cleanSlide(raw) {
       const m = /^(\d{1,2})[.)]\s*(.+)$/.exec(title)
       return { type: 'chapter', title: str(m ? m[2] : title, 50), text: str(raw.text, 160), image: null, ...(m ? { num: Number(m[1]) } : {}), _img: img(raw.image) }
     }
-    case 'end':
-      return { type: 'end', title: title || '…', subtitle: str(raw.subtitle, 80) }
+    case 'end': {
+      // a scripted closing page also has a picture and two or three closing lines
+      const points = list(raw.points, 1, 3, 70)
+      const pic = img(raw.image)
+      return { type: 'end', title: title || '…', subtitle: str(raw.subtitle, 80), ...(points.length ? { points } : {}), ...(pic ? { image: null, _img: pic } : {}) }
+    }
+    case 'mosaic': {
+      const cards = objs(raw.cards, 2, 2, (c) => ({ title: str(c.title, 34), text: str(c.text, 100) }))
+      if (!cards) break
+      const pics = (Array.isArray(raw.images) ? raw.images : []).slice(0, 2).map(img)
+      return {
+        type: 'mosaic', title, tag: str(raw.tag, 38), lead: str(raw.lead, 70), text: str(raw.text, 280), cards, images: [null, null],
+        _imgs: pics.map((p, i) => p && { ...p, path: `images.${i}` }).filter(Boolean),
+      }
+    }
+    case 'valuegrid': {
+      const stats = objs(raw.stats, 3, 4, (x) => ({ value: str(x.value, 9), label: str(x.label, 26), text: str(x.text, 90) }))
+      if (!stats) break
+      stats.forEach((x, i) => (x.points = list(raw.stats[i]?.points, 0, 2, 30)))
+      return { type: 'valuegrid', title, tag: str(raw.tag, 38), stats, image: null, _img: img(raw.image) }
+    }
+    case 'segments': {
+      const cards = objs(raw.cards, 3, 5, (c) => ({ title: str(c.title, 22), text: str(c.text, 80) }))
+      if (cards) return { type: 'segments', title, sub: str(raw.sub, 40), cards }
+      break
+    }
+    case 'overlay': {
+      const cards = objs(raw.cards, 2, 3, (c) => ({ title: str(c.title, 34), text: str(c.text, 110) }))
+      if (!cards) break
+      const stat = raw.stat && typeof raw.stat === 'object' ? { value: str(raw.stat.value, 10), label: str(raw.stat.label, 54) } : null
+      return {
+        type: 'overlay', title: str(raw.title, 50), tag: str(raw.tag, 38), text: str(raw.text, 280), cards, image: null, _img: img(raw.image),
+        ...(stat?.value && stat.label ? { stat } : {}),
+        ...(raw.note ? { note: str(raw.note, 44) } : {}),
+      }
+    }
+    case 'rows': {
+      const items = objs(raw.items, 3, 4, (x) => ({ title: str(x.title, 30), text: str(x.text, 100) }))
+      if (!items) break
+      const pics = items.map((_, i) => img(raw.items[i]?.image))
+      items.forEach((x) => (x.image = null))
+      return {
+        type: 'rows', title, tag: str(raw.tag, 38), text: str(raw.text, 440), items,
+        // each row's picture is about that row: the judge is told which one
+        _imgs: pics.map((p, i) => p && { ...p, path: `items.${i}.image`, about: items[i].title }).filter(Boolean),
+      }
+    }
+    case 'resources': {
+      const stats = objs(raw.stats, 2, 2, (x) => ({ value: str(x.value, 10), title: str(x.title, 34), text: str(x.text, 100) }))
+      if (!stats) break
+      return {
+        type: 'resources', title, sub: str(raw.sub, 40), lead: str(raw.lead, 90), subhead: str(raw.subhead, 38), text: str(raw.text, 260),
+        stats, image: null, _img: img(raw.image),
+      }
+    }
+    case 'showcase': {
+      const cards = objs(raw.cards, 2, 3, (c) => ({ title: str(c.title, 30), text: str(c.text, 110) }))
+      if (cards) return { type: 'showcase', title, tag: str(raw.tag, 38), cards, image: null, _img: img(raw.image) }
+      break
+    }
     case 'content': {
       const bullets = list(raw.bullets, 1, 6, 120)
       if (bullets.length) return { type: 'content', title, bullets }
@@ -544,7 +638,7 @@ export function cleanSlide(raw) {
 }
 
 // fields that hold ids, not words: the alphabet converter must not touch them ('shield' → 'şield')
-const NOT_TEXT = new Set(['type', 'side', '_img', 'image', 'kind', 'icon', 'hi', 'num'])
+const NOT_TEXT = new Set(['type', 'side', '_img', '_imgs', 'image', 'images', 'kind', 'icon', 'hi', 'num'])
 
 /** Every text in a slide through fn (for the Uzbek alphabet). */
 export function mapTexts(v, fn) {

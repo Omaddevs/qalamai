@@ -1,0 +1,225 @@
+/* «Moviy biznes» pages (AzureLayouts.jsx). Every page covers the whole slide: the layout area
+   (--al … --ah, in % of the page) is undone, so the boxes below are placed in page %.
+   Colours come from theme variables with the design's own values as the defaults below; the
+   skin (data-skin='azure') sets the blues, so in another template the pages take its accent. */
+
+.ly.az {
+  position: absolute;
+  flex: none;
+  left: calc(-100% * var(--al) / var(--aw));
+  top: calc(-100% * var(--at) / var(--ah));
+  width: calc(10000% / var(--aw));
+  height: calc(10000% / var(--ah));
+  gap: 0;
+  color: var(--tx);
+  font-family: var(--bf);
+  line-height: 1.5;
+  --az-card: var(--acc);
+  --az-card-tx: var(--btn-tx);
+  --az-lite: var(--acc2);
+  --az-tile: color-mix(in srgb, var(--tx) 12%, transparent);
+  --az-num: var(--acc);
+  --az-pill: var(--acc);
+}
+
+.slide[data-skin='azure'] .ly.az {
+  --az-card: linear-gradient(155deg, #2f91f3 0%, #1f74de 52%, #1659bd 100%);
+  --az-lite: linear-gradient(155deg, #45a2f7 0%, #2e8cf0 100%);
+  --az-card-tx: #ffffff;
+  --az-tile: #3194f2;
+  --az-num: #3d9be4;
+  --az-pill: linear-gradient(90deg, #2f8ff2 0%, #1d6fdc 70%, #1a5fc2 100%);
+}
+
+.az > * { position: absolute; }
+.az .az-col { display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+.az .az-col.az-end { justify-content: flex-end; }
+.az .az-col.az-center { align-items: center; text-align: center; }
+.az .az-grow { flex: 1 1 0; min-height: 0; }
+.az .az-gap { flex: none; display: block; }
+
+/* headings: the design's light geometric titles */
+.az .az-title {
+  font-family: var(--tf);
+  font-weight: var(--tw);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  color: var(--tx);
+  text-wrap: balance;
+}
+.az .az-upper { text-transform: uppercase; letter-spacing: 0.01em; }
+.az .az-italic { margin-top: 0.6cqw; font-family: var(--tf); font-style: italic; font-weight: 400; opacity: 0.95; }
+.az .az-text { color: var(--mu); line-height: 1.7; }
+.az .az-lead { margin-bottom: 1.4cqw; font-weight: 500; color: var(--tx); }
+
+/* the deck's field in the page corner */
+.az .az-brand { display: flex; align-items: center; gap: 0.7cqw; font-weight: 500; color: var(--tx); white-space: nowrap; overflow: hidden; }
+.az .az-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2cqw;
+  height: 2cqw;
+  border-radius: 50%;
+  background: var(--az-card);
+  color: var(--az-card-tx);
+}
+.az .az-mark svg { width: 1.25cqw; height: 1.25cqw; }
+.az .az-brand.on-blue .az-mark,
+.az-segments .az-mark,
+.az-resources .az-mark { background: #ffffff; color: #1f74de; }
+.az .az-pageno { top: 6.5%; right: 5%; font-size: calc(0.85cqw * var(--bs)); font-weight: 500; }
+
+/* the rubric pill */
+.az .az-tag {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 25.5cqw;
+  max-width: 100%;
+  height: 3cqw;
+  margin-top: 2.4cqw;
+  padding: 0 1.8cqw;
+  border-radius: 3cqw;
+  background: var(--az-pill);
+  color: var(--az-card-tx);
+  font-size: calc(0.72cqw * var(--bs));
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* pictures fill their box */
+.az .az-cell .az-img,
+.az .az-line-img { position: absolute; inset: 0; }
+.az .az-img .ly-img-in { border-radius: 2.5cqw; }
+
+/* the blue cards */
+.az .az-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 2.4cqw;
+  background: var(--az-card);
+  color: var(--az-card-tx);
+  box-shadow: 0 1.2cqw 2.4cqw rgba(16, 64, 140, 0.18);
+}
+.az .az-card.lite { background: var(--az-lite); }
+
+/* ── cover ── */
+.az-cover .az-brand { color: #ffffff; }
+.az-cover .az-title { color: #ffffff; }
+.az-cover .az-subrow { display: flex; align-items: center; gap: 1.6cqw; margin-top: auto; }
+.az-cover .az-bar { flex: none; width: 7.2cqw; height: 0.75cqw; border-radius: 1cqw; background: #ffffff; }
+.az-cover .az-sub { color: #ffffff; line-height: 1.3; }
+.az-cover .az-cover-img .ly-img-in { border-radius: 2.6cqw 2.6cqw 0 0; box-shadow: 0 0 0 0.12cqw rgba(255, 255, 255, 0.25); }
+.az .az-badge {
+  display: flex;
+  flex-direction: column;
+  gap: 1cqw;
+  padding: 2cqw 2cqw;
+  border-radius: 2.4cqw;
+  background: #3193f4;
+  color: #ffffff;
+  box-shadow: 0 0 0 0.1cqw rgba(255, 255, 255, 0.35), 0 1.4cqw 3cqw rgba(10, 50, 120, 0.3);
+}
+.az .az-badge-ico { display: grid; place-items: center; width: 2.6cqw; height: 2.6cqw; border-radius: 50%; background: #ffffff; color: #2a86ec; }
+.az .az-badge-ico svg { width: 2.6cqw; height: 2.6cqw; }
+.az .az-badge-title { margin-top: 0.4cqw; font-family: var(--tf); font-weight: 500; line-height: 1.2; }
+.az .az-badge-text { line-height: 1.55; opacity: 0.95; }
+
+/* ── mosaic ── */
+.az .az-tile { justify-content: flex-start; gap: 2.6cqw; padding: 4.2cqw 2.6cqw 2.4cqw; }
+.az .az-tile-title { font-family: var(--tf); font-weight: 400; line-height: 1.28; }
+.az .az-tile-text { line-height: 1.6; opacity: 0.92; }
+
+/* ── value grid ── */
+.az .az-values { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 3.4cqw; }
+.az .az-value { display: flex; flex-direction: column; min-width: 0; }
+.az .az-num,
+.az-valuegrid .az-num { font-family: var(--tf); font-weight: 500; line-height: 1.1; color: var(--az-num); }
+.az .az-value-label { margin-top: 0.8cqw; font-family: var(--tf); font-weight: 500; color: var(--tx); line-height: 1.3; }
+.az-valuegrid .az-text { margin-top: 1.8cqw; }
+.az .az-points { display: flex; flex-direction: column; gap: 0.4cqw; margin: 1.6cqw 0 0; padding: 0; list-style: none; color: var(--tx); font-weight: 500; }
+.az .az-points li { display: flex; gap: 0.7cqw; }
+.az .az-pt { flex: none; font-weight: 700; }
+
+/* ── segments (blue page) ── */
+.az-segments .az-title,
+.az-segments .az-italic,
+.az-segments .az-brand,
+.az-segments .az-pageno { color: #ffffff; }
+.az .az-row { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 1.8cqw; }
+.az .az-seg {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 2.2cqw 1.6cqw;
+  border-radius: 1.2cqw;
+  background: var(--az-tile);
+  color: #ffffff;
+}
+.az .az-arrow { flex: none; width: 3cqw; height: 3cqw; color: currentColor; }
+.az .az-seg-title { font-family: var(--tf); font-weight: 400; line-height: 1.25; }
+.az .az-seg-text { margin-top: 1.4cqw; line-height: 1.55; opacity: 0.9; }
+
+/* ── overlay ── */
+.az .az-over { justify-content: center; gap: 0.9cqw; padding: 1.8cqw 2.4cqw; }
+.az .az-over-num { font-family: var(--tf); font-weight: 500; line-height: 1; }
+.az .az-over-title { margin-top: 0.4cqw; font-family: var(--tf); font-weight: 500; line-height: 1.25; }
+.az .az-over-text { line-height: 1.55; opacity: 0.92; }
+.az-overlay .az-text { margin-bottom: 3.6cqw; }
+.az-overlay .az-statrow { display: flex; align-items: flex-end; gap: 3.4cqw; width: 100%; }
+.az-overlay .az-statline { display: flex; flex: 0 0 52%; flex-direction: column; gap: 0.5cqw; font-family: var(--tf); line-height: 1.25; color: var(--tx); }
+.az-overlay .az-note { flex: 0 1 28%; font-family: var(--tf); font-weight: 500; line-height: 1.3; color: var(--tx); }
+.az .az-stat-v { font-family: var(--tf); font-weight: 500; line-height: 1.1; color: var(--tx); }
+.az-overlay.three .az-text { margin: 1cqw 0 0; }
+.az-overlay.three .az-value-label { margin-top: 1.6cqw; }
+
+/* ── rows ── */
+.az .az-line { flex-direction: row; align-items: stretch; gap: 1.8cqw; padding: 1cqw; border-radius: 1.6cqw; }
+.az .az-line-img { position: relative; flex: 0 0 24%; }
+.az .az-line-img .ly-img-in { border-radius: 1.2cqw; }
+.az .az-line-text { display: flex; flex-direction: column; justify-content: center; gap: 0.5cqw; min-width: 0; padding-inline-end: 1.2cqw; }
+
+/* ── resources (blue page) ── */
+.az-resources .az-title,
+.az-resources .az-italic,
+.az-resources .az-brand { color: #ffffff; }
+.az-resources .az-text { color: rgba(255, 255, 255, 0.86); margin-top: 1.2cqw; }
+.az .az-ring {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--az-tile);
+  color: #ffffff;
+}
+.az .az-ring svg { width: 45%; height: 45%; }
+.az .az-res-lead { font-family: var(--tf); font-weight: 400; line-height: 1.25; color: #ffffff; }
+.az .az-res-sub { font-family: var(--tf); font-weight: 500; color: #ffffff; }
+.az .az-res {
+  display: flex;
+  flex-direction: column;
+  padding: 3.4cqw 2.4cqw 2.2cqw;
+  border-radius: 1.4cqw;
+  background: var(--az-tile);
+  color: #ffffff;
+}
+.az-resources .az-stat-v { color: #ffffff; }
+.az .az-res-title { margin-top: 2.2cqw; font-family: var(--tf); font-weight: 500; line-height: 1.3; }
+.az .az-res-text { margin-top: 0.5cqw; line-height: 1.55; opacity: 0.88; }
+.az-resources .az-img .ly-img-in { border-radius: 1.4cqw; }
+
+/* ── showcase ── */
+.az .az-show { padding: 2.4cqw 2.4cqw 2.6cqw; border-radius: 1.6cqw; }
+.az-showcase .az-img .ly-img-in { border-radius: 2cqw; }
+
+/* ── closing page (blue) ── */
+.az-endpage .az-img .ly-img-in { border-radius: 1.8cqw; }
+.az .az-points-col { gap: 2.6cqw; color: #ffffff; }
+.az .az-check { display: flex; align-items: flex-start; gap: 1.1cqw; line-height: 1.45; }
+.az .az-check svg { flex: none; width: 1.7cqw; height: 1.7cqw; margin-top: 0.1cqw; color: #ffffff; opacity: 0.9; }
+.az-endpage .az-text { color: rgba(255, 255, 255, 0.8); }
+.az .az-thanks { position: absolute; color: #ffffff; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; text-wrap: nowrap; }

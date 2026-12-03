@@ -18,6 +18,7 @@ import GenerateOverlay from './GenerateOverlay.jsx'
 import FileSource, { PrivateNote, docMeta } from './FileSource.jsx'
 import { originality, sourcePhrases } from './originality.js'
 import { BRIEF_MAX, ROLES, checkCount, guessRole } from './briefSource.js'
+import { keepImages, withAiImage } from '../editor/aiImage.js'
 import './aideck.css'
 
 const SLIDES_MIN = 5
@@ -592,7 +593,7 @@ export default function AiDeckView({ initialTopic = '', onCreate, notify }) {
           lang,
           ...(source ? { source } : {}),
           ...(sources ? { sources, ...(outline.length ? { outline } : {}), ...(needs.length ? { needs } : {}) } : {}),
-          ...(aiDesign ? { design: 'ai' } : { prefer: getTemplate(tplId)?.prefer ?? [] }),
+          ...(aiDesign ? { design: 'ai' } : { prefer: getTemplate(tplId)?.prefer ?? [], script: getTemplate(tplId)?.script ?? null }),
           original,
         },
         {
@@ -607,13 +608,13 @@ export default function AiDeckView({ initialTopic = '', onCreate, notify }) {
             else if (ev.type === 'slide')
               patch((g) => {
                 const list = [...g.slides]
-                list[ev.index] = { ...ev.slide, elements: [], ...(list[ev.index]?.image ? { image: list[ev.index].image, imageCredit: list[ev.index].imageCredit } : {}) }
+                list[ev.index] = keepImages({ ...ev.slide, elements: [] }, list[ev.index])
                 return { ...g, slides: list, live: { ...g.live, written: list.filter(Boolean).length } }
               })
             else if (ev.type === 'image')
               patch((g) => {
                 const list = [...g.slides]
-                list[ev.index] = { elements: [], ...(list[ev.index] ?? {}), image: ev.image, imageCredit: ev.credit }
+                list[ev.index] = withAiImage(list[ev.index], ev)
                 return { ...g, slides: list }
               })
             else if (ev.type === 'check') patch((g) => ({ ...g, check: ev.items }))

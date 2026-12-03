@@ -92,7 +92,7 @@ export async function spendCoins(action, { qty = 1, topic, ref: fixedRef } = {})
  * sources: several documents with their roles (a brief, its proposal, material) with the plan and
  * requirements read from them together; design 'ai': the AI designs the deck; original: own words only.
  */
-export function aiDeck({ topic, plans, slides, lang, source = null, sources = null, outline = null, needs = null, prefer = [], design = null, original = false }, opts = {}) {
+export function aiDeck({ topic, plans, slides, lang, source = null, sources = null, outline = null, needs = null, prefer = [], design = null, original = false, script = null }, opts = {}) {
   const action = source || sources?.length ? 'prezentatsiya-fayl' : 'prezentatsiya'
   return aiStream(
     '/ai/deck',
@@ -108,6 +108,8 @@ export function aiDeck({ topic, plans, slides, lang, source = null, sources = nu
       ...(prefer.length ? { prefer: prefer.filter((x) => AI_PAGE_TYPES.includes(x)).slice(0, 12) } : {}),
       ...(design === 'ai' ? { design } : {}),
       ...(original ? { original: true } : {}),
+      // a scripted design: the deck gets its pages, in its order (shared/deckScripts.js)
+      ...(script ? { script } : {}),
     },
     action,
     opts,

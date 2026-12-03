@@ -7,6 +7,7 @@ import { t } from '../i18n/index.js'
 import { Bullets, Heading, ImageSlot, T, patchAt, valueOf } from './layoutKit.jsx'
 import { ChartBody, CHART_KINDS } from './charts.jsx'
 import { PRO_LAYOUTS, PRO_RENDER, proSample } from './layoutsPro.jsx'
+import { AZ_RENDER, azSample } from './azure/AzureLayouts.jsx'
 import './layouts.css'
 import './layouts-pro.css'
 
@@ -269,6 +270,8 @@ const RENDER = {
   compare: Compare,
   end: End,
   ...PRO_RENDER,
+  // the scripted «Moviy biznes» pages (shared/deckScripts.js): drawn in any template
+  ...AZ_RENDER,
 }
 
 /**
@@ -276,7 +279,8 @@ const RENDER = {
  * @param {{ slide: object, theme: object, index?: number, editable?: boolean, onChange?: (patch: object) => void }} props
  */
 export function LayoutBody({ slide, theme, index, editable, onChange }) {
-  const Render = RENDER[slide.type] ?? Content
+  // a design may draw some pages its own way (theme.own: the scripted designs' cover and closing page)
+  const Render = theme.own?.[slide.type] ?? RENDER[slide.type] ?? Content
   const ctx = {
     slide,
     theme,
@@ -339,7 +343,7 @@ const pairs = (key, a, b) => {
 export function samplePage(entry, v = 0) {
   const [type, variant] = String(entry).split(':')
   if (variant != null) return type === 'chart' ? chartSample(variant) : samplePage(type, Number(variant) || 0)
-  const pro = proSample(type, v)
+  const pro = proSample(type, v) ?? azSample(type, v)
   if (pro) return pro
   switch (type) {
     // an empty white page (Canva's new page): filled by hand with text, photos, elements

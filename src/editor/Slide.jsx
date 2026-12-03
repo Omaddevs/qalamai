@@ -49,7 +49,8 @@ export default function Slide({
   // A detached page keeps the look (light/dark alternation) of the position it was made at.
   const at = slide.themeIndex ?? index ?? 0
   const th = theme.alt && at % 2 === 1 ? { ...theme, ...theme.alt } : theme
-  theme = th
+  // a design may colour pages by their type (the blue cover and statement pages of «Moviy biznes»)
+  theme = theme.byType?.[slide.type] ? { ...th, ...theme.byType[slide.type] } : th
   const isTitle = slide.type === 'title'
   const box = isTitle ? theme.box : theme.content
   // A "free" page is only elements (Canva model); otherwise the template lays the page out.

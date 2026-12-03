@@ -5,6 +5,7 @@ import { getLang, t } from '../i18n/index.js'
 import { samplePage } from './layouts.jsx'
 import { STUDIO } from './studio.js'
 import { aiTemplate } from './aiDesign.js'
+import { AZ_OWN } from './azure/AzureLayouts.jsx'
 import { newId } from '../lib/newId.js'
 
 const F = {
@@ -75,10 +76,12 @@ const P = {
 }
 
 // fonts the backgrounds use besides the title and body fonts
-const EXTRA_FONTS = { blueprint: ["'IBM Plex Mono', monospace"], neon: ["'JetBrains Mono', monospace"] }
+// (Poppins has no Cyrillic: Montserrat draws those letters in «Moviy biznes»)
+const EXTRA_FONTS = { blueprint: ["'IBM Plex Mono', monospace"], neon: ["'JetBrains Mono', monospace"], azure: ["'Montserrat', sans-serif"] }
 
 // the ten decks' place in the collection: family and the layouts the AI favours for each
 const PREMIUM_FAMILY = {
+  azure: { group: 'business', motion: 'professional', prefer: [] },
   monolith: { group: 'business', motion: 'minimal', prefer: ['statement', 'kpi', 'table', 'timeline', 'summary'] },
   noir: { group: 'creative', motion: 'cinematic', prefer: ['photo', 'quote', 'statement', 'gallery', 'media'] },
   borealis: { group: 'tech', motion: 'professional', prefer: ['features', 'chart', 'kpi', 'roadmap', 'process'] },
@@ -91,7 +94,35 @@ const PREMIUM_FAMILY = {
   executive: { group: 'business', motion: 'professional', prefer: ['kpi', 'summary', 'chart', 'matrix', 'table'] },
 }
 
+// «Moviy biznes»: the blue pages (cover, segments, resources, closing) — by page type, not by position
+const AZURE_BLUE = {
+  tone: 'blue',
+  bg: 'linear-gradient(135deg, #2b8ef4 0%, #1f78e3 45%, #1762c9 100%)',
+  text: '#ffffff', muted: 'rgba(255,255,255,.84)', accent2: '#9fd0ff', onAccent: '#1762c9',
+  card: 'rgba(255,255,255,.12)', cardText: '#ffffff', cardBorder: 'rgba(255,255,255,.22)',
+  placeholder: 'linear-gradient(135deg, rgba(255,255,255,.3), rgba(255,255,255,.08))',
+}
+const AZURE_FONT = "'Poppins', 'Montserrat', system-ui, sans-serif"
+
 const PREMIUM = [
+  {
+    // a scripted design (shared/deckScripts.js): every page has its own composition, and the AI
+    // writes exactly these pages for any topic (azure/AzureLayouts.jsx draws them)
+    id: 'azure',
+    cat: 'biznes',
+    script: 'azure',
+    pages: ['title', 'mosaic', 'valuegrid', 'segments', 'overlay', 'rows', 'resources', 'overlay:3', 'showcase', 'end'],
+    theme: {
+      layouts: true, skin: 'azure', decor: 'azure', frame: 'round', cover: 'split',
+      bg: '#ffffff', text: '#111418', muted: '#5d6675', accent: '#1f78e0', accent2: '#5fb0f5', onAccent: '#ffffff',
+      titleFont: AZURE_FONT, bodyFont: AZURE_FONT, titleWeight: 400, titleScale: 1,
+      card: '#eef5fe', cardText: '#0f1f33', cardBorder: 'rgba(31,120,224,.15)', radius: 1.6,
+      placeholder: 'linear-gradient(135deg, #cfe3fb, #8fbff3)',
+      own: AZ_OWN,
+      byType: { title: AZURE_BLUE, segments: AZURE_BLUE, resources: AZURE_BLUE, end: AZURE_BLUE },
+      area: { l: 6, t: 14, w: 88, h: 76 }, ...classic,
+    },
+  },
   {
     id: 'monolith',
     cat: 'biznes',
@@ -725,8 +756,20 @@ export function templatePages(tpl, { title, subtitle } = {}) {
       page.title = title || tpl.sample.title
       page.subtitle = subtitle ?? tpl.sample.subtitle
     }
+    if (tpl.script) scriptSample(page, i === 0, i === tpl.pages.length - 1)
     return { ...page, id: newId('s'), elements: [] }
   })
+}
+
+/** A scripted design's sample page: the cover's fact card, the header line, the closing lines. */
+function scriptSample(page, first, last) {
+  const [kicker] = t('ly.kicker').split('|')
+  if (first) {
+    const [title, text] = t('ly.statement').split('|')
+    page.kicker = kicker
+    page.badge = { title, text }
+  } else page.brand = kicker
+  if (last) page.points = t('ly.media.bullets').split('|')
 }
 
 /** Sample pages used to preview a template. Cached per template and language. */

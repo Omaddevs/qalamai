@@ -15,6 +15,7 @@ import { createAi } from './service.js'
 import { BRIEF_MAX, DECK_LANGS, DECK_TYPES, NEEDS_MAX, PLAN_FIXED, PLAN_MAX, SOURCE_MAX, SOURCE_ROLES, SOURCES_MAX } from './deck.js'
 import { KIND_NAMES } from './fill.js'
 import { ANCHORS_MAX, LENGTHS, NARRATE_MAX_SLIDES, TONES } from './narrate.js'
+import { SCRIPT_IDS } from '../../../../shared/deckScripts.js'
 
 const off = () => new AppError(503, 'AI_OFF', 'AI hozirça ulanmagan')
 const REF = { type: 'string', minLength: 6, maxLength: 80, pattern: '^[A-Za-z0-9:_-]+$' }
@@ -133,22 +134,27 @@ export default async function aiRoutes(app) {
             design: { type: 'string', enum: ['ai'] },
             // write everything in its own words (anti-plagiarism)
             original: { type: 'boolean' },
+            // a scripted design (shared/deckScripts.js): the deck has its pages, in its order
+            script: { type: 'string', enum: SCRIPT_IDS },
           },
         },
       },
     },
     async (req, reply) => {
-      const { plans, lang, ref, source = null, sources = null, outline = null, needs = null, prefer = [] } = req.body
+      const { lang, ref, source = null, sources = null, outline = null, needs = null, prefer = [] } = req.body
+      const script = req.body.script ?? null
       const topic = (req.body.topic ?? '').trim()
       const files = sources ?? (source ? [source] : [])
       if (topic.length < 2 && !files.length) throw new AppError(400, 'TOPIC_REQUIRED', 'Mavzuni yozing')
       if (files.reduce((a, d) => a + d.text.length, 0) > SOURCE_MAX) throw new AppError(413, 'SOURCE_TOO_LONG', 'Fayllar matni juda uzun')
-      const slides = Math.max(req.body.slides, plans + PLAN_FIXED)
+      // a scripted deck has exactly the pages asked for (no agenda or conclusion of its own): the plan fits in them
+      const slides = script ? req.body.slides : Math.max(req.body.slides, req.body.plans + PLAN_FIXED)
+      const plans = script ? Math.min(req.body.plans, slides - 2) : req.body.plans
       const action = files.length ? 'prezentatsiya-fayl' : 'prezentatsiya'
       const design = req.body.design === 'ai'
       const original = req.body.original === true
       return streamJob(req, reply, { action, ref, topic: topic || files[0].name }, async (send, signal) => {
-        const res = await ai.deck({ topic, plans, slides, lang, source, sources, outline, needs, prefer, design, original }, { emit: send, signal })
+        const res = await ai.deck({ topic, plans, slides, lang, source, sources, outline, needs, prefer, design: design && !script, original, script }, { emit: send, signal })
         return { slides: res.slides.length }
       })
     },

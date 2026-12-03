@@ -39,6 +39,7 @@ import {
 } from './panels.jsx'
 import ElementsPanel from './elements/ElementsPanel.jsx'
 import { placeEls, useElementDrop } from './elements/dnd.js'
+import { keepImages, withAiImage } from './aiImage.js'
 import './editor.css'
 
 const RAIL = [
@@ -92,7 +93,7 @@ function fillBlank(slides, tpl) {
 }
 
 // Every user-visible string on a page (any layout), not ids, image data or layout settings.
-const NOT_TEXT = new Set(['id', 'type', 'image', 'src', 'side', 'answer', 'num', 'elements', 'kind', 'icon', 'hi'])
+const NOT_TEXT = new Set(['id', 'type', 'image', 'images', 'imageCredits', 'src', 'side', 'answer', 'num', 'elements', 'kind', 'icon', 'hi'])
 function convertTexts(node, c) {
   if (typeof node === 'string') return c(node)
   if (Array.isArray(node)) return node.map((x) => convertTexts(x, c))
@@ -711,11 +712,11 @@ export default function EditorPage({ initialDeck, initialPanel, onHome, onSave, 
     setAiBusy({ written: 0, total })
     try {
       const ran = await aiDeck(
-        { topic, plans, slides: total, lang: getLang(), prefer: tpl.prefer ?? [] },
+        { topic, plans, slides: total, lang: getLang(), prefer: tpl.prefer ?? [], script: tpl.script ?? null },
         {
           onEvent: (ev) => {
             if (ev.type === 'slide') {
-              got[ev.index] = { ...ev.slide, id: newId('s'), elements: [] }
+              got[ev.index] = keepImages({ ...ev.slide, id: got[ev.index]?.id ?? newId('s'), elements: [] }, got[ev.index])
               show()
               if (ev.index === 0) {
                 setCurrent(0)
@@ -723,7 +724,7 @@ export default function EditorPage({ initialDeck, initialPanel, onHome, onSave, 
               }
               setAiBusy({ written: got.filter(Boolean).length, total })
             } else if (ev.type === 'image' && got[ev.index]) {
-              got[ev.index] = { ...got[ev.index], image: ev.image, imageCredit: ev.credit }
+              got[ev.index] = withAiImage(got[ev.index], ev)
               show()
             } else if (ev.type === 'done') notify(`«${topic}» böyiça ${got.filter(Boolean).length} ta slayd yaratildi`)
             else if (ev.type === 'error') notify(ev.message)

@@ -10,6 +10,7 @@ import { aiDeck } from '../coins.js'
 import { PLAN_FIXED, PLAN_MAX } from '../blueprints.js'
 import { t } from '../i18n/index.js'
 import GenerateOverlay from './GenerateOverlay.jsx'
+import { keepImages, withAiImage } from '../editor/aiImage.js'
 
 // what the AI may read of a file (the server takes up to 150 000 characters)
 const SOURCE_MAX = 150_000
@@ -48,7 +49,7 @@ export function useAiDeck(notify) {
     try {
       const ran = await aiDeck(
         // the design's layout family steers which page types the AI favours
-        { topic, plans: usePlans, slides: total, lang, source, prefer: getTemplate(templateId)?.prefer ?? [] },
+        { topic, plans: usePlans, slides: total, lang, source, prefer: getTemplate(templateId)?.prefer ?? [], script: getTemplate(templateId)?.script ?? null },
         {
           signal: ctl.signal,
           onEvent: (ev) => {
@@ -59,14 +60,13 @@ export function useAiDeck(notify) {
             else if (ev.type === 'slide')
               patch((g) => {
                 const list = [...g.slides]
-                const had = list[ev.index]
-                list[ev.index] = { ...ev.slide, elements: [], ...(had?.image ? { image: had.image, imageCredit: had.imageCredit } : {}) }
+                list[ev.index] = keepImages({ ...ev.slide, elements: [] }, list[ev.index])
                 return { ...g, slides: list, live: { ...g.live, written: list.filter(Boolean).length } }
               })
             else if (ev.type === 'image')
               patch((g) => {
                 const list = [...g.slides]
-                list[ev.index] = { elements: [], ...(list[ev.index] ?? {}), image: ev.image, imageCredit: ev.credit }
+                list[ev.index] = withAiImage(list[ev.index], ev)
                 return { ...g, slides: list }
               })
             else if (ev.type === 'done') patch((g) => ({ ...g, total: g.slides.filter(Boolean).length, live: { ...g.live, done: true } }))

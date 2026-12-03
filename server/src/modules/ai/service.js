@@ -31,6 +31,17 @@ export function withoutPicture(slide) {
   }
 }
 
+/** A slide with a picture put at a nested place ('images.1', 'items.2.image'); its credit kept beside. */
+export function setPath(slide, path, url, credit) {
+  const keys = path.split('.')
+  const put = (node, [k, ...rest]) => {
+    const copy = Array.isArray(node) ? [...node] : { ...(node ?? {}) }
+    copy[k] = rest.length ? put(copy[k], rest) : url
+    return copy
+  }
+  return { ...put(slide, keys), ...(credit ? { imageCredits: { ...(slide.imageCredits ?? {}), [path]: credit } } : {}) }
+}
+
 export class AiError extends Error {
   constructor(code, message) {
     super(message)
@@ -48,10 +59,12 @@ export function createAi(cfg, { log } = {}) {
    *   { type: 'outline', items } · { type: 'slide', index, slide } · { type: 'image', index, image, credit }
    * and resolves with { slides, usage } when every slide and picture is in.
    */
-  async function deck({ topic, plans, slides, lang, source = null, sources = null, outline: planItems = null, needs = null, prefer = [], design = false, original = false }, { emit, signal }) {
+  async function deck({ topic, plans, slides, lang, source = null, sources = null, outline: planItems = null, needs = null, prefer = [], design = false, original = false, script = null }, { emit, signal }) {
     const briefed = source?.role === 'brief' || Boolean(sources?.some((d) => d.role === 'brief'))
     let designed = null
-    const total = planSplit(plans, slides).reduce((a, b) => a + b, 0) + PLAN_FIXED
+    // a scripted design (shared/deckScripts.js) has exactly the pages asked for
+    const total = script ? slides : planSplit(plans, slides).reduce((a, b) => a + b, 0) + PLAN_FIXED
+    let brand = '' // a scripted deck's field (the cover's kicker), shown in every page's header
     const local = localize(lang)
     const out = []
     const pictures = []
@@ -85,42 +98,50 @@ export function createAi(cfg, { log } = {}) {
       if (out.length >= total) return
       const cleaned = cleanSlide(json)
       if (!cleaned) return log?.warn({ line: line.slice(0, 200) }, 'ai deck: slide dropped')
-      const { _img, ...slide } = local(cleaned)
+      const { _img, _imgs, ...slide } = local(cleaned)
+      if (script && slide.type === 'title' && slide.kicker) brand = slide.kicker
+      if (script && brand && slide.type !== 'title') slide.brand = brand
       const index = out.length
       out.push(slide)
       emit({ type: 'slide', index, slide })
       if (_img && slide.type === 'title' && !cover.q) Object.assign(cover, _img)
-      if (_img) {
-        const about = slide.type === 'title' ? topic || slide.title : `${slide.title} (${topic || 'presentation'})`
-        pictures.push(
-          pickImage({ ..._img, about }, { judge, log })
-            // the same picture on two slides: the later one looks again, without the pictures already used
-            .then((found) => (found && used.has(found.url) ? pickImage({ ..._img, about }, { judge, exclude: new Set(used), log }) : found))
-            // nothing shows this slide's own subject: a picture of the deck's subject (the cover's) will do
-            .then((found) => (found || !PICTURE_PAGES.has(out[index]?.type) || !cover.q ? found : pickImage({ q: cover.q, alt: cover.alt, kind: cover.kind, about }, { judge, exclude: new Set(used), log })))
-            .then((found) => {
+      // the page's pictures: its main one ('image') and, on some scripted pages, more at other places
+      const wants = [...(_img ? [{ ..._img, path: 'image' }] : []), ...(_imgs ?? [])]
+      for (const want of wants) pictures.push(findPicture(index, slide, want))
+    })
+
+    /** Looks up one picture of a slide and puts it at its place (`want.path`), or leaves the page without it. */
+    function findPicture(index, slide, { path, about: what, ...want }) {
+      const about = slide.type === 'title' ? topic || slide.title : `${what ? `${what} — ` : ''}${slide.title} (${topic || 'presentation'})`
+      const main = path === 'image'
+      return (
+        pickImage({ ...want, about }, { judge, log })
+          // the same picture on two slides: the later one looks again, without the pictures already used
+          .then((found) => (found && used.has(found.url) ? pickImage({ ...want, about }, { judge, exclude: new Set(used), log }) : found))
+          // nothing shows this slide's own subject: a picture of the deck's subject (the cover's) will do
+          .then((found) => (found || !cover.q || (main && !PICTURE_PAGES.has(out[index]?.type) && !script) ? found : pickImage({ q: cover.q, alt: cover.alt, kind: cover.kind, about }, { judge, exclude: new Set(used), log })))
+          .then((found) => {
             if (signal?.aborted) return
             if (found && used.has(found.url)) found = null
             if (found) used.add(found.url)
             if (found) {
-              out[index] = { ...out[index], image: found.url, imageCredit: found.credit }
-              emit({ type: 'image', index, image: found.url, credit: found.credit })
-            } else if (PICTURE_PAGES.has(out[index].type)) {
+              out[index] = main ? { ...out[index], image: found.url, imageCredit: found.credit } : setPath(out[index], path, found.url, found.credit)
+              emit({ type: 'image', index, image: found.url, credit: found.credit, ...(main ? {} : { path }) })
+            } else if (main && PICTURE_PAGES.has(out[index].type)) {
               // no picture that really shows it: a page that needs none instead of an empty picture frame
               out[index] = withoutPicture(out[index])
               emit({ type: 'slide', index, slide: out[index] })
             }
-          }),
-        )
-      }
-    })
+          })
+      )
+    }
 
     const params = {
       model: cfg.model,
       max_tokens: 32000,
       system: SYSTEM,
       output_config: { effort: cfg.effort },
-      messages: [{ role: 'user', content: deckPrompt({ topic, plans, slides, lang, source, sources, outline: planItems, needs, prefer, design, original }) }],
+      messages: [{ role: 'user', content: deckPrompt({ topic, plans, slides, lang, source, sources, outline: planItems, needs, prefer, design, original, script }) }],
     }
     const withFallback = FALLBACK_MODELS.test(cfg.model)
     const stream = withFallback

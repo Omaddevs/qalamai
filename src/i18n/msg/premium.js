@@ -3,6 +3,7 @@
 export default {
   'tpl.premium': { uz: 'Premium', ru: 'Премиум', en: 'Premium', kk: 'Премиум', ky: 'Премиум', tg: 'Премиум' },
 
+  'tpl.name.azure': { uz: 'Moviy biznes', ru: 'Синий бизнес', en: 'Azure Business', kk: 'Көк бизнес', ky: 'Көк бизнес', tg: 'Тиҷорати кабуд' },
   'tpl.name.monolith': { uz: 'Monolit', ru: 'Монолит', en: 'Monolith', kk: 'Монолит', ky: 'Монолит', tg: 'Монолит' },
   'tpl.name.noir': { uz: 'Noir', ru: 'Нуар', en: 'Noir', kk: 'Нуар', ky: 'Нуар', tg: 'Нуар' },
   'tpl.name.borealis': { uz: 'Avrora', ru: 'Аврора', en: 'Aurora', kk: 'Аврора', ky: 'Аврора', tg: 'Аврора' },
@@ -14,6 +15,14 @@ export default {
   'tpl.name.neon': { uz: 'Neon', ru: 'Неон', en: 'Neon', kk: 'Неон', ky: 'Неон', tg: 'Неон' },
   'tpl.name.executive': { uz: 'Korporativ', ru: 'Корпоративный', en: 'Executive', kk: 'Корпоративтік', ky: 'Корпоративдик', tg: 'Корпоративӣ' },
 
+  'tpl.sample.azure': {
+    uz: 'Biznes model|Barqaror rivojlaniş taqdimoti',
+    ru: 'Бизнес-модель|Презентация устойчивого развития',
+    en: 'Business model|Sustainability deck',
+    kk: 'Бизнес-модель|Тұрақты даму презентациясы',
+    ky: 'Бизнес-модель|Туруктуу өнүгүү презентациясы',
+    tg: 'Модели тиҷорат|Муаррифии рушди устувор',
+  },
   'tpl.sample.monolith': {
     uz: 'Strategiya 2026|Aniq maqsadlar, ölçanadigan natijalar',
     ru: 'Стратегия 2026|Чёткие цели, измеримые результаты',

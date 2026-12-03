@@ -251,4 +251,26 @@ function Executive({ theme, index }) {
   )
 }
 
-export const PREMIUM_DECORS = { monolith: Monolith, noir: Noir, aurora: Aurora, terra: Terra, blueprint: Blueprint, pastel: Pastel, editorial: Editorial, forest: Forest, neon: Neon, executive: Executive }
+/* ───────── Moviy biznes: soft light circles on the blue pages; the white pages stay clean ───────── */
+function Azure({ theme, cover }) {
+  if (theme.tone !== 'blue') return null
+  const ring = (l, t, d, a) => <div style={abs({ left: `${l}%`, top: `${t}%`, width: `${d}cqw`, height: `${d}cqw`, borderRadius: '50%', background: `rgba(255,255,255,${a})` })} />
+  return (
+    <div style={abs({ inset: 0, overflow: 'hidden' })}>
+      {cover ? (
+        <>
+          {ring(50, -14, 44, 0.06)}
+          {ring(42, 38, 24, 0.05)}
+          {ring(78, 52, 30, 0.04)}
+        </>
+      ) : (
+        <>
+          {ring(70, 48, 34, 0.05)}
+          {ring(-8, 70, 22, 0.04)}
+        </>
+      )}
+    </div>
+  )
+}
+
+export const PREMIUM_DECORS = { azure: Azure, monolith: Monolith, noir: Noir, aurora: Aurora, terra: Terra, blueprint: Blueprint, pastel: Pastel, editorial: Editorial, forest: Forest, neon: Neon, executive: Executive }

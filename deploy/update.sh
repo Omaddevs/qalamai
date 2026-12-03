@@ -10,6 +10,8 @@ docker compose restart web >/dev/null
 docker image prune -f >/dev/null
 sleep 10
 docker compose ps --format '{{.Name}} {{.Status}}'
-curl -fsS -o /dev/null -w 'web: %{http_code}\n' http://172.18.0.1:8094/
-curl -fsS -o /dev/null -w 'api: %{http_code}\n' http://172.18.0.1:8094/api/v1/plans
+# wherever this server publishes the web container (a compose override may move it)
+web=$(docker compose port web 80)
+curl -fsS -o /dev/null -w 'web: %{http_code}\n' "http://$web/"
+curl -fsS -o /dev/null -w 'api: %{http_code}\n' "http://$web/api/v1/plans"
 echo "deployed $(git rev-parse --short HEAD)"

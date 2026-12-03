@@ -36,6 +36,8 @@ describe('file hand-off', () => {
     assert.match(cd, /^attachment;/)
     assert.match(cd, /filename\*=UTF-8''Taqdimot%20%E2%80%94%20%C5%9Faxsiy\.pdf/)
     assert.deepEqual(Buffer.from(await got.arrayBuffer()), bytes)
+    // Telegram Web fetches the file from web.telegram.org (WebApp.downloadFile)
+    assert.equal(got.headers.get('access-control-allow-origin'), 'https://web.telegram.org')
   })
 
   test('the link needs no session but rejects a changed name, type or signature', async () => {

@@ -13,22 +13,36 @@ const tgApp = () => {
   return wa?.initData ? wa : null
 }
 
-/** Telegram saves the file at this https URL (or the phone's browser opens it). */
+let tgQueue = Promise.resolve()
+
+/**
+ * Telegram saves the file at this https URL (or the phone's browser opens it). Telegram shows one
+ * "Download file?" popup at a time — a second call while one is open fails — so downloads take turns;
+ * each turn ends when the popup closes (or after a while, in case a client never says).
+ */
 function tgDownload(wa, url, name) {
   const abs = new URL(url, window.location.href).href
-  return new Promise((resolve) => {
-    if (typeof wa.downloadFile === 'function' && wa.isVersionAtLeast?.('8.0')) {
-      try {
-        // the callback says whether the person accepted Telegram's "Download file?" prompt
-        wa.downloadFile({ url: abs, file_name: name }, () => resolve())
-        return
-      } catch {
-        /* an old client that claims the version: fall through */
-      }
-    }
-    wa.openLink(abs)
-    resolve()
-  })
+  const turn = tgQueue.then(
+    () =>
+      new Promise((resolve) => {
+        if (typeof wa.downloadFile === 'function' && wa.isVersionAtLeast?.('8.0')) {
+          const timer = setTimeout(resolve, 60_000)
+          try {
+            wa.downloadFile({ url: abs, file_name: name }, () => {
+              clearTimeout(timer)
+              resolve()
+            })
+            return
+          } catch {
+            clearTimeout(timer) // an old client that claims the version: open the link instead
+          }
+        }
+        wa.openLink(abs)
+        resolve()
+      }),
+  )
+  tgQueue = turn
+  return turn
 }
 
 function clickLink(href, name) {

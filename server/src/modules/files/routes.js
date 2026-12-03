@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto'
 import { readdir, stat } from 'node:fs/promises'
 import { sign, verifySignature } from '../../lib/crypto.js'
 import { cleanName, contentDisposition } from '../../lib/filetypes.js'
-import { badRequest, notFound } from '../../lib/errors.js'
+import { badRequest, notFound, tooLarge } from '../../lib/errors.js'
 import { limitsFor } from '../plans/plans.js'
 
 const fileParams = { type: 'object', required: ['id'], properties: { id: { type: 'string', pattern: '^fil_[A-Za-z0-9]{16}$' } } }
@@ -11,6 +11,10 @@ const fileParams = { type: 'object', required: ['id'], properties: { id: { type:
 const HANDOFF_DIR = '.handoff'
 const HANDOFF_TTL_MS = 30 * 60_000
 const HANDOFF_MAX_MB = 200
+const HANDOFF_DIR_MAX = 4 * 1024 ** 3 // all parked files together; beyond it new hand-offs wait for the sweep
+// Telegram asks for this on the file so Telegram Web (a page on web.telegram.org) may fetch it; the link is
+// signed and short-lived, so any origin may read it
+const TELEGRAM_CORS = 'https://web.telegram.org'
 const handoffParams = { type: 'object', required: ['id'], properties: { id: { type: 'string', pattern: '^[A-Za-z0-9_-]{22}$' } } }
 const handoffQuery = {
   type: 'object',
@@ -34,23 +38,27 @@ export default async function fileRoutes(app) {
   const handoffSecret = `${app.ctx.config.auth.jwtSecret}:handoff`
   const handoffPayload = (id, name, type, exp) => `${id}\n${name}\n${type}\n${exp}`
 
-  /** Drop hand-off files older than their link. */
+  /** Drop hand-off files older than their link; → bytes still parked. */
   async function sweepHandoffs() {
     let names = []
     try {
       names = await readdir(storage.pathOf(HANDOFF_DIR))
     } catch {
-      return
+      return 0
     }
     const cutoff = Date.now() - HANDOFF_TTL_MS - 60_000
+    let kept = 0
     for (const n of names) {
       const key = `${HANDOFF_DIR}/${n}`
       try {
-        if ((await stat(storage.pathOf(key))).mtimeMs < cutoff) await storage.remove(key)
+        const s = await stat(storage.pathOf(key))
+        if (s.mtimeMs < cutoff) await storage.remove(key)
+        else kept += s.size
       } catch {
         /* already gone */
       }
     }
+    return kept
   }
 
   app.get('/handoff/:id', { config: signedLimit, schema: { tags: ['files'], summary: 'Brauzerda yaratilgan faylni yuklab oliş (imzolangan havola)', params: handoffParams, querystring: handoffQuery } }, async (req, reply) => {
@@ -67,6 +75,7 @@ export default async function fileRoutes(app) {
       .header('Cache-Control', 'private, no-store')
       .header('X-Content-Type-Options', 'nosniff')
       .header('Content-Security-Policy', "default-src 'none'; sandbox")
+      .header('Access-Control-Allow-Origin', TELEGRAM_CORS)
     return reply.send(storage.stream(key))
   })
 
@@ -82,6 +91,8 @@ export default async function fileRoutes(app) {
       .header('Content-Disposition', contentDisposition(f.name, req.query.download === undefined))
       .header('Cache-Control', 'private, max-age=3600')
       .header('X-Content-Type-Options', 'nosniff')
+    // a download link handed to Telegram (WebApp.downloadFile) — Telegram Web fetches it from its own origin
+    if (req.query.download !== undefined && !reply.hasHeader('Access-Control-Allow-Origin')) reply.header('Access-Control-Allow-Origin', TELEGRAM_CORS)
     // never let uploaded HTML/SVG run as a page on the API origin
     if (/html|svg/.test(f.mime)) reply.header('Content-Security-Policy', "default-src 'none'; img-src data:; style-src 'unsafe-inline'; sandbox")
     return reply.send(storage.stream(f.storageKey))
@@ -145,10 +156,14 @@ export default async function fileRoutes(app) {
 
     authed.post(
       '/handoff',
-      { schema: { tags: ['files'], summary: 'Brauzerda yaratilgan faylni qisqa muddatli havolaga aylantiriş (Telegram ilovasi uçun)', consumes: ['multipart/form-data'] } },
+      {
+        // a deck or two a minute is plenty; each may be up to HANDOFF_MAX_MB
+        config: { rateLimit: { max: 20, timeWindow: '10 minutes' } },
+        schema: { tags: ['files'], summary: 'Brauzerda yaratilgan faylni qisqa muddatli havolaga aylantiriş (Telegram ilovasi uçun)', consumes: ['multipart/form-data'] },
+      },
       async (req, reply) => {
         if (!req.isMultipart()) throw badRequest('Fayl multipart/form-data körinişida yuborilişi kerak')
-        sweepHandoffs().catch(() => {})
+        if ((await sweepHandoffs()) > HANDOFF_DIR_MAX) throw tooLarge('Server band — bir necha daqiqadan keyin qayta urinib köring')
         const part = await req.file({ limits: { fileSize: HANDOFF_MAX_MB * 1048576, files: 1 } })
         if (!part) throw badRequest('Heç qanday fayl yuborilmadi')
         const id = randomBytes(16).toString('base64url')

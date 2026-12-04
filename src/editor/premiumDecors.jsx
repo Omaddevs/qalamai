@@ -278,4 +278,7 @@ function Crimson() {
   return <div style={abs({ inset: 0, background: 'radial-gradient(ellipse 60% 50% at 18% 12%, rgba(255,255,255,.9), rgba(255,255,255,0) 70%)' })} />
 }
 
-export const PREMIUM_DECORS = { azure: Azure, crimson: Crimson, monolith: Monolith, noir: Noir, aurora: Aurora, terra: Terra, blueprint: Blueprint, pastel: Pastel, editorial: Editorial, forest: Forest, neon: Neon, executive: Executive }
+// «Qizil tun»: the red light is the page background itself (theme.byType); nothing over it
+const Ember = () => null
+
+export const PREMIUM_DECORS = { azure: Azure, crimson: Crimson, ember: Ember, monolith: Monolith, noir: Noir, aurora: Aurora, terra: Terra, blueprint: Blueprint, pastel: Pastel, editorial: Editorial, forest: Forest, neon: Neon, executive: Executive }

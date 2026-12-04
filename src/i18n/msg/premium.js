@@ -3,6 +3,7 @@
 export default {
   'tpl.premium': { uz: 'Premium', ru: 'Премиум', en: 'Premium', kk: 'Премиум', ky: 'Премиум', tg: 'Премиум' },
 
+  'tpl.name.ember': { uz: 'Qizil tun', ru: 'Красная ночь', en: 'Ember Night', kk: 'Қызыл түн', ky: 'Кызыл түн', tg: 'Шаби сурх' },
   'tpl.name.crimson': { uz: 'Qizil innovatsiya', ru: 'Красная инновация', en: 'Crimson Innovation', kk: 'Қызыл инновация', ky: 'Кызыл инновация', tg: 'Инноватсияи сурх' },
   'tpl.name.azure': { uz: 'Moviy biznes', ru: 'Синий бизнес', en: 'Azure Business', kk: 'Көк бизнес', ky: 'Көк бизнес', tg: 'Тиҷорати кабуд' },
   'tpl.name.monolith': { uz: 'Monolit', ru: 'Монолит', en: 'Monolith', kk: 'Монолит', ky: 'Монолит', tg: 'Монолит' },
@@ -16,6 +17,14 @@ export default {
   'tpl.name.neon': { uz: 'Neon', ru: 'Неон', en: 'Neon', kk: 'Неон', ky: 'Неон', tg: 'Неон' },
   'tpl.name.executive': { uz: 'Korporativ', ru: 'Корпоративный', en: 'Executive', kk: 'Корпоративтік', ky: 'Корпоративдик', tg: 'Корпоративӣ' },
 
+  'tpl.sample.ember': {
+    uz: 'Kelajak|Bilim, jamoa va ğalaba',
+    ru: 'Будущее|Знания, команда и победа',
+    en: 'Future|Knowledge, team and victory',
+    kk: 'Болашақ|Білім, команда және жеңіс',
+    ky: 'Келечек|Билим, команда жана жеңиш',
+    tg: 'Оянда|Дониш, даста ва ғалаба',
+  },
   'tpl.sample.crimson': {
     uz: 'Innovatsiya|Yangiliklar orqali rivojlaniş',
     ru: 'Инновации|Развитие через новое',

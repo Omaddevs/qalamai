@@ -123,3 +123,21 @@ describe('«Qizil innovatsiya» (crimson): pages from shapes', () => {
     assert.deepEqual(c._imgs.map((x) => x.path), ['image'])
   })
 })
+
+describe('«Qizil tun» (ember)', () => {
+  test('the script: cover, three body pages, the closing page; pages checked against their shapes', () => {
+    assert.deepEqual(scriptPages('ember', 5), ['title', 'fields', 'compete', 'voices', 'end'])
+    const lines = scriptLines('ember', 3, 5)
+    assert.match(lines[0], /"type":"title","corners"/)
+    assert.match(lines[4], /"type":"end".*"scan"/)
+    const IMG3 = { q: 'judo', kind: 'real' }
+    const c = cleanSlide({ type: 'compete', title: 'Dzyudo', title2: 'Tarixi', sub: 's', cards: ['Kodokan', 'IJF', 'Olimpiya'].map((title) => ({ title, meta: 'm', bold: 'b', text: 't', image: IMG3 })), tabs: ['a', 'b', 'c'] }, 'ember')
+    assert.equal(c.cards.length, 3)
+    assert.deepEqual(c._imgs.map((x) => x.path), ['cards.0.image', 'cards.1.image', 'cards.2.image'])
+    const v = cleanSlide({ type: 'voices', title: 'a', title2: 'b', cards: [1, 2, 3, 4].map(() => ({ title: 'x', text: 'y' })), images: [IMG3, IMG3] }, 'ember')
+    assert.deepEqual(v._imgs.map((x) => x.path), ['images.0', 'images.1'])
+    const e = cleanSlide({ type: 'end', title: 'a', title2: 'b', intro: 'i', cols: [{ title: 'x', text: 'y' }, { title: 'x', text: 'y' }], join: { title: 'Bizga qöşiling', lines: [1, 2, 3].map(() => ({ bold: 'a', text: 'b' })), text: 't' }, scan: { title: 'Boşla', text: 't' }, image: IMG3 }, 'ember')
+    assert.equal(e.join.lines.length, 3)
+    assert.deepEqual(e._imgs.map((x) => x.path), ['image'])
+  })
+})

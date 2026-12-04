@@ -1,0 +1,86 @@
+/* «Qizil tun» pages (EmberLayouts.jsx). Each page covers the whole slide (the layout area is
+   undone, as in azure.css), so the boxes are placed in page %. Page backgrounds (black with red
+   light) come from the theme (byType); here: lines, wide capitals, translucent cards. */
+
+.ly.em {
+  position: absolute;
+  flex: none;
+  left: calc(-100% * var(--al) / var(--aw));
+  top: calc(-100% * var(--at) / var(--ah));
+  width: calc(10000% / var(--aw));
+  height: calc(10000% / var(--ah));
+  gap: 0;
+  color: #ffffff;
+  font-family: var(--bf);
+  line-height: 1.4;
+}
+.em > * { position: absolute; }
+.em .em-group { display: contents; }
+.em .em-group > * { position: absolute; }
+
+/* lines */
+.em .em-line { background: rgba(255, 255, 255, 0.16); }
+.em .em-line.h { height: 0.08cqw; }
+.em .em-dot { border-radius: 50%; background: rgba(255, 255, 255, 0.85); }
+.em .em-arcs { pointer-events: none; }
+
+/* text */
+.em .em-head { font-family: var(--tf); font-weight: 800; color: #ffffff; text-transform: uppercase; line-height: 1.02; letter-spacing: -0.01em; white-space: nowrap; }
+.em .center { text-align: center; }
+/* capitals that fade downwards (the design's chrome-like titles) */
+.em .em-fade { background: linear-gradient(180deg, #ffffff 0%, #ffffff 42%, rgba(255, 255, 255, 0.12) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.em .em-fade.soft { background: linear-gradient(180deg, #ffffff 0%, #f2f2f2 50%, #8d8d8f 100%); -webkit-background-clip: text; background-clip: text; }
+.em .em-fade.side { background: linear-gradient(90deg, #8c8c8e 0%, #ffffff 26%, #ffffff 100%); -webkit-background-clip: text; background-clip: text; }
+.em .em-sub { font-family: var(--tf); font-weight: 400; text-transform: uppercase; color: #ffffff; line-height: 1.2; white-space: nowrap; }
+.em .em-b { font-weight: 700; color: #ffffff; line-height: 1.35; }
+.em .em-b.small { font-weight: 700; }
+.em .em-g { color: rgba(255, 255, 255, 0.5); line-height: 1.4; }
+.em .caps { text-transform: uppercase; letter-spacing: 0.02em; }
+.em .em-tab { font-family: var(--tf); font-weight: 500; text-transform: uppercase; color: #ffffff; white-space: nowrap; }
+.em .em-pair { display: flex; flex-direction: column; text-transform: uppercase; letter-spacing: 0.02em; }
+.em .em-pair > * { position: relative; }
+.em .em-pair.right { text-align: right; }
+.em .em-pair .em-b { font-weight: 800; }
+
+/* cover */
+.em .em-cover-title { letter-spacing: -0.02em; line-height: 0.95; }
+
+/* the field pills */
+.em .em-pill { display: flex; align-items: center; justify-content: center; border: 0.1cqw solid rgba(255, 150, 150, 0.55); background: rgba(80, 0, 4, 0.35); font-family: var(--tf); font-weight: 500; text-transform: uppercase; white-space: nowrap; }
+.em .em-pill.dark { border-color: rgba(255, 255, 255, 0.4); background: rgba(10, 10, 12, 0.6); }
+
+/* cards */
+.em .em-card { overflow: hidden; background: linear-gradient(160deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.08) 100%); }
+.em .em-compete-card { display: flex; flex-direction: column; gap: 0.3cqw; padding: 3cqw 2.2cqw 2cqw; }
+.em .em-compete-card > *, .em .em-voice > *, .em .em-col > * { position: relative; }
+.em .em-card-title { font-family: var(--tf); font-weight: 700; text-transform: uppercase; line-height: 1.22; color: #ffffff; padding-right: 5cqw; }
+.em .em-cell .em-img { position: absolute; inset: 0; }
+.em .em-img .ly-img-in { border-radius: 0; }
+.em .em-logo { background: #ffffff; padding: 0.3cqw; box-shadow: 0 0.6cqw 1.6cqw rgba(0, 0, 0, 0.35); }
+.em .em-logo .em-img { inset: 0.35cqw; }
+
+/* staggered cards */
+.em .em-titlerow { display: flex; align-items: center; gap: 1.6cqw; }
+.em .em-titlerow.right { justify-content: flex-end; }
+.em .em-titlerow > * { position: relative; }
+.em .em-arrow { flex: none; width: 3cqw; height: 3cqw; color: #ffffff; }
+.em .em-voice { display: flex; flex-direction: column; padding: 2.4cqw 1.6cqw; }
+.em .em-voice-title { max-width: 80%; }
+.em .em-voice-text { margin-top: 1.8cqw; }
+.em .em-voice.pic { background: #1a0a0b; }
+.em .em-voice-img { position: absolute !important; inset: 0; }
+.em .em-voice-img .ly-img-in { filter: saturate(0.85); }
+.em .em-shade { position: absolute !important; inset: 0; background: linear-gradient(180deg, rgba(40, 4, 6, 0.55) 0%, rgba(12, 8, 9, 0.72) 100%); }
+.em .em-num { position: absolute !important; left: 0.6cqw; bottom: -1.6cqw; font-family: 'Inter', var(--bf); font-weight: 400; font-size: 8.4cqw; line-height: 1; color: rgba(255, 255, 255, 0.32); letter-spacing: -0.03em; }
+
+/* closing page */
+.em .em-col { display: flex; flex-direction: column; gap: 0.2cqw; }
+.em .em-col.right { text-align: right; }
+.em .em-join { background: linear-gradient(100deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.12) 60%, rgba(255, 255, 255, 0.06) 100%); }
+.em .em-join-title { white-space: normal; line-height: 1; word-break: keep-all; }
+.em .em-joinline { text-transform: uppercase; }
+.em .em-joinline .em-b { font-weight: 600; color: rgba(255, 255, 255, 0.82); }
+.em .em-joinline .em-g { color: rgba(255, 255, 255, 0.4); }
+.em .em-scan { background: linear-gradient(180deg, #ffffff 0%, #ececec 100%); }
+.em .em-scan-title { font-family: var(--tf); font-weight: 800; text-transform: uppercase; color: #5e0b10; line-height: 1; white-space: nowrap; }
+.em .em-scan-text { font-weight: 700; text-transform: uppercase; color: #2b2b2e; line-height: 1.45; letter-spacing: 0.02em; }

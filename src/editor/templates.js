@@ -7,6 +7,7 @@ import { STUDIO } from './studio.js'
 import { aiTemplate } from './aiDesign.js'
 import { AZ_OWN } from './azure/AzureLayouts.jsx'
 import { CR_OWN } from './crimson/CrimsonLayouts.jsx'
+import { EM_OWN, emSample } from './ember/EmberLayouts.jsx'
 import { newId } from '../lib/newId.js'
 
 const F = {
@@ -84,6 +85,7 @@ const EXTRA_FONTS = { blueprint: ["'IBM Plex Mono', monospace"], neon: ["'JetBra
 const PREMIUM_FAMILY = {
   azure: { group: 'business', motion: 'professional', prefer: [] },
   crimson: { group: 'business', motion: 'professional', prefer: [] },
+  ember: { group: 'business', motion: 'cinematic', prefer: [] },
   monolith: { group: 'business', motion: 'minimal', prefer: ['statement', 'kpi', 'table', 'timeline', 'summary'] },
   noir: { group: 'creative', motion: 'cinematic', prefer: ['photo', 'quote', 'statement', 'gallery', 'media'] },
   borealis: { group: 'tech', motion: 'professional', prefer: ['features', 'chart', 'kpi', 'roadmap', 'process'] },
@@ -122,6 +124,30 @@ const PREMIUM = [
       placeholder: 'linear-gradient(135deg, #cfe3fb, #8fbff3)',
       own: AZ_OWN,
       byType: { title: AZURE_BLUE, segments: AZURE_BLUE, resources: AZURE_BLUE, end: AZURE_BLUE },
+      area: { l: 6, t: 14, w: 88, h: 76 }, ...classic,
+    },
+  },
+  {
+    // the third scripted design: black and red, wide heavy capitals (ember/EmberLayouts.jsx)
+    id: 'ember',
+    cat: 'biznes',
+    script: 'ember',
+    pages: ['title', 'fields', 'compete', 'voices', 'end'],
+    theme: {
+      layouts: true, skin: 'ember', decor: 'ember', frame: 'round', cover: 'left',
+      bg: '#0c0c0d', text: '#ffffff', muted: 'rgba(255,255,255,.55)', accent: '#d0080e', accent2: '#7a0509', onAccent: '#ffffff',
+      titleFont: "'Unbounded', system-ui, sans-serif", bodyFont: "'Inter', system-ui, sans-serif", titleWeight: 800, titleScale: 1,
+      card: 'rgba(255,255,255,.12)', cardText: '#ffffff', cardBorder: 'rgba(255,255,255,.16)', radius: 0,
+      placeholder: 'linear-gradient(135deg, #3a0a0d, #160809)',
+      own: EM_OWN,
+      // red light at the edges, differently on each kind of page (as in the design)
+      byType: {
+        title: { bg: 'linear-gradient(90deg, #c8070d 0%, #8f050a 20%, #3c0608 42%, #121012 60%, #0d0d0e 100%)' },
+        fields: { bg: 'linear-gradient(180deg, #b8070c 0%, #74040a 24%, #210a0b 46%, #0d0d0e 62%, #0c0c0d 100%)' },
+        compete: { bg: 'linear-gradient(90deg, #a5060c 0%, #3a0a0c 18%, #141213 34%, #121213 66%, #3a0a0c 82%, #a5060c 100%)' },
+        voices: { bg: 'radial-gradient(ellipse 45% 70% at 0% 100%, #c8070d 0%, rgba(200,7,13,0) 100%), radial-gradient(ellipse 50% 70% at 100% 0%, #b5060b 0%, rgba(181,6,11,0) 100%), #0d0d0e' },
+        end: { bg: 'radial-gradient(ellipse 55% 55% at 6% 108%, #d40a10 0%, rgba(212,10,16,0) 100%), radial-gradient(ellipse 50% 40% at 92% 112%, #9c060b 0%, rgba(156,6,11,0) 100%), #0e0e0f' },
+      },
       area: { l: 6, t: 14, w: 88, h: 76 }, ...classic,
     },
   },
@@ -782,6 +808,12 @@ export function templatePages(tpl, { title, subtitle } = {}) {
 
 /** A scripted design's sample page: the cover's fact card, the header line, the closing lines. */
 function scriptSample(page, first, last, script) {
+  // «Qizil tun» draws its own cover and closing page: they get their own sample texts
+  if (script === 'ember') {
+    if (first) Object.assign(page, { ...emSample('title'), title: page.title.split(' ')[0] })
+    if (last) Object.assign(page, emSample('end'))
+    return
+  }
   const [kicker] = t('ly.kicker').split('|')
   if (script === 'crimson') {
     // the header's section names, the cover's fact pill and figures, the closing page's pill

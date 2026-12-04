@@ -111,6 +111,31 @@ SCRIPTS.crimson = {
 SCRIPT_IDS.push('crimson')
 SCRIPT_TYPES.push(...Object.keys(CRIMSON_SHAPES).filter((k) => k !== 'title' && k !== 'end'))
 
+/* ───────── «Qizil tun» (ember): black and red, wide heavy capitals ───────── */
+export const EMBER_SHAPES = {
+  title: {
+    corners: [2, { bold: h(14, 'one word'), text: h(20, 'the rest of a short motto') }],
+    title: h(10, 'one short word or acronym, shown huge in capitals'), subtitle: h(48, 'what the title stands for'), tagline: h(100, 'one motto sentence'),
+    blocks: [2, { bold: h(40, 'a strong opening phrase'), text: 110 }], tabs: [3, h(26, 'a short call, e.g. Find your interests')],
+  },
+  fields: { title: h(18, 'two words, e.g. Three fields'), sub: h(40, 'a question to the audience'), fields: [3, { tag: h(24, 'the field'), question: h(48, 'a question this field answers'), text: 150 }] },
+  compete: {
+    title: h(16, 'first line, 1–2 words'), title2: h(18, 'second line, 1–2 words'), sub: 34,
+    cards: [3, { title: h(44, 'a real name: an organisation, event, place or person'), meta: h(44, 'where or what it is'), bold: h(60, 'the key point'), text: 90, image: 'img' }],
+    tabs: [3, 24],
+  },
+  voices: { title: h(20, 'first line'), title2: h(20, 'second line'), cards: [4, { title: h(32, 'a short heading in capitals'), text: 110 }], images: [2, 'img'] },
+  end: {
+    title: h(26, 'first line of an invitation'), title2: h(30, 'second line'), intro: 110, cols: [2, { title: h(40, 'a strong phrase'), text: 110 }],
+    join: { title: h(12, 'two short words, e.g. Join us'), lines: [3, { bold: h(10, 'one word'), text: h(14, 'one or two words') }], text: 90 },
+    scan: { title: h(8, 'one short word, e.g. Begin'), text: h(70, 'what to do next') }, image: 'img',
+  },
+}
+
+SCRIPTS.ember = { body: ['fields', 'compete', 'voices'], shapes: EMBER_SHAPES }
+SCRIPT_IDS.push('ember')
+SCRIPT_TYPES.push('fields', 'compete', 'voices')
+
 /** The prompt line of one scripted page. */
 export const scriptSpec = (id, kind) => {
   const shape = SCRIPTS[id]?.shapes?.[kind]

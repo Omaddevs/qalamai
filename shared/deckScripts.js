@@ -213,6 +213,29 @@ SCRIPTS.cobalt = {
 SCRIPT_IDS.push('cobalt')
 SCRIPT_TYPES.push(...SCRIPTS.cobalt.body)
 
+/* ───────── «Qizil korporativ» (scarlet): grey-white pages with a glass header, red circles, full photos ───────── */
+const SC_WORDS = (what) => h(30, `${what}: two or three short words, each ending with a full stop (e.g. Strong. Disciplined.)`)
+export const SCARLET_SHAPES = {
+  title: { kicker: h(12, 'one short word naming the subject, shown as the logo on every page'), title: SC_WORDS('the cover motto'), subtitle: h(30, 'a short line, e.g. History & Rules'), image: 'img' },
+  scportfolio: { title: 26, text: 200, image: 'img', cards: [3, { title: 20, text: 120 }] },
+  scsection: { title: SC_WORDS('the section motto'), subtitle: 30, image: 'img' },
+  scsplit: { lead: h(130, 'one bold statement, 1–2 sentences'), text: 220, caption: h(200, 'a short paragraph shown on the photo'), image: 'img' },
+  scdivisions: { items: [6, { title: 24, text: 110 }], images: [2, 'img'] },
+  sccolumns: { cols: [3, { title: 18, text: 170, image: 'img' }] },
+  sccircles: { title: h(16, 'one or two words, shown in capitals'), subtitle: 30, images: [3, 'img'] },
+  scdesign: { title: 36, text: 230, caption: h(220, 'a short paragraph shown on the photo'), image: 'img' },
+  scfeature: { title: SC_WORDS('the section motto'), subtitle: 30, image: 'img' },
+  end: { title: SC_WORDS('thank you in the deck language and a closing word'), subtitle: 30, image: 'img' },
+}
+
+SCRIPTS.scarlet = {
+  body: ['scportfolio', 'scsection', 'scsplit', 'scdivisions', 'sccolumns', 'sccircles', 'scdesign', 'scportfolio', 'scfeature', 'scsplit'],
+  shapes: SCARLET_SHAPES,
+  maxPlans: 5, // the header lists the plan items
+}
+SCRIPT_IDS.push('scarlet')
+SCRIPT_TYPES.push(...new Set(SCRIPTS.scarlet.body))
+
 /** The prompt line of one scripted page. */
 export const scriptSpec = (id, kind) => {
   const shape = SCRIPTS[id]?.shapes?.[kind]

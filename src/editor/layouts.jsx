@@ -13,6 +13,7 @@ import { EM_RENDER, emSample } from './ember/EmberLayouts.jsx'
 import { NB_RENDER, nbSample } from './nebula/NebulaLayouts.jsx'
 import { RW_RENDER, rwSample } from './redwave/RedwaveLayouts.jsx'
 import { CB_RENDER, cbSample } from './cobalt/CobaltLayouts.jsx'
+import { SC_RENDER, scSample } from './scarlet/ScarletLayouts.jsx'
 import './layouts.css'
 import './layouts-pro.css'
 
@@ -282,6 +283,7 @@ const RENDER = {
   ...NB_RENDER,
   ...RW_RENDER,
   ...CB_RENDER,
+  ...SC_RENDER,
 }
 
 /**
@@ -353,7 +355,7 @@ const pairs = (key, a, b) => {
 export function samplePage(entry, v = 0) {
   const [type, variant] = String(entry).split(':')
   if (variant != null) return type === 'chart' ? chartSample(variant) : samplePage(type, Number(variant) || 0)
-  const pro = proSample(type, v) ?? azSample(type, v) ?? crSample(type) ?? (EM_RENDER[type] ? emSample(type) : null) ?? (NB_RENDER[type] ? nbSample(type) : null) ?? (RW_RENDER[type] ? rwSample(type) : null) ?? (CB_RENDER[type] ? cbSample(type) : null)
+  const pro = proSample(type, v) ?? azSample(type, v) ?? crSample(type) ?? (EM_RENDER[type] ? emSample(type) : null) ?? (NB_RENDER[type] ? nbSample(type) : null) ?? (RW_RENDER[type] ? rwSample(type) : null) ?? (CB_RENDER[type] ? cbSample(type) : null) ?? (SC_RENDER[type] ? scSample(type) : null)
   if (pro) return pro
   switch (type) {
     // an empty white page (Canva's new page): filled by hand with text, photos, elements

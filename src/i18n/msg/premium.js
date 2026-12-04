@@ -3,6 +3,7 @@
 export default {
   'tpl.premium': { uz: 'Premium', ru: 'Премиум', en: 'Premium', kk: 'Премиум', ky: 'Премиум', tg: 'Премиум' },
 
+  'tpl.name.scarlet': { uz: 'Qizil korporativ', ru: 'Красный корпоративный', en: 'Scarlet Corporate', kk: 'Қызыл корпоративтік', ky: 'Кызыл корпоративдик', tg: 'Корпоративии сурх' },
   'tpl.name.cobalt': { uz: 'Kobalt', ru: 'Кобальт', en: 'Cobalt', kk: 'Кобальт', ky: 'Кобальт', tg: 'Кобалт' },
   'tpl.name.redwave': { uz: 'Qizil tölqin', ru: 'Красная волна', en: 'Red Wave', kk: 'Қызыл толқын', ky: 'Кызыл толкун', tg: 'Мавҷи сурх' },
   'tpl.name.nebula': { uz: 'Nebula', ru: 'Небула', en: 'Nebula', kk: 'Небула', ky: 'Небула', tg: 'Небула' },
@@ -20,6 +21,14 @@ export default {
   'tpl.name.neon': { uz: 'Neon', ru: 'Неон', en: 'Neon', kk: 'Неон', ky: 'Неон', tg: 'Неон' },
   'tpl.name.executive': { uz: 'Korporativ', ru: 'Корпоративный', en: 'Executive', kk: 'Корпоративтік', ky: 'Корпоративдик', tg: 'Корпоративӣ' },
 
+  'tpl.sample.scarlet': {
+    uz: 'Barqaror. Yaxlit.|Qisqaça va tajriba',
+    ru: 'Надёжно. Целостно.|Обзор и опыт',
+    en: 'Progressive. Integrated.|Summary & Expertise',
+    kk: 'Сенімді. Тұтас.|Шолу және тәжірибе',
+    ky: 'Ишенимдүү. Бүтүн.|Сереп жана тажрыйба',
+    tg: 'Устувор. Ягона.|Шарҳ ва таҷриба',
+  },
   'tpl.sample.cobalt': {
     uz: 'Tahlildan natijaga|Ölçanadigan biznes yutuqlari',
     ru: 'От анализа к результату|Измеримые успехи бизнеса',

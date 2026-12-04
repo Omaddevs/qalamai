@@ -1,0 +1,88 @@
+/* «Qizil korporativ» pages (ScarletLayouts.jsx). Each page covers the whole slide (the layout area is
+   undone, as in azure.css), so the boxes are placed in page %. Red #d4111e, light grey #e9e9eb, white cards. */
+
+.ly.sc {
+  position: absolute;
+  flex: none;
+  left: calc(-100% * var(--al) / var(--aw));
+  top: calc(-100% * var(--at) / var(--ah));
+  width: calc(10000% / var(--aw));
+  height: calc(10000% / var(--ah));
+  gap: 0;
+  overflow: hidden;
+  color: #1b1b1b;
+  font-family: var(--bf);
+  line-height: 1.45;
+}
+.sc > * { position: absolute; }
+.sc .sc-group { display: contents; }
+.sc .sc-group > * { position: absolute; }
+.sc .sc-header > *, .sc .sc-logo > *, .sc .sc-nav > *, .sc .sc-card > *, .sc .sc-motto > *, .sc .sc-caption > *, .sc .sc-div > * { position: relative; }
+
+.ly.sc.sc-grey { background: #e9e9eb; }
+.ly.sc.sc-red { background: radial-gradient(ellipse 80% 90% at 30% 40%, #e2232f 0%, #c90f1b 60%, #a80a14 100%); }
+.ly.sc.sc-photo { background: #8d8d8d; }
+
+/* header: a rounded bar, the logo left, the plan items right */
+.sc .sc-header { display: flex; align-items: center; justify-content: space-between; gap: 2cqw; padding: 0 2cqw; border-radius: 1.6cqw; background: linear-gradient(180deg, #f6f6f7, #ececee); box-shadow: inset 0 0 0 0.08cqw rgba(0, 0, 0, 0.05); }
+.sc .sc-header.glass { background: linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.16)); box-shadow: inset 0 0 0 0.08cqw rgba(255, 255, 255, 0.35); }
+.sc .sc-logo { display: inline-flex; flex: none; align-items: center; gap: 0.45cqw; font-family: var(--tf); font-weight: 500; color: #1b1b1b; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1; white-space: nowrap; }
+.sc .glass .sc-logo { color: #ffffff; }
+.sc .sc-logodot { width: 0.9em; height: 0.9em; border-radius: 50%; background: #d4111e; flex: none; }
+.sc .sc-nav { display: flex; align-items: center; gap: 0.5cqw; min-width: 0; overflow: hidden; color: #2b2b2b; white-space: nowrap; }
+.sc .sc-nav .on { color: #d4111e; font-weight: 700; }
+.sc .glass .sc-nav { color: rgba(255, 255, 255, 0.92); }
+.sc .glass .sc-nav .on { color: #ffffff; }
+.sc .sc-sep { opacity: 0.6; }
+.sc-red .sc-logodot { background: #ffffff; }
+
+/* pictures */
+.sc .sc-cell .sc-img { position: absolute; inset: 0; }
+.sc .sc-img .ly-img-in { border-radius: 1.2cqw; }
+.sc .flat .ly-img-in { border-radius: 0; }
+.sc .round .ly-img-in { border-radius: 50%; }
+.sc .top .ly-img-in { border-radius: 1.2cqw 1.2cqw 0 0; }
+.sc .fade .ly-img-in { -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 30%); mask-image: linear-gradient(90deg, transparent 0%, #000 30%); }
+.sc .sc-cell.round { aspect-ratio: 1; }
+.sc .dots::after { content: ''; position: absolute; right: 0; top: 0; width: 38%; height: 100%; border-radius: 0 1.2cqw 1.2cqw 0; background: radial-gradient(circle, rgba(225, 225, 228, 0.9) 0 42%, transparent 44%) 0 0 / 2.4cqw 2.4cqw; pointer-events: none; }
+.sc .sc-shade { pointer-events: none; background: linear-gradient(0deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.1) 40%, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.18) 100%); }
+.sc .sc-shade.top { border-radius: 1.2cqw 1.2cqw 0 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0)); }
+
+/* red circles */
+.sc .sc-circle { aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #e8212d, #c80d19); opacity: 0.94; }
+.sc .sc-circle.deep { background: radial-gradient(circle at 35% 35%, #f0202c, #b00812); box-shadow: 0 2cqw 4cqw rgba(60, 0, 0, 0.35); opacity: 1; }
+.sc .sc-curtain { background: repeating-linear-gradient(90deg, #8f0710 0, #c50f1b 2.2cqw, #e01f2b 3.6cqw, #b20b16 5.2cqw, #8f0710 6.4cqw); }
+.sc .sc-ball { aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #2a2a2a, #0d0d0d); }
+
+/* motto on photo pages */
+.sc .sc-motto { display: flex; flex-direction: column; gap: 0.4cqw; }
+.sc .sc-mottotitle { font-family: var(--tf); font-weight: 700; word-spacing: 100cqw; color: #ffffff; line-height: 1.08; letter-spacing: -0.01em; text-shadow: 0 0.2cqw 1cqw rgba(0, 0, 0, 0.25); }
+.sc .sc-mottosub { font-family: var(--tf); font-weight: 400; color: rgba(255, 255, 255, 0.92); line-height: 1.2; white-space: nowrap; }
+
+/* cards */
+.sc .sc-card { display: flex; flex-direction: column; gap: 0.7cqw; padding: 1.5cqw 1.6cqw; border-radius: 1.2cqw; background: #ffffff; }
+.sc .sc-card.bottom { border-radius: 0 0 1.2cqw 1.2cqw; }
+.sc .sc-cardtitle { font-family: var(--tf); font-weight: 600; color: #141414; line-height: 1.25; }
+.sc .sc-itemtitle { font-weight: 600; color: #141414; line-height: 1.3; }
+.sc .sc-lead { font-family: var(--tf); font-weight: 500; color: #141414; line-height: 1.32; }
+.sc .sc-body { color: #2b2b2b; line-height: 1.45; }
+.sc .sc-small { color: #4f4f55; line-height: 1.5; }
+.sc .sc-arrow { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; background: #d4111e; color: #ffffff; box-shadow: 0 0 0 0.3cqw #ffffff; }
+.sc .sc-arrow svg { width: 55%; height: 55%; }
+.sc .sc-caption { display: flex; align-items: flex-end; padding: 1.4cqw 1.6cqw; border-radius: 1cqw; background: linear-gradient(180deg, rgba(70, 70, 74, 0.62), rgba(35, 35, 38, 0.78)); color: #ffffff; line-height: 1.5; box-shadow: inset 0 0 0 0.08cqw rgba(255, 255, 255, 0.15); }
+
+/* divisions */
+.sc .sc-dark { border-radius: 1.2cqw; background: #2c2c2e; }
+.sc .sc-glass { border-radius: 1cqw; background: linear-gradient(180deg, #77777b 0%, #55555a 50%, #404044 100%); box-shadow: inset 0 0 0 0.08cqw rgba(255, 255, 255, 0.12); }
+.sc .sc-div { display: flex; flex-direction: column; gap: 0.8cqw; padding: 1.4cqw 1.3cqw; }
+.sc .sc-divtitle { font-weight: 700; color: #ffffff; line-height: 1.25; }
+.sc .sc-divtext { color: rgba(255, 255, 255, 0.82); line-height: 1.5; }
+.sc .sc-cell.flat .ly-img-in { border-radius: 1cqw; }
+.sc-photo .sc-cell.flat .ly-img-in { border-radius: 0; }
+
+/* columns */
+.sc .sc-label { font-weight: 600; color: #ffffff; line-height: 1.25; text-shadow: 0 0.1cqw 0.6cqw rgba(0, 0, 0, 0.35); }
+
+/* red page */
+.sc .sc-caps { font-family: var(--tf); font-weight: 800; color: #ffffff; text-transform: uppercase; line-height: 1.05; letter-spacing: 0.005em; margin-bottom: 0.6cqw; }
+.sc .sc-capsub { font-family: var(--tf); font-weight: 400; color: #ffffff; line-height: 1.2; white-space: nowrap; }

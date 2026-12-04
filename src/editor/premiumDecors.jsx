@@ -314,5 +314,6 @@ const Redwave = () => null
 
 // «Kobalt»: plain white pages, the blocks are part of each page
 const Cobalt = () => null
+const Scarlet = () => null
 
-export const PREMIUM_DECORS = { cobalt: Cobalt, redwave: Redwave, azure: Azure, crimson: Crimson, ember: Ember, nebula: Nebula, monolith: Monolith, noir: Noir, aurora: Aurora, terra: Terra, blueprint: Blueprint, pastel: Pastel, editorial: Editorial, forest: Forest, neon: Neon, executive: Executive }
+export const PREMIUM_DECORS = { scarlet: Scarlet, cobalt: Cobalt, redwave: Redwave, azure: Azure, crimson: Crimson, ember: Ember, nebula: Nebula, monolith: Monolith, noir: Noir, aurora: Aurora, terra: Terra, blueprint: Blueprint, pastel: Pastel, editorial: Editorial, forest: Forest, neon: Neon, executive: Executive }

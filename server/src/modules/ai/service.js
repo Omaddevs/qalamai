@@ -1,7 +1,7 @@
 // Claude for QalamAI. One call writes a whole presentation and streams it slide by slide; the
 // pictures are found while the next slides are still being written.
 import Anthropic from '@anthropic-ai/sdk'
-import { BRIEF_SYSTEM, SYSTEM, briefPrompt, cleanBrief, cleanCheck, cleanSlide, deckPrompt, jsonLineReader, lineReader, localize, parseLine, parseObject, planSplit, PLAN_FIXED } from './deck.js'
+import { BRIEF_SYSTEM, SYSTEM, briefPrompt, cleanBrief, cleanCheck, cleanSlide, deckPrompt, jsonLineReader, lineReader, localize, parseLine, parseObject, planSplit, PLAN_FIXED, scriptOwners } from './deck.js'
 import { pickImage } from './images.js'
 import { FILL_SYSTEM, cardsPrompt, cleanCard, cleanPiece, docPrompt } from './fill.js'
 import { cleanNarration, narratePrompt, narrateSystem } from './narrate.js'
@@ -101,6 +101,7 @@ export function createAi(cfg, { log, web = null } = {}) {
     const kept = [] // every picture put on a slide, in order
     const empty = [] // picture places of a scripted page still empty: { index, path }
     let outline = null
+    let owners = null // a scripted deck's plan item of each page
     let check = null // a brief's closing check: which requirement is met on which slide
 
     const reader = jsonLineReader((json, line) => {
@@ -136,6 +137,12 @@ export function createAi(cfg, { log, web = null } = {}) {
       // the header's three section names: the plan items (crimson pages show them top right)
       if (script === 'crimson' && outline?.length && slide.type !== 'title') slide.nav = outline.slice(0, 3).map((x) => String(x).slice(0, 24))
       const index = out.length
+      // «Qizil korporativ»: every page's header lists the plan items, the page's own one in bold
+      if (script === 'scarlet' && outline?.length) {
+        slide.nav = outline.slice(0, 5).map((x) => String(x).slice(0, 26))
+        const on = (owners ??= scriptOwners(script, plans, total))[index] - 1
+        if (on >= 0 && on < slide.nav.length) slide.navOn = on
+      }
       out.push(slide)
       emit({ type: 'slide', index, slide })
       // the cover's picture request (also when it comes with the page's other pictures)

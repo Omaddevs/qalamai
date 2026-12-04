@@ -280,23 +280,31 @@ export const SCRIPT_RULES = `FIXED DESIGN: this design draws every page with its
 - Figures ("value"): only real figures, years, dates or counts you are sure of — a founding year, a number of members, a record — never invented percentages.`
 
 /** The slide plan of a scripted deck: the cover, the script's pages spread over the plan items, the closing page. */
-export function scriptLines(script, plans, slides) {
+/**
+ * The plan item each page of a scripted deck is about (1 … plans), 0 for the cover, the contents page
+ * and the closing page: the body pages are spread over the plan items in order (8 over 3 → 3, 3, 2).
+ */
+export function scriptOwners(script, plans, slides) {
   const kinds = scriptPages(script, slides)
-  // the contents page belongs to no plan item: the other body pages are spread over them
+  if (!kinds) return []
   const body = kinds.length - 2 - kinds.filter((k) => k === 'contents').length
-  // body pages per plan item, in order (e.g. 8 pages over 3 items → 3, 3, 2)
   const per = Array.from({ length: plans }, (_, i) => Math.floor(body / plans) + (i < body % plans ? 1 : 0))
   const owner = per.flatMap((c, i) => Array(c).fill(i + 1))
-  let k = 0 // body pages handed out so far
+  let k = 0
+  return kinds.map((kind, i) => (i === 0 || i === kinds.length - 1 || kind === 'contents' ? 0 : (owner[k++] ?? plans)))
+}
+
+export function scriptLines(script, plans, slides) {
+  const kinds = scriptPages(script, slides)
+  const owners = scriptOwners(script, plans, slides)
   return kinds.map((kind, i) => {
     // the contents page lists exactly the plan items
     const spec = kind === 'contents' ? scriptSpec(script, kind).replace(/exactly \d+/, `exactly ${plans}`) : scriptSpec(script, kind)
     if (i === 0) return `1. the cover — ${spec}`
     if (i === kinds.length - 1) return `${i + 1}. the closing page — ${spec}`
     if (kind === 'contents') return `${i + 1}. the contents page: its items are the plan items, in order — ${spec}`
-    const item = owner[k] ?? plans
-    const first = owner[k - 1] !== item
-    k++
+    const item = owners[i]
+    const first = owners[i - 1] !== item
     return `${i + 1}. about plan item ${item}${first ? ' (its first page: its title names the plan item)' : ''} — ${spec}`
   })
 }

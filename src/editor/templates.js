@@ -11,6 +11,7 @@ import { EM_OWN, emSample } from './ember/EmberLayouts.jsx'
 import { NB_OWN, nbSample } from './nebula/NebulaLayouts.jsx'
 import { RW_OWN, rwSample } from './redwave/RedwaveLayouts.jsx'
 import { CB_OWN, cbSample } from './cobalt/CobaltLayouts.jsx'
+import { SC_OWN, scSample } from './scarlet/ScarletLayouts.jsx'
 import { newId } from '../lib/newId.js'
 
 const F = {
@@ -92,6 +93,7 @@ const PREMIUM_FAMILY = {
   nebula: { group: 'tech', motion: 'professional', prefer: [] },
   redwave: { group: 'business', motion: 'professional', prefer: [] },
   cobalt: { group: 'business', motion: 'professional', prefer: [] },
+  scarlet: { group: 'business', motion: 'professional', prefer: [] },
   monolith: { group: 'business', motion: 'minimal', prefer: ['statement', 'kpi', 'table', 'timeline', 'summary'] },
   noir: { group: 'creative', motion: 'cinematic', prefer: ['photo', 'quote', 'statement', 'gallery', 'media'] },
   borealis: { group: 'tech', motion: 'professional', prefer: ['features', 'chart', 'kpi', 'roadmap', 'process'] },
@@ -130,6 +132,22 @@ const PREMIUM = [
       placeholder: 'linear-gradient(135deg, #cfe3fb, #8fbff3)',
       own: AZ_OWN,
       byType: { title: AZURE_BLUE, segments: AZURE_BLUE, resources: AZURE_BLUE, end: AZURE_BLUE },
+      area: { l: 6, t: 14, w: 88, h: 76 }, ...classic,
+    },
+  },
+  {
+    // the seventh scripted design: a red corporate deck, glass header and red circles (scarlet/ScarletLayouts.jsx)
+    id: 'scarlet',
+    cat: 'biznes',
+    script: 'scarlet',
+    pages: ['title', 'scportfolio', 'scsection', 'scsplit', 'scdivisions', 'sccolumns', 'sccircles', 'scdesign', 'scportfolio', 'scfeature', 'scsplit', 'end'],
+    theme: {
+      layouts: true, skin: 'scarlet', decor: 'scarlet', frame: 'round', cover: 'bg',
+      bg: '#e9e9eb', text: '#1b1b1b', muted: '#4f4f55', accent: '#d4111e', accent2: '#1b1b1b', onAccent: '#ffffff',
+      titleFont: "'Inter', system-ui, sans-serif", bodyFont: "'Inter', system-ui, sans-serif", titleWeight: 600, titleScale: 1,
+      card: '#ffffff', cardText: '#1b1b1b', cardBorder: 'rgba(0,0,0,.06)', radius: 1.2,
+      placeholder: 'linear-gradient(135deg, #cfcfd3, #8e8e94)',
+      own: SC_OWN,
       area: { l: 6, t: 14, w: 88, h: 76 }, ...classic,
     },
   },
@@ -866,6 +884,13 @@ export function templatePages(tpl, { title, subtitle } = {}) {
 /** A scripted design's sample page: the cover's fact card, the header line, the closing lines. */
 function scriptSample(page, first, last, script) {
   // «Qizil tun» draws its own cover and closing page: they get their own sample texts
+  if (script === 'scarlet') {
+    const nav = t('ly.agenda.items').split('|').slice(0, 5)
+    if (first) Object.assign(page, { ...scSample('title'), title: page.title, subtitle: page.subtitle })
+    else Object.assign(page, { brand: 'Qalam', nav, navOn: 1 })
+    if (last) Object.assign(page, scSample('end'))
+    return
+  }
   if (script === 'cobalt') {
     if (first) Object.assign(page, { ...cbSample('title'), title: `${page.title}. ${page.subtitle}` })
     else page.brand = 'Qalam'

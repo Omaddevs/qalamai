@@ -2,7 +2,7 @@
 // pictures at nested places. Pure functions, no model calls.
 import { describe, test } from 'node:test'
 import assert from 'node:assert/strict'
-import { cleanSlide, deckPrompt, localize, scriptLines } from '../src/modules/ai/deck.js'
+import { cleanSlide, deckPrompt, localize, scriptLines, scriptOwners } from '../src/modules/ai/deck.js'
 import { setPath } from '../src/modules/ai/service.js'
 import { SCRIPTS, scriptPages } from '../../shared/deckScripts.js'
 import { SLIDE_ICONS } from '../../shared/slideIcons.js'
@@ -175,5 +175,17 @@ describe('«Kobalt» (cobalt)', () => {
     assert.deepEqual(c._imgs.map((x) => x.path), ['images.0', 'images.1', 'images.2'])
     const d = cleanSlide({ type: 'cbdata', kicker: 'k', title: 't', text: 'x', items: [{ title: 'a', text: 'b' }, { title: 'c', text: 'd' }], tag: 'g', note: 'n', value: '1964', images: [IMG5, IMG5, IMG5] }, 'cobalt')
     assert.equal(d.value, '1964')
+  })
+})
+
+describe('«Qizil korporativ» (scarlet)', () => {
+  test('twelve pages; pictures at their places; each page knows its plan item', () => {
+    assert.deepEqual(scriptPages('scarlet', 12), ['title', ...SCRIPTS.scarlet.body, 'end'])
+    const IMG6 = { q: 'judo', kind: 'real' }
+    const c = cleanSlide({ type: 'sccolumns', cols: ['Kano', 'Kodokan', 'IJF'].map((title) => ({ title, text: 'y', image: IMG6 })) }, 'scarlet')
+    assert.deepEqual(c._imgs.map((x) => [x.path, x.about]), [['cols.0.image', 'Kano'], ['cols.1.image', 'Kodokan'], ['cols.2.image', 'IJF']])
+    const d = cleanSlide({ type: 'scdivisions', items: Array.from({ length: 6 }, (_, i) => ({ title: `t${i}`, text: 'x' })), images: [IMG6, IMG6] }, 'scarlet')
+    assert.equal(d.items.length, 6)
+    assert.deepEqual(scriptOwners('scarlet', 5, 12), [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 0])
   })
 })

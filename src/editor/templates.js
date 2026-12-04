@@ -9,6 +9,7 @@ import { AZ_OWN } from './azure/AzureLayouts.jsx'
 import { CR_OWN } from './crimson/CrimsonLayouts.jsx'
 import { EM_OWN, emSample } from './ember/EmberLayouts.jsx'
 import { NB_OWN, nbSample } from './nebula/NebulaLayouts.jsx'
+import { RW_OWN, rwSample } from './redwave/RedwaveLayouts.jsx'
 import { newId } from '../lib/newId.js'
 
 const F = {
@@ -88,6 +89,7 @@ const PREMIUM_FAMILY = {
   crimson: { group: 'business', motion: 'professional', prefer: [] },
   ember: { group: 'business', motion: 'cinematic', prefer: [] },
   nebula: { group: 'tech', motion: 'professional', prefer: [] },
+  redwave: { group: 'business', motion: 'professional', prefer: [] },
   monolith: { group: 'business', motion: 'minimal', prefer: ['statement', 'kpi', 'table', 'timeline', 'summary'] },
   noir: { group: 'creative', motion: 'cinematic', prefer: ['photo', 'quote', 'statement', 'gallery', 'media'] },
   borealis: { group: 'tech', motion: 'professional', prefer: ['features', 'chart', 'kpi', 'roadmap', 'process'] },
@@ -126,6 +128,23 @@ const PREMIUM = [
       placeholder: 'linear-gradient(135deg, #cfe3fb, #8fbff3)',
       own: AZ_OWN,
       byType: { title: AZURE_BLUE, segments: AZURE_BLUE, resources: AZURE_BLUE, end: AZURE_BLUE },
+      area: { l: 6, t: 14, w: 88, h: 76 }, ...classic,
+    },
+  },
+  {
+    // the fifth scripted design: white pages with red waves and many photos (redwave/RedwaveLayouts.jsx)
+    id: 'redwave',
+    cat: 'biznes',
+    script: 'redwave',
+    pages: ['title', 'rwhead', 'rwsection', 'rwgallery', 'rwpanel', 'rwbubbles', 'rwdiamond', 'rwarc', 'rwcycle', 'rwsteps', 'rwchart', 'rwmosaic', 'rwbridge', 'rwdevice', 'rwbars', 'end'],
+    theme: {
+      layouts: true, skin: 'redwave', decor: 'redwave', frame: 'round', cover: 'bg',
+      bg: 'radial-gradient(ellipse 80% 70% at 50% 45%, #ffffff 0%, #f6f6f6 60%, #ececec 100%)',
+      text: '#3a3a3a', muted: '#6b6b6b', accent: '#d0202e', accent2: '#a8141f', onAccent: '#ffffff',
+      titleFont: "'Montserrat', system-ui, sans-serif", bodyFont: "'Open Sans', system-ui, sans-serif", titleWeight: 800, titleScale: 1,
+      card: '#ffffff', cardText: '#3a3a3a', cardBorder: 'rgba(208,32,46,.15)', radius: 0,
+      placeholder: 'linear-gradient(135deg, #e9c6c9, #b9858a)',
+      own: RW_OWN,
       area: { l: 6, t: 14, w: 88, h: 76 }, ...classic,
     },
   },
@@ -828,6 +847,12 @@ export function templatePages(tpl, { title, subtitle } = {}) {
 /** A scripted design's sample page: the cover's fact card, the header line, the closing lines. */
 function scriptSample(page, first, last, script) {
   // «Qizil tun» draws its own cover and closing page: they get their own sample texts
+  if (script === 'redwave') {
+    if (first) Object.assign(page, { ...rwSample('title'), title: page.title, subtitle: page.subtitle })
+    else page.brand = t('ly.kicker').split('|')[0]
+    if (last) Object.assign(page, rwSample('end'))
+    return
+  }
   if (script === 'nebula') {
     if (first) Object.assign(page, { ...nbSample('title'), title: page.title, title2: page.subtitle })
     else page.brand = t('ly.kicker').split('|')[0]

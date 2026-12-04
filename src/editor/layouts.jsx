@@ -11,6 +11,7 @@ import { AZ_RENDER, azSample } from './azure/AzureLayouts.jsx'
 import { CR_RENDER, crSample } from './crimson/CrimsonLayouts.jsx'
 import { EM_RENDER, emSample } from './ember/EmberLayouts.jsx'
 import { NB_RENDER, nbSample } from './nebula/NebulaLayouts.jsx'
+import { RW_RENDER, rwSample } from './redwave/RedwaveLayouts.jsx'
 import './layouts.css'
 import './layouts-pro.css'
 
@@ -278,6 +279,7 @@ const RENDER = {
   ...CR_RENDER,
   ...EM_RENDER,
   ...NB_RENDER,
+  ...RW_RENDER,
 }
 
 /**
@@ -349,7 +351,7 @@ const pairs = (key, a, b) => {
 export function samplePage(entry, v = 0) {
   const [type, variant] = String(entry).split(':')
   if (variant != null) return type === 'chart' ? chartSample(variant) : samplePage(type, Number(variant) || 0)
-  const pro = proSample(type, v) ?? azSample(type, v) ?? crSample(type) ?? (EM_RENDER[type] ? emSample(type) : null) ?? (NB_RENDER[type] ? nbSample(type) : null)
+  const pro = proSample(type, v) ?? azSample(type, v) ?? crSample(type) ?? (EM_RENDER[type] ? emSample(type) : null) ?? (NB_RENDER[type] ? nbSample(type) : null) ?? (RW_RENDER[type] ? rwSample(type) : null)
   if (pro) return pro
   switch (type) {
     // an empty white page (Canva's new page): filled by hand with text, photos, elements

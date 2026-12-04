@@ -155,3 +155,14 @@ describe('«Nebula»', () => {
     assert.deepEqual(c._imgs.map((x) => x.path), ['image'])
   })
 })
+
+describe('«Qizil tölqin» (redwave)', () => {
+  test('sixteen pages; pictures asked at their places', () => {
+    assert.deepEqual(scriptPages('redwave', 16), ['title', ...SCRIPTS.redwave.body, 'end'])
+    const IMG4 = { q: 'judo', kind: 'real' }
+    const g = cleanSlide({ type: 'rwgallery', title: 't', text: 'x', images: [IMG4, IMG4, IMG4, IMG4, IMG4] }, 'redwave')
+    assert.deepEqual(g._imgs.map((x) => x.path), ['images.0', 'images.1', 'images.2', 'images.3', 'images.4'])
+    const p = cleanSlide({ type: 'rwpanel', title: 't', text: 'x', icon: 'star', cards: ['Kano', 'Kodokan', 'IJF'].map((title) => ({ title, text: 'y', image: IMG4 })) }, 'redwave')
+    assert.deepEqual(p._imgs.map((x) => [x.path, x.about]), [['cards.0.image', 'Kano'], ['cards.1.image', 'Kodokan'], ['cards.2.image', 'IJF']])
+  })
+})

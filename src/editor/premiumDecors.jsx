@@ -309,4 +309,7 @@ function Nebula({ index }) {
 // «Qizil tun»: the red light is the page background itself (theme.byType); nothing over it
 const Ember = () => null
 
-export const PREMIUM_DECORS = { azure: Azure, crimson: Crimson, ember: Ember, nebula: Nebula, monolith: Monolith, noir: Noir, aurora: Aurora, terra: Terra, blueprint: Blueprint, pastel: Pastel, editorial: Editorial, forest: Forest, neon: Neon, executive: Executive }
+// «Qizil to‘lqin»: its waves belong to each page's own composition
+const Redwave = () => null
+
+export const PREMIUM_DECORS = { redwave: Redwave, azure: Azure, crimson: Crimson, ember: Ember, nebula: Nebula, monolith: Monolith, noir: Noir, aurora: Aurora, terra: Terra, blueprint: Blueprint, pastel: Pastel, editorial: Editorial, forest: Forest, neon: Neon, executive: Executive }

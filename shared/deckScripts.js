@@ -160,6 +160,34 @@ SCRIPTS.nebula = { body: ['nbmarket', 'nbsteps', 'nbsize', 'nbnumbers', 'nbtiers
 SCRIPT_IDS.push('nebula')
 SCRIPT_TYPES.push(...SCRIPTS.nebula.body)
 
+/* ───────── «Qizil to‘lqin» (redwave): white pages, red waves, many photos ───────── */
+const NUM = (max = 8) => h(max, 'a number (a real figure)')
+export const REDWAVE_SHAPES = {
+  title: { kicker: h(24, "the deck's field, shown on every page"), title: h(22, 'the topic, short, shown in capitals'), subtitle: h(44, 'one line, shown in capitals'), image: 'img' },
+  rwhead: { title: 30, items: [3, { title: 20, text: 90 }], image: 'img', icons: [3, 'icon'] },
+  rwsection: { kicker: 22, title: 34, text: 180, icon: 'icon', image: 'img' },
+  rwgallery: { title: 30, text: 220, images: [5, 'img'] },
+  rwpanel: { title: 22, text: 140, icon: 'icon', cards: [3, { title: 22, text: 90, image: 'img' }] },
+  rwbubbles: { title: h(20, 'the centre label'), items: [4, { title: 20, text: 90, icon: 'icon' }] },
+  rwdiamond: { title: 30, text: 200, items: [4, { title: 22, icon: 'icon' }] },
+  rwarc: { labels: [7, h(10, 'one short word')], title: 26, sub: 30, text: 220 },
+  rwcycle: { title: h(18, 'the centre label'), items: [6, { title: 20, text: 70, icon: 'icon' }] },
+  rwsteps: { items: [5, { title: 20, text: 80 }] },
+  rwchart: { kicker: 20, title: 30, text: 200, series: [2, { name: 16, text: 70 }], points: [8, { label: h(8, 'e.g. a year'), a: NUM(), b: NUM() }] },
+  rwmosaic: { kicker: 20, title: 30, text: 200, tiles: [3, { title: 16, icon: 'icon' }], images: [3, 'img'] },
+  rwbridge: { kicker: 20, title: 30, text: 240, tabs: [3, h(10, 'one or two words')], image: 'img' },
+  rwdevice: { value: h(6, 'a striking figure, e.g. 95%'), kicker: 20, title: 30, points: [3, 80], icons: [3, 'icon'], image: 'img' },
+  rwbars: { kicker: 20, title: 30, text: 200, images: [2, 'img'], series: [2, h(16, 'series name')], bars: [5, { label: h(10, 'e.g. a year'), a: NUM(), b: NUM() }] },
+  end: { title: h(16, 'Thank you in the deck language, shown in capitals'), subtitle: h(44, 'one line, shown in capitals'), image: 'img' },
+}
+
+SCRIPTS.redwave = {
+  body: ['rwhead', 'rwsection', 'rwgallery', 'rwpanel', 'rwbubbles', 'rwdiamond', 'rwarc', 'rwcycle', 'rwsteps', 'rwchart', 'rwmosaic', 'rwbridge', 'rwdevice', 'rwbars'],
+  shapes: REDWAVE_SHAPES,
+}
+SCRIPT_IDS.push('redwave')
+SCRIPT_TYPES.push(...SCRIPTS.redwave.body)
+
 /** The prompt line of one scripted page. */
 export const scriptSpec = (id, kind) => {
   const shape = SCRIPTS[id]?.shapes?.[kind]

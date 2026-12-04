@@ -3,6 +3,7 @@
 export default {
   'tpl.premium': { uz: 'Premium', ru: 'Премиум', en: 'Premium', kk: 'Премиум', ky: 'Премиум', tg: 'Премиум' },
 
+  'tpl.name.nebula': { uz: 'Nebula', ru: 'Небула', en: 'Nebula', kk: 'Небула', ky: 'Небула', tg: 'Небула' },
   'tpl.name.ember': { uz: 'Qizil tun', ru: 'Красная ночь', en: 'Ember Night', kk: 'Қызыл түн', ky: 'Кызыл түн', tg: 'Шаби сурх' },
   'tpl.name.crimson': { uz: 'Qizil innovatsiya', ru: 'Красная инновация', en: 'Crimson Innovation', kk: 'Қызыл инновация', ky: 'Кызыл инновация', tg: 'Инноватсияи сурх' },
   'tpl.name.azure': { uz: 'Moviy biznes', ru: 'Синий бизнес', en: 'Azure Business', kk: 'Көк бизнес', ky: 'Көк бизнес', tg: 'Тиҷорати кабуд' },
@@ -17,6 +18,14 @@ export default {
   'tpl.name.neon': { uz: 'Neon', ru: 'Неон', en: 'Neon', kk: 'Неон', ky: 'Неон', tg: 'Неон' },
   'tpl.name.executive': { uz: 'Korporativ', ru: 'Корпоративный', en: 'Executive', kk: 'Корпоративтік', ky: 'Корпоративдик', tg: 'Корпоративӣ' },
 
+  'tpl.sample.nebula': {
+    uz: 'Ösiş strategiyasi|Raqamlar va reja',
+    ru: 'Стратегия роста|Цифры и план',
+    en: 'Growth strategy|Numbers and plan',
+    kk: 'Өсу стратегиясы|Сандар мен жоспар',
+    ky: 'Өсүү стратегиясы|Сандар жана план',
+    tg: 'Стратегияи рушд|Рақамҳо ва нақша',
+  },
   'tpl.sample.ember': {
     uz: 'Kelajak|Bilim, jamoa va ğalaba',
     ru: 'Будущее|Знания, команда и победа',

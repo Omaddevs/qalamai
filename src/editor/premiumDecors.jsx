@@ -278,7 +278,35 @@ function Crimson() {
   return <div style={abs({ inset: 0, background: 'radial-gradient(ellipse 60% 50% at 18% 12%, rgba(255,255,255,.9), rgba(255,255,255,0) 70%)' })} />
 }
 
+/* ───────── Nebula: glossy light ribbons sweeping over the violet ground, placed differently per page ───────── */
+const NEBULA_PATHS = [
+  // kept to the page edges, clear of the texts in the middle
+  'M-10 96 C 40 84, 90 100, 130 86 S 165 70, 175 66',
+  'M70 -6 C 100 14, 130 -2, 150 10 S 170 16, 175 12',
+  'M-10 88 C 20 80, 40 92, 70 96',
+]
+function Nebula({ index }) {
+  const d = NEBULA_PATHS[index % NEBULA_PATHS.length]
+  const id = `nbr${index}`
+  return (
+    <svg viewBox="0 0 160 90" preserveAspectRatio="none" style={abs({ inset: 0, width: '100%', height: '100%' })}>
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#7b3cff" stopOpacity="0" />
+          <stop offset="0.35" stopColor="#c44dff" stopOpacity="0.55" />
+          <stop offset="0.55" stopColor="#ffffff" stopOpacity="0.9" />
+          <stop offset="0.75" stopColor="#ff3f8f" stopOpacity="0.7" />
+          <stop offset="1" stopColor="#ff3f8f" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d={d} fill="none" stroke={`url(#${id})`} strokeWidth="7" strokeLinecap="round" opacity="0.35" />
+      <path d={d} fill="none" stroke={`url(#${id})`} strokeWidth="2.6" strokeLinecap="round" opacity="0.8" />
+      <path d={d} fill="none" stroke="#ffffff" strokeWidth="0.4" strokeLinecap="round" opacity="0.7" />
+    </svg>
+  )
+}
+
 // «Qizil tun»: the red light is the page background itself (theme.byType); nothing over it
 const Ember = () => null
 
-export const PREMIUM_DECORS = { azure: Azure, crimson: Crimson, ember: Ember, monolith: Monolith, noir: Noir, aurora: Aurora, terra: Terra, blueprint: Blueprint, pastel: Pastel, editorial: Editorial, forest: Forest, neon: Neon, executive: Executive }
+export const PREMIUM_DECORS = { azure: Azure, crimson: Crimson, ember: Ember, nebula: Nebula, monolith: Monolith, noir: Noir, aurora: Aurora, terra: Terra, blueprint: Blueprint, pastel: Pastel, editorial: Editorial, forest: Forest, neon: Neon, executive: Executive }

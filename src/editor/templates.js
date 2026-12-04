@@ -8,6 +8,7 @@ import { aiTemplate } from './aiDesign.js'
 import { AZ_OWN } from './azure/AzureLayouts.jsx'
 import { CR_OWN } from './crimson/CrimsonLayouts.jsx'
 import { EM_OWN, emSample } from './ember/EmberLayouts.jsx'
+import { NB_OWN, nbSample } from './nebula/NebulaLayouts.jsx'
 import { newId } from '../lib/newId.js'
 
 const F = {
@@ -86,6 +87,7 @@ const PREMIUM_FAMILY = {
   azure: { group: 'business', motion: 'professional', prefer: [] },
   crimson: { group: 'business', motion: 'professional', prefer: [] },
   ember: { group: 'business', motion: 'cinematic', prefer: [] },
+  nebula: { group: 'tech', motion: 'professional', prefer: [] },
   monolith: { group: 'business', motion: 'minimal', prefer: ['statement', 'kpi', 'table', 'timeline', 'summary'] },
   noir: { group: 'creative', motion: 'cinematic', prefer: ['photo', 'quote', 'statement', 'gallery', 'media'] },
   borealis: { group: 'tech', motion: 'professional', prefer: ['features', 'chart', 'kpi', 'roadmap', 'process'] },
@@ -124,6 +126,23 @@ const PREMIUM = [
       placeholder: 'linear-gradient(135deg, #cfe3fb, #8fbff3)',
       own: AZ_OWN,
       byType: { title: AZURE_BLUE, segments: AZURE_BLUE, resources: AZURE_BLUE, end: AZURE_BLUE },
+      area: { l: 6, t: 14, w: 88, h: 76 }, ...classic,
+    },
+  },
+  {
+    // the fourth scripted design: deep violet to magenta with glossy ribbons (nebula/NebulaLayouts.jsx)
+    id: 'nebula',
+    cat: 'biznes',
+    script: 'nebula',
+    pages: ['title', 'nbmarket', 'nbsteps', 'nbsize', 'nbnumbers', 'nbtiers', 'nbmatrix', 'nbforecast', 'nbpillars', 'nbroadmap', 'nbrings', 'end'],
+    theme: {
+      layouts: true, skin: 'nebula', decor: 'nebula', frame: 'round', cover: 'left',
+      bg: 'linear-gradient(125deg, #160b3d 0%, #24105a 35%, #4a1378 62%, #a3186f 85%, #d8226f 100%)',
+      text: '#ffffff', muted: 'rgba(255,255,255,.72)', accent: '#ff2f7d', accent2: '#7b3cff', onAccent: '#ffffff',
+      titleFont: "'Inter', system-ui, sans-serif", bodyFont: "'Inter', system-ui, sans-serif", titleWeight: 700, titleScale: 1,
+      card: 'rgba(255,255,255,.1)', cardText: '#ffffff', cardBorder: 'rgba(255,255,255,.18)', radius: 1.6,
+      placeholder: 'linear-gradient(135deg, #3a1c8f, #c0277c)',
+      own: NB_OWN,
       area: { l: 6, t: 14, w: 88, h: 76 }, ...classic,
     },
   },
@@ -809,6 +828,12 @@ export function templatePages(tpl, { title, subtitle } = {}) {
 /** A scripted design's sample page: the cover's fact card, the header line, the closing lines. */
 function scriptSample(page, first, last, script) {
   // «Qizil tun» draws its own cover and closing page: they get their own sample texts
+  if (script === 'nebula') {
+    if (first) Object.assign(page, { ...nbSample('title'), title: page.title, title2: page.subtitle })
+    else page.brand = t('ly.kicker').split('|')[0]
+    if (last) Object.assign(page, nbSample('end'))
+    return
+  }
   if (script === 'ember') {
     if (first) Object.assign(page, { ...emSample('title'), title: page.title.split(' ')[0] })
     if (last) Object.assign(page, emSample('end'))

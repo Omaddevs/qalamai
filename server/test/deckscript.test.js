@@ -141,3 +141,17 @@ describe('«Qizil tun» (ember)', () => {
     assert.deepEqual(e._imgs.map((x) => x.path), ['image'])
   })
 })
+
+describe('«Nebula»', () => {
+  test('the script and its page checks', () => {
+    const pages = scriptPages('nebula', 12)
+    assert.deepEqual(pages, ['title', ...SCRIPTS.nebula.body, 'end'])
+    const m = cleanSlide({ type: 'nbmatrix', title: 'a', title2: 'b', text: 't', axes: { top: 'a', bottom: 'b', left: 'c', right: 'd' }, items: ['Kodokan', 'IJF', 'EJU', 'Olimpiya'].map((name, i) => ({ name, icon: 'star', x: `${i * 30}%`, y: 120 })) }, 'nebula')
+    assert.deepEqual(m.items.map((x) => x.x), [0, 30, 60, 90])
+    assert.equal(m.items[0].y, 100)
+    const r = cleanSlide({ type: 'nbroadmap', kicker: 'k', title: 'Hozir', here: '3', items: [1, 2, 3, 4].map((i) => ({ code: `${1880 + i * 20}`, title: 't', text: 'x' })) }, 'nebula')
+    assert.equal(r.here, '3')
+    const c = cleanSlide({ type: 'title', kicker: 'Sport', title: 'Dzyudo', title2: 'tarixi', text: 't', image: { q: 'judo', kind: 'real' } }, 'nebula')
+    assert.deepEqual(c._imgs.map((x) => x.path), ['image'])
+  })
+})

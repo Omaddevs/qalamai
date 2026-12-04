@@ -136,6 +136,30 @@ SCRIPTS.ember = { body: ['fields', 'compete', 'voices'], shapes: EMBER_SHAPES }
 SCRIPT_IDS.push('ember')
 SCRIPT_TYPES.push('fields', 'compete', 'voices')
 
+/* ───────── «Nebula»: deep violet to magenta, glossy light ribbons, white figures ───────── */
+export const NEBULA_SHAPES = {
+  title: { kicker: h(26, "the deck's field"), title: h(22, 'first line, bold'), title2: h(26, 'second line, light'), text: 150, image: 'img' },
+  nbmarket: { title: h(16, 'first word, bold'), title2: h(18, 'second word, light'), text: 200, points: [3, { value: FIG(6), label: 40 }], note: h(60, 'source of the figures') },
+  nbsteps: { title: h(16, 'first line, bold'), title2: h(16, 'second line, light'), steps: [4, { title: 30, text: 110 }] },
+  nbsize: { title: h(16, 'first word'), title2: h(16, 'second word'), bullets: [4, { bold: 44, text: 36 }], levels: [4, { label: h(30, 'from the widest group to the smallest'), value: FIG(7) }] },
+  nbnumbers: { stats: [4, { value: FIG(6), text: 100 }], statement: h(80, 'one bold sentence'), statement2: h(90, 'its light continuation') },
+  nbtiers: { title: 26, text: 170, tiers: [3, { value: FIG(6), name: 20, text: 110 }], foot: { title: 30, text: 170 } },
+  nbmatrix: {
+    title: h(16, 'first word'), title2: h(16, 'second word'), text: 220,
+    axes: { top: 18, bottom: 18, left: 14, right: 14 },
+    items: [4, { name: h(18, 'a real name compared on the two axes'), icon: 'icon', x: 'pct', y: 'pct' }],
+  },
+  nbforecast: { title: h(16, 'first word'), title2: h(16, 'second word'), stat: { value: h(5, 'a short figure, e.g. 4X'), label: 30 }, text: 200, bars: [4, { label: 16, value: FIG(6) }] },
+  nbpillars: { title: h(40, 'bold first part'), title2: h(50, 'light continuation'), items: [3, { title: 26, text: 110 }] },
+  nbroadmap: { kicker: 16, title: h(18, 'the label over the current item, e.g. We are here'), here: h(1, 'which item is now: 1, 2, 3 or 4'), items: [4, { code: h(6, 'a period: Q1, a year, a century'), title: 28, text: 120 }] },
+  nbrings: { levels: [4, { label: h(24, 'from the widest to the core'), value: h(6, 'a share, e.g. 40%') }], kicker: 30, text: 260 },
+  end: { title: h(22, 'Thank you in the deck language'), title2: 30, text: 150, image: 'img' },
+}
+
+SCRIPTS.nebula = { body: ['nbmarket', 'nbsteps', 'nbsize', 'nbnumbers', 'nbtiers', 'nbmatrix', 'nbforecast', 'nbpillars', 'nbroadmap', 'nbrings'], shapes: NEBULA_SHAPES }
+SCRIPT_IDS.push('nebula')
+SCRIPT_TYPES.push(...SCRIPTS.nebula.body)
+
 /** The prompt line of one scripted page. */
 export const scriptSpec = (id, kind) => {
   const shape = SCRIPTS[id]?.shapes?.[kind]

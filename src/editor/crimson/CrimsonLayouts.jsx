@@ -4,7 +4,7 @@
 // soft white cards, red icon discs and small charts drawn in SVG with real colours (a detached page
 // keeps them as vectors). Headings shrink with their text (fitSize).
 import { useId } from 'react'
-import { ArrowRight, Buildings, Circle } from '@phosphor-icons/react'
+import { ArrowRight, Circle, Star } from '@phosphor-icons/react'
 import { t } from '../../i18n/index.js'
 import { ImageSlot, T, get } from '../layoutKit.jsx'
 import { ICONS } from '../layoutsPro.jsx'
@@ -18,9 +18,12 @@ const RED_DARK = '#7a0f16'
 
 /** A Phosphor icon by its AI name. */
 function Glyph({ name, weight = 'fill' }) {
-  const G = ICONS[name] ?? Buildings
+  const G = ICONS[name] ?? Star
   return <G weight={weight} />
 }
+
+/** The deck's round mark: the icon the AI chose for the deck's subject (a trophy for sport …). */
+const Mark = ({ ctx }) => <Glyph name={ctx.slide.mark} weight="regular" />
 
 /** A crimson disc with a white icon. */
 const Disc = ({ name, className = '', style }) => (
@@ -49,7 +52,7 @@ function Header({ ctx, light = false }) {
         ))}
       </div>
       <span className={`cr-mark ${navLight ? 'light' : ''}`} style={at(94.2, 4.3, 2.4)}>
-        <Buildings weight="regular" />
+        <Mark ctx={ctx} />
       </span>
     </>
   )
@@ -153,7 +156,7 @@ function Cover({ ctx }) {
     <div className="ly cr cr-cover">
       <div className="cr-logo" style={at(3.5, 3, 40)}>
         <span className="cr-mark">
-          <Buildings weight="regular" />
+          <Mark ctx={ctx} />
         </span>
         <T ctx={ctx} path="kicker" as="span" style={bs(0.9)} />
       </div>
@@ -195,7 +198,7 @@ function Contents({ ctx }) {
       </div>
       <T ctx={ctx} path="sub" className="cr-tiny" style={{ ...at(3.4, 17, 50), ...bs(0.75) }} />
       <span className="cr-mark" style={at(94.2, 9, 2.4)}>
-        <Buildings weight="regular" />
+        <Mark ctx={ctx} />
       </span>
       {items.map((_, i) => {
         const l = 3 + i * (w + gap)
@@ -230,7 +233,7 @@ function Opener({ ctx }) {
         <T ctx={ctx} path="brand" as="span" className="cr-word" style={fs(2.9)} />
       </div>
       <span className="cr-mark" style={at(94.2, 3.4, 2.4)}>
-        <Buildings weight="regular" />
+        <Mark ctx={ctx} />
       </span>
       <Pic ctx={ctx} className="cr-fade-left" style={at(40, 18, 60, 64)} />
       <span className="cr-edge top" style={at(40, 18, 60, 9)} />
@@ -804,7 +807,7 @@ function End({ ctx }) {
     <div className="ly cr cr-cover cr-end">
       <div className="cr-logo" style={at(3.5, 3, 40)}>
         <span className="cr-mark">
-          <Buildings weight="regular" />
+          <Mark ctx={ctx} />
         </span>
         <T ctx={ctx} path="brand" as="span" style={bs(0.9)} />
       </div>

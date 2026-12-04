@@ -4,6 +4,7 @@
 // A search alone picks wrong pictures (boxing for "judo"), so several candidates from both services are
 // shown to a small Claude model, which picks the one that really shows the subject — or none.
 // The deck keeps the picture's own address (both services allow hotlinking) and its credit.
+// When neither has a fitting picture, a web image search (webImages.js) is asked the same way.
 
 const UA = 'QalamAI/1.0 (https://qalamai.uz; presentation images)'
 const TTL_MS = 24 * 60 * 60 * 1000
@@ -151,29 +152,56 @@ async function thumbOf(c) {
 /**
  * The picture for a slide, or null when nothing found really shows the subject.
  * @param {{ q: string, alt?: string, kind?: 'real' | 'generic', about: string }} want
- * @param {{ judge: (want: object, shown: object[]) => Promise<number>, exclude?: Set<string>, log?: object }} o
+ * @param {{ judge: (want: object, shown: object[]) => Promise<number>, exclude?: Set<string>, log?: object, web?: object }} o
  *   judge returns the 1-based number of the fitting candidate, 0 for none; `exclude` holds pictures
- *   other slides of the deck already show.
+ *   other slides of the deck already show; `web` (webImages.js) is asked when the free libraries
+ *   have nothing that fits.
  */
-export async function pickImage(want, { judge, exclude = null, log } = {}) {
+export async function pickImage(want, { judge, exclude = null, log, web = null } = {}) {
   const queries = [...new Set([want.q, want.alt].map((x) => String(x ?? '').trim().slice(0, 100)).filter(Boolean))]
   if (!queries.length) return null
   const key = `${want.kind}|${queries.join('|').toLowerCase()}|${String(want.about ?? '').toLowerCase().slice(0, 120)}`
   const fresh = !exclude?.size
   const hit = fresh ? recall(key) : null
   if (hit) return hit.value
+  const ask = async (shown) => {
+    if (!shown.length) return null
+    try {
+      return shown[(await judge(want, shown)) - 1] ?? null
+    } catch (err) {
+      // without a check we would rather show no picture than a wrong one
+      log?.warn({ err: err.message, q: want.q }, 'image check failed')
+      return null
+    }
+  }
   const found = (await candidates(queries, want.kind ?? 'generic', log)).filter((c) => !exclude?.has(c.url))
-  const shown = (await Promise.all(found.map(thumbOf))).filter(Boolean)
-  if (!shown.length) return fresh ? remember(key, null) : null
-  let n = 0
+  const pick = await ask((await Promise.all(found.map(thumbOf))).filter(Boolean))
+  let value = pick ? { url: pick.url, credit: pick.credit } : null
+  // nothing fitting in the free libraries: a web search (its pictures read now and kept on our disk)
+  if (!value && web) value = await fromWeb(queries, { web, ask, exclude, log })
+  return fresh ? remember(key, value) : value
+}
+
+/** The web search's best fitting picture for the queries, kept on our disk, or null. */
+async function fromWeb(queries, { web, ask, exclude, log }) {
   try {
-    n = await judge(want, shown)
+    const lists = await Promise.all(queries.map((q) => web.find(q).catch((err) => (log?.warn({ err: err.message, q }, 'web image search failed'), []))))
+    const seen = new Set()
+    const list = []
+    for (let i = 0; i < 6; i++) {
+      for (const l of lists) {
+        const c = l[i]
+        if (c && !seen.has(c.url) && !exclude?.has(c.url)) {
+          seen.add(c.url)
+          list.push(c)
+        }
+      }
+    }
+    const loaded = (await Promise.all(list.slice(0, MAX_CANDIDATES).map((c) => web.load(c)))).filter(Boolean)
+    const pick = await ask(loaded)
+    return pick ? await web.keep(pick) : null
   } catch (err) {
-    // without a check we would rather show no picture than a wrong one
-    log?.warn({ err: err.message, q: want.q }, 'image check failed')
+    log?.warn({ err: err.message, q: queries[0] }, 'web picture failed')
     return null
   }
-  const pick = shown[n - 1]
-  const value = pick ? { url: pick.url, credit: pick.credit } : null
-  return fresh ? remember(key, value) : value
 }

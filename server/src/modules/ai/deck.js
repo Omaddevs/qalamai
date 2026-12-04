@@ -275,7 +275,7 @@ ${needs}${plan}${topic ? '' : 'Take the presentation topic from the documents.\n
  */
 export const SCRIPT_RULES = `FIXED DESIGN: this design draws every page with its own fixed composition. For these slides the page types and their fields are given below instead of the usual SLIDE TYPES — write exactly that type on exactly that slide, fill every field, and give exactly the number of items asked (never fewer, never more). Never use another type.
 - Every text is about the topic, specific and correct; titles are short section names without numbering.
-- "tag" is a short label for the page, like a rubric. "kicker" names the deck's field.
+- "tag" is a short label for the page, like a rubric. "kicker" names the deck's field. The cover's "mark" is the ICON that best stands for the deck's subject (trophy for a sport, book for literature, science for chemistry …): it is shown on every page.
 - Every IMG shows this page's own subject (for a list item: that item's own subject), so pictures differ from page to page and within a page; for a person, place, sport or object use the precise name.
 - Figures ("value"): only real figures, years, dates or counts you are sure of — a founding year, a number of members, a record — never invented percentages.`
 
@@ -697,7 +697,7 @@ export function cleanShape(v, shape, path, imgs, about = '') {
 }
 
 // fields that hold ids, not words: the alphabet converter must not touch them ('shield' → 'şield')
-const NOT_TEXT = new Set(['type', 'side', '_img', '_imgs', 'image', 'images', 'kind', 'icon', 'glyphs', 'hi', 'num'])
+const NOT_TEXT = new Set(['type', 'side', '_img', '_imgs', 'image', 'images', 'kind', 'icon', 'glyphs', 'hi', 'num', 'mark'])
 
 /** Every text in a slide through fn (for the Uzbek alphabet). */
 export function mapTexts(v, fn) {

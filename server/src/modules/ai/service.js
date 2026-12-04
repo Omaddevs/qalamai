@@ -42,6 +42,29 @@ export function setPath(slide, path, url, credit) {
   return { ...put(slide, keys), ...(credit ? { imageCredits: { ...(slide.imageCredits ?? {}), [path]: credit } } : {}) }
 }
 
+/** At most `n` of the given jobs run at once (picture searches: free libraries limit bursts). */
+export function gate(n) {
+  let active = 0
+  const waiting = []
+  const next = () => {
+    if (active >= n || !waiting.length) return
+    active++
+    const { fn, resolve, reject } = waiting.shift()
+    Promise.resolve()
+      .then(fn)
+      .then(resolve, reject)
+      .finally(() => {
+        active--
+        next()
+      })
+  }
+  return (fn) =>
+    new Promise((resolve, reject) => {
+      waiting.push({ fn, resolve, reject })
+      next()
+    })
+}
+
 export class AiError extends Error {
   constructor(code, message) {
     super(message)
@@ -49,8 +72,11 @@ export class AiError extends Error {
   }
 }
 
-/** @param {{ key: string, model: string, effort: string }} cfg */
-export function createAi(cfg, { log } = {}) {
+/**
+ * @param {{ key: string, model: string, effort: string }} cfg
+ * @param {{ log?: object, web?: object }} o  web: a web image search (webImages.js) for pictures the free libraries lack
+ */
+export function createAi(cfg, { log, web = null } = {}) {
   const client = new Anthropic({ apiKey: cfg.key, maxRetries: 2, timeout: 20 * 60_000 })
 
   /**
@@ -65,11 +91,15 @@ export function createAi(cfg, { log } = {}) {
     // a scripted design (shared/deckScripts.js) has exactly the pages asked for
     const total = script ? slides : planSplit(plans, slides).reduce((a, b) => a + b, 0) + PLAN_FIXED
     let brand = '' // a scripted deck's field (the cover's kicker), shown in every page's header
+    let mark = '' // a scripted deck's round mark (the cover's icon for the subject), on every page
     const local = localize(lang)
     const out = []
     const pictures = []
     const used = new Set() // picture addresses already on a slide of this deck
     const cover = {} // the cover's picture request: the deck's subject, a fallback for other slides
+    const lookup = gate(5) // picture searches of this deck running at once
+    const kept = [] // every picture put on a slide, in order
+    const empty = [] // picture places of a scripted page still empty: { index, path }
     let outline = null
     let check = null // a brief's closing check: which requirement is met on which slide
 
@@ -99,6 +129,8 @@ export function createAi(cfg, { log } = {}) {
       const { _img, _imgs, ...slide } = local(cleaned)
       if (script && slide.type === 'title' && slide.kicker) brand = slide.kicker
       if (script && brand && slide.type !== 'title') slide.brand = brand
+      if (script && slide.type === 'title' && slide.mark) mark = slide.mark
+      if (script && mark && slide.type !== 'title') slide.mark = mark
       // a chapter opener shows its number: the openers are counted in order
       if (slide.type === 'opener') slide.num = out.filter((x) => x.type === 'opener').length + 1
       // the header's three section names: the plan items (crimson pages show them top right)
@@ -114,23 +146,49 @@ export function createAi(cfg, { log } = {}) {
       for (const want of wants) pictures.push(findPicture(index, slide, want))
     }, (line) => log?.warn({ line: line.slice(0, 200) }, 'ai deck: unreadable line'))
 
+    /** Puts a found picture at its place on a slide and tells the browser. */
+    function place(index, path, found) {
+      const main = path === 'image'
+      out[index] = main ? { ...out[index], image: found.url, imageCredit: found.credit } : setPath(out[index], path, found.url, found.credit)
+      emit({ type: 'image', index, image: found.url, credit: found.credit, ...(main ? {} : { path }) })
+    }
+
+    /**
+     * A scripted design is drawn around its pictures: a place still empty at the end gets one of the
+     * deck's own pictures again (a different one than the page already shows, the least used first)
+     * rather than an empty frame.
+     */
+    function fillEmpty() {
+      if (!kept.length) return
+      const count = new Map(kept.map((x) => [x.url, 1]))
+      for (const { index, path } of empty) {
+        const onPage = new Set(JSON.stringify(out[index]).match(/"(?:https?:\/\/|\/api\/v1\/ai\/pic\/)[^"]+"/g)?.map((x) => x.slice(1, -1)) ?? [])
+        const choice = [...kept].sort((a, b) => (onPage.has(a.url) - onPage.has(b.url)) || count.get(a.url) - count.get(b.url))[0]
+        count.set(choice.url, count.get(choice.url) + 1)
+        place(index, path, choice)
+      }
+    }
+
     /** Looks up one picture of a slide and puts it at its place (`want.path`), or leaves the page without it. */
     function findPicture(index, slide, { path, about: what, ...want }) {
       const about = slide.type === 'title' ? topic || slide.title : `${what ? `${what} — ` : ''}${slide.title} (${topic || 'presentation'})`
       const main = path === 'image'
+      const pick = (w, exclude = null) => lookup(() => (signal?.aborted ? null : pickImage(w, { judge, exclude, log, web })))
       return (
-        pickImage({ ...want, about }, { judge, log })
+        pick({ ...want, about })
           // the same picture on two slides: the later one looks again, without the pictures already used
-          .then((found) => (found && used.has(found.url) ? pickImage({ ...want, about }, { judge, exclude: new Set(used), log }) : found))
+          .then((found) => (found && used.has(found.url) ? pick({ ...want, about }, new Set(used)) : found))
           // nothing shows this slide's own subject: a picture of the deck's subject (the cover's) will do
-          .then((found) => (found || !cover.q || (main && !PICTURE_PAGES.has(out[index]?.type) && !script) ? found : pickImage({ q: cover.q, alt: cover.alt, kind: cover.kind, about }, { judge, exclude: new Set(used), log })))
+          .then((found) => (found || !cover.q || (main && !PICTURE_PAGES.has(out[index]?.type) && !script) ? found : pick({ q: cover.q, alt: cover.alt, kind: cover.kind, about }, new Set(used))))
           .then((found) => {
             if (signal?.aborted) return
             if (found && used.has(found.url)) found = null
             if (found) used.add(found.url)
             if (found) {
-              out[index] = main ? { ...out[index], image: found.url, imageCredit: found.credit } : setPath(out[index], path, found.url, found.credit)
-              emit({ type: 'image', index, image: found.url, credit: found.credit, ...(main ? {} : { path }) })
+              kept.push(found)
+              place(index, path, found)
+            } else if (script) {
+              empty.push({ index, path })
             } else if (main && PICTURE_PAGES.has(out[index].type)) {
               // no picture that really shows it: a page that needs none instead of an empty picture frame
               out[index] = withoutPicture(out[index])
@@ -158,6 +216,7 @@ export function createAi(cfg, { log } = {}) {
     reader.end()
     const final = await stream.finalMessage()
     await Promise.all(pictures)
+    if (script && !signal?.aborted) fillEmpty()
 
     if (final.stop_reason === 'refusal') throw new AiError('AI_REFUSED', 'Bu mavzuda taqdimot yozib bölmadi — boşqa mavzu tanlang.')
     if (out.length < Math.min(3, total)) throw new AiError('AI_EMPTY', 'AI javobi töliq kelmadi — qaytadan urinib köring.')

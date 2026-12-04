@@ -55,7 +55,7 @@ const h = (max, hint) => ({ max, hint })
 const FIG = (max = 8) => h(max, 'a real figure, year or count')
 
 export const CRIMSON_SHAPES = {
-  title: { kicker: h(24, "the deck's field"), title: h(20, 'one or two words, shown in capitals'), subtitle: 40, text: 90, tag: h(22, 'a short fact, e.g. a founding year'), stats: [2, { label: 16, value: FIG() }], image: 'img' },
+  title: { kicker: h(24, "the deck's field"), title: h(20, 'one or two words, shown in capitals'), subtitle: 40, text: 90, tag: h(22, 'a short fact, e.g. a founding year'), stats: [2, { label: 16, value: FIG() }], mark: 'icon', image: 'img' },
   contents: { title: h(14, 'the word for Contents'), tag: 24, sub: 60, items: [4, { label: h(22, 'a short English-style caption in capitals'), title: h(22, 'the plan item'), text: 60 }] },
   opener: { kicker: h(18, 'one word'), title: 30, text: 90, label: h(16, 'a short rubric'), note: 60, image: 'img' },
   trio: { cards: [3, { label: 22, title: 24, text: 90, icon: 'icon', image: 'img' }], label: 16, note: 60 },

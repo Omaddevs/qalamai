@@ -21,6 +21,7 @@ import { createTelegramLogin } from './modules/telegram/login.js'
 import { createQalamBot } from './modules/bot/service.js'
 import { createPaymentReview } from './modules/payments/review.js'
 import userRoutes from './modules/users/routes.js'
+import aiPicRoutes from './modules/ai/picRoutes.js'
 import avatarRoutes from './modules/users/avatar.js'
 import fileRoutes from './modules/files/routes.js'
 import { createFileService } from './modules/files/service.js'
@@ -192,6 +193,7 @@ export async function buildApp(config) {
       await api.register(supportRoutes, { prefix: '/support' })
       await api.register(notificationRoutes, { prefix: '/notifications' })
       await api.register(photoRoutes, { prefix: '/photos' })
+      await api.register(aiPicRoutes, { prefix: '/ai/pic' })
       await api.register(aiRoutes, { prefix: '/ai' })
       await api.register(originalityRoutes, { prefix: '/originality' })
       await api.register(voiceRoutes, { prefix: '/voice' })

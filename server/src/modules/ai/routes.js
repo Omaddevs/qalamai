@@ -12,6 +12,7 @@ import { PassThrough } from 'node:stream'
 import { AppError } from '../../lib/errors.js'
 import { ACTION_BY_TYPE } from '../../../../shared/coins.js'
 import { createAi } from './service.js'
+import { createWebImages } from './webImages.js'
 import { BRIEF_MAX, DECK_LANGS, DECK_TYPES, NEEDS_MAX, PLAN_FIXED, PLAN_MAX, SOURCE_MAX, SOURCE_ROLES, SOURCES_MAX } from './deck.js'
 import { KIND_NAMES } from './fill.js'
 import { ANCHORS_MAX, LENGTHS, NARRATE_MAX_SLIDES, TONES } from './narrate.js'
@@ -25,7 +26,10 @@ const CARD_KINDS = ['Hisobot', 'Portfolio', 'Taklifnoma']
 /** @param {import('fastify').FastifyInstance} app */
 export default async function aiRoutes(app) {
   const { config, coins } = app.ctx
-  const ai = app.ctx.ai ?? (config.ai ? createAi(config.ai, { log: app.log }) : null)
+  // pictures the free libraries lack come from a web image search (serper.dev), kept on our disk
+  const serper = config.originality?.search?.provider === 'serper' ? config.originality.search.key : null
+  const web = serper ? createWebImages({ key: serper, storage: app.ctx.storage, log: app.log }) : null
+  const ai = app.ctx.ai ?? (config.ai ? createAi(config.ai, { log: app.log, web }) : null)
 
   app.addHook('preHandler', app.authenticate)
 

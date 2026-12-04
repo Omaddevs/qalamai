@@ -372,5 +372,7 @@
   "pm.copied": "Sayfa kopyalandı — başka bir sayfanın menüsünden Yapıştır’ı seçin",
   "pm.hidden": "Sayfa gizlendi: sunumda, paylaşılan bağlantıda ve indirmelerde yer almaz",
   "pm.shown": "Sayfa yeniden görünür",
-  "pm.hiddenBadge": "Gizli sayfa"
+  "pm.hiddenBadge": "Gizli sayfa",
+  "cb.step": "Adım",
+  "cb.feature": "Özellik"
 }

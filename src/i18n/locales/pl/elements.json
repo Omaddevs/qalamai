@@ -372,5 +372,7 @@
   "pm.copied": "Strona skopiowana — wybierz Wklej w menu innej strony",
   "pm.hidden": "Strona ukryta: nie pojawi się w pokazie, udostępnionym linku ani w pobieraniu",
   "pm.shown": "Strona znów jest widoczna",
-  "pm.hiddenBadge": "Ukryta strona"
+  "pm.hiddenBadge": "Ukryta strona",
+  "cb.step": "Krok",
+  "cb.feature": "Funkcja"
 }

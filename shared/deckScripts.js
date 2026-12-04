@@ -188,6 +188,31 @@ SCRIPTS.redwave = {
 SCRIPT_IDS.push('redwave')
 SCRIPT_TYPES.push(...SCRIPTS.redwave.body)
 
+/* ───────── «Kobalt» (cobalt): white and navy, blue gradient cards, black-and-white photos ───────── */
+const CB_CARD = (n, t = 24, x = 90) => [n, { title: t, text: x, icon: 'icon' }]
+export const COBALT_SHAPES = {
+  title: { kicker: h(14, 'one short word naming the subject, shown huge'), title: h(56, 'the deck title, 2–3 short lines'), text: 120, button: h(30, 'a short label'), images: [3, 'img'] },
+  cbintro: { kicker: 22, title: 48, text: 300, stat: { value: FIG(5), label: 20 }, images: [2, 'img'] },
+  cbsolutions: { kicker: 22, title: 44, cards: CB_CARD(3, 30, 110), images: [2, 'img'] },
+  cbstrategy: { kicker: 22, title: 40, text: 200, cards: CB_CARD(2, 24, 90), images: [2, 'img'] },
+  cbgrid: { kicker: 22, title: 40, subhead: 30, text: 140, cards: CB_CARD(4, 22, 90) },
+  cbadvantage: { kicker: 22, title: 40, text: 200, items: [2, { title: 26, text: 100 }], card: { title: 28, text: 100 }, images: [2, 'img'] },
+  cbmarkets: { kicker: 22, title: 34, points: [2, { title: 22, text: 120 }], button: 16, cards: CB_CARD(2, 24, 100), image: 'img' },
+  cbsteps: { kicker: 22, title: 40, text: 160, steps: [3, { title: 26, text: 100 }], image: 'img' },
+  cbfeatures: { kicker: 22, title: 48, text: 180, cards: [2, { title: 24, text: 100 }], images: [2, 'img'] },
+  cbdata: { kicker: 22, title: 40, text: 160, items: [2, { title: 24, text: 100 }], tag: 20, note: 90, value: h(5, 'one striking real figure, e.g. 97%'), images: [3, 'img'] },
+  cbvision: { kicker: 22, title: 40, text: 160, items: [4, 30], image: 'img' },
+  cbsuccess: { kicker: 22, title: 40, text: 160, cols: [3, { title: 24, text: 90 }], card: { title: 26, text: 90, icon: 'icon' }, images: [2, 'img'] },
+  end: { kicker: h(14, 'the same short word as on the cover'), title: h(56, 'thank you and a closing line'), text: 120, button: 30, images: [3, 'img'] },
+}
+
+SCRIPTS.cobalt = {
+  body: ['cbintro', 'cbsolutions', 'cbstrategy', 'cbgrid', 'cbadvantage', 'cbmarkets', 'cbsteps', 'cbfeatures', 'cbdata', 'cbvision', 'cbsuccess'],
+  shapes: COBALT_SHAPES,
+}
+SCRIPT_IDS.push('cobalt')
+SCRIPT_TYPES.push(...SCRIPTS.cobalt.body)
+
 /** The prompt line of one scripted page. */
 export const scriptSpec = (id, kind) => {
   const shape = SCRIPTS[id]?.shapes?.[kind]

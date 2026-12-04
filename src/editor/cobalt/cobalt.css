@@ -1,0 +1,91 @@
+/* «Kobalt» pages (CobaltLayouts.jsx). Each page covers the whole slide (the layout area is undone,
+   as in azure.css), so the boxes are placed in page %. Navy #0f2350, blue #2a5cf0, pale #eef3ff. */
+
+.ly.cb {
+  position: absolute;
+  flex: none;
+  left: calc(-100% * var(--al) / var(--aw));
+  top: calc(-100% * var(--at) / var(--ah));
+  width: calc(10000% / var(--aw));
+  height: calc(10000% / var(--ah));
+  gap: 0;
+  color: #16213d;
+  font-family: var(--bf);
+  line-height: 1.45;
+}
+.cb > * { position: absolute; }
+.cb .cb-group { display: contents; }
+.cb .cb-group > * { position: absolute; }
+.cb .cb-heading, .cb .cb-col { display: flex; flex-direction: column; gap: 0.6cqw; }
+.cb .cb-heading > *, .cb .cb-col > *, .cb .cb-card > *, .cb .cb-float > *, .cb .cb-badge > *, .cb .cb-pillbtn > *,
+.cb .cb-listrow > *, .cb .cb-brandrow > * { position: relative; }
+.cb .cb-col.center { align-items: center; text-align: center; }
+
+/* text */
+.cb .cb-kicker { color: #2a5cf0; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.cb .cb-title { font-family: var(--tf); font-weight: 400; color: #101a33; line-height: 1.15; letter-spacing: -0.01em; }
+.cb .light .cb-title, .cb .light .cb-itemtitle, .cb .light .cb-coltitle { color: #ffffff; }
+.cb .light .cb-small { color: rgba(255, 255, 255, 0.72); }
+.cb .light .cb-kicker { color: #6f95ff; }
+.cb .cb-small { color: #5d6684; line-height: 1.55; }
+.cb .cb-small.justify { text-align: justify; }
+.cb .cb-cardtitle { font-family: var(--tf); font-weight: 500; color: #101a33; line-height: 1.2; }
+.cb .cb-itemtitle { font-weight: 600; color: #101a33; line-height: 1.3; }
+.cb .cb-coltitle { font-weight: 500; color: #7fa2ff; }
+
+/* cover */
+.cb .cb-mark { aspect-ratio: 1; border: 1.1cqw solid #2a5cf0; border-right: 0; border-bottom: 0; border-radius: 100% 0 0 0; }
+.cb .cb-mark.sm { position: relative; width: 1.8cqw; border-width: 0.45cqw; flex: none; }
+.cb .cb-word { font-family: var(--tf); font-weight: 500; color: #12214f; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; }
+.cb .cb-covertitle { font-family: var(--tf); font-weight: 500; color: #101a33; line-height: 1.2; }
+.cb .cb-pillbtn { display: inline-flex; align-items: center; gap: 1cqw; align-self: flex-start; padding: 0.5cqw 0.6cqw 0.5cqw 1.4cqw; border-radius: 3cqw; background: #ffffff; color: #101a33; box-shadow: 0 0.6cqw 1.6cqw rgba(30, 60, 140, 0.14); line-height: 1.25; }
+.cb .cb-cover .cb-col { gap: 1.6cqw; }
+.cb .cb-brandrow { display: flex; align-items: center; gap: 0.6cqw; font-family: var(--tf); font-weight: 500; color: #12214f; }
+
+/* pictures: black and white, rounded */
+.cb .cb-cell .cb-img { position: absolute; inset: 0; }
+.cb .cb-img .ly-img-in { border-radius: 1.4cqw; }
+.cb .bw img { filter: grayscale(1) contrast(1.05); }
+.cb .flat .ly-img-in { border-radius: 0; }
+.cb .pill .ly-img-in { border-radius: 10cqw; }
+.cb .round .ly-img-in { border-radius: 50%; }
+.cb .ring .ly-img-in { box-shadow: 0 0 0 0.3cqw #ffffff; }
+.cb .big .ly-img-in { border-radius: 2cqw; }
+.cb-cover .cb-cell .ly-img-in { border-radius: 0; }
+
+/* blocks */
+.cb .cb-navy { background: #0f2350; }
+.cb .cb-white { background: #ffffff; }
+.cb .cb-pale { background: linear-gradient(180deg, #f2f5ff, #e8eeff); }
+.cb .cb-dotted { background-image: linear-gradient(90deg, #c8d4f5 50%, transparent 50%); background-size: 1cqw 100%; }
+.cb .cb-dot { aspect-ratio: 1; border-radius: 50%; background: #2a5cf0; box-shadow: 0 0 0 0.4cqw rgba(42, 92, 240, 0.18); }
+
+/* cards */
+.cb .cb-card { display: flex; flex-direction: column; gap: 0.6cqw; padding: 1.6cqw 1.5cqw; border-radius: 1.2cqw; background: linear-gradient(180deg, #ffffff 0%, #eef3ff 100%); box-shadow: 0 0 0 0.1cqw rgba(42, 92, 240, 0.12), 0 1cqw 2.4cqw rgba(30, 60, 140, 0.08); }
+.cb .cb-card.blue { background: linear-gradient(150deg, #3f76ff 0%, #2a5cf0 45%, #1d3fbf 100%); }
+.cb .cb-card.blue .cb-cardtitle, .cb .cb-card.blue .cb-icon { color: #ffffff; }
+.cb .cb-card.blue .cb-small { color: rgba(255, 255, 255, 0.82); }
+.cb .cb-card.row { display: grid; grid-template-columns: 0.9fr 1.1fr; grid-template-rows: auto 1fr; column-gap: 1.6cqw; align-content: center; }
+.cb .cb-card.row .cb-icon { grid-column: 1; }
+.cb .cb-card.row .cb-cardtitle { grid-column: 1; }
+.cb .cb-card.row .cb-small { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+.cb .cb-card.side { justify-content: center; background: linear-gradient(180deg, #f6f8ff, #e9efff); border-radius: 0 1.2cqw 1.2cqw 0; }
+.cb .cb-card.tall { padding: 2.4cqw 2cqw; border-radius: 0; }
+.cb .cb-icon { display: grid; place-items: center; width: 2.4cqw; height: 2.4cqw; color: #4a6bd8; }
+.cb .cb-icon svg { width: 100%; height: 100%; }
+.cb .cb-icon.big { width: 3.6cqw; height: 3.6cqw; }
+.cb .cb-arrow { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; background: #2a5cf0; color: #ffffff; }
+.cb .cb-arrow.light { background: #2a5cf0; box-shadow: 0 0 0 0.2cqw rgba(255, 255, 255, 0.7); }
+.cb .cb-arrow svg { width: 48%; height: 48%; }
+.cb .cb-pill { display: inline-flex; align-items: center; align-self: flex-start; padding: 0.3cqw 1cqw; border-radius: 0.4cqw; background: linear-gradient(90deg, #3f76ff, #2a5cf0); color: #ffffff; font-weight: 500; white-space: nowrap; }
+.cb .cb-pill.solid { justify-content: center; }
+.cb .cb-float { display: flex; flex-direction: column; justify-content: center; gap: 0.4cqw; padding: 1.4cqw 6cqw 1.4cqw 1.8cqw; border-radius: 1cqw; background: #ffffff; box-shadow: 0 1.4cqw 3cqw rgba(15, 35, 80, 0.25); }
+
+/* figures */
+.cb .cb-badge { display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 50%; background: linear-gradient(150deg, #3f76ff, #1d3fbf); color: #ffffff; box-shadow: 0 0 0 0.6cqw #ffffff; text-align: center; }
+.cb .cb-badgev { font-family: var(--tf); font-weight: 500; line-height: 1; }
+.cb .cb-badgel { opacity: 0.85; line-height: 1.2; }
+.cb .cb-huge { font-family: var(--tf); font-weight: 600; color: #0f2350; line-height: 1; letter-spacing: -0.04em; white-space: nowrap; }
+.cb .cb-num { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; background: #2a5cf0; color: #ffffff; font-weight: 600; }
+.cb .cb-num.sm { position: relative; width: 2cqw; flex: none; }
+.cb .cb-listrow { display: flex; align-items: center; gap: 1.4cqw; padding-bottom: 1.4cqw; border-bottom: 0.1cqw solid #e3e8f5; color: #101a33; font-weight: 500; }

@@ -372,5 +372,7 @@
   "pm.copied": "页面已复制 — 在另一页的菜单中选择“粘贴”",
   "pm.hidden": "页面已隐藏：放映、分享链接和下载中都不会出现",
   "pm.shown": "页面已重新显示",
-  "pm.hiddenBadge": "隐藏的页面"
+  "pm.hiddenBadge": "隐藏的页面",
+  "cb.step": "步骤",
+  "cb.feature": "功能"
 }

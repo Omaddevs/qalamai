@@ -10,6 +10,7 @@ import { CR_OWN } from './crimson/CrimsonLayouts.jsx'
 import { EM_OWN, emSample } from './ember/EmberLayouts.jsx'
 import { NB_OWN, nbSample } from './nebula/NebulaLayouts.jsx'
 import { RW_OWN, rwSample } from './redwave/RedwaveLayouts.jsx'
+import { CB_OWN, cbSample } from './cobalt/CobaltLayouts.jsx'
 import { newId } from '../lib/newId.js'
 
 const F = {
@@ -90,6 +91,7 @@ const PREMIUM_FAMILY = {
   ember: { group: 'business', motion: 'cinematic', prefer: [] },
   nebula: { group: 'tech', motion: 'professional', prefer: [] },
   redwave: { group: 'business', motion: 'professional', prefer: [] },
+  cobalt: { group: 'business', motion: 'professional', prefer: [] },
   monolith: { group: 'business', motion: 'minimal', prefer: ['statement', 'kpi', 'table', 'timeline', 'summary'] },
   noir: { group: 'creative', motion: 'cinematic', prefer: ['photo', 'quote', 'statement', 'gallery', 'media'] },
   borealis: { group: 'tech', motion: 'professional', prefer: ['features', 'chart', 'kpi', 'roadmap', 'process'] },
@@ -128,6 +130,23 @@ const PREMIUM = [
       placeholder: 'linear-gradient(135deg, #cfe3fb, #8fbff3)',
       own: AZ_OWN,
       byType: { title: AZURE_BLUE, segments: AZURE_BLUE, resources: AZURE_BLUE, end: AZURE_BLUE },
+      area: { l: 6, t: 14, w: 88, h: 76 }, ...classic,
+    },
+  },
+  {
+    // the sixth scripted design: a blue consulting deck with black-and-white photos (cobalt/CobaltLayouts.jsx)
+    id: 'cobalt',
+    cat: 'biznes',
+    script: 'cobalt',
+    pages: ['title', 'cbintro', 'cbsolutions', 'cbstrategy', 'cbgrid', 'cbadvantage', 'cbmarkets', 'cbsteps', 'cbfeatures', 'cbdata', 'cbvision', 'cbsuccess', 'end'],
+    theme: {
+      layouts: true, skin: 'cobalt', decor: 'cobalt', frame: 'round', cover: 'left',
+      bg: 'linear-gradient(120deg, #ffffff 0%, #ffffff 40%, #eef3ff 100%)',
+      text: '#101a33', muted: '#6a7390', accent: '#2a5cf0', accent2: '#0f2350', onAccent: '#ffffff',
+      titleFont: "'Inter', system-ui, sans-serif", bodyFont: "'Inter', system-ui, sans-serif", titleWeight: 400, titleScale: 1,
+      card: '#eef3ff', cardText: '#101a33', cardBorder: 'rgba(42,92,240,.12)', radius: 1.2,
+      placeholder: 'linear-gradient(135deg, #d6d9e0, #9aa0ad)',
+      own: CB_OWN,
       area: { l: 6, t: 14, w: 88, h: 76 }, ...classic,
     },
   },
@@ -847,6 +866,12 @@ export function templatePages(tpl, { title, subtitle } = {}) {
 /** A scripted design's sample page: the cover's fact card, the header line, the closing lines. */
 function scriptSample(page, first, last, script) {
   // «Qizil tun» draws its own cover and closing page: they get their own sample texts
+  if (script === 'cobalt') {
+    if (first) Object.assign(page, { ...cbSample('title'), title: `${page.title}. ${page.subtitle}` })
+    else page.brand = 'Qalam'
+    if (last) Object.assign(page, cbSample('end'))
+    return
+  }
   if (script === 'redwave') {
     if (first) Object.assign(page, { ...rwSample('title'), title: page.title, subtitle: page.subtitle })
     else page.brand = t('ly.kicker').split('|')[0]

@@ -374,4 +374,6 @@ export default {
   "pm.hidden": { uz: "Sahifa yaşirildi: namoyiş, ulaşilgan havola va yuklab olişda körinmaydi", ru: "Страница скрыта: её не будет в показе, по ссылке и при скачивании", en: "Page hidden: it's left out of the show, shared link and downloads", kk: "Бет жасырылды: көрсетілімде, сілтемеде және жүктеуде болмайды", ky: "Барак жашырылды: көрсөтүүдө, шилтемеде жана жүктөөдө болбойт", tg: "Саҳифа пинҳон шуд: дар намоиш, пайванд ва боргирӣ намеояд" },
   "pm.shown": { uz: "Sahifa yana körinadi", ru: "Страница снова видна", en: "Page is visible again", kk: "Бет қайта көрінеді", ky: "Барак кайра көрүнөт", tg: "Саҳифа боз намоён аст" },
   "pm.hiddenBadge": { uz: "Yaşirin sahifa", ru: "Скрытая страница", en: "Hidden page", kk: "Жасырын бет", ky: "Жашыруун барак", tg: "Саҳифаи пинҳон" },
+  "cb.step": { uz: "Qadam", ru: "Шаг", en: "Step", kk: "Қадам", ky: "Кадам", tg: "Қадам" },
+  "cb.feature": { uz: "Imkoniyat", ru: "Возможность", en: "Feature", kk: "Мүмкіндік", ky: "Мүмкүнчүлүк", tg: "Имконият" },
 }

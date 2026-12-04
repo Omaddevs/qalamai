@@ -312,4 +312,7 @@ const Ember = () => null
 // «Qizil to‘lqin»: its waves belong to each page's own composition
 const Redwave = () => null
 
-export const PREMIUM_DECORS = { redwave: Redwave, azure: Azure, crimson: Crimson, ember: Ember, nebula: Nebula, monolith: Monolith, noir: Noir, aurora: Aurora, terra: Terra, blueprint: Blueprint, pastel: Pastel, editorial: Editorial, forest: Forest, neon: Neon, executive: Executive }
+// «Kobalt»: plain white pages, the blocks are part of each page
+const Cobalt = () => null
+
+export const PREMIUM_DECORS = { cobalt: Cobalt, redwave: Redwave, azure: Azure, crimson: Crimson, ember: Ember, nebula: Nebula, monolith: Monolith, noir: Noir, aurora: Aurora, terra: Terra, blueprint: Blueprint, pastel: Pastel, editorial: Editorial, forest: Forest, neon: Neon, executive: Executive }

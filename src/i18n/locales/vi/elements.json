@@ -372,5 +372,7 @@
   "pm.copied": "Đã sao chép trang — chọn Dán trong menu của trang khác",
   "pm.hidden": "Đã ẩn trang: trang không xuất hiện khi trình chiếu, trong liên kết chia sẻ và khi tải xuống",
   "pm.shown": "Trang đã hiện lại",
-  "pm.hiddenBadge": "Trang bị ẩn"
+  "pm.hiddenBadge": "Trang bị ẩn",
+  "cb.step": "Bước",
+  "cb.feature": "Tính năng"
 }

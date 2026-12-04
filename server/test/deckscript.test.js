@@ -166,3 +166,14 @@ describe('«Qizil tölqin» (redwave)', () => {
     assert.deepEqual(p._imgs.map((x) => [x.path, x.about]), [['cards.0.image', 'Kano'], ['cards.1.image', 'Kodokan'], ['cards.2.image', 'IJF']])
   })
 })
+
+describe('«Kobalt» (cobalt)', () => {
+  test('thirteen pages; pictures at their places', () => {
+    assert.deepEqual(scriptPages('cobalt', 13), ['title', ...SCRIPTS.cobalt.body, 'end'])
+    const IMG5 = { q: 'judo', kind: 'real' }
+    const c = cleanSlide({ type: 'title', kicker: 'Dzyudo', title: 't', text: 'x', button: 'b', images: [IMG5, IMG5, IMG5] }, 'cobalt')
+    assert.deepEqual(c._imgs.map((x) => x.path), ['images.0', 'images.1', 'images.2'])
+    const d = cleanSlide({ type: 'cbdata', kicker: 'k', title: 't', text: 'x', items: [{ title: 'a', text: 'b' }, { title: 'c', text: 'd' }], tag: 'g', note: 'n', value: '1964', images: [IMG5, IMG5, IMG5] }, 'cobalt')
+    assert.equal(d.value, '1964')
+  })
+})

@@ -372,5 +372,7 @@
   "pm.copied": "Pagina copiata: scegli Incolla nel menu di un’altra pagina",
   "pm.hidden": "Pagina nascosta: esclusa da presentazione, link condiviso e download",
   "pm.shown": "La pagina è di nuovo visibile",
-  "pm.hiddenBadge": "Pagina nascosta"
+  "pm.hiddenBadge": "Pagina nascosta",
+  "cb.step": "Passo",
+  "cb.feature": "Funzione"
 }

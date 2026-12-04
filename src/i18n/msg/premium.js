@@ -3,6 +3,7 @@
 export default {
   'tpl.premium': { uz: 'Premium', ru: 'Премиум', en: 'Premium', kk: 'Премиум', ky: 'Премиум', tg: 'Премиум' },
 
+  'tpl.name.cobalt': { uz: 'Kobalt', ru: 'Кобальт', en: 'Cobalt', kk: 'Кобальт', ky: 'Кобальт', tg: 'Кобалт' },
   'tpl.name.redwave': { uz: 'Qizil tölqin', ru: 'Красная волна', en: 'Red Wave', kk: 'Қызыл толқын', ky: 'Кызыл толкун', tg: 'Мавҷи сурх' },
   'tpl.name.nebula': { uz: 'Nebula', ru: 'Небула', en: 'Nebula', kk: 'Небула', ky: 'Небула', tg: 'Небула' },
   'tpl.name.ember': { uz: 'Qizil tun', ru: 'Красная ночь', en: 'Ember Night', kk: 'Қызыл түн', ky: 'Кызыл түн', tg: 'Шаби сурх' },
@@ -19,6 +20,14 @@ export default {
   'tpl.name.neon': { uz: 'Neon', ru: 'Неон', en: 'Neon', kk: 'Неон', ky: 'Неон', tg: 'Неон' },
   'tpl.name.executive': { uz: 'Korporativ', ru: 'Корпоративный', en: 'Executive', kk: 'Корпоративтік', ky: 'Корпоративдик', tg: 'Корпоративӣ' },
 
+  'tpl.sample.cobalt': {
+    uz: 'Tahlildan natijaga|Ölçanadigan biznes yutuqlari',
+    ru: 'От анализа к результату|Измеримые успехи бизнеса',
+    en: 'From insight to results|Measurable business outcomes',
+    kk: 'Талдаудан нәтижеге|Өлшенетін бизнес жетістіктері',
+    ky: 'Талдоодон натыйжага|Өлчөнүүчү бизнес жетишкендиктери',
+    tg: 'Аз таҳлил то натиҷа|Дастовардҳои ченшавандаи тиҷорат',
+  },
   'tpl.sample.redwave': {
     uz: 'Biznes taqdimoti|Korporativ yondaşuv',
     ru: 'Бизнес-презентация|Корпоративный подход',

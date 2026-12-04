@@ -4,9 +4,11 @@
 #   · Cloudflare R2, private bucket (R2_PRIVATE_BUCKET in server.env): the database AND the api's
 #     files (receipts not yet moved, voice cache, avatars) — backups/db/… and backups/files/…;
 #     old copies are removed by the bucket's lifecycle rule (Cloudflare dashboard);
-#   · the private Telegram backup group (same send-only bot and passphrase as TaxiLine), database only.
+#   · Telegram, database only: every group / channel the owner added the backup bot to
+#     (BACKUP_BOT_TOKEN in server.env, server/src/modules/backupbot); failures are reported to the owner.
+#     Old style still works: BACKUP_BOT_TOKEN + BACKUP_CHAT_ID in deploy/.env send to that one chat with curl.
 # Root cron: 15 3 * * * /opt/qalamai/deploy/backup.sh
-# Both need BACKUP_PASSPHRASE in deploy/.env; Telegram also BACKUP_BOT_TOKEN and BACKUP_CHAT_ID.
+# Both need BACKUP_PASSPHRASE in deploy/.env.
 # Decrypt:  openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in qalamai-….sql.gz.enc -out qalamai.sql.gz
 # Restore:  zcat qalamai.sql.gz | docker compose exec -T db psql -U qalam -d qalam
 set -eu
@@ -72,14 +74,32 @@ elif [ "$RC" -ne 3 ]; then
 fi
 
 # ── Telegram: the database ──
-[ -n "$BOT_TOKEN" ] && [ -n "$CHAT_ID" ] || exit "$STATUS"
 CAPTION="QalamAI backup $(date '+%F %H:%M') · $(du -h "$FILE" | cut -f1) · shifrlangan"
-# The token goes in through stdin (curl -K -), not argv, so it never shows up in `ps`.
-if printf 'url = "https://api.telegram.org/bot%s/sendDocument"\n' "$BOT_TOKEN" |
-  curl -sf -m 120 -K - -F chat_id="$CHAT_ID" -F caption="$CAPTION" -F document=@"$ENC" >/dev/null; then
-  echo "$(date '+%F %T') offsite ok"
-  exit "$STATUS"
-else
+alert() { docker compose exec -T api node src/scripts/backup-send.js --alert "$1" </dev/null >/dev/null 2>&1 || true; }
+
+if [ -n "$BOT_TOKEN" ] && [ -n "$CHAT_ID" ]; then
+  # The token goes in through stdin (curl -K -), not argv, so it never shows up in `ps`.
+  if printf 'url = "https://api.telegram.org/bot%s/sendDocument"\n' "$BOT_TOKEN" |
+    curl -sf -m 120 -K - -F chat_id="$CHAT_ID" -F caption="$CAPTION" -F document=@"$ENC" >/dev/null; then
+    echo "$(date '+%F %T') offsite ok"
+    exit "$STATUS"
+  fi
   echo "$(date '+%F %T') offsite FAILED: telegram"
   exit 1
 fi
+
+set +e
+OUT=$(docker compose exec -T api node src/scripts/backup-send.js "$(basename "$ENC")" "$CAPTION" <"$ENC" 2>&1)
+RC=$?
+set -e
+case "$RC" in
+  0) echo "$(date '+%F %T') telegram ok · $OUT" ;;
+  3) echo "$(date '+%F %T') telegram skipped: no backup bot or no chats yet" ;;
+  *)
+    echo "$(date '+%F %T') telegram FAILED: $OUT"
+    alert "⚠️ QalamAI zaxirasi Telegram'ga yuborilmadi ($(date '+%F %H:%M')): $OUT"
+    STATUS=1
+    ;;
+esac
+[ "$STATUS" -eq 0 ] || [ "$RC" -ne 0 ] || alert "⚠️ QalamAI zaxirasi: R2 ga yuklaşda xato ($(date '+%F %H:%M')). Serverda /var/log/qalamai-backup.log ni köring."
+exit "$STATUS"

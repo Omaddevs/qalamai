@@ -81,6 +81,11 @@ const schema = z.object({
   BOT_ADMIN_IDS: z.string().optional(),
   /** Tashkent hour on Fridays when the bot reminds everyone about the Juma sovğasi (0–23). */
   BOT_FRIDAY_HOUR: z.coerce.number().int().min(0).max(23).default(10),
+  /** Backup bot: sends the nightly encrypted dumps to the groups / channels its owner adds it to (modules/backupbot). */
+  BACKUP_BOT_TOKEN: z.string().optional(),
+  BACKUP_BOT_POLLING: bool.default(true),
+  /** Telegram ids that own the backup bot from the start (comma-separated). Others become owners with the admin panel password. */
+  BACKUP_BOT_OWNER_IDS: z.string().optional(),
   /** Telegram chat (user, group or channel id) that receives QalamChat messages through the bot above. */
   CONTACT_CHAT_ID: z.string().optional(),
   /** First password of the admin panel (/admin). After the first sign-in it is changed from the panel itself. */
@@ -202,6 +207,15 @@ function load() {
           apiIp: env.TELEGRAM_API_IP ?? null,
           adminIds: (env.BOT_ADMIN_IDS ?? '').split(',').map((s) => s.trim()).filter((s) => /^\d+$/.test(s)),
           fridayHour: env.BOT_FRIDAY_HOUR,
+        }
+      : null,
+    backupBot: env.BACKUP_BOT_TOKEN
+      ? {
+          token: env.BACKUP_BOT_TOKEN,
+          polling: env.BACKUP_BOT_POLLING,
+          apiUrl: env.TELEGRAM_API_URL.replace(/\/$/, ''),
+          apiIp: env.TELEGRAM_API_IP ?? null,
+          ownerIds: (env.BACKUP_BOT_OWNER_IDS ?? '').split(',').map((s) => s.trim()).filter((s) => /^\d+$/.test(s)),
         }
       : null,
     support: { chatId: env.CONTACT_CHAT_ID || null },

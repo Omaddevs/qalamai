@@ -19,6 +19,7 @@ import { createGoogleClient } from './modules/auth/google.js'
 import { createBotApi } from './modules/telegram/bot.js'
 import { createTelegramLogin } from './modules/telegram/login.js'
 import { createQalamBot } from './modules/bot/service.js'
+import { createBackupBot } from './modules/backupbot/service.js'
 import { createPaymentReview } from './modules/payments/review.js'
 import userRoutes from './modules/users/routes.js'
 import aiPicRoutes from './modules/ai/picRoutes.js'
@@ -107,6 +108,9 @@ export async function buildApp(config) {
       return row
     }
   }
+  // the bot that delivers the nightly backups; only its owner can point it at groups / channels
+  const backupBotApi = config.backupBot ? createBotApi(config.backupBot.token, { apiUrl: config.backupBot.apiUrl, apiIp: config.backupBot.apiIp, log: app.log }) : null
+  const backupBot = backupBotApi ? createBackupBot({ db, api: backupBotApi, config, log: app.log }) : null
   const analytics = createAnalytics({ db, config })
   // Originality suite: plagiarism / AI estimate / Humanizer runs in a background queue
   const originality = createOriginalityService({ db, coins, config, log: app.log })
@@ -116,7 +120,7 @@ export async function buildApp(config) {
   purgeTimer.unref()
   // designs and documents made before the creations log existed are counted too (admin panel)
   backfillCreations(db, app.log).catch((err) => app.log.warn({ err }, 'creations backfill failed'))
-  app.decorate('ctx', { config, db, storage, tokens, pool, files, jobs, auth, coins, promos, promoCodes, payReview, originality, notifier, google, bot, telegram, botApi, qalamBot, driver, analytics })
+  app.decorate('ctx', { config, db, storage, tokens, pool, files, jobs, auth, coins, promos, promoCodes, payReview, originality, notifier, google, bot, telegram, botApi, qalamBot, backupBotApi, backupBot, driver, analytics })
 
   /* ── auth decorators ── */
   const loadUser = async (req) => {
@@ -213,6 +217,7 @@ export async function buildApp(config) {
     originality.close()
     app.ctx.bot?.stopPolling()
     app.ctx.botApi?.stopPolling()
+    app.ctx.backupBotApi?.stopPolling()
     await pool.destroy()
     await closeDb()
   })

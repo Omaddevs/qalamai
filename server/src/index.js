@@ -48,6 +48,11 @@ try {
     fridayTimer = setInterval(() => qalamBot.fridayTick(), 60_000)
     fridayTimer.unref()
   }
+  const { backupBotApi, backupBot } = app.ctx
+  if (backupBotApi && config.backupBot.polling) {
+    backupBotApi.startPolling((u) => backupBot.handleUpdate(u), { allowedUpdates: ['message', 'callback_query', 'my_chat_member'] })
+    backupBot.setup().catch((err) => app.log.warn({ err }, 'backup bot: setup failed'))
+  }
 } catch (err) {
   app.log.error(err)
   // close the database first: exiting with an embedded PGlite still open can corrupt it

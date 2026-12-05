@@ -4,7 +4,5 @@
   "lv.new": "新通知",
   "lv.close": "关闭",
   "lv.notifyMe": "审核完成后通知我",
-  "lv.notifyOn": "审核结果将通知您",
-  "lv.say.approved": "恭喜！您的付款已确认。{coins} 枚金币已存入您的账户。",
-  "lv.say.rejected": "您的付款被拒绝。原因：{reason}"
+  "lv.notifyOn": "审核结果将通知您"
 }

@@ -4,7 +4,5 @@
   "lv.new": "Yeni bildirim",
   "lv.close": "Kapat",
   "lv.notifyMe": "İncelenince bana haber ver",
-  "lv.notifyOn": "Sonuç size bildirilecek",
-  "lv.say.approved": "Tebrikler! Ödemeniz onaylandı. Hesabınıza {coins} jeton eklendi.",
-  "lv.say.rejected": "Ödemeniz reddedildi. Neden: {reason}"
+  "lv.notifyOn": "Sonuç size bildirilecek"
 }

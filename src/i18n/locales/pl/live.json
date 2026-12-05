@@ -4,7 +4,5 @@
   "lv.new": "Nowe powiadomienie",
   "lv.close": "Zamknij",
   "lv.notifyMe": "Powiadom mnie po sprawdzeniu",
-  "lv.notifyOn": "Otrzymasz powiadomienie o wyniku",
-  "lv.say.approved": "Gratulacje! Twoja płatność została zatwierdzona. Na Twoje konto dodano {coins} monet.",
-  "lv.say.rejected": "Twoja płatność została odrzucona. Powód: {reason}"
+  "lv.notifyOn": "Otrzymasz powiadomienie o wyniku"
 }

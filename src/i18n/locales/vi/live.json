@@ -4,7 +4,5 @@
   "lv.new": "Thông báo mới",
   "lv.close": "Đóng",
   "lv.notifyMe": "Báo cho tôi khi đã kiểm tra",
-  "lv.notifyOn": "Bạn sẽ được thông báo kết quả",
-  "lv.say.approved": "Chúc mừng! Thanh toán của bạn đã được duyệt. {coins} xu đã được cộng vào tài khoản.",
-  "lv.say.rejected": "Thanh toán của bạn đã bị từ chối. Lý do: {reason}"
+  "lv.notifyOn": "Bạn sẽ được thông báo kết quả"
 }

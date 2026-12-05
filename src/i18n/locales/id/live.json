@@ -4,7 +4,5 @@
   "lv.new": "Notifikasi baru",
   "lv.close": "Tutup",
   "lv.notifyMe": "Beri tahu saya setelah diperiksa",
-  "lv.notifyOn": "Anda akan diberi tahu hasilnya",
-  "lv.say.approved": "Selamat! Pembayaran Anda disetujui. {coins} koin telah ditambahkan ke akun Anda.",
-  "lv.say.rejected": "Pembayaran Anda ditolak. Alasan: {reason}"
+  "lv.notifyOn": "Anda akan diberi tahu hasilnya"
 }

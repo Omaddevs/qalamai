@@ -4,7 +4,5 @@
   "lv.new": "Neue Benachrichtigung",
   "lv.close": "Schließen",
   "lv.notifyMe": "Benachrichtige mich nach der Prüfung",
-  "lv.notifyOn": "Du wirst über das Ergebnis informiert",
-  "lv.say.approved": "Glückwunsch! Deine Zahlung wurde bestätigt. {coins} Coins wurden deinem Konto gutgeschrieben.",
-  "lv.say.rejected": "Deine Zahlung wurde abgelehnt. Grund: {reason}"
+  "lv.notifyOn": "Du wirst über das Ergebnis informiert"
 }

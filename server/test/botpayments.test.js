@@ -124,7 +124,7 @@ test('a new receipt reaches the bot admin as a photo with the order and the butt
 })
 
 test('❌ with a ready reason, and with a typed one; the buyer is told in the bot in their language', async () => {
-  const a = await send({ coins: 20, method: 'humo' })
+  const a = await send({ coins: 30, method: 'humo' })
   await press(admin, `pay:no:${a.id}`)
   const reasons = of('editMessageReplyMarkup', ADMIN).at(-1).reply_markup.inline_keyboard.flat()
   assert.equal(reasons[0].text, REJECT_REASONS[0])
@@ -132,7 +132,7 @@ test('❌ with a ready reason, and with a typed one; the buyer is told in the bo
   const orders = (await buyer.c.req('GET', '/api/v1/payments/orders')).body.orders
   assert.equal(orders.find((o) => o.id === a.id).reason, REJECT_REASONS[1])
   const told = await until(() => of('sendMessage', 7777).find((c) => /отклонён/.test(c.text)))
-  assert.match(told.text, /20 QalamCoin/)
+  assert.match(told.text, /30 QalamCoin/)
   assert.ok(told.text.includes(REJECT_REASONS[1]))
   await until(() => of('editMessageCaption', ADMIN).find((c) => c.caption.includes(a.id) && c.caption.includes('Rad etildi')))
 

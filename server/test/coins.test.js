@@ -36,7 +36,7 @@ describe('QalamCoin', () => {
 
   test('registration gives the welcome bonus once, and the account is not premium', async () => {
     const { c, user } = await member()
-    assert.equal(SIGNUP_BONUS, 5, 'the welcome bonus is 5 coins: AI work is bought')
+    assert.equal(SIGNUP_BONUS, 40, 'the welcome bonus is 40 coins')
     assert.equal(user.coins, SIGNUP_BONUS)
     assert.equal(user.premium, false)
     assert.equal(user.tier, null)

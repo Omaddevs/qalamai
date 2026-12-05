@@ -7,8 +7,8 @@
 // ~3k kiriş + ~5k çiqiş ≈ $0,11 ≈ 1 400 söm → 35 coin. Fayldan: + faylning matni (örtaça ~15k, eñ
 // köpi ~30k token) ≈ $0,19 ≈ 2 400 söm → 60 coin. Fayl serverda saqlanmaydi: faqat matni AI ga ketadi.
 
-/** Röyxatdan ötganda bir marta beriladi: tanişiş uçun oz miqdor — AI işlari uçun coin sotib olinadi. */
-export const SIGNUP_BONUS = 5
+/** Röyxatdan ötganda bir marta beriladi (bitta prezentatsiyaga yetadi). */
+export const SIGNUP_BONUS = 40
 
 /** AI amallari. `per` bölsa, narx şu birlik uçun (masalan, 1 bet yoki 1 000 söz). */
 export const COIN_COSTS = {
@@ -75,7 +75,9 @@ export const COIN_PACKS = [
  * at the same steps as the packs; a count equal to a pack costs exactly that pack, and no count
  * costs more than a bigger pack.
  */
-export const CUSTOM_COINS = { min: 10, max: 100_000 }
+// the smallest purchase is 3 000 söm: 23 coins × 129 söm = 2 967 → 3 000 after rounding up
+export const MIN_PURCHASE_SOM = 3000
+export const CUSTOM_COINS = { min: 23, max: 100_000 }
 const RATES = [
   { from: 1000, rate: 99 },
   { from: 300, rate: 116 },

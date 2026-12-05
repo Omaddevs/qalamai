@@ -63,10 +63,10 @@ async function open(c) {
   return { next, events, close: () => ctrl.abort() }
 }
 
-test('the sign-up gift is SIGNUP_BONUS (5) coins', async () => {
-  assert.equal(SIGNUP_BONUS, 5)
+test('the sign-up gift is SIGNUP_BONUS (40) coins', async () => {
+  assert.equal(SIGNUP_BONUS, 40)
   const { me } = await registered()
-  assert.equal(me.coins, 5)
+  assert.equal(me.coins, 40)
 })
 
 test('signed-out: no stream', async () => {
@@ -81,7 +81,7 @@ test('an approved card payment reaches the open tab with the coins and the new b
   await srv.app.ctx.coins.credit(me.id, 150, { item: 'custom', ref: 'pay:live1', meta: { payment: 'pay_live1', amount: 15000 } })
   const ev = await s.next((e) => e.type === 'notification')
   assert.equal(ev.notification.kind, 'coins.purchase')
-  assert.deepEqual(ev.notification.data, { coins: 150, balance: 155, payment: 'pay_live1' })
+  assert.deepEqual(ev.notification.data, { coins: 150, balance: 190, payment: 'pay_live1' })
   s.close()
 })
 

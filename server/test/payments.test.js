@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
 import { client, samplePng, startServer } from './helpers.js'
-import { CUSTOM_COINS, MAX_PENDING_PAYMENTS, SIGNUP_BONUS, priceFor } from '../../shared/coins.js'
+import { CUSTOM_COINS, MAX_PENDING_PAYMENTS, MIN_PURCHASE_SOM, SIGNUP_BONUS, priceFor } from '../../shared/coins.js'
 
 let srv
 before(async () => {
@@ -131,7 +131,7 @@ test('payments: an approved payment can be removed with a comment — coins and 
   const png = { data: await samplePng(), type: 'image/png', name: 'chek.png' }
   const { c } = await member()
   const o = (await order(c, { pack: 'c300', method: 'humo' }, png)).body.order
-  const p2 = (await order(c, { coins: 20, method: 'humo' }, png)).body.order
+  const p2 = (await order(c, { coins: 30, method: 'humo' }, png)).body.order
   await a('POST', `/api/v1/admin/payments/${o.id}/approve`)
   let me = (await c.req('GET', '/api/v1/me')).body
   assert.equal(me.coins, SIGNUP_BONUS + 300)
@@ -189,6 +189,12 @@ test('payments: guests can not buy, and pending payments are capped', async () =
 
   const { c } = await member()
   const png = { data: await samplePng(), type: 'image/png', name: 'chek.png' }
-  for (let i = 0; i < MAX_PENDING_PAYMENTS; i++) assert.equal((await order(c, { coins: 10, method: 'humo' }, png)).status, 201)
-  assert.equal((await order(c, { coins: 10, method: 'humo' }, png)).body.error.code, 'PAYMENTS_PENDING')
+  for (let i = 0; i < MAX_PENDING_PAYMENTS; i++) assert.equal((await order(c, { coins: CUSTOM_COINS.min, method: 'humo' }, png)).status, 201)
+  assert.equal((await order(c, { coins: CUSTOM_COINS.min, method: 'humo' }, png)).body.error.code, 'PAYMENTS_PENDING')
+})
+
+test('the smallest purchase is 3 000 söm', () => {
+  assert.equal(MIN_PURCHASE_SOM, 3000)
+  assert.equal(priceFor(CUSTOM_COINS.min), 3000, 'the minimum amount costs exactly 3 000 söm')
+  assert.equal(priceFor(CUSTOM_COINS.min - 1), null, 'less than that is not sold')
 })

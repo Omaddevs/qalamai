@@ -65,12 +65,12 @@ export default {
   },
   'pp.pres.q1': { uz: 'Prezentatsiya yaratiş bepulmi?', ru: 'Можно ли создать презентацию бесплатно?', en: 'Is it free to make a presentation?', kk: 'Презентация жасау тегін бе?', ky: 'Презентация түзүү акысызбы?', tg: 'Сохтани презентатсия ройгон аст?' },
   'pp.pres.a1': {
-    uz: 'Röyxatdan ötganda {bonus} coin sovğa beriladi. Bitta prezentatsiya {cost} coin turadi (taxminan {som} söm): coin bir marta sotib olinadi, obuna yöq.',
-    ru: 'При регистрации вы получаете {bonus} монет в подарок. Одна презентация стоит {cost} монет (около {som} сумов): монеты покупаются разово, без подписки.',
-    en: 'You get {bonus} coins as a gift when you sign up. One presentation costs {cost} coins (about {som} UZS): coins are a one-time purchase, with no subscription.',
-    kk: 'Тіркелгенде {bonus} монета сыйға беріледі. Бір презентация {cost} монета тұрады (шамамен {som} сўм): монета бір рет сатып алынады, жазылым жоқ.',
-    ky: 'Катталганда {bonus} монета белекке берилет. Бир презентация {cost} монета турат (болжол менен {som} сом): монета бир жолу сатып алынат, жазылуу жок.',
-    tg: 'Ҳангоми бақайдгирӣ {bonus} танга тӯҳфа дода мешавад. Як презентатсия {cost} танга меарзад (тақрибан {som} сӯм): танга як бор харида мешавад, бе обуна.',
+    uz: 'Röyxatdan ötganda {bonus} coin bonus beriladi — bu bitta prezentatsiyaga yetadi. Keyingilari {cost} coin turadi (taxminan {som} söm), obuna yöq.',
+    ru: 'При регистрации вы получаете {bonus} монет — этого хватает на одну презентацию. Следующие стоят {cost} монет (около {som} сумов), без подписки.',
+    en: 'You get {bonus} bonus coins when you sign up — enough for one presentation. Each next one costs {cost} coins (about {som} UZS), with no subscription.',
+    kk: 'Тіркелгенде {bonus} монета бонус беріледі — бұл бір презентацияға жетеді. Келесілері {cost} монета тұрады (шамамен {som} сўм), жазылым жоқ.',
+    ky: 'Катталганда {bonus} монета бонус берилет — бул бир презентацияга жетет. Кийинкилери {cost} монета турат (болжол менен {som} сом), жазылуу жок.',
+    tg: 'Ҳангоми бақайдгирӣ {bonus} танга бонус дода мешавад — ин барои як презентатсия кифоя аст. Минбаъдаҳо {cost} танга меарзанд (тақрибан {som} сӯм), бе обуна.',
   },
   'pp.pres.q2': { uz: 'Qaysi formatda yuklab olaman?', ru: 'В каком формате можно скачать?', en: 'Which formats can I download?', kk: 'Қай форматта жүктеп аламын?', ky: 'Кайсы форматта жүктөп алам?', tg: 'Дар кадом формат боргирӣ мекунам?' },
   'pp.pres.a2': {

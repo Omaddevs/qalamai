@@ -105,18 +105,59 @@ function unlockVoice() {
   }
 }
 
-async function say(text) {
+/** MP3 bytes → sound through the AudioContext the chime uses (unlocked by the first tap). */
+function playThroughContext(bytes) {
+  return new Promise((resolve, reject) => {
+    unlockAudio()
+    if (!audio) return reject(new Error('no audio context'))
+    const done = (buffer) => {
+      const src = audio.createBufferSource()
+      src.buffer = buffer
+      const gain = audio.createGain()
+      gain.gain.value = 1
+      src.connect(gain).connect(audio.destination)
+      src.onended = resolve
+      src.start(audio.currentTime + 0.05)
+    }
+    // older Safari only knows the callback form of decodeAudioData
+    const p = audio.decodeAudioData(bytes, done, reject)
+    if (p?.then) p.catch(reject)
+  })
+}
+
+/** The spoken words, fetched while the chime plays. */
+async function fetchSpeech(text) {
   const clean = String(text ?? '').replace(/\p{Extended_Pictographic}/gu, '').replace(/\s+/g, ' ').trim().slice(0, 600)
-  if (!clean || !voiceEl) return
+  if (!clean || !(await hasUzVoice())) return null
+  return postForBlob('/voice/tts', { text: clean, lang: 'uz', voice: 'm', rate: 1 })
+}
+
+async function say(text, chimeAt = 0) {
+  let blob
   try {
-    if (!(await hasUzVoice())) return
-    const blob = await postForBlob('/voice/tts', { text: clean, lang: 'uz', voice: 'm', rate: 1 })
+    blob = await fetchSpeech(text)
+  } catch {
+    return
+  }
+  if (!blob) return
+  // after the chime, never on top of it
+  const wait = chimeAt + 650 - Date.now()
+  if (wait > 0) await new Promise((r) => setTimeout(r, wait))
+  try {
+    // the context the chime already plays through: allowed wherever the chime was heard
+    await playThroughContext(await blob.arrayBuffer())
+    return
+  } catch {
+    /* no Web Audio: try the audio element */
+  }
+  try {
+    if (!voiceEl) return
     const url = URL.createObjectURL(blob)
     voiceEl.src = url
     voiceEl.onended = () => URL.revokeObjectURL(url)
     await voiceEl.play()
   } catch {
-    /* the voice or autoplay failed: the chime has sounded already */
+    /* autoplay refused: the chime has sounded already */
   }
 }
 
@@ -198,8 +239,8 @@ export default function LiveNotices() {
       const id = ev.notification.id ?? String(Date.now())
       setItems((list) => [{ id, ...w }, ...list.filter((x) => x.id !== id)].slice(0, 3))
       chime(w.tone)
-      // after the chime, the notice is read aloud (the payment result in words, others by their title)
-      setTimeout(() => say(w.say), 650)
+      // the words are fetched at once and read aloud right after the chime
+      say(w.say, Date.now())
       systemNotice(w)
       clearTimeout(all.get(id))
       all.set(id, setTimeout(() => dismiss(id), w.tone === 'bad' ? SHOW_MS * 2 : SHOW_MS))

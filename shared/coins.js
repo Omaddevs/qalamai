@@ -7,8 +7,8 @@
 // ~3k kiriş + ~5k çiqiş ≈ $0,11 ≈ 1 400 söm → 35 coin. Fayldan: + faylning matni (örtaça ~15k, eñ
 // köpi ~30k token) ≈ $0,19 ≈ 2 400 söm → 60 coin. Fayl serverda saqlanmaydi: faqat matni AI ga ketadi.
 
-/** Röyxatdan ötganda bir marta beriladi (bitta prezentatsiyaga yetadi). */
-export const SIGNUP_BONUS = 40
+/** Röyxatdan ötganda bir marta beriladi: tanişiş uçun oz miqdor — AI işlari uçun coin sotib olinadi. */
+export const SIGNUP_BONUS = 5
 
 /** AI amallari. `per` bölsa, narx şu birlik uçun (masalan, 1 bet yoki 1 000 söz). */
 export const COIN_COSTS = {

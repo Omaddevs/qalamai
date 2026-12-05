@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Bell, Checks, Check, Gift, Coins, ChatCircleText, Megaphone, ArrowRight, ArrowsClockwise, XCircle, UsersThree } from '@phosphor-icons/react'
 import { listNotifications, markAllRead, markRead, onUnread } from '../notifications.js'
+import { onLive } from '../live.js'
 import { formatDate, t } from '../i18n/index.js'
 import { timeAgo } from '../store.js'
 import './notifications.css'
@@ -29,6 +30,14 @@ function words(n, { onCreate, onOpenPricing }) {
       return { title: t('nt.welcome.title'), body: t('nt.welcome.body', { coins: d.coins }), action: { label: t('nt.welcome.action'), run: onCreate } }
     case 'coins.purchase':
     case 'coins.grant':
+      // a card payment the team approved: congratulate and say how many coins arrived
+      if (n.kind === 'coins.purchase' && d.payment) {
+        return {
+          title: t('nt.payment.approved.title'),
+          body: t('nt.payment.approved.body', { coins: d.coins, balance: d.balance }),
+          action: { label: t('nt.coins.action'), run: onOpenPricing },
+        }
+      }
       return {
         title: t(`nt.${n.kind}.title`, { coins: d.coins }),
         body: t(`nt.${n.kind}.body`, { balance: d.balance }),
@@ -149,6 +158,15 @@ export default function NotificationsView({ onCreate, onOpenPricing }) {
   const [filter, setFilter] = useState('all')
   const [unread, setUnread] = useState(0)
   useEffect(() => onUnread(setUnread), [])
+  // a notice that arrives while this page is open goes on top of the list at once
+  useEffect(
+    () =>
+      onLive((ev) => {
+        const n = ev.type === 'notification' && ev.notification
+        if (n) setItems((list) => [{ ...n, read: false }, ...list.filter((x) => x.id !== n.id)])
+      }),
+    [],
+  )
 
   const load = useCallback(async () => {
     setState('loading')

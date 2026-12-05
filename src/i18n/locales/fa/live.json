@@ -1,0 +1,8 @@
+{
+  "nt.payment.approved.title": "پرداخت شما تأیید شد! 🎉",
+  "nt.payment.approved.body": "تبریک! {coins} سکه به حساب شما اضافه شد. موجودی: {balance}.",
+  "lv.new": "اعلان جدید",
+  "lv.close": "بستن",
+  "lv.notifyMe": "پس از بررسی به من خبر بده",
+  "lv.notifyOn": "نتیجه به شما اطلاع داده می‌شود"
+}

@@ -46,7 +46,7 @@
   "lp.faq.notFound": "Vous n’avez pas trouvé de réponse ?",
   "lp.faq.contact": "Contactez-nous",
   "lp.faq.q1": "QalamAI est-il gratuit ?",
-  "lp.faq.a1": "L’atelier fichiers, le convertisseur d’alphabet et l’éditeur sont gratuits. Les tâches IA se paient en QalamCoin : vous recevez {bonus} pièces en cadeau à l’inscription, de quoi faire votre première présentation.",
+  "lp.faq.a1": "Le studio de fichiers, le convertisseur d'alphabet et l'éditeur sont gratuits. Les tâches d'IA se paient en QalamCoin : {bonus} pièces vous sont offertes à l'inscription, puis vous en achetez quand vous voulez, en packs à paiement unique, sans abonnement.",
   "lp.faq.q2": "Qu’est-ce que QalamCoin ?",
   "lp.faq.a2": "C’est la monnaie de l’application. Pas d’abonnement : vous achetez un pack et ne payez que ce que vous utilisez ; par exemple, une présentation coûte {p} pièces et un exposé {r}. Les pièces n’expirent jamais et, après votre premier achat, le filigrane disparaît aussi.",
   "lp.faq.q3": "Selon quelles normes les exposés et travaux de semestre sont-ils préparés ?",

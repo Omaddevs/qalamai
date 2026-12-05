@@ -1,0 +1,8 @@
+{
+  "nt.payment.approved.title": "आपका भुगतान स्वीकृत हो गया! 🎉",
+  "nt.payment.approved.body": "बधाई हो! आपके खाते में {coins} कॉइन जुड़ गए। बैलेंस: {balance}।",
+  "lv.new": "नई सूचना",
+  "lv.close": "बंद करें",
+  "lv.notifyMe": "जाँच होने पर मुझे सूचित करें",
+  "lv.notifyOn": "परिणाम की सूचना आपको मिलेगी"
+}

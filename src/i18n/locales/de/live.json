@@ -1,0 +1,8 @@
+{
+  "nt.payment.approved.title": "Deine Zahlung wurde bestätigt! 🎉",
+  "nt.payment.approved.body": "Glückwunsch! {coins} Coins wurden deinem Konto gutgeschrieben. Guthaben: {balance}.",
+  "lv.new": "Neue Benachrichtigung",
+  "lv.close": "Schließen",
+  "lv.notifyMe": "Benachrichtige mich nach der Prüfung",
+  "lv.notifyOn": "Du wirst über das Ergebnis informiert"
+}

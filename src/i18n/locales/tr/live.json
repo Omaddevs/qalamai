@@ -1,0 +1,8 @@
+{
+  "nt.payment.approved.title": "Ödemeniz onaylandı! 🎉",
+  "nt.payment.approved.body": "Tebrikler! Hesabınıza {coins} jeton eklendi. Bakiye: {balance}.",
+  "lv.new": "Yeni bildirim",
+  "lv.close": "Kapat",
+  "lv.notifyMe": "İncelenince bana haber ver",
+  "lv.notifyOn": "Sonuç size bildirilecek"
+}

@@ -187,6 +187,57 @@ export async function streamLines(path, json, { onEvent, signal, retry = true } 
   take(buf)
 }
 
+/**
+ * GET a Server-Sent Events stream (live notices): `onEvent` gets every `data:` JSON as it arrives.
+ * Resolves when the server ends the stream; throws an ApiError when it can't be opened.
+ */
+export async function openEvents(path, { onEvent, signal, retry = true } = {}) {
+  if (!access) await startSession()
+  let res
+  try {
+    res = await fetch(`${BASE}${path}`, { headers: H({ authorization: `Bearer ${access}`, accept: 'text/event-stream' }), credentials: 'include', signal, cache: 'no-store' })
+  } catch (err) {
+    if (err.name === 'AbortError') throw err
+    throw offline()
+  }
+  if (res.status === 401 && retry) {
+    access = null
+    await startSession()
+    return openEvents(path, { onEvent, signal, retry: false })
+  }
+  if (!res.ok || !res.body) return parse(res)
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
+  let buf = ''
+  const take = (block) => {
+    const data = block
+      .split('\n')
+      .filter((l) => l.startsWith('data:'))
+      .map((l) => l.slice(5).trimStart())
+      .join('\n')
+    if (!data) return // a ": ping" comment
+    try {
+      onEvent?.(JSON.parse(data))
+    } catch {
+      /* a broken event is skipped */
+    }
+  }
+  try {
+    for (;;) {
+      const { value, done } = await reader.read()
+      if (done) break
+      buf += value.replace(/\r\n/g, '\n')
+      let i
+      while ((i = buf.indexOf('\n\n')) >= 0) {
+        take(buf.slice(0, i))
+        buf = buf.slice(i + 2)
+      }
+    }
+  } catch (err) {
+    if (err.name === 'AbortError') throw err
+    throw offline()
+  }
+}
+
 /** POST that answers with bytes (the presenter's voice): resolves to a Blob, errors like request(). */
 export async function postForBlob(path, json, { signal, retry = true } = {}) {
   if (!access) await startSession()

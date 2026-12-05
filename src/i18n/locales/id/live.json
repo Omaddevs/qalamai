@@ -1,0 +1,8 @@
+{
+  "nt.payment.approved.title": "Pembayaran Anda disetujui! 🎉",
+  "nt.payment.approved.body": "Selamat! {coins} koin telah ditambahkan ke akun Anda. Saldo: {balance}.",
+  "lv.new": "Notifikasi baru",
+  "lv.close": "Tutup",
+  "lv.notifyMe": "Beri tahu saya setelah diperiksa",
+  "lv.notifyOn": "Anda akan diberi tahu hasilnya"
+}

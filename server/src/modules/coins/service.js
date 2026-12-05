@@ -110,7 +110,8 @@ export function createCoinService({ db, notifier = null }) {
      */
     async credit(userId, amount, { item, ref, meta = {} }) {
       const res = await moveOnce(userId, amount, 'purchase', { item, ref, meta, purchased: true })
-      if (!res.repeated) await notifier?.send(userId, 'coins.purchase', { coins: amount, balance: res.balance })
+      // a checked card payment says so: the notice congratulates on the approved payment
+      if (!res.repeated) await notifier?.send(userId, 'coins.purchase', { coins: amount, balance: res.balance, ...(meta.payment ? { payment: meta.payment } : {}) })
       return res
     },
 

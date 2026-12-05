@@ -867,3 +867,4 @@
 .ck-sum-code .pk-active-text small { color: #6b7079; }
 .ck-order-promo { color: #5f8a00; font-style: normal; font-weight: 700; }
 @keyframes ck-promo-in { from { opacity: 0; transform: translateY(6px); } }
+.ck-notify { margin: 4px auto 0; }

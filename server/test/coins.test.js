@@ -18,6 +18,14 @@ async function member() {
   return { c, user: r.body.user }
 }
 
+// the welcome gift is small (it buys nothing big): spending tests top the account up first
+const TOP_UP = 100
+const toppedUp = async () => {
+  const m = await member()
+  await srv.app.ctx.coins.credit(m.user.id, TOP_UP, { item: 'test', ref: `top-${m.user.id}` })
+  return m
+}
+
 describe('QalamCoin', () => {
   test('prices are public', async () => {
     const r = await client(srv.base).req('GET', '/api/v1/coins/prices')
@@ -28,7 +36,7 @@ describe('QalamCoin', () => {
 
   test('registration gives the welcome bonus once, and the account is not premium', async () => {
     const { c, user } = await member()
-    assert.equal(SIGNUP_BONUS, 40, 'the welcome bonus is 40 coins')
+    assert.equal(SIGNUP_BONUS, 5, 'the welcome bonus is 5 coins: AI work is bought')
     assert.equal(user.coins, SIGNUP_BONUS)
     assert.equal(user.premium, false)
     assert.equal(user.tier, null)
@@ -46,10 +54,10 @@ describe('QalamCoin', () => {
   })
 
   test('spending charges once per ref and refuses when the balance is short', async () => {
-    const { c } = await member()
+    const { c } = await toppedUp()
     const a = await c.req('POST', '/api/v1/coins/spend', { json: { action: 'prezentatsiya', ref: 'req-0001' } })
     assert.equal(a.status, 200)
-    assert.equal(a.body.balance, SIGNUP_BONUS - COIN_COSTS.prezentatsiya.cost)
+    assert.equal(a.body.balance, SIGNUP_BONUS + TOP_UP - COIN_COSTS.prezentatsiya.cost)
     const again = await c.req('POST', '/api/v1/coins/spend', { json: { action: 'prezentatsiya', ref: 'req-0001' } })
     assert.equal(again.body.balance, a.body.balance)
     assert.equal(again.body.repeated, true)
@@ -70,12 +78,13 @@ describe('QalamCoin', () => {
   })
 
   test('refund gives coins back once', async () => {
-    const { c } = await member()
-    await c.req('POST', '/api/v1/coins/spend', { json: { action: 'prezentatsiya', ref: 'ref-fail-1' } })
+    const { c } = await toppedUp()
+    const spent = await c.req('POST', '/api/v1/coins/spend', { json: { action: 'prezentatsiya', ref: 'ref-fail-1' } })
+    assert.equal(spent.status, 200)
     const r1 = await c.req('POST', '/api/v1/coins/refund', { json: { ref: 'ref-fail-1' } })
     const r2 = await c.req('POST', '/api/v1/coins/refund', { json: { ref: 'ref-fail-1' } })
-    assert.equal(r1.body.balance, SIGNUP_BONUS)
-    assert.equal(r2.body.balance, SIGNUP_BONUS)
+    assert.equal(r1.body.balance, SIGNUP_BONUS + TOP_UP)
+    assert.equal(r2.body.balance, SIGNUP_BONUS + TOP_UP)
   })
 
   test('a demo purchase credits the pack and unlocks premium limits', async () => {

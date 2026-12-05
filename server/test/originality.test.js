@@ -189,7 +189,9 @@ describe('Originality API', () => {
 
   test('not enough coins: nothing is left behind', async () => {
     fakes()
-    const { c } = await member()
+    const { c, user } = await member()
+    // enough for two ~15-coin checks, not three
+    await srv.app.ctx.coins.credit(user.id, 40 - user.coins, { item: 'test', ref: `top-${user.id}` })
     const big = Array.from({ length: 60 }, () => OWN).join(' ') // ~1000 words → 15 coins
     for (let i = 0; i < 2; i++) await finished(c, (await c.req('POST', '/api/v1/originality/reports', { json: { kind: 'plagiarism', text: big } })).body.report.id)
     const left = await balance(c)

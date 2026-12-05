@@ -1,0 +1,8 @@
+{
+  "nt.payment.approved.title": "Thanh toán của bạn đã được duyệt! 🎉",
+  "nt.payment.approved.body": "Chúc mừng! {coins} xu đã được cộng vào tài khoản của bạn. Số dư: {balance}.",
+  "lv.new": "Thông báo mới",
+  "lv.close": "Đóng",
+  "lv.notifyMe": "Báo cho tôi khi đã kiểm tra",
+  "lv.notifyOn": "Bạn sẽ được thông báo kết quả"
+}

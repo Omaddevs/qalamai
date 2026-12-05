@@ -1,0 +1,8 @@
+{
+  "nt.payment.approved.title": "您的付款已确认！🎉",
+  "nt.payment.approved.body": "恭喜！{coins} 枚金币已存入您的账户。余额：{balance}。",
+  "lv.new": "新通知",
+  "lv.close": "关闭",
+  "lv.notifyMe": "审核完成后通知我",
+  "lv.notifyOn": "审核结果将通知您"
+}

@@ -46,7 +46,7 @@
   "lp.faq.notFound": "Nie ma tu Twojego pytania?",
   "lp.faq.contact": "Skontaktuj się z nami",
   "lp.faq.q1": "Czy QalamAI jest darmowa?",
-  "lp.faq.a1": "Studio plików, konwerter alfabetu i edytor są darmowe. Zadania AI opłacasz w QalamCoin: przy rejestracji dostajesz w prezencie {bonus} monet — wystarczy na pierwszą prezentację.",
+  "lp.faq.a1": "Studio plików, konwerter alfabetu i edytor są bezpłatne. Zadania AI opłaca się QalamCoin: przy rejestracji dostajesz {bonus} monet w prezencie, a kolejne kupujesz w dowolnej chwili — jednorazowe pakiety, bez subskrypcji.",
   "lp.faq.q2": "Czym jest QalamCoin?",
   "lp.faq.a2": "To moneta używana w aplikacji. Nie ma subskrypcji: kupujesz pakiet i płacisz tylko za to, z czego korzystasz — na przykład prezentacja kosztuje {p} monet, a referat {r}. Monety nigdy nie wygasają, a po pierwszym zakupie znika też znak wodny.",
   "lp.faq.q3": "Według jakiego standardu powstają referaty i prace semestralne?",

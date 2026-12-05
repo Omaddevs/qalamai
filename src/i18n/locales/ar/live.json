@@ -1,0 +1,8 @@
+{
+  "nt.payment.approved.title": "تم تأكيد دفعتك! 🎉",
+  "nt.payment.approved.body": "تهانينا! أُضيفت {coins} عملة إلى حسابك. الرصيد: {balance}.",
+  "lv.new": "إشعار جديد",
+  "lv.close": "إغلاق",
+  "lv.notifyMe": "أبلغني عند المراجعة",
+  "lv.notifyOn": "سيصلك إشعار بالنتيجة"
+}

@@ -46,7 +46,7 @@
   "lp.faq.notFound": "Yanıt bulamadınız mı?",
   "lp.faq.contact": "Bize ulaşın",
   "lp.faq.q1": "QalamAI ücretsiz mi?",
-  "lp.faq.a1": "Dosya stüdyosu, alfabe dönüştürücü ve düzenleyici ücretsizdir. Yapay zekâ görevleri QalamCoin ile ödenir: kaydolduğunuzda hediye olarak {bonus} coin alırsınız — ilk sunumunuz için yeterli.",
+  "lp.faq.a1": "Dosya stüdyosu, alfabe dönüştürücü ve editör ücretsizdir. Yapay zekâ işleri QalamCoin ile ödenir: kayıt olduğunuzda {bonus} jeton hediye edilir, daha fazlasını istediğiniz zaman satın alabilirsiniz — tek seferlik paketler, abonelik yok.",
   "lp.faq.q2": "QalamCoin nedir?",
   "lp.faq.a2": "Uygulama içi coindir. Abonelik yoktur: bir paket satın alır ve yalnızca kullandığınız kadar ödersiniz — örneğin bir sunum {p} coin, bir ödev {r} coin. Coinlerin süresi hiç dolmaz ve ilk satın alımınızdan sonra filigran da kalkar.",
   "lp.faq.q3": "Ödevler ve dönem ödevleri hangi standarda göre hazırlanır?",

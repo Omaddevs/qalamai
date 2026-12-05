@@ -11,6 +11,8 @@ import { startTracking } from './track.js'
 import { captureReferral } from './promos.js'
 import { capturePromoLink } from './promoCodes.js'
 import { startTelegramApp } from './tgapp.js'
+import { startLive } from './live.js'
+import LiveNotices from './components/LiveNotices.jsx'
 
 // a tab opened before a deploy reloads itself when it asks for a chunk that is gone
 watchNewVersion()
@@ -30,6 +32,8 @@ if (!isAdmin) {
   // localStorage ⇄ server, in the background (designs, documents, profile)
   startSync()
   startTracking()
+  // checked payments and new notices arrive while the tab is open (no reload)
+  startLive()
 }
 
 // Changing the language remounts the app so every text — including module data — is read again.
@@ -40,6 +44,7 @@ function Root() {
       <AppErrorBoundary key={lang}>
         <App />
       </AppErrorBoundary>
+      <LiveNotices />
       <OfflineScreen />
     </>
   )

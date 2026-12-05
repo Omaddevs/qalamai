@@ -28,6 +28,18 @@ export default async function notificationRoutes(app) {
     async (req) => notifier.list(req.user, { limit: req.query.limit, before: req.query.before ? new Date(req.query.before) : null }),
   )
 
+  app.get(
+    '/stream',
+    {
+      config: { rateLimit: { max: 30, timeWindow: '1 minute' } },
+      schema: { tags: ['notifications'], summary: 'Jonli hodisalar (Server-Sent Events): yangi bildirişnoma, tekşirilgan tölov' },
+    },
+    async (req, reply) => {
+      reply.hijack()
+      await app.ctx.live.attach(req.user.id, req, reply.raw)
+    },
+  )
+
   app.get('/unread', { schema: { tags: ['notifications'], summary: 'Öqilmagan bildirişnomalar soni' } }, async (req) => ({ unread: await notifier.unread(req.user) }))
 
   app.post('/:id/read', { schema: { tags: ['notifications'], summary: 'Öqildi deb belgilaş', params: idParams } }, async (req) => {

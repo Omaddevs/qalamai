@@ -1,0 +1,8 @@
+{
+  "nt.payment.approved.title": "Il tuo pagamento è stato approvato! 🎉",
+  "nt.payment.approved.body": "Congratulazioni! {coins} monete sono state aggiunte al tuo account. Saldo: {balance}.",
+  "lv.new": "Nuova notifica",
+  "lv.close": "Chiudi",
+  "lv.notifyMe": "Avvisami dopo la verifica",
+  "lv.notifyOn": "Riceverai una notifica con l’esito"
+}

@@ -13,6 +13,7 @@ import {
 import { formatDate, t, tr } from '../i18n/index.js'
 import PromoCodeBox from './PromoCodeBox.jsx'
 import { discountedPrice, promoChanged, useMyPromo } from '../promoCodes.js'
+import { onLive } from '../live.js'
 import './checkout.css'
 
 const BASE_RATE = coinRate(CUSTOM_COINS.min) // the dearest söm per coin: savings are counted from it
@@ -472,12 +473,12 @@ function DoneStep({ order, onClose, onHistory }) {
         </div>
         <div>
           <small>{t('pay.status')}</small>
-          <b className="ck-pill pending">
-            <Clock size={13} /> {t('pay.st.pending')}
-          </b>
+          <StatusPill status={order.status ?? 'pending'} />
         </div>
       </div>
-      <p className="ck-done-hint">{t('pay.doneHint')}</p>
+      {(order.status ?? 'pending') === 'pending' && <p className="ck-done-hint">{t('pay.doneHint')}</p>}
+      {order.status === 'rejected' && order.reason && <p className="ck-done-hint">{t('nt.payment.rejected.body', { coins: som(order.coins), reason: order.reason })}</p>}
+      {(order.status ?? 'pending') === 'pending' && <NotifyMe />}
       <div className="ck-done-actions">
         <button type="button" className="ck-ghost" onClick={onHistory}>
           <History size={16} /> {t('pay.history')}
@@ -491,6 +492,28 @@ function DoneStep({ order, onClose, onHistory }) {
 }
 
 const STATUS_ICON = { pending: Clock, approved: CheckCircle2, rejected: XCircle, cancelled: XCircle }
+
+function StatusPill({ status }) {
+  const Icon = STATUS_ICON[status] ?? Clock
+  return (
+    <b className={`ck-pill ${status}`}>
+      <Icon size={13} /> {t(`pay.st.${status}`)}
+    </b>
+  )
+}
+
+/** Asks for system notifications (needs a click), so the result shows even in a background tab. */
+function NotifyMe() {
+  const can = typeof window !== 'undefined' && 'Notification' in window
+  const [perm, setPerm] = useState(() => (can ? Notification.permission : 'denied'))
+  if (!can || perm === 'denied') return null
+  if (perm === 'granted') return <p className="ck-done-hint">🔔 {t('lv.notifyOn')}</p>
+  return (
+    <button type="button" className="ck-ghost ck-notify" onClick={() => Notification.requestPermission().then(setPerm, () => {})}>
+      🔔 {t('lv.notifyMe')}
+    </button>
+  )
+}
 
 function HistoryView({ orders, onBack }) {
   return (
@@ -564,6 +587,19 @@ export default function CoinCheckout({ reason, intent, onClose }) {
     getPayMethods().then((r) => setMethods(r.methods), () => setMethods([]))
     myPayments().then(setOrders, () => setOrders([]))
   }, [guest])
+
+  // an admin approved / rejected a payment while this window is open: its status changes here at once
+  useEffect(
+    () =>
+      onLive((ev) => {
+        if (ev.type !== 'payment' || !ev.payment) return
+        const p = ev.payment
+        const patch = (o) => (o?.id === p.id ? { ...o, status: p.status, reason: p.reason } : o)
+        setOrders((list) => list?.map(patch) ?? list)
+        setOrder(patch)
+      }),
+    [],
+  )
 
   const pending = orders?.filter((o) => o.status === 'pending').length ?? 0
   const stepNo = { pick: 1, pay: 2, done: 3 }[step]

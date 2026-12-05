@@ -1,0 +1,8 @@
+{
+  "nt.payment.approved.title": "お支払いが承認されました！🎉",
+  "nt.payment.approved.body": "おめでとうございます！アカウントに {coins} コインが追加されました。残高：{balance}",
+  "lv.new": "新しいお知らせ",
+  "lv.close": "閉じる",
+  "lv.notifyMe": "確認が終わったら知らせる",
+  "lv.notifyOn": "結果をお知らせします"
+}

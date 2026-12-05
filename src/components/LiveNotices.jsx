@@ -66,6 +66,27 @@ const sentence = (s) => {
   return x ? `${x}.` : ''
 }
 
+/** A message written by the team, cut at a sentence end so the voice never stops mid-word (the voice takes 900 characters). */
+const clip = (text, max = 700) => {
+  const x = String(text ?? '').replace(/\s+/g, ' ').trim()
+  if (x.length <= max) return sentence(x)
+  const cut = x.slice(0, max)
+  const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '))
+  return end > max / 2 ? cut.slice(0, end + 1) : `${cut.slice(0, cut.lastIndexOf(' '))}…`
+}
+
+/**
+ * The Uzbek voice reads only Uzbek: Latin, or Uzbek Cyrillic. Russian (no ў қ ғ ҳ and no Uzbek endings, or ы щ) would come
+ * out garbled, so such a message is announced without being read.
+ */
+const isUzbek = (text) => {
+  const x = String(text ?? '')
+  if (!/[\u0400-\u04FF]/.test(x)) return true
+  if (/[ўқғҳ]/i.test(x)) return true
+  // no Uzbek-only letter: Uzbek endings and words must be there, Russian-only letters must not
+  return !/[ыщ]/i.test(x) && /(лар|лари|нинг|ни|га|да|дан|ган|миз|сиз|учун|ва|янги)(?=[\s.,!?:;)]|$)/i.test(x)
+}
+
 /** What the voice says for one notice — Uzbek only (new alphabet; the server converts it for the voice). */
 export function spokenUz(notice) {
   const d = notice.data ?? {}
@@ -86,8 +107,15 @@ export function spokenUz(notice) {
     case 'referral.reward':
       return `Döstingiz sizning havolangiz orqali röyxatdan ötdi. Hisobingizga ${count(d.coins)} ta tanga qöşildi.` // i18n-ignore
     case 'support.done':
-    case 'support.reply':
       return 'Qöllab-quvvatlaş xizmatidan sizga javob keldi.' // i18n-ignore
+    case 'support.reply':
+      // the team's own words are read out (when they are Uzbek)
+      return d.reply && isUzbek(d.reply) ? `Qöllab-quvvatlaş xizmatidan javob. ${clip(d.reply)}` : 'Qöllab-quvvatlaş xizmatidan sizga javob keldi.' // i18n-ignore
+    case 'announce': {
+      // an announcement from the admin panel: its title and text, as written — when it is Uzbek
+      const words = `${sentence(notice.title)} ${clip(notice.body)}`.trim()
+      return words && isUzbek(words) ? `Sizga yangi xabar keldi. ${words}` : 'Sizga yangi xabar keldi.' // i18n-ignore
+    }
     default:
       return 'Sizga yangi bildirişnoma keldi.' // i18n-ignore
   }
@@ -127,7 +155,7 @@ function playThroughContext(bytes) {
 
 /** The spoken words, fetched while the chime plays. */
 async function fetchSpeech(text) {
-  const clean = String(text ?? '').replace(/\p{Extended_Pictographic}/gu, '').replace(/\s+/g, ' ').trim().slice(0, 600)
+  const clean = String(text ?? '').replace(/\p{Extended_Pictographic}/gu, '').replace(/\s+/g, ' ').trim().slice(0, 880)
   if (!clean || !(await hasUzVoice())) return null
   return postForBlob('/voice/tts', { text: clean, lang: 'uz', voice: 'm', rate: 1 })
 }

@@ -4,5 +4,7 @@
   "lv.new": "Nueva notificación",
   "lv.close": "Cerrar",
   "lv.notifyMe": "Avísame cuando se revise",
-  "lv.notifyOn": "Te avisaremos del resultado"
+  "lv.notifyOn": "Te avisaremos del resultado",
+  "lv.say.approved": "¡Enhorabuena! Tu pago ha sido aprobado. Se han añadido {coins} monedas a tu cuenta.",
+  "lv.say.rejected": "Tu pago ha sido rechazado. Motivo: {reason}"
 }

@@ -6,7 +6,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Bell, CheckCircle2, Gift, X, XCircle } from 'lucide-react'
 import { onLive } from '../live.js'
 import { openCoinShop } from '../coins.js'
-import { formatNumber, getLang, t } from '../i18n/index.js'
+import { formatNumber, getLang, localeOf, t } from '../i18n/index.js'
+import { api, postForBlob } from '../api.js'
 import './live-notices.css'
 
 const SHOW_MS = 9000
@@ -18,7 +19,13 @@ function wordsOf(notice) {
   switch (notice.kind) {
     case 'coins.purchase':
       return d.payment
-        ? { tone: 'ok', title: t('nt.payment.approved.title'), body: t('nt.payment.approved.body', { coins: n(d.coins), balance: n(d.balance) }), action: { label: t('nt.coins.action'), run: () => openCoinShop() } }
+        ? {
+            tone: 'ok',
+            title: t('nt.payment.approved.title'),
+            body: t('nt.payment.approved.body', { coins: n(d.coins), balance: n(d.balance) }),
+            say: t('lv.say.approved', { coins: Number(d.coins) || 0 }),
+            action: { label: t('nt.coins.action'), run: () => openCoinShop() },
+          }
         : { tone: 'ok', title: t('nt.coins.purchase.title', { coins: n(d.coins) }), body: t('nt.coins.purchase.body', { balance: n(d.balance) }) }
     case 'coins.grant':
       return { tone: 'ok', title: t('nt.coins.grant.title', { coins: n(d.coins) }), body: t('nt.coins.grant.body', { balance: n(d.balance) }) }
@@ -27,6 +34,7 @@ function wordsOf(notice) {
         tone: 'bad',
         title: t('nt.payment.rejected.title'),
         body: t('nt.payment.rejected.body', { coins: n(d.coins), reason: d.reason ?? '' }),
+        say: t('lv.say.rejected', { reason: d.reason ?? '' }),
         action: { label: t('nt.payment.rejected.action'), run: () => openCoinShop() },
       }
     case 'payment.cancelled':
@@ -43,6 +51,64 @@ function wordsOf(notice) {
     default:
       return { tone: 'info', title: t('lv.new'), body: notice.body ?? d.reply ?? '' }
   }
+}
+
+/* ── voice: the notice is read aloud — QalamAI's own Uzbek voice (POST /voice/tts, cached on the
+   server, no coins), the browser's voice for other languages or when the server can't answer ── */
+const voiceEl = typeof Audio !== 'undefined' ? new Audio() : null
+const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='
+let serverLangs = null
+const voiceLangs = () => (serverLangs ??= api.get('/voice').then((r) => (r?.on ? r.langs : []), () => []))
+
+function unlockVoice() {
+  // iOS / Safari play sound later only on an element (and a speech engine) first used in a tap
+  try {
+    if (voiceEl && !voiceEl.dataset.unlocked && voiceEl.paused) {
+      voiceEl.src = SILENCE
+      voiceEl.play().then(() => (voiceEl.dataset.unlocked = '1'), () => {})
+    }
+    if (window.speechSynthesis && !unlockVoice.spoken) {
+      unlockVoice.spoken = true
+      const u = new SpeechSynthesisUtterance(' ')
+      u.volume = 0
+      window.speechSynthesis.speak(u)
+    }
+  } catch {
+    /* no audio here */
+  }
+}
+
+function browserSay(text, lang) {
+  try {
+    if (!window.speechSynthesis) return
+    const u = new SpeechSynthesisUtterance(text)
+    u.lang = localeOf(lang)
+    const v = window.speechSynthesis.getVoices().find((x) => x.lang?.toLowerCase().startsWith(u.lang.slice(0, 2).toLowerCase()))
+    if (v) u.voice = v
+    window.speechSynthesis.cancel()
+    window.speechSynthesis.speak(u)
+  } catch {
+    /* no speech engine */
+  }
+}
+
+async function say(text) {
+  const clean = String(text ?? '').replace(/\p{Extended_Pictographic}/gu, '').trim().slice(0, 600)
+  if (!clean) return
+  const lang = getLang()
+  try {
+    if (voiceEl && (await voiceLangs()).includes(lang)) {
+      const blob = await postForBlob('/voice/tts', { text: clean, lang })
+      const url = URL.createObjectURL(blob)
+      voiceEl.src = url
+      voiceEl.onended = () => URL.revokeObjectURL(url)
+      await voiceEl.play()
+      return
+    }
+  } catch {
+    /* the server voice or autoplay failed: the browser speaks instead */
+  }
+  browserSay(clean, lang)
 }
 
 /* ── sound: a short chime made on the spot (no file to download) ── */
@@ -100,9 +166,13 @@ export default function LiveNotices() {
 
   useEffect(() => {
     // browsers allow sound only after the page was touched once
-    const unlock = () => unlockAudio()
-    window.addEventListener('pointerdown', unlock, { once: true, capture: true })
-    window.addEventListener('keydown', unlock, { once: true, capture: true })
+    const unlock = () => {
+      unlockAudio()
+      unlockVoice()
+    }
+    // every tap until it worked (cheap: each part stops trying once it is unlocked)
+    window.addEventListener('pointerdown', unlock, { capture: true })
+    window.addEventListener('keydown', unlock, { capture: true })
     return () => {
       window.removeEventListener('pointerdown', unlock, { capture: true })
       window.removeEventListener('keydown', unlock, { capture: true })
@@ -118,6 +188,8 @@ export default function LiveNotices() {
       const id = ev.notification.id ?? String(Date.now())
       setItems((list) => [{ id, ...w }, ...list.filter((x) => x.id !== id)].slice(0, 3))
       chime(w.tone)
+      // after the chime, the notice is read aloud (the payment result in words, others by their title)
+      setTimeout(() => say(w.say ?? w.title), 650)
       systemNotice(w)
       clearTimeout(all.get(id))
       all.set(id, setTimeout(() => dismiss(id), w.tone === 'bad' ? SHOW_MS * 2 : SHOW_MS))

@@ -4,5 +4,7 @@
   "lv.new": "新しいお知らせ",
   "lv.close": "閉じる",
   "lv.notifyMe": "確認が終わったら知らせる",
-  "lv.notifyOn": "結果をお知らせします"
+  "lv.notifyOn": "結果をお知らせします",
+  "lv.say.approved": "おめでとうございます！お支払いが承認されました。アカウントに {coins} コインが追加されました。",
+  "lv.say.rejected": "お支払いは却下されました。理由：{reason}"
 }

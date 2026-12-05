@@ -4,5 +4,7 @@
   "lv.new": "새 알림",
   "lv.close": "닫기",
   "lv.notifyMe": "확인되면 알려 주세요",
-  "lv.notifyOn": "결과를 알려 드립니다"
+  "lv.notifyOn": "결과를 알려 드립니다",
+  "lv.say.approved": "축하합니다! 결제가 승인되었습니다. 계정에 {coins} 코인이 충전되었습니다.",
+  "lv.say.rejected": "결제가 거절되었습니다. 사유: {reason}"
 }

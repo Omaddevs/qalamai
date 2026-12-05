@@ -52,8 +52,9 @@ export function createLiveHub({ log } = {}) {
       set.add(conn)
       byUser.set(userId, set)
 
-      // a comment line every 20 s keeps proxies from closing an idle connection
-      const ping = setInterval(() => !closed && res.write(': ping\n\n'), PING_MS)
+      // a ping every 20 s keeps proxies from closing an idle connection, and lets the browser notice a
+      // stream that died silently (a phone that slept) and open a new one
+      const ping = setInterval(() => conn.write({ type: 'ping' }), PING_MS)
       const age = setTimeout(() => conn.close(), MAX_AGE_MS)
       ping.unref?.()
       age.unref?.()

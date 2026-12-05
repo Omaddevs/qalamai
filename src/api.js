@@ -133,6 +133,22 @@ export async function request(method, path, { json, form, signal, retry = true }
 }
 
 /**
+ * Reads a streamed body as text pieces. TextDecoder + getReader works in every browser
+ * (TextDecoderStream is missing on older Safari and iOS webviews, e.g. Telegram on iPhone).
+ */
+async function readText(res, onText) {
+  const reader = res.body.getReader()
+  const dec = new TextDecoder()
+  for (;;) {
+    const { value, done } = await reader.read()
+    if (done) break
+    onText(dec.decode(value, { stream: true }))
+  }
+  const rest = dec.decode()
+  if (rest) onText(rest)
+}
+
+/**
  * POST that answers with JSON Lines (the AI stream): `onEvent` gets every line as it arrives.
  * Errors before the stream starts (not enough coins, …) throw an ApiError like request() does.
  */
@@ -157,7 +173,6 @@ export async function streamLines(path, json, { onEvent, signal, retry = true } 
     return streamLines(path, json, { onEvent, signal, retry: false })
   }
   if (!res.ok || !res.body) return parse(res)
-  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
   let buf = ''
   const take = (line) => {
     if (!line.trim()) return
@@ -170,16 +185,14 @@ export async function streamLines(path, json, { onEvent, signal, retry = true } 
     onEvent?.(ev)
   }
   try {
-    for (;;) {
-      const { value, done } = await reader.read()
-      if (done) break
+    await readText(res, (value) => {
       buf += value
       let i
       while ((i = buf.indexOf('\n')) >= 0) {
         take(buf.slice(0, i))
         buf = buf.slice(i + 1)
       }
-    }
+    })
   } catch (err) {
     if (err.name === 'AbortError') throw err
     throw offline()
@@ -205,8 +218,8 @@ export async function openEvents(path, { onEvent, signal, retry = true } = {}) {
     await startSession()
     return openEvents(path, { onEvent, signal, retry: false })
   }
-  if (!res.ok || !res.body) return parse(res)
-  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
+  if (!res.ok) return parse(res)
+  if (!res.body?.getReader) throw new ApiError(0, 'NO_STREAM', 'streaming not supported')
   let buf = ''
   const take = (block) => {
     const data = block
@@ -222,16 +235,14 @@ export async function openEvents(path, { onEvent, signal, retry = true } = {}) {
     }
   }
   try {
-    for (;;) {
-      const { value, done } = await reader.read()
-      if (done) break
+    await readText(res, (value) => {
       buf += value.replace(/\r\n/g, '\n')
       let i
       while ((i = buf.indexOf('\n\n')) >= 0) {
         take(buf.slice(0, i))
         buf = buf.slice(i + 2)
       }
-    }
+    })
   } catch (err) {
     if (err.name === 'AbortError') throw err
     throw offline()

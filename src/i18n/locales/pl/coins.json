@@ -46,5 +46,7 @@
   "app.free": "Ta aplikacja jest darmowa — nie zużywa monet",
   "app.premium": "Masz konto Premium — bez znaku wodnego.",
   "app.noWatermark": "Kup monety raz, a pobrane pliki nie będą miały znaku wodnego.",
-  "coin.note.oquv-qollanma": "10–40 stron"
+  "coin.note.oquv-qollanma": "10–40 stron",
+  "coin.note.maqola": "5–15 stron",
+  "coin.note.dissertatsiya": "100–120 stron"
 }

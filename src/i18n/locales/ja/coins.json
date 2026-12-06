@@ -46,5 +46,7 @@
   "app.free": "このアプリは無料です。コインは使いません",
   "app.premium": "プレミアムユーザーのため、透かしは入りません。",
   "app.noWatermark": "一度コインを購入すると、ダウンロードに透かしが入らなくなります。",
-  "coin.note.oquv-qollanma": "10–40 ページ"
+  "coin.note.oquv-qollanma": "10–40 ページ",
+  "coin.note.maqola": "5〜15 ページ",
+  "coin.note.dissertatsiya": "100〜120 ページ"
 }

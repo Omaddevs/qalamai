@@ -46,5 +46,7 @@
   "app.free": "এই অ্যাপটি ফ্রি — এতে কয়েন লাগে না",
   "app.premium": "আপনি Premium ব্যবহারকারী — কোনো ওয়াটারমার্ক নেই।",
   "app.noWatermark": "একবার কয়েন কিনুন, তাহলে আপনার ডাউনলোডে কোনো ওয়াটারমার্ক থাকবে না।",
-  "coin.note.oquv-qollanma": "10–40 পৃষ্ঠা"
+  "coin.note.oquv-qollanma": "10–40 পৃষ্ঠা",
+  "coin.note.maqola": "5–15 পৃষ্ঠা",
+  "coin.note.dissertatsiya": "100–120 পৃষ্ঠা"
 }

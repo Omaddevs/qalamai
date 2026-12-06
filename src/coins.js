@@ -11,7 +11,7 @@ export { ACTION_BY_APP, ACTION_BY_TYPE, COIN_COSTS, COIN_PACKS, CUSTOM_COINS, RE
 
 // Display texts follow the interface language (src/i18n/msg/coins.js); ids and prices stay in shared/coins.js.
 const ACTION_KIND = {
-  prezentatsiya: 'presentation', 'prezentatsiya-fayl': 'presentationFile', referat: 'essay', 'kurs-ishi': 'coursework', diplom: 'thesis', 'mustaqil-ish': 'independent', 'dars-ishlanma': 'lessonPlan', 'oquv-qollanma': 'manual',
+  prezentatsiya: 'presentation', 'prezentatsiya-fayl': 'presentationFile', referat: 'essay', 'kurs-ishi': 'coursework', diplom: 'thesis', dissertatsiya: 'dissertation', maqola: 'article', 'mustaqil-ish': 'independent', 'dars-ishlanma': 'lessonPlan', 'oquv-qollanma': 'manual',
   'biznes-reja': 'businessPlan', hisobot: 'report', taklifnoma: 'invitation', portfolio: 'portfolio',
   'qayta-yozish': 'rewrite', plagiat: 'plagiarism', tarjima: 'translation', 'pro-shablon': 'proTemplate', taqdimotchi: 'presenter',
 }

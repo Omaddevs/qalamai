@@ -5,11 +5,13 @@
 //   GET /api/v1/site/partners        visible partners in their order
 //   GET /api/v1/site/summary         latest news, team and partners at once (the "About" page)
 //   GET /api/v1/site/media/:file     a picture uploaded in the admin panel (WebP, never changes)
+//   GET /api/v1/site/stats           live project numbers for the landing carousel (stats.js)
 // Everything is edited in the admin panel (admin.js).
 import { and, asc, count, desc, eq, lte, ne } from 'drizzle-orm'
 import { schema } from '../../db/index.js'
 import { notFound } from '../../lib/errors.js'
 import { SLUG_RE } from '../../../../shared/siteContent.js'
+import { createSiteStats } from './stats.js'
 
 const { siteNews, sitePartners, siteTeam } = schema
 
@@ -36,6 +38,16 @@ export async function siteRoutes(app) {
     db.select().from(siteNews).where(isLive()).orderBy(desc(siteNews.publishedAt)).limit(limit).offset(offset)
   const listTeam = () => db.select().from(siteTeam).where(eq(siteTeam.visible, true)).orderBy(asc(siteTeam.sort), asc(siteTeam.createdAt))
   const listPartners = () => db.select().from(sitePartners).where(eq(sitePartners.visible, true)).orderBy(asc(sitePartners.sort), asc(sitePartners.createdAt))
+
+  const stats = createSiteStats(db)
+  app.get(
+    '/stats',
+    { schema: { tags: ['site'], summary: 'Loyiha statistikasi' } }, // i18n-ignore (the client words errors by code)
+    async (req, reply) => {
+      reply.header('cache-control', 'public, max-age=15')
+      return stats.get()
+    },
+  )
 
   app.get(
     '/news',

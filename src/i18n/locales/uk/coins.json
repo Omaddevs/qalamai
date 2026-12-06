@@ -51,5 +51,7 @@
   "app.free": "Цей застосунок безкоштовний — монети не витрачаються",
   "app.premium": "Ви користувач Premium — без водяного знака.",
   "app.noWatermark": "Купіть монети один раз — і ваші завантаження будуть без водяного знака.",
-  "coin.note.oquv-qollanma": "10–40 сторінок"
+  "coin.note.oquv-qollanma": "10–40 сторінок",
+  "coin.note.maqola": "5–15 сторінок",
+  "coin.note.dissertatsiya": "100–120 сторінок"
 }

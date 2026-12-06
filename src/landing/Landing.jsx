@@ -22,6 +22,7 @@ import FeatureShowcase from './FeatureShowcase.jsx'
 import HowItWorks from './HowItWorks.jsx'
 import Facts from './Facts.jsx'
 import Pricing from './Pricing.jsx'
+import LiveStats from './LiveStats.jsx'
 import AudienceCards from './AudienceCards.jsx'
 // The product mock and the template wall draw real slides, so they need the slide renderer and the
 // whole template catalog (~600 KB). They load on their own after the page is up, which keeps the
@@ -575,6 +576,7 @@ export default function Landing({ page = 'home', onStart, onLogin }) {
             <Templates onStart={onStart} />
             <AudienceCards onStart={onStart} />
             <Pricing onStart={onStart} />
+            <LiveStats />
           </main>
         </>
       )}

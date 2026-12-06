@@ -50,5 +50,7 @@
   "app.free": "Esta aplicación es gratuita: no usa monedas",
   "app.premium": "Eres usuario Premium: sin marca de agua.",
   "app.noWatermark": "Compra monedas una sola vez y tus descargas no llevarán marca de agua.",
-  "coin.note.oquv-qollanma": "10–40 páginas"
+  "coin.note.oquv-qollanma": "10–40 páginas",
+  "coin.note.maqola": "5–15 páginas",
+  "coin.note.dissertatsiya": "100–120 páginas"
 }

@@ -46,5 +46,7 @@
   "app.free": "یہ ایپ مفت ہے — اس میں کوائنز خرچ نہیں ہوتے",
   "app.premium": "آپ پریمیم صارف ہیں — کوئی واٹر مارک نہیں۔",
   "app.noWatermark": "ایک بار کوائنز خریدیں، پھر آپ کے ڈاؤن لوڈز پر واٹر مارک نہیں ہوگا۔",
-  "coin.note.oquv-qollanma": "10–40 صفحات"
+  "coin.note.oquv-qollanma": "10–40 صفحات",
+  "coin.note.maqola": "5–15 صفحات",
+  "coin.note.dissertatsiya": "100–120 صفحات"
 }

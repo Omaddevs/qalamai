@@ -46,5 +46,7 @@
   "app.free": "هذا التطبيق مجاني — لا يستهلك عملات",
   "app.premium": "أنت مستخدم Premium — بلا علامة مائية.",
   "app.noWatermark": "اشترِ العملات مرة واحدة وستكون تنزيلاتك بلا علامة مائية.",
-  "coin.note.oquv-qollanma": "10–40 صفحة"
+  "coin.note.oquv-qollanma": "10–40 صفحة",
+  "coin.note.maqola": "5–15 صفحة",
+  "coin.note.dissertatsiya": "100–120 صفحة"
 }

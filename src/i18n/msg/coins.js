@@ -57,4 +57,6 @@ export default {
   'app.premium': { uz: 'Siz Premium foydalanuvçisiz — watermark yöq.', ru: 'У вас Premium — без водяного знака.', en: "You're a Premium user — no watermark.", kk: 'Сіз Premium пайдаланушысыз — су белгісі жоқ.', ky: 'Сиз Premium колдонуучусуз — суу белгиси жок.', tg: 'Шумо корбари Premium ҳастед — аломати обӣ нест.' },
   'app.noWatermark': { uz: 'Bir marta coin sotib olsangiz, yuklab olingan fayllarda watermark bölmaydi.', ru: 'Купите монеты один раз — и в скачанных файлах не будет водяного знака.', en: 'Buy coins once and your downloads will have no watermark.', kk: 'Бір рет монета сатып алсаңыз, жүктелген файлдарда су белгісі болмайды.', ky: 'Бир жолу монета сатып алсаңыз, жүктөлгөн файлдарда суу белгиси болбойт.', tg: 'Як бор танга харед — дар файлҳои зеркашшуда аломати обӣ намешавад.' },
   'coin.note.oquv-qollanma': { uz: '10–40 bet', ru: '10–40 страниц', en: '10–40 pages', kk: '10–40 бет', ky: '10–40 бет', tg: '10–40 саҳифа' },
+  'coin.note.maqola': { uz: '5–15 bet', ru: '5–15 страниц', en: '5–15 pages', kk: '5–15 бет', ky: '5–15 бет', tg: '5–15 саҳифа' },
+  'coin.note.dissertatsiya': { uz: '100–120 bet', ru: '100–120 страниц', en: '100–120 pages', kk: '100–120 бет', ky: '100–120 бет', tg: '100–120 саҳифа' },
 }

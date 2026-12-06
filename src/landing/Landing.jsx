@@ -40,7 +40,7 @@ const NAV = [
   { id: 'imkoniyatlar', key: 'features', page: 'features' },
   { id: 'qanday', key: 'how', page: 'features' },
   { id: 'shablonlar', key: 'templates', page: 'templates' },
-  { id: 'narxlar', key: 'pricing', page: 'pricing' },
+  { id: 'narxlar', key: 'pricing', page: 'pricing', own: true }, // always opens its own page (/narxlar)
   { id: 'savollar', key: 'faq', page: 'faq' },
 ].map((n) => ({ ...n, path: pathOf(n.page), get label() { return t(`lp.nav.${n.key}`) } }))
 
@@ -53,9 +53,12 @@ let pendingScroll = null
 
 /**
  * A nav link is a real <a href="/narxlar"> (crawlable, opens in a new tab). A click scrolls when
- * the section is on screen already, otherwise moves to its page.
+ * the section is on screen already, otherwise moves to its page. An `own` link always opens its
+ * page, even from the home page that shows the same section.
  */
 function navTo(n) {
+  const here = location.pathname.replace(/\/+$/, '') === n.path.replace(/\/+$/, '')
+  if (n.own && !here) return go(n.path)
   if (document.getElementById(n.id)) return scrollToId(n.id)
   pendingScroll = LEAD[n.page] === n.id ? null : n.id
   go(n.path)

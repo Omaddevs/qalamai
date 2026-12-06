@@ -127,9 +127,11 @@ export function createBotApi(token, { apiUrl = 'https://api.telegram.org', apiIp
         // getUpdates refuses to work while a webhook is set
         await call('deleteWebhook', { drop_pending_updates: false }).catch((err) => log.warn({ err }, 'telegram: deleteWebhook failed'))
         await this.getMe().then((b) => log.info(`telegram: @${b.username} polling`)).catch(() => {})
+        let netFails = 0 // network drops in a row (long polls get reset now and then; only a streak is worth a warning)
         while (!ctrl.signal.aborted) {
           try {
             const updates = await call('getUpdates', { offset, timeout: 25, allowed_updates: allowedUpdates }, { signal: AbortSignal.any([ctrl.signal, AbortSignal.timeout(35_000)]) })
+            netFails = 0
             for (const u of updates) {
               offset = u.update_id + 1
               try {
@@ -140,9 +142,12 @@ export function createBotApi(token, { apiUrl = 'https://api.telegram.org', apiIp
             }
           } catch (err) {
             if (ctrl.signal.aborted) break
-            const wait = err.status === 409 ? 10_000 : 3_000
+            const network = !err.status && err.name !== 'TimeoutError'
+            netFails = network ? netFails + 1 : 0
+            const wait = err.status === 409 ? 10_000 : network && netFails === 1 ? 1_000 : 3_000
             if (err.status === 409) log.warn('telegram: another process is polling this bot — retrying in 10 s')
-            else if (err.name !== 'TimeoutError') log.warn({ err }, 'telegram: getUpdates failed')
+            else if (network && netFails < 3) log.debug?.({ err }, 'telegram: getUpdates connection dropped, retrying')
+            else if (err.name !== 'TimeoutError') log.warn({ err, inARow: netFails || undefined }, 'telegram: getUpdates failed')
             await new Promise((r) => setTimeout(r, wait).unref?.())
           }
         }

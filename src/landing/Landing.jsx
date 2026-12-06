@@ -573,13 +573,13 @@ export default function Landing({ page = 'home', onStart, onLogin }) {
             <Hero onStart={onStart} />
           </div>
           <main className="lp-main">
-            <Facts />
+            <LiveStats />
             <Features onStart={onStart} />
             <HowItWorks />
             <Templates onStart={onStart} />
             <AudienceCards onStart={onStart} />
             <Pricing onStart={onStart} />
-            <LiveStats />
+            <Facts />
           </main>
         </>
       )}

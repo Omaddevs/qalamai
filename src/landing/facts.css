@@ -6,6 +6,8 @@
   gap: 12px;
   margin-top: 40px;
 }
+/* Below the pricing section it needs the same air as a full section. */
+.lp-section + .fc { margin-top: 80px; }
 
 .fc-tile {
   --mx: 50%;

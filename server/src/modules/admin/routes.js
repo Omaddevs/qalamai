@@ -22,7 +22,7 @@ import { createContentStats } from './content.js'
 import { CREATION_KINDS } from '../../../../shared/creations.js'
 import { SUPPORT_REPLY_MAX } from '../../../../shared/support.js'
 
-const { users, sessions, adminSettings, designs, documents, files, jobs, coinLedger, bioPages, supportMessages, notifications, notificationReads } = schema
+const { users, sessions, adminSettings, designs, documents, files, jobs, coinLedger, bioPages, supportMessages, notifications, notificationReads, paymentOrders, referrals, promoRedemptions, promoCodes, originalityReports, botUsers, pushSubscriptions } = schema
 
 const COOKIE = 'qalam_adm'
 const COOKIE_PATH = '/api/v1/admin'
@@ -240,15 +240,74 @@ export async function adminRoutes(app) {
       },
     )
 
-    admin.get('/users/:id', { schema: { hide: true, params: { type: 'object', properties: { id: { type: 'string', maxLength: 64 } } } } }, async (req) => {
+    /** What only the full user page shows: payments, QalamChat, referrals, promo code, originality, bot, coin totals. */
+    async function userExtra(id) {
+      const [pays, chat, invited, invitedBy, promo, orig, bots, nPush, totals] = await Promise.all([
+        db
+          .select({ id: paymentOrders.id, coins: paymentOrders.coins, amount: paymentOrders.amount, method: paymentOrders.method, status: paymentOrders.status, reason: paymentOrders.reason, discount: paymentOrders.discount, createdAt: paymentOrders.createdAt, reviewedAt: paymentOrders.reviewedAt })
+          .from(paymentOrders)
+          .where(eq(paymentOrders.userId, id))
+          .orderBy(desc(paymentOrders.createdAt))
+          .limit(100),
+        db
+          .select({ id: supportMessages.id, topic: supportMessages.topic, message: supportMessages.message, status: supportMessages.status, reply: supportMessages.reply, createdAt: supportMessages.createdAt, repliedAt: supportMessages.repliedAt })
+          .from(supportMessages)
+          .where(eq(supportMessages.userId, id))
+          .orderBy(desc(supportMessages.createdAt))
+          .limit(50),
+        db
+          .select({ id: users.id, name: users.name, email: users.email, phone: users.phone, status: referrals.status, coins: referrals.coins, createdAt: referrals.createdAt })
+          .from(referrals)
+          .innerJoin(users, eq(users.id, referrals.friendId))
+          .where(eq(referrals.referrerId, id))
+          .orderBy(desc(referrals.createdAt))
+          .limit(100),
+        db
+          .select({ id: users.id, name: users.name, email: users.email, phone: users.phone, code: referrals.code, createdAt: referrals.createdAt })
+          .from(referrals)
+          .innerJoin(users, eq(users.id, referrals.referrerId))
+          .where(eq(referrals.friendId, id))
+          .limit(1),
+        db
+          .select({ code: promoCodes.code, partner: promoCodes.partner, choice: promoRedemptions.choice, coins: promoRedemptions.coins, discount: promoRedemptions.discount })
+          .from(promoRedemptions)
+          .innerJoin(promoCodes, eq(promoCodes.id, promoRedemptions.codeId))
+          .where(eq(promoRedemptions.userId, id))
+          .limit(1),
+        db
+          .select({ id: originalityReports.id, kind: originalityReports.kind, title: originalityReports.title, status: originalityReports.status, score: originalityReports.score, words: originalityReports.words, cost: originalityReports.cost, createdAt: originalityReports.createdAt })
+          .from(originalityReports)
+          .where(eq(originalityReports.userId, id))
+          .orderBy(desc(originalityReports.createdAt))
+          .limit(50),
+        db.select({ telegramId: botUsers.telegramId, username: botUsers.username, firstName: botUsers.firstName, lang: botUsers.lang, blockedAt: botUsers.blockedAt, lastSeenAt: botUsers.lastSeenAt, createdAt: botUsers.createdAt }).from(botUsers).where(eq(botUsers.userId, id)),
+        db.select({ n: count() }).from(pushSubscriptions).where(eq(pushSubscriptions.userId, id)),
+        db.select({ reason: coinLedger.reason, plus: sql`coalesce(sum(greatest(${coinLedger.delta}, 0)), 0)`, minus: sql`coalesce(sum(least(${coinLedger.delta}, 0)), 0)` }).from(coinLedger).where(eq(coinLedger.userId, id)).groupBy(coinLedger.reason),
+      ])
+      const paid = pays.filter((p) => p.status === 'approved')
+      return {
+        payments: pays,
+        paid: { count: paid.length, amount: paid.reduce((a, p) => a + p.amount, 0), coins: paid.reduce((a, p) => a + p.coins, 0) },
+        support: chat,
+        referrals: { invited, invitedBy: invitedBy[0] ?? null },
+        promo: promo[0] ?? null,
+        originality: orig,
+        bots,
+        pushDevices: Number(nPush[0]?.n ?? 0),
+        coinTotals: Object.fromEntries(totals.map((t) => [t.reason, { plus: Number(t.plus), minus: Number(t.minus) }])),
+      }
+    }
+
+    admin.get('/users/:id', { schema: { hide: true, params: { type: 'object', properties: { id: { type: 'string', maxLength: 64 } } }, querystring: { type: 'object', properties: { full: { type: 'string', enum: ['0', '1'] } } } } }, async (req) => {
       const [u] = await db.select().from(users).where(eq(users.id, req.params.id)).limit(1)
       if (!u) throw notFound('Foydalanuvçi topilmadi')
       const id = u.id
-      const [sess, ledger, dsg, docs, nFiles, nJobs, bio, journey, created, nDesigns, nDocs, sent] = await Promise.all([
-        db.select().from(sessions).where(eq(sessions.userId, id)).orderBy(desc(sessions.createdAt)).limit(15),
-        db.select().from(coinLedger).where(eq(coinLedger.userId, id)).orderBy(desc(coinLedger.createdAt)).limit(30),
-        db.select({ id: designs.id, name: designs.name, kind: designs.kind, updatedAt: designs.updatedAt }).from(designs).where(eq(designs.userId, id)).orderBy(desc(designs.updatedAt)).limit(12),
-        db.select({ id: documents.id, name: documents.name, kind: documents.kind, updatedAt: documents.updatedAt }).from(documents).where(eq(documents.userId, id)).orderBy(desc(documents.updatedAt)).limit(12),
+      const full = req.query.full === '1'
+      const [sess, ledger, dsg, docs, nFiles, nJobs, bio, journey, created, nDesigns, nDocs, sent, extra] = await Promise.all([
+        db.select().from(sessions).where(eq(sessions.userId, id)).orderBy(desc(sessions.createdAt)).limit(full ? 50 : 15),
+        db.select().from(coinLedger).where(eq(coinLedger.userId, id)).orderBy(desc(coinLedger.createdAt)).limit(full ? 300 : 30),
+        db.select({ id: designs.id, name: designs.name, kind: designs.kind, createdAt: designs.createdAt, updatedAt: designs.updatedAt }).from(designs).where(eq(designs.userId, id)).orderBy(desc(designs.updatedAt)).limit(full ? 200 : 12),
+        db.select({ id: documents.id, name: documents.name, kind: documents.kind, createdAt: documents.createdAt, updatedAt: documents.updatedAt }).from(documents).where(eq(documents.userId, id)).orderBy(desc(documents.updatedAt)).limit(full ? 200 : 12),
         db.select({ n: count() }).from(files).where(eq(files.userId, id)),
         db.select({ n: count() }).from(jobs).where(eq(jobs.userId, id)),
         db.select({ slug: bioPages.slug, views: bioPages.views }).from(bioPages).where(eq(bioPages.userId, id)),
@@ -262,11 +321,12 @@ export async function adminRoutes(app) {
           .leftJoin(notificationReads, and(eq(notificationReads.notificationId, notifications.id), eq(notificationReads.userId, id)))
           .where(and(eq(notifications.userId, id), eq(notifications.kind, 'announce')))
           .orderBy(desc(notifications.createdAt))
-          .limit(10),
+          .limit(full ? 50 : 10),
+        full ? userExtra(id) : null,
       ])
       return {
         user: detail(u),
-        sessions: sess.map((s) => ({ ip: s.ip, ...parseUa(s.userAgent ?? ''), userAgent: s.userAgent, createdAt: s.createdAt, expiresAt: s.expiresAt, revokedAt: s.revokedAt })),
+        sessions: sess.map((s) => ({ id: s.id, ip: s.ip, ...parseUa(s.userAgent ?? ''), userAgent: s.userAgent, createdAt: s.createdAt, expiresAt: s.expiresAt, revokedAt: s.revokedAt })),
         ledger: ledger.map((l) => ({ delta: l.delta, balance: l.balance, reason: l.reason, item: l.item, createdAt: l.createdAt, note: l.meta?.note ?? null })),
         designs: dsg,
         documents: docs,
@@ -275,6 +335,7 @@ export async function adminRoutes(app) {
         bio,
         journey,
         messages: sent.map((m) => ({ id: m.id, title: m.title, body: m.body, createdAt: m.createdAt, read: Boolean(m.readAt) })),
+        ...(extra ?? {}),
       }
     })
 
@@ -327,6 +388,28 @@ export async function adminRoutes(app) {
       const u = await findUser(req.params.id)
       await db.update(users).set({ blockedAt: null, blockedReason: null }).where(eq(users.id, u.id))
       return { blocked: false }
+    })
+
+    admin.patch(
+      '/users/:id',
+      { schema: { hide: true, params: userParams, body: { type: 'object', additionalProperties: false, required: ['name'], properties: { name: { type: 'string', maxLength: 80 } } } } },
+      async (req) => {
+        const u = await findUser(req.params.id)
+        const name = req.body.name.replace(/\s+/g, ' ').trim()
+        const [row] = await db.update(users).set({ name, updatedAt: new Date() }).where(eq(users.id, u.id)).returning({ name: users.name })
+        return row
+      },
+    )
+
+    // End one session (one device).
+    admin.delete('/users/:id/sessions/:sid', { schema: { hide: true, params: { type: 'object', properties: { id: { type: 'string', maxLength: 64 }, sid: { type: 'string', maxLength: 64 } } } } }, async (req) => {
+      const rows = await db
+        .update(sessions)
+        .set({ revokedAt: new Date() })
+        .where(and(eq(sessions.id, req.params.sid), eq(sessions.userId, req.params.id), isNull(sessions.revokedAt)))
+        .returning({ id: sessions.id })
+      if (!rows.length) throw notFound('Faol sessiya topilmadi')
+      return { ok: true }
     })
 
     // Sign the account out on every device (it can sign in again).

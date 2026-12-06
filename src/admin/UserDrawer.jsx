@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Ban, Check, CheckCheck, Coins, Copy, FileText, Globe, Laptop, LayoutTemplate, Link2, LogOut, Mail, MapPin, MessageSquare, Minus, Monitor, Phone, Plus, Send, ShieldCheck, Smartphone, Tablet, X } from 'lucide-react'
+import { Ban, Check, Maximize2, CheckCheck, Coins, Copy, FileText, Globe, Laptop, LayoutTemplate, Link2, LogOut, Mail, MapPin, MessageSquare, Minus, Monitor, Phone, Plus, Send, ShieldCheck, Smartphone, Tablet, X } from 'lucide-react'
 import { admin } from './api.js'
 import { DEVICE, METHOD, REASON, SOURCE, ago, countryName, dateTime, fmt, pageLabel, timeOnly } from './format.js'
 import { Avatar, Flag, MethodDot, useLoad } from './parts.jsx'
 import { KINDS } from './kinds.jsx'
 import { creationKind } from '../../shared/creations.js'
 
-const DEVICE_IC = { mobile: Smartphone, tablet: Tablet, desktop: Monitor }
-const PROFILE = {
+export const DEVICE_IC = { mobile: Smartphone, tablet: Tablet, desktop: Monitor }
+export const PROFILE = {
   fullName: 'F.I.Ş.',
   uniId: 'OTM',
   uniCustom: 'OTM nomi',
@@ -30,7 +30,7 @@ const PROFILE = {
   subject: 'Fan',
   updatedAt: 'Yangilangan',
 }
-const PROFILE_SKIP = new Set(['bank', 'mfo', 'account'])
+export const PROFILE_SKIP = new Set(['bank', 'mfo', 'account'])
 
 export default function UserDrawer({ id, onClose, onChanged }) {
   const { data, error, reload } = useLoad(() => admin.user(id), [id])
@@ -50,9 +50,14 @@ export default function UserDrawer({ id, onClose, onChanged }) {
   return createPortal(
     <div className="ad-drawer-layer" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <aside className="ad-drawer" role="dialog" aria-modal="true" aria-label="Foydalanuvçi">
-        <button className="ad-icon ad-drawer-x" onClick={onClose} aria-label="Yopiş">
-          <X size={18} />
-        </button>
+        <div className="ad-drawer-tools">
+          <a className="ad-icon" href={`#users/${encodeURIComponent(id)}`} onClick={onClose} aria-label="Tölıq sahifa" title="Tölıq sahifa">
+            <Maximize2 size={16} />
+          </a>
+          <button className="ad-icon" onClick={onClose} aria-label="Yopiş">
+            <X size={18} />
+          </button>
+        </div>
         {error ? (
           <p className="ad-empty">{error.message}</p>
         ) : !data ? (
@@ -270,7 +275,7 @@ function Detail({ d, reload }) {
 }
 
 /** Everything this user made, all time: by kind (AI share) and the file tools they ran. */
-function Created({ c }) {
+export function Created({ c }) {
   return (
     <Section title="Yaratganlari" sub={c.total ? `Jami ${fmt(c.total)} ta · AI yozgani ${fmt(c.ai)} ta (öçirilganlari ham)` : 'Hali heç narsa yaratmagan'}>
       {c.kinds.length > 0 && (
@@ -298,7 +303,7 @@ function Created({ c }) {
   )
 }
 
-function Section({ title, sub, children }) {
+export function Section({ title, sub, children }) {
   return (
     <section className="ad-section">
       <h4>
@@ -310,7 +315,7 @@ function Section({ title, sub, children }) {
   )
 }
 
-function Row({ icon: Icon, k, v, copy }) {
+export function Row({ icon: Icon, k, v, copy }) {
   const [done, setDone] = useState(false)
   const text = copy === true ? v : copy
   return (
@@ -335,7 +340,7 @@ function Row({ icon: Icon, k, v, copy }) {
   )
 }
 
-function CopyId({ id }) {
+export function CopyId({ id }) {
   const [done, setDone] = useState(false)
   return (
     <button className="ad-id" onClick={() => navigator.clipboard.writeText(id).then(() => (setDone(true), setTimeout(() => setDone(false), 1200)))}>
@@ -345,7 +350,7 @@ function CopyId({ id }) {
 }
 
 /** Profile values: timestamps (ms) read as dates, the rest as written. */
-function profileValue(k, v) {
+export function profileValue(k, v) {
   const ms = typeof v === 'number' ? v : /^\d{13}$/.test(v) ? Number(v) : 0
   if (ms > 1e12 && ms < 1e13) return dateTime(new Date(ms))
   if (k === 'updatedAt' && !Number.isNaN(Date.parse(v))) return dateTime(v)
@@ -359,7 +364,7 @@ const ACTION_TABS = [
 ]
 
 /** What an admin can do with this account: coins, a personal message, block / sign out. */
-function Actions({ d, onDone }) {
+export function Actions({ d, onDone }) {
   const u = d.user
   const [tab, setTab] = useState('coins')
   return (

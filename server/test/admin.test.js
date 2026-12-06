@@ -130,6 +130,21 @@ test('admin: block / unblock, sign out everywhere and a personal message', async
   assert.equal(mine.data.personal, true)
   assert.equal((await a('GET', `/api/v1/admin/users/${id}`)).body.messages[0].title, 'Salom')
 
+  // the full page: extra sections, rename, one session ended
+  const full = (await a('GET', `/api/v1/admin/users/${id}?full=1`)).body
+  assert.deepEqual(full.payments, [])
+  assert.equal(full.paid.count, 0)
+  assert.equal(full.coinTotals.signup.plus > 0, true)
+  assert.ok(Array.isArray(full.support) && Array.isArray(full.originality) && Array.isArray(full.referrals.invited))
+  assert.equal((await a('GET', `/api/v1/admin/users/${id}`)).body.payments, undefined, 'the drawer stays light')
+  assert.equal((await a('PATCH', `/api/v1/admin/users/${id}`, { name: '  Yangi   Ism ' })).body.name, 'Yangi Ism')
+  const sid = full.sessions[0].id
+  assert.equal((await a('DELETE', `/api/v1/admin/users/${id}/sessions/${sid}`)).status, 200)
+  assert.equal((await a('DELETE', `/api/v1/admin/users/${id}/sessions/${sid}`)).status, 404)
+  const c3 = client(srv.base)
+  await c3.req('POST', '/api/v1/auth/login', { json: { login: 'blok@example.com', password: 'parol12345' } })
+  assert.equal((await c3.req('GET', '/api/v1/me')).status, 200)
+
   // blocked: the open session and sign-in are refused, the list shows them under «Bloklanganlar»
   const b = await a('POST', `/api/v1/admin/users/${id}/block`, { reason: 'spam' })
   assert.equal(b.status, 200)

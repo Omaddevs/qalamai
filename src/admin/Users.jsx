@@ -4,7 +4,22 @@ import { admin } from './api.js'
 import { AreaChart, BarList, HourBars } from './charts.jsx'
 import { DEVICE, METHOD, SOURCE, ago, countryName, dateOnly, dayLabel, fmt, timeOnly } from './format.js'
 import { Avatar, Card, ErrorBox, Flag, Kpi, MethodDot, PageHead, RangePicker, RefreshButton, Segmented, useLoad } from './parts.jsx'
-import UserDrawer from './UserDrawer.jsx'
+import UserPage from './UserPage.jsx'
+
+/** The account opened from #users/<id>, or null for the list. */
+function useUserFromHash() {
+  const read = () => {
+    const m = window.location.hash.match(/^#users\/(.+)$/)
+    return m ? decodeURIComponent(m[1]) : null
+  }
+  const [id, setId] = useState(read)
+  useEffect(() => {
+    const on = () => setId(read())
+    window.addEventListener('hashchange', on)
+    return () => window.removeEventListener('hashchange', on)
+  }, [])
+  return id
+}
 
 const STATUSES = [
   { value: 'registered', label: 'Röyxatdan ötganlar' },
@@ -22,8 +37,17 @@ const SORTS = [
   { value: 'name', label: 'Ism' },
 ]
 const LIMIT = 25
+const openUser = (id) => {
+  window.location.hash = `users/${encodeURIComponent(id)}`
+}
 
 export default function UsersPage() {
+  const userId = useUserFromHash()
+  if (userId) return <UserPage id={userId} />
+  return <UsersList />
+}
+
+function UsersList() {
   const [days, setDays] = useState(30)
   const stats = useLoad(() => admin.userStats(days), [days])
 
@@ -86,7 +110,6 @@ function UserTable() {
   const [method, setMethod] = useState('')
   const [sort, setSort] = useState('registered')
   const [page, setPage] = useState(1)
-  const [open, setOpen] = useState(null)
   const [exporting, setExporting] = useState(false)
 
   // search as you type, without a request per key
@@ -187,7 +210,7 @@ function UserTable() {
             </thead>
             <tbody>
               {data?.items.map((u) => (
-                <tr key={u.id} className={u.blocked ? 'is-blocked' : ''} onClick={() => setOpen(u.id)} tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && setOpen(u.id)}>
+                <tr key={u.id} className={u.blocked ? 'is-blocked' : ''} onClick={() => openUser(u.id)} tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && openUser(u.id)}>
                   <td>
                     <UserCell u={u} />
                   </td>
@@ -267,7 +290,6 @@ function UserTable() {
           </button>
         </div>
       )}
-      {open && <UserDrawer id={open} onClose={() => setOpen(null)} onChanged={reload} />}
     </section>
   )
 }

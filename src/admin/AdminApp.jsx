@@ -36,7 +36,7 @@ const NAV = [
   { id: 'settings', label: 'Sozlamalar', icon: Settings },
 ]
 const pageFromHash = () => {
-  const h = window.location.hash.slice(1)
+  const h = window.location.hash.slice(1).split('/')[0] // #users/<id> is still the users page
   return NAV.some((n) => n.id === h) ? h : 'stats'
 }
 

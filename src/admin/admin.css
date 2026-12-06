@@ -1278,11 +1278,16 @@
     opacity: 0;
   }
 }
-.ad-drawer-x {
+.ad-drawer-x,
+.ad-drawer-tools {
   position: absolute;
   top: 16px;
   right: 16px;
   z-index: 2;
+}
+.ad-drawer-tools {
+  display: flex;
+  gap: 6px;
 }
 .ad-drawer-sk {
   padding: 28px;
@@ -1297,7 +1302,7 @@
   display: flex;
   align-items: center;
   gap: 18px;
-  padding-right: 40px;
+  padding-right: 84px;
 }
 .ad-detail-hero .ad-avatar-x {
   font-size: 24px;
@@ -3132,3 +3137,413 @@
   letter-spacing: 0.04em;
 }
 :root[data-ad-theme='dark'] .ad-pay-promo { background: #c6f432; color: #0b0d12; }
+
+/* ───────── Full user page (#users/<id>) ───────── */
+.ad-upage-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ad-uhero {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 24px;
+}
+.ad-uhero .ad-avatar-x {
+  font-size: 30px;
+}
+.ad-uhero-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ad-uhero-main .ad-detail-tags {
+  margin-top: 0;
+}
+.ad-uhero-main .ad-id {
+  margin-top: 0;
+}
+.ad-uname {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.ad-uname .ad-icon {
+  width: 32px;
+  height: 32px;
+  color: var(--ad-muted);
+}
+.ad-uname-edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: 520px;
+}
+.ad-uname-edit .ad-input {
+  flex: 1;
+  min-width: 200px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.ad-uname-edit .ad-error {
+  flex-basis: 100%;
+}
+.ad-uhero-contacts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.ad-uchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 4px 0 10px;
+  border: 1px solid var(--ad-line);
+  border-radius: 999px;
+  background: var(--ad-surface-2);
+  color: var(--ad-muted);
+  font-size: 13px;
+}
+.ad-uchip a {
+  color: var(--ad-ink);
+  text-decoration: none;
+}
+.ad-uchip a:hover {
+  text-decoration: underline;
+}
+.ad-uchip button {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ad-muted);
+  cursor: pointer;
+}
+.ad-uchip button:hover {
+  background: var(--ad-track);
+  color: var(--ad-ink);
+}
+.ad-uhero-export {
+  align-self: flex-start;
+}
+.ad-upage-banner {
+  margin-top: 0;
+}
+.ad-ustats {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+.ad-ustat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 18px;
+  min-width: 0;
+}
+.ad-ustat.accent {
+  background: linear-gradient(135deg, var(--ad-accent-soft), transparent 70%), var(--ad-surface);
+}
+.ad-ustat-k {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ad-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.ad-ustat b {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ad-ustat small {
+  color: var(--ad-muted);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ad-ugrid {
+  display: grid;
+  grid-template-columns: 400px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.ad-ugrid-side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+.ad-ugrid-side .ad-actions {
+  margin-top: 0;
+  background: var(--ad-surface);
+}
+.ad-ugrid-side .ad-actions-body .ad-input {
+  background: var(--ad-surface-2);
+}
+.ad-ufacts {
+  padding: 4px 22px 22px;
+}
+.ad-ufacts .ad-row-v a,
+.ad-utabs a {
+  color: var(--ad-accent-ink);
+  text-decoration: none;
+}
+.ad-bad-text {
+  color: var(--ad-bad);
+}
+.ad-utabs {
+  padding: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+.ad-utabs-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px;
+  border-bottom: 1px solid var(--ad-line);
+}
+.ad-utabs-head::-webkit-scrollbar {
+  display: none;
+}
+.ad-utabs-head button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--ad-muted);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ad-utabs-head button:hover {
+  background: var(--ad-surface-2);
+  color: var(--ad-ink);
+}
+.ad-utabs-head button.on {
+  background: var(--ad-nav-on);
+  color: var(--ad-nav-on-ink);
+}
+.ad-utabs-n {
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--ad-track);
+  color: var(--ad-ink-2);
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+.ad-utabs-head button.on .ad-utabs-n {
+  background: var(--ad-accent);
+  color: #0b0d12;
+}
+.ad-utabs-body {
+  padding: 4px 22px 22px;
+}
+.ad-utabs-body > .ad-section:first-child,
+.ad-utabs-body > div > .ad-section:first-child {
+  margin-top: 18px;
+}
+.ad-utabs-body > .ad-ledger,
+.ad-utabs-body > .ad-works,
+.ad-utabs-body > .ad-table-wrap {
+  margin-top: 12px;
+}
+.ad-utools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+.ad-utools .ad-search {
+  flex: 1;
+  min-width: 220px;
+}
+.ad-uempty {
+  margin: 18px 0 4px;
+  padding: 28px 16px;
+  border: 1px dashed var(--ad-line);
+  border-radius: 14px;
+  color: var(--ad-muted);
+  font-size: 13.5px;
+  text-align: center;
+}
+.ad-unote {
+  margin: 18px 0 0;
+  font-size: 13.5px;
+}
+.ad-nowrap {
+  white-space: nowrap;
+  font-size: 12.5px;
+}
+.ad-ucoins {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--ad-line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.ad-ucoins div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-right: 1px solid var(--ad-line-2);
+}
+.ad-ucoins div:last-child {
+  border-right: 0;
+}
+.ad-ucoins small {
+  color: var(--ad-muted);
+  font-size: 12px;
+}
+.ad-ucoins b {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.ad-ucoins b.plus {
+  color: var(--ad-good);
+}
+.ad-ucoins b.minus {
+  color: var(--ad-bad);
+}
+.ad-uchat {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.ad-uchat li {
+  padding: 12px 14px;
+  border: 1px solid var(--ad-line);
+  border-radius: 14px;
+}
+.ad-uchat-q {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.ad-uchat-q small {
+  color: var(--ad-muted);
+  margin-right: auto;
+}
+.ad-uchat p {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ad-uchat-a {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--ad-accent-soft);
+}
+.ad-uchat-a small {
+  color: var(--ad-accent-ink);
+  font-weight: 600;
+}
+.ad-uchat-a p {
+  margin-top: 4px;
+}
+.ad-umsgs .ad-sent {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ad-umsgs .ad-sent li {
+  border: 1px solid var(--ad-line);
+}
+.ad-sessions .ad-btn-sm,
+.ad-btn-sm {
+  height: 30px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  border-radius: 9px;
+}
+@media (max-width: 1280px) {
+  .ad-ustats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ad-ugrid {
+    grid-template-columns: 360px minmax(0, 1fr);
+  }
+}
+@media (max-width: 1100px) {
+  .ad-ugrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .ad-uhero {
+    flex-wrap: wrap;
+    padding: 18px;
+    gap: 14px;
+  }
+  .ad-uhero .ad-avatar,
+  .ad-uhero > :first-child {
+    width: 60px !important;
+    height: 60px !important;
+  }
+  .ad-uhero-main {
+    flex: 1 1 calc(100% - 80px);
+  }
+  .ad-uhero-export {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .ad-uname {
+    font-size: 22px;
+  }
+  .ad-utabs-head button {
+    height: 34px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+  .ad-ustats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ad-ucoins {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ad-utabs-body,
+  .ad-ufacts {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}

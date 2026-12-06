@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
-  Sparkle, ArrowRight, Play, Plus, List, X, PresentationChart, FileText, GraduationCap, Files, TextAa, Briefcase, TelegramLogo, InstagramLogo, YoutubeLogo, BookOpen, Books, ListNumbers, ChartLineUp, CurrencyCircleDollar, Heart, EnvelopeSimple, ChartBar, Quotes, Confetti,
+  Sparkle, ArrowRight, Play, Plus, List, X, PresentationChart, FileText, GraduationCap, Files, TextAa, Briefcase, TelegramLogo, InstagramLogo, Robot, BookOpen, Books, ListNumbers, ChartLineUp, CurrencyCircleDollar, Heart, EnvelopeSimple, ChartBar, Quotes, Confetti,
 } from '@phosphor-icons/react'
 import { QalamNib, Wordmark } from '../components/ui.jsx'
 import { COIN_COSTS, SIGNUP_BONUS } from '../../shared/coins.js'
@@ -463,9 +463,9 @@ function Footer({ onStart, onLogin }) {
         <Wordmark size={22} />
         <div className="lp-social">
           <span className="lbl">{t('lp.ft.social')}</span>
-          <span className="ic" title="Telegram"><TelegramLogo size={17} /></span>
-          <span className="ic" title="Instagram"><InstagramLogo size={17} /></span>
-          <span className="ic" title="YouTube"><YoutubeLogo size={17} /></span>
+          <a className="ic" href="https://t.me/qalamai_uz" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><TelegramLogo size={17} /></a>
+          <a className="ic" href="https://www.instagram.com/qalamai.uz" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><InstagramLogo size={17} /></a>
+          <a className="ic" href="https://t.me/qalamaii_bot" target="_blank" rel="noopener noreferrer" title="Telegram bot" aria-label="Telegram bot"><Robot size={17} /></a>
         </div>
       </div>
 

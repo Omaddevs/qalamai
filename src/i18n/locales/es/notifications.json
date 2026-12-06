@@ -32,5 +32,7 @@
   "nt.referral.reward.bodyNoName": "Un amigo se registró con tu enlace. Saldo: {balance}.",
   "nt.referral.action": "Invitar a más",
   "nt.referral.welcome.title": "Regalo de invitación: +{coins} monedas",
-  "nt.referral.welcome.body": "Monedas extra por unirte con la invitación de un amigo. Saldo: {balance}."
+  "nt.referral.welcome.body": "Monedas extra por unirte con la invitación de un amigo. Saldo: {balance}.",
+  "nt.support.reply.title": "El equipo de QalamAI respondió",
+  "nt.support.reply.action": "Abrir chat"
 }

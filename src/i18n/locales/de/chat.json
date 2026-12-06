@@ -56,5 +56,6 @@
   "chat.status.new": "Gesendet",
   "chat.status.done": "Bearbeitet",
   "chat.err.send": "Senden fehlgeschlagen. Bitte versuche es gleich noch einmal.",
-  "chat.err.tooMany": "Zu viele Nachrichten. Bitte schreib etwas später noch einmal."
+  "chat.err.tooMany": "Zu viele Nachrichten. Bitte schreib etwas später noch einmal.",
+  "chat.team": "QalamAI-Team"
 }

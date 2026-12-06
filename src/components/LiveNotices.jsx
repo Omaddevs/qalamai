@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Bell, CheckCircle2, Gift, X, XCircle } from 'lucide-react'
 import { onLive } from '../live.js'
 import { openCoinShop } from '../coins.js'
+import { openQalamChat } from './qalamChatBus.js'
 import { formatNumber, getLang, t } from '../i18n/index.js'
 import { api, postForBlob } from '../api.js'
 import './live-notices.css'
@@ -46,6 +47,8 @@ function wordsOf(notice) {
       return null // shown on the sign-up screen itself
     case 'announce':
       return { tone: 'info', title: notice.title || t('lv.new'), body: notice.body ?? '' }
+    case 'support.reply':
+      return { tone: 'info', title: t('nt.support.reply.title'), body: d.reply ?? '', action: { label: t('nt.support.reply.action'), run: openQalamChat } }
     default:
       return { tone: 'info', title: t('lv.new'), body: notice.body ?? d.reply ?? '' }
   }

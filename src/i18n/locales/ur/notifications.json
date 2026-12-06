@@ -32,5 +32,7 @@
   "nt.referral.reward.bodyNoName": "ایک دوست نے آپ کے لنک سے سائن اپ کیا۔ بیلنس: {balance}۔",
   "nt.referral.action": "مزید بلائیں",
   "nt.referral.welcome.title": "دعوت کا تحفہ: +{coins} کوائن",
-  "nt.referral.welcome.body": "دوست کی دعوت سے شامل ہونے پر اضافی کوائن۔ بیلنس: {balance}۔"
+  "nt.referral.welcome.body": "دوست کی دعوت سے شامل ہونے پر اضافی کوائن۔ بیلنس: {balance}۔",
+  "nt.support.reply.title": "QalamAI ٹیم نے جواب دیا",
+  "nt.support.reply.action": "چیٹ کھولیں"
 }

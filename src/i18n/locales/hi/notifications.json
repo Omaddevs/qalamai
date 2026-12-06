@@ -32,5 +32,7 @@
   "nt.referral.reward.bodyNoName": "एक दोस्त ने आपके लिंक से साइन अप किया। बैलेंस: {balance}.",
   "nt.referral.action": "और बुलाएँ",
   "nt.referral.welcome.title": "आमंत्रण उपहार: +{coins} कॉइन",
-  "nt.referral.welcome.body": "दोस्त के आमंत्रण से जुड़ने पर अतिरिक्त कॉइन। बैलेंस: {balance}."
+  "nt.referral.welcome.body": "दोस्त के आमंत्रण से जुड़ने पर अतिरिक्त कॉइन। बैलेंस: {balance}.",
+  "nt.support.reply.title": "QalamAI टीम ने जवाब दिया",
+  "nt.support.reply.action": "चैट खोलें"
 }

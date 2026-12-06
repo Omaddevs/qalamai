@@ -1458,6 +1458,35 @@ for (const [lang, [diplom, dissertatsiya, maqola, writes]] of Object.entries(MOR
   BY_LANG[lang].intro = parts.join('\n\n')
 }
 
+/** A QalamChat answer from the admin panel, repeated in Telegram: heading, the user's own message in italics, the answer. */
+const SUPPORT_REPLY = {
+  uz: 'QalamAI jamoasidan javob keldi',
+  ru: 'Ответ от команды QalamAI',
+  en: 'A reply from the QalamAI team',
+  kk: 'QalamAI командасынан жауап',
+  ky: 'QalamAI командасынан жооп',
+  tg: 'Ҷавоб аз дастаи QalamAI',
+  zh: 'QalamAI 团队的回复',
+  hi: 'QalamAI टीम का जवाब',
+  es: 'Respuesta del equipo de QalamAI',
+  fr: 'Réponse de l’équipe QalamAI',
+  ar: 'رد من فريق QalamAI',
+  bn: 'QalamAI টিমের উত্তর',
+  pt: 'Resposta da equipe QalamAI',
+  ur: 'QalamAI ٹیم کا جواب',
+  id: 'Balasan dari tim QalamAI',
+  de: 'Antwort vom QalamAI-Team',
+  ja: 'QalamAI チームからの返信',
+  tr: 'QalamAI ekibinden yanıt',
+  ko: 'QalamAI 팀의 답변',
+  vi: 'Phản hồi từ đội ngũ QalamAI',
+  it: 'Risposta dal team QalamAI',
+  fa: 'پاسخ از تیم QalamAI',
+  pl: 'Odpowiedź od zespołu QalamAI',
+  uk: 'Відповідь від команди QalamAI',
+}
+for (const [lang, head] of Object.entries(SUPPORT_REPLY)) BY_LANG[lang].supportReply = `💬 <b>${head}</b>\n\n<i>«{question}»</i>\n\n{reply}`
+
 /** Before a language is chosen: the same line for everyone, in the three main languages. */
 const PICK_FIRST = '🌐 Tilni tanlang · Выберите язык · Choose your language'
 

@@ -6,6 +6,7 @@ import { listNotifications, markAllRead, markRead, onUnread } from '../notificat
 import { onLive } from '../live.js'
 import { formatDate, t } from '../i18n/index.js'
 import { timeAgo } from '../store.js'
+import { openQalamChat } from '../components/qalamChatBus.js'
 import './notifications.css'
 
 /** Look of each kind: icon + tint. */
@@ -16,6 +17,7 @@ const KIND = {
   'payment.rejected': { icon: XCircle, tone: 'red' },
   'payment.cancelled': { icon: XCircle, tone: 'red' },
   'support.done': { icon: ChatCircleText, tone: 'green' },
+  'support.reply': { icon: ChatCircleText, tone: 'green' },
   'promo.friday': { icon: Gift, tone: 'teal' },
   'referral.reward': { icon: UsersThree, tone: 'violet' },
   'referral.welcome': { icon: Gift, tone: 'teal' },
@@ -66,6 +68,9 @@ function words(n, { onCreate, onOpenPricing }) {
       return { title: t('nt.referral.welcome.title', { coins: d.coins }), body: t('nt.referral.welcome.body', { balance: d.balance }), action: { label: t('nt.welcome.action'), run: onCreate } }
     case 'support.done':
       return { title: t('nt.support.done.title'), body: t('nt.support.done.body', { topic: d.topic ? t(`chat.topic.${d.topic}`) : '' }) }
+    case 'support.reply':
+      // the team's own words, as written in the admin panel
+      return { title: t('nt.support.reply.title'), body: d.reply ?? '', action: { label: t('nt.support.reply.action'), run: openQalamChat } }
     case 'announce':
       return {
         badge: t('nt.announce.badge'),

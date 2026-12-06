@@ -56,5 +56,6 @@
   "chat.status.new": "Terkirim",
   "chat.status.done": "Ditinjau",
   "chat.err.send": "Gagal mengirim. Silakan coba lagi sebentar lagi.",
-  "chat.err.tooMany": "Terlalu banyak pesan. Silakan tulis lagi nanti."
+  "chat.err.tooMany": "Terlalu banyak pesan. Silakan tulis lagi nanti.",
+  "chat.team": "Tim QalamAI"
 }

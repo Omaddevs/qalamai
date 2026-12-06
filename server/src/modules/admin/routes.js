@@ -20,6 +20,7 @@ import { promoCodeAdminRoutes } from '../promocodes/routes.js'
 import { originalityAdminRoutes } from '../originality/routes.js'
 import { createContentStats } from './content.js'
 import { CREATION_KINDS } from '../../../../shared/creations.js'
+import { SUPPORT_REPLY_MAX } from '../../../../shared/support.js'
 
 const { users, sessions, adminSettings, designs, documents, files, jobs, coinLedger, bioPages, supportMessages, notifications, notificationReads } = schema
 
@@ -352,6 +353,8 @@ export async function adminRoutes(app) {
             status: x.status,
             createdAt: x.createdAt,
             doneAt: x.doneAt,
+            reply: x.reply,
+            repliedAt: x.repliedAt,
             user: u?.id
               ? { id: u.id, name: u.name, email: u.email, phone: u.phone, telegramUsername: u.telegramUsername, avatarUrl: avatarOf(u.id, u.avatarKey, u.avatarAt), method: u.signupMethod, isGuest: u.isGuest }
               : null,
@@ -381,6 +384,32 @@ export async function adminRoutes(app) {
         if (!row) throw notFound('Xabar topilmadi')
         if (done && before?.status === 'new' && req.body.notify !== false) await notifier.send(row.userId, 'support.done', { topic: row.topic })
         return { id: row.id, status: row.status, doneAt: row.doneAt }
+      },
+    )
+
+    // The team answers in the panel: the reply is kept on the message (the sender sees it in QalamChat),
+    // the message counts as done, and the sender gets a notice (repeated by the bot in Telegram).
+    admin.post(
+      '/chat/:id/reply',
+      {
+        schema: {
+          hide: true,
+          params: { type: 'object', properties: { id: { type: 'string', maxLength: 64 } } },
+          body: { type: 'object', required: ['text'], additionalProperties: false, properties: { text: { type: 'string', maxLength: SUPPORT_REPLY_MAX } } },
+        },
+      },
+      async (req) => {
+        const text = req.body.text.replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim()
+        if (text.length < 2) throw badRequest('Javob matnini yozing')
+        const now = new Date()
+        const [row] = await db
+          .update(supportMessages)
+          .set({ reply: text, repliedAt: now, status: 'done', doneAt: sql`coalesce(${supportMessages.doneAt}, ${now})` })
+          .where(eq(supportMessages.id, req.params.id))
+          .returning()
+        if (!row) throw notFound('Xabar topilmadi')
+        await notifier.send(row.userId, 'support.reply', { topic: row.topic, id: row.id, question: row.message.length > 200 ? `${row.message.slice(0, 200)}…` : row.message, reply: text })
+        return { id: row.id, status: row.status, doneAt: row.doneAt, reply: row.reply, repliedAt: row.repliedAt }
       },
     )
 

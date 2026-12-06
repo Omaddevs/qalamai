@@ -56,5 +56,6 @@
   "chat.status.new": "Đã gửi",
   "chat.status.done": "Đã xem xét",
   "chat.err.send": "Không gửi được. Vui lòng thử lại sau giây lát.",
-  "chat.err.tooMany": "Quá nhiều tin nhắn. Vui lòng viết lại sau ít phút."
+  "chat.err.tooMany": "Quá nhiều tin nhắn. Vui lòng viết lại sau ít phút.",
+  "chat.team": "Đội ngũ QalamAI"
 }

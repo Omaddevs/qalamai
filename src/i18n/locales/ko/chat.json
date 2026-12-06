@@ -56,5 +56,6 @@
   "chat.status.new": "보냄",
   "chat.status.done": "검토 완료",
   "chat.err.send": "보내지 못했어요. 잠시 후 다시 시도하세요.",
-  "chat.err.tooMany": "메시지가 너무 많아요. 잠시 후 다시 보내 주세요."
+  "chat.err.tooMany": "메시지가 너무 많아요. 잠시 후 다시 보내 주세요.",
+  "chat.team": "QalamAI 팀"
 }

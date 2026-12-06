@@ -32,5 +32,7 @@
   "nt.referral.reward.bodyNoName": "یک دوست با پیوند شما ثبت‌نام کرد. موجودی: {balance}.",
   "nt.referral.action": "دعوت بیشتر",
   "nt.referral.welcome.title": "هدیه دعوت: +{coins} سکه",
-  "nt.referral.welcome.body": "سکه اضافه برای پیوستن با دعوت دوست. موجودی: {balance}."
+  "nt.referral.welcome.body": "سکه اضافه برای پیوستن با دعوت دوست. موجودی: {balance}.",
+  "nt.support.reply.title": "تیم QalamAI پاسخ داد",
+  "nt.support.reply.action": "باز کردن گفتگو"
 }

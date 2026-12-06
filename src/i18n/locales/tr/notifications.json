@@ -32,5 +32,7 @@
   "nt.referral.reward.bodyNoName": "Bir arkadaşın bağlantınla kaydoldu. Bakiye: {balance}.",
   "nt.referral.action": "Daha fazla davet et",
   "nt.referral.welcome.title": "Davet hediyesi: +{coins} jeton",
-  "nt.referral.welcome.body": "Arkadaş davetiyle katıldığın için ek jeton. Bakiye: {balance}."
+  "nt.referral.welcome.body": "Arkadaş davetiyle katıldığın için ek jeton. Bakiye: {balance}.",
+  "nt.support.reply.title": "QalamAI ekibi yanıtladı",
+  "nt.support.reply.action": "Sohbeti aç"
 }

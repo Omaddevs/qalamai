@@ -32,5 +32,7 @@
   "nt.referral.reward.bodyNoName": "Seorang teman mendaftar lewat tautanmu. Saldo: {balance}.",
   "nt.referral.action": "Ajak lagi",
   "nt.referral.welcome.title": "Hadiah undangan: +{coins} koin",
-  "nt.referral.welcome.body": "Koin tambahan karena bergabung lewat undangan teman. Saldo: {balance}."
+  "nt.referral.welcome.body": "Koin tambahan karena bergabung lewat undangan teman. Saldo: {balance}.",
+  "nt.support.reply.title": "Tim QalamAI membalas",
+  "nt.support.reply.action": "Buka obrolan"
 }

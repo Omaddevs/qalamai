@@ -56,5 +56,6 @@
   "chat.status.new": "Envoyé",
   "chat.status.done": "Traité",
   "chat.err.send": "Échec de l’envoi. Réessayez dans un instant.",
-  "chat.err.tooMany": "Trop de messages. Réessayez un peu plus tard."
+  "chat.err.tooMany": "Trop de messages. Réessayez un peu plus tard.",
+  "chat.team": "Équipe QalamAI"
 }

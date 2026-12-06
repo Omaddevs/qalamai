@@ -415,6 +415,9 @@ export const supportMessages = pgTable(
     status: text('status', { enum: ['new', 'done'] }).notNull().default('new'),
     /** When an admin marked it done. */
     doneAt: ts('done_at'),
+    /** The team's answer, written in the admin panel; shown in the sender's QalamChat and sent as a notice. */
+    reply: text('reply'),
+    repliedAt: ts('replied_at'),
     createdAt: createdAt(),
   },
   (t) => [index('support_messages_user_idx').on(t.userId, t.createdAt), index('support_messages_created_idx').on(t.createdAt)],
@@ -430,7 +433,7 @@ export const notifications = pgTable(
   {
     id: text('id').primaryKey(),
     userId: text('user_id').references(() => users.id, { onDelete: 'cascade' }),
-    /** welcome · coins.purchase · coins.grant · support.done · announce */
+    /** welcome · coins.purchase · coins.grant · support.done · support.reply · announce */
     kind: text('kind').notNull(),
     data: jsonb('data').notNull().default({}),
     title: text('title'),

@@ -14,6 +14,8 @@ const out = (m) => ({
   message: m.message,
   contact: { name: m.contactName, phone: m.contactPhone, email: m.contactEmail },
   status: m.status,
+  reply: m.reply ?? null,
+  repliedAt: m.repliedAt ?? null,
   createdAt: m.createdAt,
 })
 const clean = (s) => (s ?? '').replace(/\s+/g, ' ').trim()

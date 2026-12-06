@@ -32,5 +32,7 @@
   "nt.referral.reward.bodyNoName": "친구가 내 링크로 가입했어요. 잔액: {balance}.",
   "nt.referral.action": "더 초대하기",
   "nt.referral.welcome.title": "초대 선물: +{coins} 코인",
-  "nt.referral.welcome.body": "친구 초대로 가입한 보너스 코인이에요. 잔액: {balance}."
+  "nt.referral.welcome.body": "친구 초대로 가입한 보너스 코인이에요. 잔액: {balance}.",
+  "nt.support.reply.title": "QalamAI 팀이 답변했습니다",
+  "nt.support.reply.action": "채팅 열기"
 }

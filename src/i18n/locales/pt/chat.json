@@ -56,5 +56,6 @@
   "chat.status.new": "Enviada",
   "chat.status.done": "Analisada",
   "chat.err.send": "Não foi possível enviar. Tente novamente em instantes.",
-  "chat.err.tooMany": "Mensagens demais. Escreva de novo um pouco mais tarde."
+  "chat.err.tooMany": "Mensagens demais. Escreva de novo um pouco mais tarde.",
+  "chat.team": "Equipe QalamAI"
 }

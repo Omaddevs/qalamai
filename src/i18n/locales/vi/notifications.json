@@ -32,5 +32,7 @@
   "nt.referral.reward.bodyNoName": "Một người bạn đã đăng ký qua liên kết của bạn. Số dư: {balance}.",
   "nt.referral.action": "Mời thêm",
   "nt.referral.welcome.title": "Quà mời: +{coins} xu",
-  "nt.referral.welcome.body": "Xu thêm vì tham gia qua lời mời của bạn bè. Số dư: {balance}."
+  "nt.referral.welcome.body": "Xu thêm vì tham gia qua lời mời của bạn bè. Số dư: {balance}.",
+  "nt.support.reply.title": "Đội ngũ QalamAI đã trả lời",
+  "nt.support.reply.action": "Mở trò chuyện"
 }

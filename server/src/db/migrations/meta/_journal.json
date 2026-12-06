@@ -148,6 +148,13 @@
       "when": 1796312240550,
       "tag": "0020_payment_bot_messages",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796394405088,
+      "tag": "0021_support_reply",
+      "breakpoints": true
     }
   ]
 }

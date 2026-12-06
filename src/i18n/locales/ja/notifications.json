@@ -32,5 +32,7 @@
   "nt.referral.reward.bodyNoName": "友だちがあなたのリンクから登録しました。残高：{balance}。",
   "nt.referral.action": "さらに招待する",
   "nt.referral.welcome.title": "招待プレゼント：+{coins} コイン",
-  "nt.referral.welcome.body": "友だちの招待で登録した特典コインです。残高：{balance}。"
+  "nt.referral.welcome.body": "友だちの招待で登録した特典コインです。残高：{balance}。",
+  "nt.support.reply.title": "QalamAI チームから返信がありました",
+  "nt.support.reply.action": "チャットを開く"
 }

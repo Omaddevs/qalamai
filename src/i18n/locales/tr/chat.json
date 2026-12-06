@@ -56,5 +56,6 @@
   "chat.status.new": "Gönderildi",
   "chat.status.done": "İncelendi",
   "chat.err.send": "Gönderilemedi. Lütfen biraz sonra tekrar deneyin.",
-  "chat.err.tooMany": "Çok fazla mesaj gönderildi. Lütfen biraz sonra tekrar yazın."
+  "chat.err.tooMany": "Çok fazla mesaj gönderildi. Lütfen biraz sonra tekrar yazın.",
+  "chat.team": "QalamAI ekibi"
 }

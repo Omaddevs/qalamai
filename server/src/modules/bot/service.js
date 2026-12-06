@@ -47,6 +47,7 @@ const NOTICE_TEXT = {
   'coins.purchase': 'coinsIn',
   'coins.grant': 'coinsIn',
   'payment.rejected': 'payRejected',
+  'support.reply': 'supportReply',
 }
 
 export function createQalamBot({ db, api, auth, promos, config, storage, log, payReview }) {
@@ -486,7 +487,7 @@ export function createQalamBot({ db, api, auth, promos, config, storage, log, pa
       const rows = await db.select().from(botUsers).where(and(eq(botUsers.userId, userId), isNull(botUsers.blockedAt)))
       for (const bu of rows) {
         const lang = langOf(bu)
-        await send(bu.telegramId, tx(lang, key, { coins: data.coins ?? 0, balance: data.balance ?? 0, name: data.name ?? '', reason: data.reason ?? '' })).catch((err) => {
+        await send(bu.telegramId, tx(lang, key, { coins: data.coins ?? 0, balance: data.balance ?? 0, name: data.name ?? '', reason: data.reason ?? '', question: data.question ?? '', reply: data.reply ?? '' })).catch((err) => {
           if (err.status === 403) return db.update(botUsers).set({ blockedAt: new Date() }).where(eq(botUsers.telegramId, bu.telegramId))
         })
       }

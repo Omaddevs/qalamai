@@ -32,5 +32,7 @@
   "nt.referral.reward.bodyNoName": "Ein Freund hat sich über deinen Link registriert. Guthaben: {balance}.",
   "nt.referral.action": "Weitere einladen",
   "nt.referral.welcome.title": "Einladungsgeschenk: +{coins} Coins",
-  "nt.referral.welcome.body": "Extra-Coins für die Registrierung über die Einladung eines Freundes. Guthaben: {balance}."
+  "nt.referral.welcome.body": "Extra-Coins für die Registrierung über die Einladung eines Freundes. Guthaben: {balance}.",
+  "nt.support.reply.title": "Das QalamAI-Team hat geantwortet",
+  "nt.support.reply.action": "Chat öffnen"
 }

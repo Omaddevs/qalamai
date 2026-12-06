@@ -32,5 +32,7 @@
   "nt.referral.reward.bodyNoName": "Znajomy zarejestrował się przez Twój link. Saldo: {balance}.",
   "nt.referral.action": "Zaproś więcej",
   "nt.referral.welcome.title": "Prezent za zaproszenie: +{coins} monet",
-  "nt.referral.welcome.body": "Dodatkowe monety za dołączenie z zaproszenia znajomego. Saldo: {balance}."
+  "nt.referral.welcome.body": "Dodatkowe monety za dołączenie z zaproszenia znajomego. Saldo: {balance}.",
+  "nt.support.reply.title": "Zespół QalamAI odpowiedział",
+  "nt.support.reply.action": "Otwórz czat"
 }

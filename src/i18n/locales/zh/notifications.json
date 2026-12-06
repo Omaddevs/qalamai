@@ -32,5 +32,7 @@
   "nt.referral.reward.bodyNoName": "有好友通过你的链接注册了。余额：{balance}。",
   "nt.referral.action": "继续邀请",
   "nt.referral.welcome.title": "邀请礼物：+{coins} 枚金币",
-  "nt.referral.welcome.body": "通过好友邀请注册的额外金币。余额：{balance}。"
+  "nt.referral.welcome.body": "通过好友邀请注册的额外金币。余额：{balance}。",
+  "nt.support.reply.title": "QalamAI 团队已回复",
+  "nt.support.reply.action": "打开聊天"
 }

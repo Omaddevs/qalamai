@@ -56,5 +56,6 @@
   "chat.status.new": "Inviato",
   "chat.status.done": "Esaminato",
   "chat.err.send": "Invio non riuscito. Riprova tra un attimo.",
-  "chat.err.tooMany": "Troppi messaggi. Riscrivi un po’ più tardi."
+  "chat.err.tooMany": "Troppi messaggi. Riscrivi un po’ più tardi.",
+  "chat.team": "Team QalamAI"
 }

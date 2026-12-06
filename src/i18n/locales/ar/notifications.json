@@ -32,5 +32,7 @@
   "nt.referral.reward.bodyNoName": "سجّل صديق عبر رابطك. الرصيد: {balance}.",
   "nt.referral.action": "ادعُ المزيد",
   "nt.referral.welcome.title": "هدية الدعوة: +{coins} عملة",
-  "nt.referral.welcome.body": "عملات إضافية للتسجيل عبر دعوة صديق. الرصيد: {balance}."
+  "nt.referral.welcome.body": "عملات إضافية للتسجيل عبر دعوة صديق. الرصيد: {balance}.",
+  "nt.support.reply.title": "رد فريق QalamAI",
+  "nt.support.reply.action": "فتح الدردشة"
 }

@@ -56,5 +56,6 @@
   "chat.status.new": "已发送",
   "chat.status.done": "已处理",
   "chat.err.send": "发送失败，请稍后重试。",
-  "chat.err.tooMany": "消息过多，请稍后再发。"
+  "chat.err.tooMany": "消息过多，请稍后再发。",
+  "chat.team": "QalamAI 团队"
 }

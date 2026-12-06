@@ -5,6 +5,7 @@ import {
 } from '@phosphor-icons/react'
 import { CONTACT_LIMITS, EMAIL_RE, PHONE_RE, SUPPORT_MESSAGE_MAX, SUPPORT_TOPICS } from '../../shared/support.js'
 import { peekUser, sendSupport, supportMessages } from '../api.js'
+import { onLive } from '../live.js'
 import { formatDate, t } from '../i18n/index.js'
 import { QalamNib } from './ui.jsx'
 import { QALAMCHAT_OPEN } from './qalamChatBus.js'
@@ -111,6 +112,21 @@ function MyLine({ m, faded, waiting }) {
           </span>
         </small>
       )}
+    </div>
+  )
+}
+
+/** The team's answer to message `m`, written in the admin panel. */
+function TeamLine({ m }) {
+  const at = new Date(m.repliedAt)
+  return (
+    <div className="qc-msg bot last qc-reply">
+      <Avatar />
+      <div className="qc-bubble">
+        <b className="qc-team">{t('chat.team')}</b>
+        <p>{m.reply}</p>
+        <small className="qc-reply-at">{hhmm(at)}</small>
+      </div>
     </div>
   )
 }
@@ -260,6 +276,15 @@ export default function QalamChat({ onSignup, onLogin }) {
     })
   }, [load])
 
+  // the team answered while the page is open: the answer appears in the chat with no reload
+  useEffect(
+    () =>
+      onLive((ev) => {
+        if (ev.type === 'notification' && ev.notification?.kind === 'support.reply') load()
+      }),
+    [load],
+  )
+
   useEffect(() => {
     const show = () => setOpen(true)
     window.addEventListener(QALAMCHAT_OPEN, show)
@@ -392,6 +417,10 @@ export default function QalamChat({ onSignup, onLogin }) {
   history.forEach((m) => {
     dayOf(m.createdAt)
     lines.push(<MyLine key={m.id} m={m} />)
+    if (m.reply && m.repliedAt) {
+      dayOf(m.repliedAt)
+      lines.push(<TeamLine key={`${m.id}-reply`} m={m} />)
+    }
   })
   if (pending) lines.push(<MyLine key="pending" m={pending} faded waiting={pending.waiting} />)
   notes.forEach((n) =>

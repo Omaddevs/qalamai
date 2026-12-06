@@ -32,5 +32,7 @@
   "nt.referral.reward.bodyNoName": "Друг зареєструвався за вашим посиланням. Баланс: {balance}.",
   "nt.referral.action": "Запросити ще",
   "nt.referral.welcome.title": "Подарунок за запрошення: +{coins} коїнів",
-  "nt.referral.welcome.body": "Додаткові коїни за реєстрацію за запрошенням друга. Баланс: {balance}."
+  "nt.referral.welcome.body": "Додаткові коїни за реєстрацію за запрошенням друга. Баланс: {balance}.",
+  "nt.support.reply.title": "Команда QalamAI відповіла",
+  "nt.support.reply.action": "Відкрити чат"
 }

@@ -1,0 +1,17 @@
+{
+  "dl.done": "İndirildi",
+  "dl.started": "İndiriliyor…",
+  "dl.where.android": "Dosya telefonunuzdaki “Download” (İndirilenler) klasörüne gider. Açmak için üstteki bildirime dokunun veya Dosyalar uygulamasını açın.",
+  "dl.where.ios": "Dosyalar uygulaması → İndirilenler’de. Safari’de adres çubuğundaki ⬇ simgesinden de açabilirsiniz.",
+  "dl.share": "Paylaş",
+  "dl.inapp.title": "Bu uygulama dosya indiremez",
+  "dl.inapp.body": "Instagram, Facebook gibi uygulamaların yerleşik tarayıcısı dosya kaydedemez. Dosyayı gerçek bir tarayıcıda (Chrome, Safari) açın veya paylaşın.",
+  "dl.inapp.browser": "Tarayıcıda aç",
+  "dl.copy": "Bağlantıyı kopyala",
+  "dl.copied": "Kopyalandı",
+  "push.title": "Bildirimleri açın",
+  "push.body": "Ödeme onaylandığında veya ekip yanıt verdiğinde, site kapalı olsa bile telefonunuz sesle haber verir.",
+  "push.on": "Aç",
+  "push.later": "Sonra",
+  "push.ios": "iPhone’da bildirim almak için Safari’de Paylaş ⬆ → “Ana Ekrana Ekle”ye dokunun ve QalamAI’yi o simgeden açın."
+}

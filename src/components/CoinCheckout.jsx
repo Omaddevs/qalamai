@@ -14,6 +14,7 @@ import { formatDate, t, tr } from '../i18n/index.js'
 import PromoCodeBox from './PromoCodeBox.jsx'
 import { discountedPrice, promoChanged, useMyPromo } from '../promoCodes.js'
 import { onLive } from '../live.js'
+import { enablePush, onPush, pushState } from '../push.js'
 import './checkout.css'
 
 const BASE_RATE = coinRate(CUSTOM_COINS.min) // the dearest söm per coin: savings are counted from it
@@ -504,12 +505,12 @@ function StatusPill({ status }) {
 
 /** Asks for system notifications (needs a click), so the result shows even in a background tab. */
 function NotifyMe() {
-  const can = typeof window !== 'undefined' && 'Notification' in window
-  const [perm, setPerm] = useState(() => (can ? Notification.permission : 'denied'))
-  if (!can || perm === 'denied') return null
-  if (perm === 'granted') return <p className="ck-done-hint">🔔 {t('lv.notifyOn')}</p>
+  const [state, setState] = useState(pushState)
+  useEffect(() => onPush(setState), [])
+  if (state === 'unsupported' || state === 'denied' || state === 'ios-install') return null
+  if (state === 'on') return <p className="ck-done-hint">🔔 {t('lv.notifyOn')}</p>
   return (
-    <button type="button" className="ck-ghost ck-notify" onClick={() => Notification.requestPermission().then(setPerm, () => {})}>
+    <button type="button" className="ck-ghost ck-notify" onClick={() => enablePush().then(setState)}>
       🔔 {t('lv.notifyMe')}
     </button>
   )

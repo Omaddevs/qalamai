@@ -1,0 +1,17 @@
+{
+  "dl.done": "Đã tải xuống",
+  "dl.started": "Đang tải xuống…",
+  "dl.where.android": "Tệp được lưu vào thư mục “Download” trên điện thoại. Để mở, chạm vào thông báo ở trên hoặc mở ứng dụng Tệp.",
+  "dl.where.ios": "Trong ứng dụng Tệp → Tải về. Trên Safari bạn cũng có thể mở bằng biểu tượng ⬇ trên thanh địa chỉ.",
+  "dl.share": "Chia sẻ",
+  "dl.inapp.title": "Ứng dụng này không tải tệp được",
+  "dl.inapp.body": "Trình duyệt tích hợp của các ứng dụng như Instagram, Facebook không lưu được tệp. Hãy mở tệp trong trình duyệt thật (Chrome, Safari) hoặc chia sẻ.",
+  "dl.inapp.browser": "Mở trong trình duyệt",
+  "dl.copy": "Sao chép liên kết",
+  "dl.copied": "Đã sao chép",
+  "push.title": "Bật thông báo",
+  "push.body": "Khi thanh toán được duyệt hoặc đội ngũ trả lời, điện thoại sẽ báo bằng âm thanh — kể cả khi trang đã đóng.",
+  "push.on": "Bật",
+  "push.later": "Để sau",
+  "push.ios": "Để nhận thông báo trên iPhone, trong Safari chạm Chia sẻ ⬆ → “Thêm vào MH chính” rồi mở QalamAI từ biểu tượng đó."
+}

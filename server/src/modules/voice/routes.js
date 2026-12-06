@@ -23,6 +23,7 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { AppError } from '../../lib/errors.js'
 import { VOICES, spoken, ssml } from './voices.js'
+import { speechParts, spokenUz } from '../../../../shared/spokenNotice.js'
 
 const off = () => new AppError(503, 'VOICE_OFF', 'Ovoz xizmati ulanmagan')
 const failed = () => new AppError(502, 'VOICE_FAILED', 'Ovoz xizmatidan javob kelmadi — birozdan keyin urinib köring')
@@ -165,24 +166,44 @@ export default async function voiceRoutes(app) {
       const audio = await readFile(file).catch(() => null)
       if (audio) return { audio, ext, file }
     }
-    spend(req.user.id, text.length)
-    let hit
-    try {
-      hit = await who.run({ text, lang, gender: who.gender, rate })
-    } catch (err) {
-      used.set(req.user.id, Math.max(0, (used.get(req.user.id) ?? 0) - text.length))
-      if (err instanceof AppError) {
-        if (err.upstream) req.log.warn({ status: err.upstream, voice: who.voice }, 'tts upstream failed')
-        throw err
+    // the same words asked for at once (an announcement reaching every open tab): made once
+    const running = inflight.get(hash)
+    if (running) return running
+    const log = req?.log ?? app.log
+    const userId = req?.user?.id ?? null // null: the server itself, warming the cache (not counted)
+    if (userId) spend(userId, text.length)
+    const job = (async () => {
+      let hit
+      try {
+        hit = await who.run({ text, lang, gender: who.gender, rate })
+      } catch (err) {
+        if (userId) used.set(userId, Math.max(0, (used.get(userId) ?? 0) - text.length))
+        if (err instanceof AppError) {
+          if (err.upstream) log.warn({ status: err.upstream, voice: who.voice }, 'tts upstream failed')
+          throw err
+        }
+        log.warn({ err }, 'tts failed')
+        throw failed()
       }
-      req.log.warn({ err }, 'tts failed')
-      throw failed()
-    }
-    // a fallback answer is written aside (the sound track needs a file) and asked for again next time
-    const file = join(dir, `${hash}${hit.fallback ? '.fallback' : ''}.${hit.ext}`)
-    const tmp = `${file}.${process.pid}.tmp`
-    await writeFile(tmp, hit.audio).then(() => rename(tmp, file)).catch((err) => req.log.warn({ err }, 'tts cache write failed'))
-    return { ...hit, file }
+      // a fallback answer is written aside (the sound track needs a file) and asked for again next time
+      const file = join(dir, `${hash}${hit.fallback ? '.fallback' : ''}.${hit.ext}`)
+      const tmp = `${file}.${process.pid}.${Date.now()}.tmp`
+      await writeFile(tmp, hit.audio).then(() => rename(tmp, file)).catch((err) => log.warn({ err }, 'tts cache write failed'))
+      return { ...hit, file }
+    })().finally(() => inflight.delete(hash))
+    inflight.set(hash, job)
+    return job
+  }
+  const inflight = new Map()
+
+  // A notice's spoken words (shared/spokenNotice.js) are made while the notice travels, so the open tab
+  // finds them in the cache and speaks at once (synthesis takes seconds). Uzbek man's voice, as the tab asks.
+  app.ctx.speech = {
+    warmNotice(notice) {
+      if (!pick('uz', 'm')) return
+      const parts = speechParts(spokenUz(notice))
+      for (const text of parts) audioFor(null, { lang: 'uz', gender: 'm', rate: 1, text }).catch(() => {})
+    },
   }
 
   app.addHook('preHandler', app.authenticate)

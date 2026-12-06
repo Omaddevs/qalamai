@@ -44,6 +44,8 @@ import { sitePageRoutes } from './modules/site/page.js'
 import paymentRoutes from './modules/payments/routes.js'
 import { createNotifier } from './modules/notifications/service.js'
 import { createLiveHub, liveNotice } from './modules/notifications/live.js'
+import { createPush } from './modules/push/service.js'
+import pushRoutes from './modules/push/routes.js'
 import { createCoinService } from './modules/coins/service.js'
 import { createPromoService } from './modules/promos/service.js'
 import promoRoutes from './modules/promos/routes.js'
@@ -114,17 +116,29 @@ export async function buildApp(config) {
   const backupBot = backupBotApi ? createBackupBot({ db, api: backupBotApi, config, log: app.log }) : null
   // open tabs hear about new notices and checked payments at once (GET /notifications/stream)
   const live = createLiveHub({ log: app.log })
+  // …and browsers that allowed notifications get them even with no tab open (Web Push, public/sw.js)
+  const push = createPush({ db, log: app.log, config })
+  // the spoken words of a notice are made ready on the server while it travels (voice cache)
+  const warm = (row) => app.ctx?.speech?.warmNotice(liveNotice(row))
   {
     const storeNotice = notifier.send.bind(notifier)
     notifier.send = async (userId, kind, data, link) => {
       const row = await storeNotice(userId, kind, data, link)
-      if (row) live.publish(userId, { type: 'notification', notification: liveNotice(row) })
+      if (row) {
+        live.publish(userId, { type: 'notification', notification: liveNotice(row) })
+        push.toUser(userId, row).catch((err) => app.log.warn({ err }, 'web push failed'))
+        warm(row)
+      }
       return row
     }
     const storeAnnounce = notifier.announce.bind(notifier)
     notifier.announce = async (args) => {
       const row = await storeAnnounce(args)
-      if (row) live.broadcast({ type: 'notification', notification: liveNotice(row) })
+      if (row) {
+        live.broadcast({ type: 'notification', notification: liveNotice(row) })
+        push.toAll(row).catch((err) => app.log.warn({ err }, 'web push failed'))
+        warm(row)
+      }
       return row
     }
     payReview.onChange((row) => live.publish(row.userId, { type: 'payment', payment: { id: row.id, status: row.status, coins: row.coins, reason: row.reason ?? null } }))
@@ -138,7 +152,7 @@ export async function buildApp(config) {
   purgeTimer.unref()
   // designs and documents made before the creations log existed are counted too (admin panel)
   backfillCreations(db, app.log).catch((err) => app.log.warn({ err }, 'creations backfill failed'))
-  app.decorate('ctx', { config, db, storage, tokens, pool, files, jobs, auth, coins, promos, promoCodes, payReview, originality, notifier, google, bot, telegram, botApi, qalamBot, backupBotApi, backupBot, live, driver, analytics })
+  app.decorate('ctx', { config, db, storage, tokens, pool, files, jobs, auth, coins, promos, promoCodes, payReview, originality, notifier, google, bot, telegram, botApi, qalamBot, backupBotApi, backupBot, live, push, driver, analytics })
 
   /* ── auth decorators ── */
   const loadUser = async (req) => {
@@ -214,6 +228,7 @@ export async function buildApp(config) {
       await api.register(adminRoutes, { prefix: '/admin' })
       await api.register(supportRoutes, { prefix: '/support' })
       await api.register(notificationRoutes, { prefix: '/notifications' })
+      await api.register(pushRoutes, { prefix: '/push' })
       await api.register(photoRoutes, { prefix: '/photos' })
       await api.register(aiPicRoutes, { prefix: '/ai/pic' })
       await api.register(aiRoutes, { prefix: '/ai' })

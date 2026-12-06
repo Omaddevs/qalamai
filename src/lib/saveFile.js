@@ -1,11 +1,18 @@
 // Saving a file the app made (a deck's PDF, a .docx, a logo …) — one place for every "Yuklab oliş" button.
 //
-// • An ordinary browser: a blob: link with `download`, clicked from the page. The link stays alive for a
-//   minute: phones (iOS Safari, Android Chrome) start reading it later than desktops do, and a link
-//   revoked after a second or two gave them an empty or failed download.
+// • A computer, an iPhone: a blob: link with `download`, clicked from the page. The link stays alive for a
+//   minute: phones start reading it later than desktops do, and a link revoked after a second or two gave
+//   them an empty or failed download. iPhone files land in Files → Downloads.
+// • Android: the file is parked on the server for a few minutes under a signed https link
+//   (POST /files/handoff) and the phone's own download manager fetches it — the one path every Android
+//   browser (Chrome, Samsung, Xiaomi, Opera, Yandex …) handles: a "Downloaded" notification, the file in
+//   the Download folder. Many of them fail or cancel blob: downloads. Offline or too big: blob as before.
+// • An app's built-in browser (Instagram, Facebook, TikTok …) can't save files at all: the file is parked
+//   the same way and the person gets a sheet to open it in the real browser or share it.
 // • The Telegram Mini App: its web view ignores `download` and can't open blob: links at all, so the file
-//   is parked on the server for a few minutes under a signed https link (POST /files/handoff) and Telegram
-//   saves it itself — WebApp.downloadFile (Telegram 8.0+), or the link opens in the phone's browser.
+//   is parked the same way and Telegram saves it itself — WebApp.downloadFile (Telegram 8.0+), or the link
+//   opens in the phone's browser.
+// Every save tells the page (event "qalam:saved") so SavedToast can say where the file went.
 import { apiUrl, request } from '../api.js'
 
 const tgApp = () => {
@@ -57,6 +64,31 @@ function clickLink(href, name) {
   a.remove()
 }
 
+const UA = typeof navigator === 'undefined' ? '' : navigator.userAgent
+export const isAndroid = /Android/i.test(UA)
+export const isIOS = /iPhone|iPad|iPod/.test(UA) || (typeof navigator !== 'undefined' && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+/** An app's own web view (Instagram, Facebook, TikTok, Snapchat, LINE, an Android WebView …): no downloads. */
+export const inAppBrowser = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|Line\/|Snapchat|TikTok|musical_ly|BytedanceWebview|Pinterest|; wv\)|Telegram-Android|TelegramBot/i.test(UA)
+
+const HANDOFF_MAX = 190 * 1048576
+
+/** Tells SavedToast (and anyone listening) what was saved and how. */
+function saved(detail) {
+  try {
+    window.dispatchEvent(new CustomEvent('qalam:saved', { detail }))
+  } catch {
+    /* an old browser: no toast */
+  }
+}
+
+/** The file parked on the server → its absolute https link (valid ~30 minutes). */
+async function park(blob, name) {
+  const form = new FormData()
+  form.append('file', blob, name)
+  const { url } = await request('POST', '/files/handoff', { form })
+  return new URL(apiUrl(url), window.location.href).href
+}
+
 /**
  * Save a Blob under `name`. Resolves once the download was handed over (or rejects when the
  * Telegram upload fails), so callers can say "downloaded" or "failed".
@@ -64,14 +96,26 @@ function clickLink(href, name) {
 export async function saveBlob(blob, name) {
   const wa = tgApp()
   if (wa) {
-    const form = new FormData()
-    form.append('file', blob, name)
-    const { url } = await request('POST', '/files/handoff', { form })
-    return tgDownload(wa, apiUrl(url), name)
+    const url = await park(blob, name)
+    return tgDownload(wa, url, name)
+  }
+  if ((isAndroid || inAppBrowser) && blob.size <= HANDOFF_MAX) {
+    let link = null
+    try {
+      link = await park(blob, name)
+    } catch {
+      /* offline or not signed in: the blob way below */
+    }
+    if (link) {
+      if (inAppBrowser) return saved({ name, blob, link, via: 'inapp' })
+      clickLink(link, name)
+      return saved({ name, blob, link, via: 'android' })
+    }
   }
   const url = URL.createObjectURL(blob)
   clickLink(url, name)
   setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  saved({ name, blob, via: isIOS ? 'ios' : isAndroid ? 'android-blob' : 'desktop' })
 }
 
 /**
@@ -80,9 +124,11 @@ export async function saveBlob(blob, name) {
  */
 export async function saveUrl(url, name) {
   const wa = tgApp()
-  if (wa) {
-    if (/^(blob|data):/.test(url)) return saveBlob(await (await fetch(url)).blob(), name)
-    return tgDownload(wa, url, name)
-  }
-  clickLink(url, name)
+  if (/^(blob|data):/.test(url)) {
+    if (wa || isAndroid || inAppBrowser) return saveBlob(await (await fetch(url)).blob(), name)
+  } else if (wa) return tgDownload(wa, url, name)
+  const abs = /^(blob|data):/.test(url) ? url : new URL(url, window.location.href).href
+  if (inAppBrowser && !/^(blob|data):/.test(url)) return saved({ name, link: abs, via: 'inapp' })
+  clickLink(abs, name)
+  saved({ name, link: /^(blob|data):/.test(url) ? null : abs, via: isIOS ? 'ios' : isAndroid ? 'android' : 'desktop' })
 }

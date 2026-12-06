@@ -5,10 +5,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Bell, CheckCircle2, Gift, X, XCircle } from 'lucide-react'
 import { onLive } from '../live.js'
+import { pushActive } from '../push.js'
 import { openCoinShop } from '../coins.js'
 import { openQalamChat } from './qalamChatBus.js'
 import { formatNumber, getLang, t } from '../i18n/index.js'
 import { api, postForBlob } from '../api.js'
+import { speechParts, spokenUz } from '../../shared/spokenNotice.js'
 import './live-notices.css'
 
 const SHOW_MS = 9000
@@ -63,66 +65,6 @@ const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+A
 let uzVoice = null
 const hasUzVoice = () => (uzVoice ??= api.get('/voice').then((r) => Boolean(r?.on && r.langs?.includes('uz') && r.genders?.uz?.includes('m')), () => false))
 
-const count = (v) => Math.max(0, Math.round(Number(v) || 0))
-const sentence = (s) => {
-  const x = String(s ?? '').replace(/\s+/g, ' ').trim().replace(/[.!?…]+$/, '')
-  return x ? `${x}.` : ''
-}
-
-/** A message written by the team, cut at a sentence end so the voice never stops mid-word (the voice takes 900 characters). */
-const clip = (text, max = 700) => {
-  const x = String(text ?? '').replace(/\s+/g, ' ').trim()
-  if (x.length <= max) return sentence(x)
-  const cut = x.slice(0, max)
-  const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '))
-  return end > max / 2 ? cut.slice(0, end + 1) : `${cut.slice(0, cut.lastIndexOf(' '))}…`
-}
-
-/**
- * The Uzbek voice reads only Uzbek: Latin, or Uzbek Cyrillic. Russian (no ў қ ғ ҳ and no Uzbek endings, or ы щ) would come
- * out garbled, so such a message is announced without being read.
- */
-const isUzbek = (text) => {
-  const x = String(text ?? '')
-  if (!/[\u0400-\u04FF]/.test(x)) return true
-  if (/[ўқғҳ]/i.test(x)) return true
-  // no Uzbek-only letter: Uzbek endings and words must be there, Russian-only letters must not
-  return !/[ыщ]/i.test(x) && /(лар|лари|нинг|ни|га|да|дан|ган|миз|сиз|учун|ва|янги)(?=[\s.,!?:;)]|$)/i.test(x)
-}
-
-/** What the voice says for one notice — Uzbek only (new alphabet; the server converts it for the voice). */
-export function spokenUz(notice) {
-  const d = notice.data ?? {}
-  const balance = typeof d.balance === 'number' ? ` Endi hisobingizda ${count(d.balance)} ta tanga bor.` : '' // i18n-ignore
-  switch (notice.kind) {
-    case 'coins.purchase':
-      return d.payment
-        ? `Tabriklaymiz! Tölovingiz tasdiqlandi. Hisobingizga ${count(d.coins)} ta tanga qöşildi.${balance}` // i18n-ignore
-        : `Xaridingiz uçun rahmat! Hisobingizga ${count(d.coins)} ta tanga qöşildi.${balance}` // i18n-ignore
-    case 'payment.rejected':
-      return `Afsuski, tölovingiz rad etildi.${d.reason ? ` Sababi: ${sentence(d.reason)}` : ''} Iltimos, qaytadan urinib köring.` // i18n-ignore
-    case 'payment.cancelled':
-      return `Tölovingiz bekor qilindi.${d.reason ? ` Sababi: ${sentence(d.reason)}` : ''}` // i18n-ignore
-    case 'coins.grant':
-      return `Sizga ${count(d.coins)} ta tanga sovğa qilindi.${balance}` // i18n-ignore
-    case 'promo.friday':
-      return `Juma sovğasi! Hisobingizga ${count(d.coins)} ta tanga qöşildi.${balance}` // i18n-ignore
-    case 'referral.reward':
-      return `Döstingiz sizning havolangiz orqali röyxatdan ötdi. Hisobingizga ${count(d.coins)} ta tanga qöşildi.` // i18n-ignore
-    case 'support.done':
-      return 'Qöllab-quvvatlaş xizmatidan sizga javob keldi.' // i18n-ignore
-    case 'support.reply':
-      // the team's own words are read out (when they are Uzbek)
-      return d.reply && isUzbek(d.reply) ? `Qöllab-quvvatlaş xizmatidan javob. ${clip(d.reply)}` : 'Qöllab-quvvatlaş xizmatidan sizga javob keldi.' // i18n-ignore
-    case 'announce': {
-      // an announcement from the admin panel: its title and text, as written — when it is Uzbek
-      const words = `${sentence(notice.title)} ${clip(notice.body)}`.trim()
-      return words && isUzbek(words) ? `Sizga yangi xabar keldi. ${words}` : 'Sizga yangi xabar keldi.' // i18n-ignore
-    }
-    default:
-      return 'Sizga yangi bildirişnoma keldi.' // i18n-ignore
-  }
-}
 
 function unlockVoice() {
   // iOS / Safari play sound later only on an element first used in a tap
@@ -136,6 +78,32 @@ function unlockVoice() {
   }
 }
 
+/** Lets the voice be heard with the iPhone's silent switch on (Safari 17+), only while it speaks. */
+function audioSession(type) {
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = type
+  } catch {
+    /* not supported */
+  }
+}
+
+/** A louder, even voice: quiet phones and small speakers still carry it. */
+let voiceOut = null
+function voiceChain() {
+  if (voiceOut?.context === audio) return voiceOut
+  const comp = audio.createDynamicsCompressor()
+  comp.threshold.value = -24
+  comp.knee.value = 20
+  comp.ratio.value = 6
+  comp.attack.value = 0.003
+  comp.release.value = 0.2
+  const gain = audio.createGain()
+  gain.gain.value = 1.8
+  comp.connect(gain).connect(audio.destination)
+  voiceOut = comp
+  return comp
+}
+
 /** MP3 bytes → sound through the AudioContext the chime uses (unlocked by the first tap). */
 function playThroughContext(bytes) {
   return new Promise((resolve, reject) => {
@@ -144,11 +112,9 @@ function playThroughContext(bytes) {
     const done = (buffer) => {
       const src = audio.createBufferSource()
       src.buffer = buffer
-      const gain = audio.createGain()
-      gain.gain.value = 1
-      src.connect(gain).connect(audio.destination)
+      src.connect(voiceChain())
       src.onended = resolve
-      src.start(audio.currentTime + 0.05)
+      src.start(audio.currentTime + 0.03)
     }
     // older Safari only knows the callback form of decodeAudioData
     const p = audio.decodeAudioData(bytes, done, reject)
@@ -156,24 +122,11 @@ function playThroughContext(bytes) {
   })
 }
 
-/** The spoken words, fetched while the chime plays. */
-async function fetchSpeech(text) {
-  const clean = String(text ?? '').replace(/\p{Extended_Pictographic}/gu, '').replace(/\s+/g, ' ').trim().slice(0, 880)
-  if (!clean || !(await hasUzVoice())) return null
-  return postForBlob('/voice/tts', { text: clean, lang: 'uz', voice: 'm', rate: 1 })
-}
+/** The sound of one piece (from the server's voice cache, or made now). */
+const fetchPiece = (text) => postForBlob('/voice/tts', { text, lang: 'uz', voice: 'm', rate: 1 })
 
-async function say(text, chimeAt = 0) {
-  let blob
-  try {
-    blob = await fetchSpeech(text)
-  } catch {
-    return
-  }
-  if (!blob) return
-  // after the chime, never on top of it
-  const wait = chimeAt + 650 - Date.now()
-  if (wait > 0) await new Promise((r) => setTimeout(r, wait))
+/** Plays one MP3: through Web Audio, else the audio element. */
+async function playBlob(blob) {
   try {
     // the context the chime already plays through: allowed wherever the chime was heard
     await playThroughContext(await blob.arrayBuffer())
@@ -181,15 +134,51 @@ async function say(text, chimeAt = 0) {
   } catch {
     /* no Web Audio: try the audio element */
   }
+  if (!voiceEl) return
+  const url = URL.createObjectURL(blob)
   try {
-    if (!voiceEl) return
-    const url = URL.createObjectURL(blob)
     voiceEl.src = url
-    voiceEl.onended = () => URL.revokeObjectURL(url)
-    await voiceEl.play()
-  } catch {
-    /* autoplay refused: the chime has sounded already */
+    await new Promise((resolve, reject) => {
+      voiceEl.onended = resolve
+      voiceEl.onerror = reject
+      voiceEl.play().catch(reject)
+    })
+  } finally {
+    URL.revokeObjectURL(url)
   }
+}
+
+let speaking = Promise.resolve()
+
+/**
+ * Reads the words aloud right after the chime. All pieces are asked for at once and played in order as
+ * they arrive — the first, short piece is usually cached, so the voice starts without a wait. Notices
+ * that arrive together are read one after another, never on top of each other.
+ */
+function say(text, chimeAt = 0) {
+  const parts = speechParts(text)
+  if (!parts.length) return
+  const job = async () => {
+    if (!(await hasUzVoice())) return
+    const sounds = parts.map((p) => fetchPiece(p).catch(() => null))
+    const wait = chimeAt + 650 - Date.now()
+    if (wait > 0) await new Promise((r) => setTimeout(r, wait))
+    audioSession('playback')
+    try {
+      for (const sound of sounds) {
+        const blob = await sound
+        if (!blob) continue
+        try {
+          await playBlob(blob)
+        } catch {
+          return // autoplay refused: the chime has sounded already
+        }
+      }
+    } finally {
+      audioSession('auto')
+    }
+  }
+  speaking = speaking.then(job, job)
 }
 
 /* ── sound: a short chime made on the spot (no file to download) ── */
@@ -215,7 +204,7 @@ function chime(tone) {
       o.frequency.value = f
       const at = t0 + i * 0.11
       g.gain.setValueAtTime(0.0001, at)
-      g.gain.exponentialRampToValueAtTime(0.18, at + 0.015)
+      g.gain.exponentialRampToValueAtTime(0.32, at + 0.015)
       g.gain.exponentialRampToValueAtTime(0.0001, at + 0.45)
       o.connect(g).connect(audio.destination)
       o.start(at)
@@ -226,10 +215,21 @@ function chime(tone) {
   }
 }
 
-function systemNotice(w) {
+/** Android phones buzz too (iPhones don't let pages vibrate). */
+function buzz(tone) {
   try {
+    navigator.vibrate?.(tone === 'bad' ? [300, 120, 300] : [180, 80, 180])
+  } catch {
+    /* not allowed before the first tap */
+  }
+}
+
+function systemNotice(w, id) {
+  try {
+    // Web Push shows it already (public/sw.js), with the same tag
+    if (pushActive()) return
     if (document.visibilityState === 'visible' || !('Notification' in window) || Notification.permission !== 'granted') return
-    const sys = new Notification(w.title, { body: w.body, icon: '/favicon.svg', tag: 'qalam-live' })
+    const sys = new Notification(w.title, { body: w.body, icon: '/favicon-192.png', tag: id || 'qalam-live' })
     sys.onclick = () => {
       window.focus()
       sys.close()
@@ -270,9 +270,10 @@ export default function LiveNotices() {
       const id = ev.notification.id ?? String(Date.now())
       setItems((list) => [{ id, ...w }, ...list.filter((x) => x.id !== id)].slice(0, 3))
       chime(w.tone)
+      buzz(w.tone)
       // the words are fetched at once and read aloud right after the chime
       say(w.say, Date.now())
-      systemNotice(w)
+      systemNotice(w, id)
       clearTimeout(all.get(id))
       all.set(id, setTimeout(() => dismiss(id), w.tone === 'bad' ? SHOW_MS * 2 : SHOW_MS))
     })

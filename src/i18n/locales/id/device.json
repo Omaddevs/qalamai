@@ -1,0 +1,17 @@
+{
+  "dl.done": "Terunduh",
+  "dl.started": "Mengunduh…",
+  "dl.where.android": "File masuk ke folder “Download” di ponsel Anda. Untuk membukanya, ketuk notifikasi di atas atau buka aplikasi File.",
+  "dl.where.ios": "Di aplikasi File → Unduhan. Di Safari Anda juga bisa membukanya lewat ikon ⬇ di bilah alamat.",
+  "dl.share": "Bagikan",
+  "dl.inapp.title": "Aplikasi ini tidak bisa mengunduh",
+  "dl.inapp.body": "Browser bawaan aplikasi seperti Instagram atau Facebook tidak bisa menyimpan file. Buka file di browser sungguhan (Chrome, Safari) atau bagikan.",
+  "dl.inapp.browser": "Buka di browser",
+  "dl.copy": "Salin tautan",
+  "dl.copied": "Tersalin",
+  "push.title": "Aktifkan notifikasi",
+  "push.body": "Saat pembayaran disetujui atau tim membalas, ponsel Anda memberi tahu dengan suara — meski situs ditutup.",
+  "push.on": "Aktifkan",
+  "push.later": "Nanti",
+  "push.ios": "Untuk menerima notifikasi di iPhone, ketuk Bagikan ⬆ → “Tambah ke Layar Utama” di Safari lalu buka QalamAI dari ikon itu."
+}

@@ -218,6 +218,8 @@ function load() {
           ownerIds: (env.BACKUP_BOT_OWNER_IDS ?? '').split(',').map((s) => s.trim()).filter((s) => /^\d+$/.test(s)),
         }
       : null,
+    // Web Push keys (optional: without them a pair is generated once and kept in the database)
+    webPush: { publicKey: env.WEB_PUSH_PUBLIC_KEY || null, privateKey: env.WEB_PUSH_PRIVATE_KEY || null, subject: env.WEB_PUSH_SUBJECT || null },
     support: { chatId: env.CONTACT_CHAT_ID || null },
     r2:
       env.R2_ACCOUNT_ID && env.R2_ACCESS_KEY_ID && env.R2_SECRET_ACCESS_KEY && env.R2_BUCKET && env.R2_PUBLIC_URL

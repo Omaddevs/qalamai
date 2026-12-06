@@ -110,7 +110,7 @@ function seo(siteUrl) {
     const desc = esc(texts.desc)
     const ld = indexable ? pageJsonLd({ site: siteUrl, page: p, lang, tr, parents: parentsOf(p) }) : null
     const subs = [
-      [/<html lang="[^"]*">/, `<html lang="${htmlLangOf(lang)}"${dirOf(lang) === 'rtl' ? ' dir="rtl"' : ''}>`],
+      [/<html lang="[^"]*"[^>]*>/, `<html lang="${htmlLangOf(lang)}"${dirOf(lang) === 'rtl' ? ' dir="rtl"' : ''} translate="no">`],
       [/<title>[^<]*<\/title>/, `<title>${title}</title>`],
       [/(<meta name="description" content=")[^"]*/, `$1${desc}`],
       [/(<meta name="robots" content=")[^"]*/, `$1${robots}`],
@@ -185,6 +185,12 @@ function seo(siteUrl) {
   }]
 }
 
+// Every build names its JavaScript files anew. A phone keeps /assets files for a year (they are
+// "immutable"), and a chunk name that came back in a later build with other exports inside left such a
+// phone with a mix of old and new files — "does not provide an export named 'b'" and a page that never
+// opened. With the build in the name, a file name never means two different files.
+const BUILD_ID = Date.now().toString(36)
+
 // The Node API (server/) runs on :4000. In development the browser talks to /api on
 // the Vite origin, so cookies are first-party and no CORS setup is needed.
 export default defineConfig(({ mode }) => {
@@ -207,8 +213,13 @@ export default defineConfig(({ mode }) => {
     // The file tools run in the browser with the server's own code (server/src/converters/core):
     // its imports must resolve to this app's copies, not to server/node_modules.
     resolve: { dedupe: ['pdf-lib', '@pdf-lib/fontkit', 'fflate', 'zod', 'docx', 'exceljs', 'pptxgenjs', 'node-html-parser', 'pdfjs-dist', 'mammoth'] },
+    build: {
+      rollupOptions: {
+        output: { entryFileNames: `assets/[name]-[hash]-${BUILD_ID}.js`, chunkFileNames: `assets/[name]-[hash]-${BUILD_ID}.js` },
+      },
+    },
     // the tool worker lazy-loads each tool, which needs an ES-module worker
-    worker: { format: 'es' },
+    worker: { format: 'es', rollupOptions: { output: { entryFileNames: `assets/[name]-[hash]-${BUILD_ID}.js`, chunkFileNames: `assets/[name]-[hash]-${BUILD_ID}.js` } } },
     server: {
       proxy: {
         '/api': api,

@@ -1,0 +1,17 @@
+/* PushPrompt: "turn on notifications" */
+.psp { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 2147482000; display: flex; gap: 12px; width: min(380px, calc(100vw - 24px)); padding: 14px 14px 14px 14px; border-radius: 18px; background: #fff; color: #111; border: 1px solid rgba(16, 24, 40, 0.08); box-shadow: 0 20px 44px -16px rgba(16, 24, 40, 0.35); animation: psp-in 0.25s ease-out; }
+@keyframes psp-in { from { opacity: 0; transform: translateY(12px); } }
+.psp-ic { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--brand, #c6f432); color: #000; }
+.psp-txt { flex: 1; min-width: 0; padding-right: 18px; }
+.psp-txt b { display: block; font-size: 14.5px; }
+.psp-txt p { margin: 3px 0 0; font-size: 13px; line-height: 1.45; color: #475467; }
+.psp-acts { display: flex; gap: 8px; margin-top: 10px; }
+.psp-on { padding: 8px 16px; border: 0; border-radius: 10px; background: #111; color: #fff; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.psp-later { padding: 8px 12px; border: 0; border-radius: 10px; background: transparent; color: #475467; font: inherit; font-size: 13.5px; cursor: pointer; }
+.psp-x { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: #98a2b3; cursor: pointer; }
+@media (max-width: 640px) {
+  .psp { left: 50%; right: auto; transform: translateX(-50%); bottom: calc(84px + env(safe-area-inset-bottom, 0px)); animation: none; }
+}
+:root[data-theme='dark'] .psp { background: #17181c; color: #f2f4f7; border-color: rgba(255, 255, 255, 0.08); }
+:root[data-theme='dark'] .psp-txt p { color: #98a2b3; }
+:root[data-theme='dark'] .psp-on { background: var(--brand, #c6f432); color: #000; }

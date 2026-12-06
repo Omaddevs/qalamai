@@ -155,6 +155,13 @@
       "when": 1796394405088,
       "tag": "0021_support_reply",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796576145813,
+      "tag": "0022_push_subscriptions",
+      "breakpoints": true
     }
   ]
 }

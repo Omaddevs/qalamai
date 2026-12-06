@@ -1,0 +1,17 @@
+{
+  "dl.done": "Baixado",
+  "dl.started": "Baixando…",
+  "dl.where.android": "O arquivo vai para a pasta “Download” do celular. Para abrir, toque na notificação no topo ou abra o app Arquivos.",
+  "dl.where.ios": "No app Arquivos → Downloads. No Safari, você também pode abrir pelo ícone ⬇ na barra de endereço.",
+  "dl.share": "Compartilhar",
+  "dl.inapp.title": "Este app não consegue baixar arquivos",
+  "dl.inapp.body": "O navegador interno de apps como Instagram ou Facebook não salva arquivos. Abra o arquivo em um navegador de verdade (Chrome, Safari) ou compartilhe-o.",
+  "dl.inapp.browser": "Abrir no navegador",
+  "dl.copy": "Copiar link",
+  "dl.copied": "Copiado",
+  "push.title": "Ative as notificações",
+  "push.body": "Quando um pagamento for aprovado ou a equipe responder, seu celular avisa com som — mesmo com o site fechado.",
+  "push.on": "Ativar",
+  "push.later": "Depois",
+  "push.ios": "Para receber notificações no iPhone, toque em Compartilhar ⬆ → “Adicionar à Tela de Início” no Safari e abra o QalamAI por esse ícone."
+}

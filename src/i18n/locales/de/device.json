@@ -1,0 +1,17 @@
+{
+  "dl.done": "Heruntergeladen",
+  "dl.started": "Wird heruntergeladen…",
+  "dl.where.android": "Die Datei landet im Ordner „Download“ deines Handys. Zum Öffnen tippe oben auf die Benachrichtigung oder öffne die App „Dateien“.",
+  "dl.where.ios": "In der App „Dateien“ → „Downloads“. In Safari kannst du sie auch über das ⬇-Symbol in der Adressleiste öffnen.",
+  "dl.share": "Teilen",
+  "dl.inapp.title": "Diese App kann nichts herunterladen",
+  "dl.inapp.body": "Der eingebaute Browser von Apps wie Instagram oder Facebook kann keine Dateien speichern. Öffne die Datei in einem echten Browser (Chrome, Safari) oder teile sie.",
+  "dl.inapp.browser": "Im Browser öffnen",
+  "dl.copy": "Link kopieren",
+  "dl.copied": "Kopiert",
+  "push.title": "Benachrichtigungen einschalten",
+  "push.body": "Wenn eine Zahlung bestätigt wird oder das Team antwortet, meldet sich dein Handy mit Ton – auch bei geschlossener Seite.",
+  "push.on": "Einschalten",
+  "push.later": "Später",
+  "push.ios": "Für Benachrichtigungen auf dem iPhone tippe in Safari auf Teilen ⬆ → „Zum Home-Bildschirm“ und öffne QalamAI über dieses Symbol."
+}

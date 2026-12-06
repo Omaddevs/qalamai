@@ -1,0 +1,17 @@
+{
+  "dl.done": "Pobrano",
+  "dl.started": "Pobieranie…",
+  "dl.where.android": "Plik trafia do folderu „Download” (Pobrane) w telefonie. Aby go otworzyć, stuknij powiadomienie u góry lub otwórz aplikację Pliki.",
+  "dl.where.ios": "W aplikacji Pliki → Pobrane. W Safari możesz go też otworzyć ikoną ⬇ na pasku adresu.",
+  "dl.share": "Udostępnij",
+  "dl.inapp.title": "W tej aplikacji nie można pobierać",
+  "dl.inapp.body": "Wbudowana przeglądarka aplikacji takich jak Instagram czy Facebook nie zapisuje plików. Otwórz plik w prawdziwej przeglądarce (Chrome, Safari) lub udostępnij go.",
+  "dl.inapp.browser": "Otwórz w przeglądarce",
+  "dl.copy": "Kopiuj link",
+  "dl.copied": "Skopiowano",
+  "push.title": "Włącz powiadomienia",
+  "push.body": "Gdy płatność zostanie zatwierdzona lub zespół odpowie, telefon da znać dźwiękiem — nawet przy zamkniętej stronie.",
+  "push.on": "Włącz",
+  "push.later": "Później",
+  "push.ios": "Aby dostawać powiadomienia na iPhonie, w Safari stuknij Udostępnij ⬆ → „Do ekranu początkowego” i otwieraj QalamAI z tej ikony."
+}

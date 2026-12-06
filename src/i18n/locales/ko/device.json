@@ -1,0 +1,17 @@
+{
+  "dl.done": "다운로드됨",
+  "dl.started": "다운로드 중…",
+  "dl.where.android": "파일은 휴대폰의 “Download” 폴더에 저장됩니다. 상단 알림을 탭하거나 파일 앱에서 여세요.",
+  "dl.where.ios": "파일 앱 → 다운로드에 있습니다. Safari 주소창의 ⬇ 아이콘으로도 열 수 있어요.",
+  "dl.share": "공유",
+  "dl.inapp.title": "이 앱에서는 다운로드할 수 없습니다",
+  "dl.inapp.body": "Instagram, Facebook 같은 앱의 내장 브라우저는 파일을 저장할 수 없습니다. 일반 브라우저(Chrome, Safari)에서 열거나 공유하세요.",
+  "dl.inapp.browser": "브라우저에서 열기",
+  "dl.copy": "링크 복사",
+  "dl.copied": "복사됨",
+  "push.title": "알림 켜기",
+  "push.body": "결제가 승인되거나 팀이 답장하면 사이트를 닫아 두어도 휴대폰이 소리로 알려 줍니다.",
+  "push.on": "켜기",
+  "push.later": "나중에",
+  "push.ios": "iPhone에서 알림을 받으려면 Safari에서 공유 ⬆ → “홈 화면에 추가”를 탭하고 그 아이콘으로 QalamAI를 여세요."
+}

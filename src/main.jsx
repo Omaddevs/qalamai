@@ -1,8 +1,8 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import OfflineScreen from './components/OfflineScreen.jsx'
-import AppErrorBoundary, { reloadForNewVersion, watchNewVersion } from './components/AppErrorBoundary.jsx'
+import AppErrorBoundary, { isChunkError, reloadForNewVersion, watchNewVersion } from './components/AppErrorBoundary.jsx'
 import { ready, useLang } from './i18n/index.js'
 import './styles.css'
 import './components/pro-badge.css' // after page CSS, so badge placements win
@@ -12,7 +12,10 @@ import { captureReferral } from './promos.js'
 import { capturePromoLink } from './promoCodes.js'
 import { startTelegramApp } from './tgapp.js'
 import { startLive } from './live.js'
+import { startPush } from './push.js'
 import LiveNotices from './components/LiveNotices.jsx'
+import SavedToast from './components/SavedToast.jsx'
+import PushPrompt from './components/PushPrompt.jsx'
 
 // a tab opened before a deploy reloads itself when it asks for a chunk that is gone
 watchNewVersion()
@@ -34,26 +37,53 @@ if (!isAdmin) {
   startTracking()
   // checked payments and new notices arrive while the tab is open (no reload)
   startLive()
+  // notices with the phone's own sound and vibration, even when the site is closed (Web Push)
+  startPush()
 }
 
 // Changing the language remounts the app so every text — including module data — is read again.
 function Root() {
   const lang = useLang()
+  useEffect(booted, [])
   return (
     <>
       <AppErrorBoundary key={lang}>
         <App />
       </AppErrorBoundary>
       <LiveNotices />
+      <SavedToast />
+      <PushPrompt />
       <OfflineScreen />
     </>
   )
 }
 
+/** The app has drawn itself: index.html's boot watchdog stands down. */
+function booted() {
+  window.__qalamBooted = true
+}
+
+/** Waits at most `ms` for `p` (a hanging request must not keep the page white). */
+const atMost = (p, ms, fallback) => Promise.race([p, new Promise((r) => setTimeout(() => r(fallback), ms))])
+
+/** The language's texts — tried three times on a bad network before giving up. */
+async function textsReady() {
+  for (let i = 0; ; i++) {
+    try {
+      return await ready()
+    } catch (err) {
+      if (isChunkError(err) && reloadForNewVersion()) return new Promise(() => {})
+      if (i >= 2) throw err
+      await new Promise((r) => setTimeout(r, 1200 * (i + 1)))
+    }
+  }
+}
+
 // Only the shown language's texts are downloaded; render once they are in.
 if (isAdmin) {
-  import('./admin/AdminApp.jsx').catch((e) => (reloadForNewVersion(), Promise.reject(e))).then(({ default: AdminApp }) =>
-    ReactDOM.createRoot(document.getElementById('root')).render(
+  import('./admin/AdminApp.jsx').catch((e) => (reloadForNewVersion(), Promise.reject(e))).then(({ default: AdminApp }) => {
+    booted()
+    return ReactDOM.createRoot(document.getElementById('root')).render(
       <React.StrictMode>
         <AppErrorBoundary
           texts={{
@@ -68,9 +98,9 @@ if (isAdmin) {
           <AdminApp />
         </AppErrorBoundary>
       </React.StrictMode>,
-    ),
-  )
-} else Promise.all([ready(), startTelegramApp().catch(() => false)]).then(() =>
+    )
+  })
+} else Promise.all([textsReady(), atMost(startTelegramApp().catch(() => false), 15_000, false)]).then(() =>
   ReactDOM.createRoot(document.getElementById('root')).render(
     <React.StrictMode>
       <Root />

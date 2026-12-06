@@ -461,6 +461,31 @@ export const notificationReads = pgTable(
  * Uzbek is derived from it, other languages fall back (shared/siteContent.js). Pictures are stored
  * as WebP in storage under site/… and served by GET /api/v1/site/media/:file. */
 
+/**
+ * Web Push: one row per browser that agreed to notifications. The browser's push service (FCM, Mozilla,
+ * Apple) shows them even when no QalamAI tab is open — until the account signs out on that browser
+ * (the row is removed) or the service says the subscription is gone (404/410).
+ */
+export const pushSubscriptions = pgTable(
+  'push_subscriptions',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    endpoint: text('endpoint').notNull(),
+    /** The browser's public key (P-256, base64url) and auth secret, for RFC 8291 encryption. */
+    p256dh: text('p256dh').notNull(),
+    auth: text('auth').notNull(),
+    /** The interface language at subscribe time: the notice is written in it. */
+    lang: text('lang').notNull().default('uz'),
+    ua: text('ua'),
+    createdAt: createdAt(),
+    lastOkAt: ts('last_ok_at'),
+  },
+  (t) => [uniqueIndex('push_subscriptions_endpoint_idx').on(t.endpoint), index('push_subscriptions_user_idx').on(t.userId)],
+)
+
 /** News posts (/yangiliklar/<slug>). i18n.<lang> = { title, excerpt, body } — body is light markdown. */
 export const siteNews = pgTable(
   'site_news',

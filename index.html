@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uz-Latn">
+<html lang="uz-Latn" translate="no">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -7,6 +7,8 @@
     <meta name="description" content="Özbek tilidagi AI super app: prezentatsiya, referat, kurs işi va dizayn bir neça daqiqada." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#ffffff" />
+    <!-- Chrome's page translation rewrites the text React owns and the app crashes ("removeChild") -->
+    <meta name="google" content="notranslate" />
     <link rel="canonical" href="%SITE_URL%/" />
     <!-- %HREFLANG% -->
     <!-- vite.config.js writes the title, description, canonical, hreflang and og:* of every page and language -->
@@ -71,9 +73,10 @@
     <!-- %PAGE_LD% -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- Interface fonts (Inter, Instrument Serif, Space Grotesk) are needed for the first paint; the
-         template and editor families are fetched without blocking it (they swap in when ready). -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <!-- No font blocks the first paint: where Google Fonts is slow or blocked, the page used to stay white
+         until the request gave up. The interface fonts swap in when they arrive. -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" /></noscript>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Unbounded:wght@600;800&family=Caveat:wght@600;700&family=Syne:wght@800&family=Bebas+Neue&family=Righteous&family=DM+Serif+Display&family=Pacifico&family=Noto+Serif:wght@400;700&family=Fraunces:ital,wght@0,500;0,600;1,500&family=Heebo:wght@400;500;700;800&family=Archivo+Black&family=Bricolage+Grotesque:wght@600;800&family=Manrope:wght@400;600;800&family=Inclusive+Sans&family=Patrick+Hand&family=Gochi+Hand&family=Chewy&family=Baloo+2:wght@600;700;800&family=Anton&family=League+Gothic&family=Antonio:wght@600;700&family=DM+Sans:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IM+Fell+English:ital@0;1&family=Fredoka:wght@500;600;700&family=Oswald:wght@500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
     <noscript><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Unbounded:wght@600;800&family=Caveat:wght@600;700&family=Syne:wght@800&family=Bebas+Neue&family=Righteous&family=DM+Serif+Display&family=Pacifico&family=Noto+Serif:wght@400;700&family=Fraunces:ital,wght@0,500;0,600;1,500&family=Heebo:wght@400;500;700;800&family=Archivo+Black&family=Bricolage+Grotesque:wght@600;800&family=Manrope:wght@400;600;800&family=Inclusive+Sans&family=Patrick+Hand&family=Gochi+Hand&family=Chewy&family=Baloo+2:wght@600;700;800&family=Anton&family=League+Gothic&family=Antonio:wght@600;700&family=DM+Sans:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IM+Fell+English:ital@0;1&family=Fredoka:wght@500;600;700&family=Oswald:wght@500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet" /></noscript>
   </head>
@@ -83,6 +86,42 @@
     <div id="root"><div class="seo-static" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">
       <!-- %STATIC% -->
     </div></div>
+    <!-- Boot watchdog: if the app has not drawn itself in 15 s (a failed script, an old browser, a bad
+         network), a card says so with a button that fetches the files afresh — never an endless white
+         page. Errors before the app starts are sent to the server log (POST /api/v1/t/err). -->
+    <script>
+      (function () {
+        var shown = false
+        function report(m, st) {
+          try {
+            if (window.__qalamBooted) return
+            fetch('/api/v1/t/err', { method: 'POST', headers: { 'content-type': 'application/json' }, keepalive: true, body: JSON.stringify({ m: String(m).slice(0, 500), st: String(st || '').slice(0, 3000), cs: 'boot ' + navigator.userAgent.slice(0, 300), p: (location.pathname + location.hash).slice(0, 300), b: 'boot' }) })
+          } catch (e) {}
+        }
+        window.addEventListener('error', function (e) { if (e && (e.error || e.message)) report(e.message || e.error, e.error && e.error.stack) })
+        window.addEventListener('unhandledrejection', function (e) { var r = e && e.reason; report(r && r.message ? r.message : r, r && r.stack) })
+        window.__qalamFresh = function () {
+          // asks the server again for every script this page loaded (the browser cache keeps the answer), then reloads
+          var list = []
+          try { list = performance.getEntriesByType('resource').map(function (x) { return x.name }).filter(function (u) { return /\/assets\/.+\.(js|css)$/.test(u) }) } catch (e) {}
+          var all = list.map(function (u) { return fetch(u, { cache: 'reload' }).catch(function () {}) })
+          var done = function () { location.reload() }
+          Promise.all(all).then(done, done)
+          setTimeout(done, 8000)
+        }
+        setTimeout(function () {
+          if (window.__qalamBooted || shown) return
+          shown = true
+          report('boot timeout', '')
+          var uz = !/^(ru|en)/.test((new URLSearchParams(location.search).get('lang') || ''))
+          var d = document.createElement('div')
+          d.setAttribute('style', 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;background:#fff;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111;text-align:center')
+          d.innerHTML = '<div style="max-width:360px"><div style="font-size:40px">⏳</div><h2 style="margin:8px 0;font-size:20px">' + (uz ? 'Sahifa oçilmadi' : 'Страница не открылась') + '</h2><p style="margin:0 0 18px;color:#555">' + (uz ? 'Internet aloqasini tekşiring va qayta urinib köring. Brauzer eski bölsa, Chrome yoki Safari\'ni yangilang.' : 'Проверьте интернет и попробуйте снова. Если браузер устарел, обновите Chrome или Safari.') + '</p><button style="padding:12px 22px;border:0;border-radius:12px;background:#C6F432;color:#000;font-weight:700;font-size:15px">' + (uz ? 'Qayta yuklaş' : 'Перезагрузить') + '</button></div>'
+          d.querySelector('button').onclick = function () { this.disabled = true; this.textContent = '…'; window.__qalamFresh() }
+          document.body.appendChild(d)
+        }, 15000)
+      })()
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

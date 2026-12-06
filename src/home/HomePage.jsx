@@ -156,6 +156,12 @@ export default function HomePage({
     sessionStorage.setItem(TAB_KEY, tab)
     trackView(tab === 'home' ? '/app' : `/app/${tab}`)
   }, [tab])
+  // a tapped phone notification (public/sw.js) opens the notices
+  useEffect(() => {
+    const open = () => setTab('notifications')
+    window.addEventListener('qalam:open-notifications', open)
+    return () => window.removeEventListener('qalam:open-notifications', open)
+  }, [])
   const [railOpen, setRailOpen] = useState(readRailOpen)
   // phones: the app looks like a mobile app — a bottom tab bar, and the rail becomes a drawer
   const isPhone = useIsPhone()

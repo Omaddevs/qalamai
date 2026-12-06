@@ -68,9 +68,15 @@ let loading = null
 
 /** Loads the current language's texts. main.jsx renders the app once this resolves. */
 export function ready() {
-  return (loading ??= loadMessages(lang).then((dict) => {
-    MESSAGES = dict
-  }))
+  return (loading ??= loadMessages(lang).then(
+    (dict) => {
+      MESSAGES = dict
+    },
+    (err) => {
+      loading = null // a failed download may be tried again
+      throw err
+    },
+  ))
 }
 
 let pending = 0

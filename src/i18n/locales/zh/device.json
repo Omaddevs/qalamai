@@ -1,0 +1,17 @@
+{
+  "dl.done": "已下载",
+  "dl.started": "正在下载…",
+  "dl.where.android": "文件保存在手机的“Download”（下载）文件夹中。点按顶部的通知或打开“文件”应用即可打开。",
+  "dl.where.ios": "在“文件”应用 →“下载”中。在 Safari 中也可以点按地址栏里的 ⬇ 图标打开。",
+  "dl.share": "分享",
+  "dl.inapp.title": "此应用内无法下载",
+  "dl.inapp.body": "Instagram、Facebook 等应用的内置浏览器无法保存文件。请在真正的浏览器（Chrome、Safari）中打开文件，或分享它。",
+  "dl.inapp.browser": "在浏览器中打开",
+  "dl.copy": "复制链接",
+  "dl.copied": "已复制",
+  "push.title": "开启通知",
+  "push.body": "付款确认或团队回复时，即使网站已关闭，手机也会响铃提醒你。",
+  "push.on": "开启",
+  "push.later": "稍后",
+  "push.ios": "要在 iPhone 上接收通知，请在 Safari 中点按“分享” ⬆ →“添加到主屏幕”，然后从该图标打开 QalamAI。"
+}

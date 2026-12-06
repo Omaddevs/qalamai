@@ -1,0 +1,17 @@
+{
+  "dl.done": "Descargado",
+  "dl.started": "Descargando…",
+  "dl.where.android": "El archivo se guarda en la carpeta «Download» (Descargas) del teléfono. Para abrirlo, toca la notificación de arriba o abre la app Archivos.",
+  "dl.where.ios": "En la app Archivos → Descargas. En Safari también puedes abrirlo con el icono ⬇ de la barra de direcciones.",
+  "dl.share": "Compartir",
+  "dl.inapp.title": "Esta app no puede descargar archivos",
+  "dl.inapp.body": "El navegador integrado de apps como Instagram o Facebook no puede guardar archivos. Abre el archivo en un navegador de verdad (Chrome, Safari) o compártelo.",
+  "dl.inapp.browser": "Abrir en el navegador",
+  "dl.copy": "Copiar enlace",
+  "dl.copied": "Copiado",
+  "push.title": "Activa las notificaciones",
+  "push.body": "Cuando se apruebe un pago o el equipo responda, tu teléfono te avisará con sonido, incluso con el sitio cerrado.",
+  "push.on": "Activar",
+  "push.later": "Más tarde",
+  "push.ios": "Para recibir notificaciones en iPhone, toca Compartir ⬆ → «Añadir a pantalla de inicio» en Safari y abre QalamAI desde ese icono."
+}

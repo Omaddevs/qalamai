@@ -425,6 +425,8 @@ function signedOut(to = 'login') {
 }
 
 export async function logout() {
+  // this browser stops getting the account's phone notifications (Web Push)
+  await import('./push.js').then((m) => m.stopPush()).catch(() => {})
   await fetch(`${BASE}/auth/logout`, { method: 'POST', credentials: 'include', headers: H() }).catch(() => {})
   access = null
   user = null

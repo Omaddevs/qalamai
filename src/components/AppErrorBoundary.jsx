@@ -8,7 +8,7 @@ import { reloadHeld } from '../lib/reloadGuard.js'
 import './error-boundary.css'
 
 const RELOAD_KEY = 'qalam.versionReload'
-const CHUNK_ERROR = /dynamically imported module|Importing a module script failed|error loading dynamically imported|Failed to fetch dynamically|Unable to preload CSS|ChunkLoadError|Loading chunk \d+ failed/i
+const CHUNK_ERROR = /does not provide an export named|dynamically imported module|Importing a module script failed|error loading dynamically imported|Failed to fetch dynamically|Unable to preload CSS|ChunkLoadError|Loading chunk \d+ failed/i
 
 export const isChunkError = (e) => CHUNK_ERROR.test(String(e?.message ?? e ?? ''))
 
@@ -28,7 +28,10 @@ export function reloadForNewVersion() {
   } catch {
     /* storage unavailable */
   }
-  window.location.reload()
+  // the browser keeps /assets files for a year: ask the server for this page's scripts again first, so a
+  // stale copy (a file name that once meant other contents) is replaced before the reload
+  if (typeof window.__qalamFresh === 'function') window.__qalamFresh()
+  else window.location.reload()
   return true
 }
 

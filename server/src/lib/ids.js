@@ -21,6 +21,7 @@ export const ID_PREFIX = {
   coin: 'cxn',
   support: 'msg',
   notification: 'ntf',
+  push: 'psh',
   payment: 'pay',
   news: 'nws',
   partner: 'prt',

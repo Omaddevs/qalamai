@@ -1,0 +1,14 @@
+/* SavedToast: where a downloaded file went (phones) */
+.svt { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 2147483000; width: min(420px, calc(100vw - 24px)); animation: svt-in 0.22s ease-out; }
+.svt-sheet { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+@keyframes svt-in { from { opacity: 0; transform: translate(-50%, 12px); } }
+.svt-card { position: relative; padding: 14px 16px 14px; border-radius: 18px; background: #111; color: #fff; box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.45); }
+.svt-x { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.08); color: #fff; cursor: pointer; }
+.svt-head { display: flex; align-items: center; gap: 8px; padding-right: 34px; font-size: 15px; }
+.svt-ok { color: var(--brand, #c6f432); flex: none; }
+.svt-name { margin: 4px 0 0; font-size: 13px; color: rgba(255, 255, 255, 0.75); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.svt-where { margin: 6px 0 0; font-size: 13.5px; line-height: 1.45; color: rgba(255, 255, 255, 0.92); }
+.svt-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.svt-acts:empty { display: none; }
+.svt-btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 12px; background: transparent; color: #fff; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.svt-btn.primary { border-color: transparent; background: var(--brand, #c6f432); color: #000; }

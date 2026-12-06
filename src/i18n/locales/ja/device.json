@@ -1,0 +1,17 @@
+{
+  "dl.done": "ダウンロードしました",
+  "dl.started": "ダウンロード中…",
+  "dl.where.android": "ファイルはスマホの「Download」フォルダに保存されます。上部の通知をタップするか、「ファイル」アプリで開けます。",
+  "dl.where.ios": "「ファイル」アプリ →「ダウンロード」にあります。Safari ではアドレスバーの ⬇ アイコンからも開けます。",
+  "dl.share": "共有",
+  "dl.inapp.title": "このアプリではダウンロードできません",
+  "dl.inapp.body": "Instagram や Facebook などのアプリ内ブラウザはファイルを保存できません。通常のブラウザ（Chrome、Safari）で開くか、共有してください。",
+  "dl.inapp.browser": "ブラウザで開く",
+  "dl.copy": "リンクをコピー",
+  "dl.copied": "コピーしました",
+  "push.title": "通知をオンにする",
+  "push.body": "支払いが承認されたりチームが返信したりすると、サイトを閉じていてもスマホが音でお知らせします。",
+  "push.on": "オンにする",
+  "push.later": "あとで",
+  "push.ios": "iPhone で通知を受け取るには、Safari で共有 ⬆ →「ホーム画面に追加」をタップし、そのアイコンから QalamAI を開いてください。"
+}

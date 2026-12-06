@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Ban, Check, CheckCheck, Coins, Copy, FileText, Globe, Laptop, LayoutTemplate, Link2, LogOut, Mail, MapPin, MessageSquare, Minus, Monitor, Phone, Plus, Send, ShieldCheck, Smartphone, Tablet, X } from 'lucide-react'
 import { admin } from './api.js'
 import { DEVICE, METHOD, REASON, SOURCE, ago, countryName, dateTime, fmt, pageLabel, timeOnly } from './format.js'
@@ -44,7 +45,9 @@ export default function UserDrawer({ id, onClose, onChanged }) {
     }
   }, [onClose])
 
-  return (
+  // rendered into <body>: the page's entry animation (a transform) would otherwise make this
+  // fixed layer as tall as the page, and the drawer's bottom could never be scrolled into view
+  return createPortal(
     <div className="ad-drawer-layer" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <aside className="ad-drawer" role="dialog" aria-modal="true" aria-label="Foydalanuvçi">
         <button className="ad-icon ad-drawer-x" onClick={onClose} aria-label="Yopiş">
@@ -63,7 +66,8 @@ export default function UserDrawer({ id, onClose, onChanged }) {
           <Detail d={data} reload={() => (reload(), onChanged?.())} />
         )}
       </aside>
-    </div>
+    </div>,
+    document.querySelector('.ad-root') ?? document.body,
   )
 }
 

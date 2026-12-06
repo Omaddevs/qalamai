@@ -2381,9 +2381,67 @@
   }
 }
 
+/* sidebar folded to icons (desktop only; phones keep the slide-in menu) */
+.ad-shell {
+  transition: grid-template-columns 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ad-icon.ad-side-fold {
+  margin-left: auto;
+  color: var(--ad-muted);
+}
+.ad-icon.ad-side-fold:hover {
+  color: var(--ad-ink);
+}
+.ad-nav-label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+@media (min-width: 961px) {
+  .ad-shell.side-folded {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+  .side-folded .ad-side {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .side-folded .ad-brand {
+    flex-direction: column;
+    gap: 14px;
+    padding: 4px 0 18px;
+  }
+  .side-folded .ad-brand > :not(.ad-side-fold) {
+    display: none;
+  }
+  .side-folded .ad-icon.ad-side-fold {
+    margin: 0;
+  }
+  .side-folded .ad-nav-item {
+    position: relative;
+    justify-content: center;
+    padding: 0;
+  }
+  .side-folded .ad-nav-label {
+    display: none;
+  }
+  .side-folded .ad-nav-count {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    font-size: 10px;
+    line-height: 16px;
+  }
+}
+
 @media (max-width: 960px) {
   .ad-shell {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .ad-icon.ad-side-fold {
+    display: none;
   }
   .ad-side {
     position: fixed;

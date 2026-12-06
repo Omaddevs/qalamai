@@ -1,7 +1,7 @@
 // QalamAI admin panel — /admin. Its own small app: a password gate, then Statistika,
 // Foydalanuvçilar and Sozlamalar. Pages are picked by the hash (#users, #settings).
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
-import { ArrowUpRight, BarChart3, Bell, CreditCard, Gift, Layers, LogOut, Menu, MessageSquare, Moon, Newspaper, Settings, ShieldCheck, Sun, TicketPercent, Users, X } from 'lucide-react'
+import { ArrowUpRight, BarChart3, Bell, CreditCard, Gift, Layers, LogOut, Menu, MessageSquare, Moon, Newspaper, PanelLeftClose, PanelLeftOpen, Settings, ShieldCheck, Sun, TicketPercent, Users, X } from 'lucide-react'
 import { Wordmark } from '../components/ui.jsx'
 import { admin, onSignedOut } from './api.js'
 import Login from './Login.jsx'
@@ -41,6 +41,7 @@ const pageFromHash = () => {
 }
 
 const THEME_KEY = 'qalam.admin.theme'
+const FOLD_KEY = 'qalam.admin.sidebarFolded'
 function useTheme() {
   const [theme, setTheme] = useState(() => localStorage.getItem(THEME_KEY) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'))
   useEffect(() => {
@@ -75,6 +76,13 @@ export default function AdminApp() {
 function Shell({ theme, toggleTheme, onOut }) {
   const [page, setPage] = useState(pageFromHash)
   const [menu, setMenu] = useState(false)
+  // desktop: the sidebar folds to icons only (remembered on this browser)
+  const [folded, setFolded] = useState(() => localStorage.getItem(FOLD_KEY) === '1')
+  const toggleFold = () =>
+    setFolded((f) => {
+      localStorage.setItem(FOLD_KEY, f ? '0' : '1')
+      return !f
+    })
   const unread = useUnreadChat()
   const waiting = useWaitingPayments()
 
@@ -96,37 +104,40 @@ function Shell({ theme, toggleTheme, onOut }) {
   }, [onOut])
 
   return (
-    <div className={`ad-root ad-shell ${menu ? 'menu-open' : ''}`}>
+    <div className={`ad-root ad-shell ${menu ? 'menu-open' : ''} ${folded ? 'side-folded' : ''}`}>
       <aside className="ad-side">
         <div className="ad-brand">
           <Wordmark size={21} />
           <span className="ad-brand-tag">Admin</span>
+          <button className="ad-icon ad-side-fold" onClick={toggleFold} aria-label={folded ? 'Menyuni oçiş' : 'Menyuni yopiş'} title={folded ? 'Menyuni oçiş' : 'Menyuni yopiş'}>
+            {folded ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+          </button>
           <button className="ad-icon ad-side-close" onClick={() => setMenu(false)} aria-label="Yopiş">
             <X size={18} />
           </button>
         </div>
         <nav className="ad-nav">
           {NAV.map(({ id, label, icon: Icon }) => (
-            <button key={id} className={`ad-nav-item ${page === id ? 'on' : ''}`} onClick={() => go(id)}>
+            <button key={id} className={`ad-nav-item ${page === id ? 'on' : ''}`} onClick={() => go(id)} title={folded ? label : undefined}>
               <Icon size={18} strokeWidth={1.9} />
-              {label}
+              <span className="ad-nav-label">{label}</span>
               {id === 'chat' && unread > 0 && <span className="ad-nav-count">{unread > 99 ? '99+' : unread}</span>}
               {id === 'payments' && waiting > 0 && <span className="ad-nav-count">{waiting > 99 ? '99+' : waiting}</span>}
             </button>
           ))}
         </nav>
         <div className="ad-side-foot">
-          <button className="ad-nav-item" onClick={toggleTheme}>
+          <button className="ad-nav-item" onClick={toggleTheme} title={folded ? (theme === 'dark' ? 'Yoruğ rejim' : 'Qoronği rejim') : undefined}>
             {theme === 'dark' ? <Sun size={18} strokeWidth={1.9} /> : <Moon size={18} strokeWidth={1.9} />}
-            {theme === 'dark' ? 'Yoruğ rejim' : 'Qoronği rejim'}
+            <span className="ad-nav-label">{theme === 'dark' ? 'Yoruğ rejim' : 'Qoronği rejim'}</span>
           </button>
-          <a className="ad-nav-item" href="/" target="_blank" rel="noreferrer">
+          <a className="ad-nav-item" href="/" target="_blank" rel="noreferrer" title={folded ? 'Saytni oçiş' : undefined}>
             <ArrowUpRight size={18} strokeWidth={1.9} />
-            Saytni oçiş
+            <span className="ad-nav-label">Saytni oçiş</span>
           </a>
-          <button className="ad-nav-item" onClick={logout}>
+          <button className="ad-nav-item" onClick={logout} title={folded ? 'Çiqiş' : undefined}>
             <LogOut size={18} strokeWidth={1.9} />
-            Çiqiş
+            <span className="ad-nav-label">Çiqiş</span>
           </button>
         </div>
       </aside>

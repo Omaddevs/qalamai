@@ -11,6 +11,7 @@ const STATUSES = [
   { value: 'active', label: 'Faol (24 soat)' },
   { value: 'premium', label: 'Coin olganlar' },
   { value: 'guests', label: 'Mehmonlar' },
+  { value: 'blocked', label: 'Bloklanganlar' },
   { value: 'all', label: 'Hammasi' },
 ]
 const SORTS = [
@@ -186,7 +187,7 @@ function UserTable() {
             </thead>
             <tbody>
               {data?.items.map((u) => (
-                <tr key={u.id} onClick={() => setOpen(u.id)} tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && setOpen(u.id)}>
+                <tr key={u.id} className={u.blocked ? 'is-blocked' : ''} onClick={() => setOpen(u.id)} tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && setOpen(u.id)}>
                   <td>
                     <UserCell u={u} />
                   </td>
@@ -279,6 +280,7 @@ export function UserCell({ u }) {
         <span className="ad-user-name">
           {u.name || <i className="ad-muted">Ismsiz</i>}
           {u.phoneVerified && <ShieldCheck size={13} className="ad-ok" title="Telefon tasdiqlangan" />}
+          {u.blocked && <span className="ad-badge danger sm">Bloklangan</span>}
         </span>
         <small>{u.email || u.phone || (u.telegramUsername ? `@${u.telegramUsername}` : u.id)}</small>
       </div>

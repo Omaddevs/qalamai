@@ -73,6 +73,7 @@
   "err.code.ALREADY_SIGNED_IN": "你已登录。",
   "err.code.TOO_MANY_ATTEMPTS": "错误尝试次数过多。请 15 分钟后再试，或通过 Google / Telegram 登录。",
   "err.code.SIGN_IN_REQUIRED": "请注册或登录以继续。",
+  "err.code.ACCOUNT_BLOCKED": "您的账户已被封禁。如有疑问，请联系 @qalamaii_bot。",
   "err.code.GUESTS_OFF": "请注册或登录以继续。",
   "err.code.INVALID_CREDENTIALS": "账号或密码错误。",
   "kind.diploma": "毕业论文",

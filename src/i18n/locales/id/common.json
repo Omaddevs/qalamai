@@ -73,6 +73,7 @@
   "err.code.ALREADY_SIGNED_IN": "Anda sudah masuk.",
   "err.code.TOO_MANY_ATTEMPTS": "Terlalu banyak percobaan yang salah. Coba lagi dalam 15 menit, atau masuk dengan Google / Telegram.",
   "err.code.SIGN_IN_REQUIRED": "Daftar atau masuk untuk melanjutkan.",
+  "err.code.ACCOUNT_BLOCKED": "Akun Anda telah diblokir. Jika ada pertanyaan, tulis ke @qalamaii_bot.",
   "err.code.GUESTS_OFF": "Daftar atau masuk untuk melanjutkan.",
   "err.code.INVALID_CREDENTIALS": "Login atau kata sandi salah.",
   "kind.diploma": "Skripsi",

@@ -1,6 +1,6 @@
 import { and, eq, gt, isNull, sql } from 'drizzle-orm'
 import { schema } from '../../db/index.js'
-import { AppError, badRequest, conflict, unauthorized } from '../../lib/errors.js'
+import { AppError, badRequest, blockedError, conflict, unauthorized } from '../../lib/errors.js'
 import { hashPassword, randomToken, sha256, verifyPassword } from '../../lib/crypto.js'
 import { ID_PREFIX, newId } from '../../lib/ids.js'
 import { avatarUrlOf } from '../../lib/avatars.js'
@@ -83,6 +83,8 @@ export function createAuthService({ db, tokens, config, coins }) {
   const revokeAll = (userId) => db.update(sessions).set({ revokedAt: new Date() }).where(and(eq(sessions.userId, userId), isNull(sessions.revokedAt)))
 
   async function issueSession(user, meta, family = newId('fam')) {
+    // an account blocked in the admin panel can't sign in or keep a session going
+    if (user.blockedAt) throw blockedError(user)
     const refreshToken = randomToken()
     const expiresAt = new Date(Date.now() + refreshMs)
     await db.insert(sessions).values({

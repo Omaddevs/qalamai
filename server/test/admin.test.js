@@ -107,3 +107,50 @@ test('Search Console verification file is served once set', async () => {
   const t = await (await fetch(`${srv.base}/api/v1/t`, { method: 'POST', headers: { 'content-type': 'application/json', 'user-agent': UA }, body: '{}' })).json()
   assert.equal(t.ga, 'G-ABC123XYZ')
 })
+
+test('admin: block / unblock, sign out everywhere and a personal message', async () => {
+  const c = client(srv.base)
+  const reg = await c.req('POST', '/api/v1/auth/register', { json: { login: 'blok@example.com', password: 'parol12345', name: 'Bloklanuvçi' } })
+  assert.equal(reg.status, 200, JSON.stringify(reg.body))
+  const id = reg.body.user.id
+  assert.equal((await c.req('GET', '/api/v1/me')).status, 200)
+
+  const a = adminClient()
+  await a('POST', '/api/v1/admin/login', { password: 'Yangi-parol-77' })
+
+  // a message to this one person lands in their notifications with the admin's own words
+  assert.equal((await a('POST', `/api/v1/admin/users/${id}/message`, { title: 'Salom', body: 'x' })).status, 400)
+  const m = await a('POST', `/api/v1/admin/users/${id}/message`, { title: 'Salom', body: 'Sizga sovğa tayyor' })
+  assert.equal(m.status, 200, JSON.stringify(m.body))
+  const list = (await c.req('GET', '/api/v1/notifications')).body
+  const mine = list.items.find((n) => n.id === m.body.id)
+  assert.equal(mine.kind, 'announce')
+  assert.equal(mine.title, 'Salom')
+  assert.equal(mine.body, 'Sizga sovğa tayyor')
+  assert.equal(mine.data.personal, true)
+  assert.equal((await a('GET', `/api/v1/admin/users/${id}`)).body.messages[0].title, 'Salom')
+
+  // blocked: the open session and sign-in are refused, the list shows them under «Bloklanganlar»
+  const b = await a('POST', `/api/v1/admin/users/${id}/block`, { reason: 'spam' })
+  assert.equal(b.status, 200)
+  const me = await c.req('GET', '/api/v1/me')
+  assert.equal(me.status, 403)
+  assert.equal(me.body.error.code, 'ACCOUNT_BLOCKED')
+  assert.equal((await c.req('POST', '/api/v1/auth/refresh')).status, 401, 'sessions were closed')
+  const login = await client(srv.base).req('POST', '/api/v1/auth/login', { json: { login: 'blok@example.com', password: 'parol12345' } })
+  assert.equal(login.status, 403)
+  assert.match(login.body.error.message, /spam/)
+  const blocked = (await a('GET', '/api/v1/admin/users?status=blocked')).body
+  assert.deepEqual(blocked.items.map((u) => u.id), [id])
+  assert.equal(blocked.items[0].blocked, true)
+  assert.equal((await a('GET', `/api/v1/admin/users/${id}`)).body.user.blockedReason, 'spam')
+
+  // unblocked: signs in again; then "sign out everywhere" ends that session
+  assert.equal((await a('DELETE', `/api/v1/admin/users/${id}/block`)).status, 200)
+  const c2 = client(srv.base)
+  assert.equal((await c2.req('POST', '/api/v1/auth/login', { json: { login: 'blok@example.com', password: 'parol12345' } })).status, 200)
+  const out = await a('POST', `/api/v1/admin/users/${id}/logout`)
+  assert.equal(out.status, 200)
+  assert.ok(out.body.ended >= 1)
+  assert.equal((await c2.req('POST', '/api/v1/auth/refresh')).status, 401)
+})

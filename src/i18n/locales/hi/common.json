@@ -73,6 +73,7 @@
   "err.code.ALREADY_SIGNED_IN": "आप पहले से साइन इन हैं।",
   "err.code.TOO_MANY_ATTEMPTS": "बहुत ज़्यादा गलत प्रयास। 15 मिनट बाद फिर से कोशिश करें, या Google / Telegram से साइन इन करें।",
   "err.code.SIGN_IN_REQUIRED": "जारी रखने के लिए साइन अप या साइन इन करें।",
+  "err.code.ACCOUNT_BLOCKED": "आपका खाता ब्लॉक कर दिया गया है। सवाल हों तो @qalamaii_bot पर लिखें।",
   "err.code.GUESTS_OFF": "जारी रखने के लिए साइन अप या साइन इन करें।",
   "err.code.INVALID_CREDENTIALS": "गलत लॉगिन या पासवर्ड।",
   "kind.diploma": "डिप्लोमा थीसिस",

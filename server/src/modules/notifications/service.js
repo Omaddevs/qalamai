@@ -46,7 +46,9 @@ export function createNotifier({ db, log }) {
       // userId null means "everyone" in this table: a personal notice must never become one
       if (!userId) return null
       try {
-        const [row] = await db.insert(n).values({ id: newId(ID_PREFIX.notification), userId, kind, data, link }).returning()
+        // a personal 'announce' (the admin panel writing to one person) keeps its own words as title/body
+        const words = kind === 'announce' ? { title: data.title ?? null, body: data.body ?? null } : {}
+        const [row] = await db.insert(n).values({ id: newId(ID_PREFIX.notification), userId, kind, data, link, ...words }).returning()
         return row
       } catch (err) {
         log?.warn({ err, kind }, 'notifications: send failed')

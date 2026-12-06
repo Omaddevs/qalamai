@@ -73,6 +73,7 @@
   "err.code.ALREADY_SIGNED_IN": "أنت مسجّل الدخول بالفعل.",
   "err.code.TOO_MANY_ATTEMPTS": "محاولات خاطئة كثيرة جدًا. حاول مجددًا بعد 15 دقيقة، أو سجّل الدخول عبر Google / Telegram.",
   "err.code.SIGN_IN_REQUIRED": "أنشئ حسابًا أو سجّل الدخول للمتابعة.",
+  "err.code.ACCOUNT_BLOCKED": "تم حظر حسابك. إذا كانت لديك أسئلة، اكتب إلى @qalamaii_bot.",
   "err.code.GUESTS_OFF": "أنشئ حسابًا أو سجّل الدخول للمتابعة.",
   "err.code.INVALID_CREDENTIALS": "اسم المستخدم أو كلمة المرور غير صحيحة.",
   "kind.diploma": "مشروع تخرج",

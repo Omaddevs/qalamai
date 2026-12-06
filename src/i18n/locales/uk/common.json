@@ -98,6 +98,7 @@
   "err.code.ALREADY_SIGNED_IN": "Ви вже увійшли.",
   "err.code.TOO_MANY_ATTEMPTS": "Забагато невдалих спроб. Спробуйте через 15 хвилин або увійдіть через Google / Telegram.",
   "err.code.SIGN_IN_REQUIRED": "Щоб продовжити, зареєструйтеся або увійдіть.",
+  "err.code.ACCOUNT_BLOCKED": "Ваш акаунт заблоковано. Якщо є питання, напишіть у @qalamaii_bot.",
   "err.code.GUESTS_OFF": "Щоб продовжити, зареєструйтеся або увійдіть.",
   "err.code.INVALID_CREDENTIALS": "Неправильний логін або пароль.",
   "kind.diploma": "Дипломна робота",

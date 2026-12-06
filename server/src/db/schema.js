@@ -53,6 +53,9 @@ export const users = pgTable(
     referralCode: text('referral_code'),
     /** Titul varagʻi profile: university, faculty, group, supervisor … (see frontend profile.js). */
     profile: jsonb('profile').notNull().default({}),
+    /** Blocked by an admin: no sign-in, every request refused, until unblocked. */
+    blockedAt: ts('blocked_at'),
+    blockedReason: text('blocked_reason'),
     createdAt: createdAt(),
     updatedAt: ts('updated_at').notNull().defaultNow(),
     lastSeenAt: ts('last_seen_at').notNull().defaultNow(),

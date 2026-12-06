@@ -93,6 +93,7 @@
   "err.code.ALREADY_SIGNED_IN": "Ya has iniciado sesión.",
   "err.code.TOO_MANY_ATTEMPTS": "Demasiados intentos fallidos. Vuelve a intentarlo en 15 minutos o inicia sesión con Google / Telegram.",
   "err.code.SIGN_IN_REQUIRED": "Regístrate o inicia sesión para continuar.",
+  "err.code.ACCOUNT_BLOCKED": "Tu cuenta ha sido bloqueada. Si tienes preguntas, escribe a @qalamaii_bot.",
   "err.code.GUESTS_OFF": "Regístrate o inicia sesión para continuar.",
   "err.code.INVALID_CREDENTIALS": "Usuario o contraseña incorrectos.",
   "kind.diploma": "Tesis de grado",

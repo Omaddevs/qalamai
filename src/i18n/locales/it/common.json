@@ -73,6 +73,7 @@
   "err.code.ALREADY_SIGNED_IN": "Hai già effettuato l’accesso.",
   "err.code.TOO_MANY_ATTEMPTS": "Troppi tentativi errati. Riprova tra 15 minuti oppure accedi con Google / Telegram.",
   "err.code.SIGN_IN_REQUIRED": "Registrati o accedi per continuare.",
+  "err.code.ACCOUNT_BLOCKED": "Il tuo account è stato bloccato. Per domande, scrivi a @qalamaii_bot.",
   "err.code.GUESTS_OFF": "Registrati o accedi per continuare.",
   "err.code.INVALID_CREDENTIALS": "Login o password errati.",
   "kind.diploma": "Tesi di laurea",

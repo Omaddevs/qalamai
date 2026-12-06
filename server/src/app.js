@@ -9,7 +9,7 @@ import swagger from '@fastify/swagger'
 import swaggerUi from '@fastify/swagger-ui'
 import { eq } from 'drizzle-orm'
 import { connectDb, schema } from './db/index.js'
-import { AppError, errorHandler, unauthorized } from './lib/errors.js'
+import { AppError, blockedError, errorHandler, unauthorized } from './lib/errors.js'
 import { createStorage } from './lib/storage.js'
 import { createTokenService } from './lib/tokens.js'
 import { WorkerPool } from './workers/pool.js'
@@ -170,6 +170,7 @@ export async function buildApp(config) {
   app.decorate('authenticate', async (req) => {
     req.user = await loadUser(req)
     if (!req.user) throw unauthorized('Sessiya tugagan — qaytadan kiring')
+    if (req.user.blockedAt) throw blockedError(req.user)
     // with guests off, a guest account left from before can't use the app any more
     if (req.user.isGuest && !config.auth.allowGuests) throw new AppError(401, 'SIGN_IN_REQUIRED', 'Avval röyxatdan öting yoki hisobingizga kiring')
   })

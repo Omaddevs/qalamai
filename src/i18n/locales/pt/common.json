@@ -73,6 +73,7 @@
   "err.code.ALREADY_SIGNED_IN": "Você já está conectado.",
   "err.code.TOO_MANY_ATTEMPTS": "Tentativas incorretas demais. Tente novamente em 15 minutos ou entre com Google / Telegram.",
   "err.code.SIGN_IN_REQUIRED": "Crie uma conta ou entre para continuar.",
+  "err.code.ACCOUNT_BLOCKED": "Sua conta foi bloqueada. Em caso de dúvidas, escreva para @qalamaii_bot.",
   "err.code.GUESTS_OFF": "Crie uma conta ou entre para continuar.",
   "err.code.INVALID_CREDENTIALS": "Login ou senha incorretos.",
   "kind.diploma": "TCC",

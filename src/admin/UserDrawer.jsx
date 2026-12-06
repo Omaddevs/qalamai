@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, Copy, FileText, Globe, Laptop, LayoutTemplate, Link2, Mail, MapPin, Monitor, Phone, Send, Smartphone, Tablet, X } from 'lucide-react'
+import { Ban, Check, CheckCheck, Coins, Copy, FileText, Globe, Laptop, LayoutTemplate, Link2, LogOut, Mail, MapPin, MessageSquare, Minus, Monitor, Phone, Plus, Send, ShieldCheck, Smartphone, Tablet, X } from 'lucide-react'
 import { admin } from './api.js'
 import { DEVICE, METHOD, REASON, SOURCE, ago, countryName, dateTime, fmt, pageLabel, timeOnly } from './format.js'
 import { Avatar, Flag, MethodDot, useLoad } from './parts.jsx'
@@ -27,6 +27,7 @@ const PROFILE = {
   workType: 'Iş turi',
   topic: 'Mavzu',
   subject: 'Fan',
+  updatedAt: 'Yangilangan',
 }
 const PROFILE_SKIP = new Set(['bank', 'mfo', 'account'])
 
@@ -71,6 +72,7 @@ function Detail({ d, reload }) {
   const s = u.signup
   const DevIc = DEVICE_IC[s.device] ?? Laptop
   const profile = Object.entries(u.profile ?? {}).filter(([k, v]) => v && typeof v !== 'object' && !PROFILE_SKIP.has(k) && !(k === 'uniId' && v === 'other'))
+  const blocked = Boolean(u.blockedAt)
   return (
     <div className="ad-detail">
       <div className="ad-detail-hero">
@@ -87,10 +89,28 @@ function Detail({ d, reload }) {
             )}
             {u.premium && <span className="ad-badge gold">Premium</span>}
             {u.role === 'admin' && <span className="ad-badge">admin</span>}
+            {blocked && (
+              <span className="ad-badge danger">
+                <Ban size={12} /> Bloklangan
+              </span>
+            )}
           </div>
           <CopyId id={u.id} />
         </div>
       </div>
+
+      {blocked && (
+        <div className="ad-blocked-banner" role="status">
+          <Ban size={18} />
+          <div>
+            <b>Bu hisob bloklangan</b>
+            <span>
+              {dateTime(u.blockedAt)}
+              {u.blockedReason ? ` · ${u.blockedReason}` : ''}
+            </span>
+          </div>
+        </div>
+      )}
 
       <div className="ad-detail-stats">
         <div>
@@ -110,6 +130,8 @@ function Detail({ d, reload }) {
           <span>fayl</span>
         </div>
       </div>
+
+      <Actions d={d} onDone={reload} />
 
       {d.created && <Created c={d.created} />}
 
@@ -139,12 +161,10 @@ function Detail({ d, reload }) {
       {profile.length > 0 && (
         <Section title="Titul profili">
           {profile.map(([k, v]) => (
-            <Row key={k} k={PROFILE[k] ?? k} v={String(v)} />
+            <Row key={k} k={PROFILE[k] ?? k} v={profileValue(k, v)} />
           ))}
         </Section>
       )}
-
-      {!u.isGuest && <Grant u={u} onDone={reload} />}
 
       {d.ledger.length > 0 && (
         <Section title="Coin tarixi">
@@ -193,11 +213,10 @@ function Detail({ d, reload }) {
       {d.journey.length > 0 && (
         <Section title="Saytdagi yöli" sub="Röyxatdan ötgan brauzerdagi sahifalar">
           <ol className="ad-journey">
-            {d.journey.map((j, i) => {
+            {d.journey.flatMap((j, i) => {
               const newDay = i === 0 || new Date(j.at).toDateString() !== new Date(d.journey[i - 1].at).toDateString()
-              return (
-                <li key={i} className={newDay ? 'day' : ''}>
-                  {newDay && <span className="ad-journey-day">{dateTime(j.at).split(',')[0]}</span>}
+              const item = (
+                <li key={i}>
                   <span className="ad-journey-t">{timeOnly(j.at)}</span>
                   <span className="ad-journey-p">
                     {pageLabel(j.path)}
@@ -205,6 +224,14 @@ function Detail({ d, reload }) {
                   </span>
                 </li>
               )
+              return newDay
+                ? [
+                    <li key={`d${i}`} className="ad-journey-day">
+                      {dateTime(j.at).split(',')[0]}
+                    </li>,
+                    item,
+                  ]
+                : [item]
             })}
           </ol>
         </Section>
@@ -313,39 +340,251 @@ function CopyId({ id }) {
   )
 }
 
-function Grant({ u, onDone }) {
-  const [amount, setAmount] = useState('')
-  const [note, setNote] = useState('')
+/** Profile values: timestamps (ms) read as dates, the rest as written. */
+function profileValue(k, v) {
+  const ms = typeof v === 'number' ? v : /^\d{13}$/.test(v) ? Number(v) : 0
+  if (ms > 1e12 && ms < 1e13) return dateTime(new Date(ms))
+  if (k === 'updatedAt' && !Number.isNaN(Date.parse(v))) return dateTime(v)
+  return String(v)
+}
+
+const ACTION_TABS = [
+  { key: 'coins', label: 'Coin', icon: Coins },
+  { key: 'message', label: 'Xabar', icon: MessageSquare },
+  { key: 'access', label: 'Kiriş', icon: ShieldCheck },
+]
+
+/** What an admin can do with this account: coins, a personal message, block / sign out. */
+function Actions({ d, onDone }) {
+  const u = d.user
+  const [tab, setTab] = useState('coins')
+  return (
+    <section className="ad-actions">
+      <div className="ad-actions-tabs" role="tablist">
+        {ACTION_TABS.map((t) => (
+          <button key={t.key} role="tab" aria-selected={tab === t.key} className={tab === t.key ? 'on' : ''} onClick={() => setTab(t.key)}>
+            <t.icon size={15} />
+            {t.label}
+            {t.key === 'access' && u.blockedAt && <span className="ad-actions-dot" />}
+          </button>
+        ))}
+      </div>
+      <div className="ad-actions-body">
+        {tab === 'coins' && <Grant u={u} onDone={onDone} />}
+        {tab === 'message' && <Message u={u} sent={d.messages ?? []} onDone={onDone} />}
+        {tab === 'access' && <Access u={u} sessions={d.sessions} onDone={onDone} />}
+      </div>
+    </section>
+  )
+}
+
+/** Runs an admin action with a busy state and a one-line result. */
+function useAction() {
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState(null)
-  const submit = async (e) => {
-    e.preventDefault()
-    const n = parseInt(amount, 10)
-    if (!n) return
+  const run = async (fn, ok) => {
     setBusy(true)
     setMsg(null)
     try {
-      const r = await admin.grantCoins(u.id, n, note)
-      setMsg({ ok: true, text: `Bajarildi. Yangi balans: ${fmt(r.balance)} coin` })
-      setAmount('')
-      setNote('')
-      onDone()
+      const r = await fn()
+      setMsg({ ok: true, text: typeof ok === 'function' ? ok(r) : ok })
+      return r
     } catch (err) {
       setMsg({ ok: false, text: err.message })
+      return null
     } finally {
       setBusy(false)
     }
   }
+  return { busy, msg, run, setMsg }
+}
+
+const QUICK = [10, 25, 50, 100, 500]
+
+function Grant({ u, onDone }) {
+  const [mode, setMode] = useState('give')
+  const [amount, setAmount] = useState('')
+  const [note, setNote] = useState('')
+  const { busy, msg, run } = useAction()
+  const n = Math.abs(parseInt(amount, 10) || 0)
+  const take = mode === 'take'
+  const tooMuch = take && n > u.coins
+  const submit = async (e) => {
+    e.preventDefault()
+    if (!n || tooMuch) return
+    const r = await run(() => admin.grantCoins(u.id, take ? -n : n, note.trim()), (x) => `${take ? `−${fmt(n)}` : `+${fmt(n)}`} coin. Yangi balans: ${fmt(x.balance)} coin`)
+    if (r) {
+      setAmount('')
+      setNote('')
+      onDone()
+    }
+  }
   return (
-    <Section title="Coin beriş / ayiriş">
-      <form className="ad-grant" onSubmit={submit}>
-        <input className="ad-input" type="number" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="+50 yoki -20" />
-        <input className="ad-input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Izoh (ixtiyoriy)" maxLength={200} />
-        <button className="ad-btn ad-btn-primary" disabled={busy || !parseInt(amount, 10)}>
-          {busy ? <span className="ad-spin" /> : 'Saqlaş'}
+    <form className="ad-grant" onSubmit={submit}>
+      <div className="ad-grant-mode" role="radiogroup" aria-label="Amal">
+        <button type="button" role="radio" aria-checked={!take} className={!take ? 'on give' : ''} onClick={() => setMode('give')}>
+          <Plus size={15} /> Beriş
         </button>
-      </form>
+        <button type="button" role="radio" aria-checked={take} className={take ? 'on take' : ''} onClick={() => setMode('take')}>
+          <Minus size={15} /> Ayiriş
+        </button>
+        <span className="ad-grant-bal">
+          Balans: <b>{fmt(u.coins)}</b>
+        </span>
+      </div>
+      <div className="ad-grant-quick">
+        {QUICK.map((q) => (
+          <button type="button" key={q} className={n === q ? 'on' : ''} disabled={take && q > u.coins} onClick={() => setAmount(String(q))}>
+            {take ? '−' : '+'}
+            {q}
+          </button>
+        ))}
+        {take && u.coins > 0 && (
+          <button type="button" className={n === u.coins ? 'on' : ''} onClick={() => setAmount(String(u.coins))}>
+            Hammasi
+          </button>
+        )}
+      </div>
+      <div className="ad-grant-row">
+        <label className="ad-grant-amount">
+          <span>{take ? '−' : '+'}</span>
+          <input
+            className="ad-input"
+            inputMode="numeric"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value.replace(/\D/g, '').slice(0, 6))}
+            placeholder="Miqdor"
+            aria-label="Coin miqdori"
+            aria-invalid={tooMuch}
+          />
+        </label>
+        <input className="ad-input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Izoh (ixtiyoriy) — foydalanuvçi köradi" maxLength={200} />
+      </div>
+      <button className={`ad-btn ad-btn-block ${take ? 'ad-btn-bad' : 'ad-btn-accent'}`} disabled={busy || !n || tooMuch}>
+        {busy ? <span className="ad-spin" /> : n ? (take ? `${fmt(n)} coin ayiriş` : `${fmt(n)} coin beriş`) : 'Miqdorni tanlang'}
+      </button>
+      {tooMuch && <p className="ad-error">Balansda faqat {fmt(u.coins)} coin bor</p>}
       {msg && <p className={msg.ok ? 'ad-success' : 'ad-error'}>{msg.text}</p>}
-    </Section>
+    </form>
+  )
+}
+
+function Message({ u, sent, onDone }) {
+  const [title, setTitle] = useState('')
+  const [body, setBody] = useState('')
+  const [link, setLink] = useState('')
+  const { busy, msg, run } = useAction()
+  const ok = title.trim().length >= 2 && body.trim().length >= 2
+  const submit = async (e) => {
+    e.preventDefault()
+    if (!ok) return
+    const r = await run(() => admin.messageUser(u.id, { title: title.trim(), body: body.trim(), ...(link.trim() ? { link: link.trim() } : {}) }), 'Yuborildi: saytdagi bildirişnoma, telefon (push) va Telegram bot')
+    if (r) {
+      setTitle('')
+      setBody('')
+      setLink('')
+      onDone()
+    }
+  }
+  return (
+    <>
+      <form className="ad-msgform" onSubmit={submit}>
+        <input className="ad-input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Sarlavha" maxLength={120} />
+        <textarea className="ad-input ad-textarea" value={body} onChange={(e) => setBody(e.target.value)} placeholder="Xabar matni" maxLength={1000} rows={4} />
+        <input className="ad-input" value={link} onChange={(e) => setLink(e.target.value)} placeholder="Havola (ixtiyoriy): https://… yoki #/…" maxLength={500} />
+        <div className="ad-msgform-foot">
+          <small className="ad-muted">{body.length}/1000</small>
+          <button className="ad-btn ad-btn-accent" disabled={busy || !ok}>
+            {busy ? <span className="ad-spin dark" /> : <Send size={15} />} Yuboriş
+          </button>
+        </div>
+        {msg && <p className={msg.ok ? 'ad-success' : 'ad-error'}>{msg.text}</p>}
+      </form>
+      {sent.length > 0 && (
+        <ul className="ad-sent">
+          {sent.map((m) => (
+            <li key={m.id}>
+              <div>
+                <b>{m.title}</b>
+                <p>{m.body}</p>
+              </div>
+              <small title={m.read ? 'Öqilgan' : 'Hali öqilmagan'} className={m.read ? 'read' : ''}>
+                {m.read ? <CheckCheck size={14} /> : <Check size={14} />} {ago(m.createdAt)}
+              </small>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  )
+}
+
+function Access({ u, sessions, onDone }) {
+  const [reason, setReason] = useState('')
+  const [confirm, setConfirm] = useState(false)
+  const { busy, msg, run } = useAction()
+  const live = sessions.filter((x) => !x.revokedAt && new Date(x.expiresAt) > new Date()).length
+  const isAdmin = u.role === 'admin'
+
+  const block = async () => {
+    const r = await run(() => admin.blockUser(u.id, reason.trim() || undefined), 'Bloklandi — barça qurilmalardan çiqarildi')
+    if (r) {
+      setConfirm(false)
+      setReason('')
+      onDone()
+    }
+  }
+  const unblock = async () => (await run(() => admin.unblockUser(u.id), 'Blokdan çiqarildi — endi qayta kira oladi')) && onDone()
+  const logout = async () => (await run(() => admin.logoutUser(u.id), (r) => (r.ended ? `${fmt(r.ended)} ta sessiya yopildi` : 'Faol sessiya yöq edi'))) && onDone()
+
+  return (
+    <div className="ad-access">
+      {u.blockedAt ? (
+        <div className="ad-access-card">
+          <p>
+            Bloklangan: <b>{dateTime(u.blockedAt)}</b>
+            {u.blockedReason && (
+              <>
+                <br />
+                Sabab: {u.blockedReason}
+              </>
+            )}
+          </p>
+          <button className="ad-btn ad-btn-accent ad-btn-block" onClick={unblock} disabled={busy}>
+            {busy ? <span className="ad-spin dark" /> : <ShieldCheck size={16} />} Blokdan çiqariş
+          </button>
+        </div>
+      ) : (
+        <div className="ad-access-card">
+          <p className="ad-muted">Bloklangan hisob kira olmaydi, barça qurilmalardagi sessiyalari darhol yopiladi. Fayllari va coinlari saqlanib qoladi.</p>
+          <input className="ad-input" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Sabab (ixtiyoriy) — foydalanuvçi köradi" maxLength={300} disabled={isAdmin} />
+          {confirm ? (
+            <div className="ad-access-confirm">
+              <span>Rostdan bloklansinmi?</span>
+              <button className="ad-btn" onClick={() => setConfirm(false)} disabled={busy}>
+                Yöq
+              </button>
+              <button className="ad-btn ad-btn-bad" onClick={block} disabled={busy}>
+                {busy ? <span className="ad-spin" /> : <Ban size={15} />} Ha, bloklaş
+              </button>
+            </div>
+          ) : (
+            <button className="ad-btn ad-btn-bad ad-btn-block" onClick={() => setConfirm(true)} disabled={isAdmin}>
+              <Ban size={16} /> {isAdmin ? 'Admin hisobini bloklab bölmaydi' : 'Bloklaş'}
+            </button>
+          )}
+        </div>
+      )}
+      <div className="ad-access-row">
+        <div>
+          <b>Barça qurilmalardan çiqariş</b>
+          <small>{live ? `${fmt(live)} ta faol sessiya` : 'Faol sessiya yöq'} · qayta kira oladi</small>
+        </div>
+        <button className="ad-btn" onClick={logout} disabled={busy || !live}>
+          <LogOut size={15} /> Çiqariş
+        </button>
+      </div>
+      {msg && <p className={msg.ok ? 'ad-success' : 'ad-error'}>{msg.text}</p>}
+    </div>
   )
 }

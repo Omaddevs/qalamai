@@ -73,6 +73,7 @@
   "err.code.ALREADY_SIGNED_IN": "すでにログインしています。",
   "err.code.TOO_MANY_ATTEMPTS": "誤った入力が多すぎます。15 分後に再度お試しいただくか、Google / Telegram でログインしてください。",
   "err.code.SIGN_IN_REQUIRED": "続けるには新規登録またはログインしてください。",
+  "err.code.ACCOUNT_BLOCKED": "アカウントはブロックされています。ご質問は @qalamaii_bot までお送りください。",
   "err.code.GUESTS_OFF": "続けるには新規登録またはログインしてください。",
   "err.code.INVALID_CREDENTIALS": "ログイン ID またはパスワードが正しくありません。",
   "kind.diploma": "卒業論文",

@@ -73,6 +73,7 @@
   "err.code.ALREADY_SIGNED_IN": "Du bist bereits angemeldet.",
   "err.code.TOO_MANY_ATTEMPTS": "Zu viele Fehlversuche. Versuche es in 15 Minuten erneut oder melde dich mit Google / Telegram an.",
   "err.code.SIGN_IN_REQUIRED": "Registriere dich oder melde dich an, um fortzufahren.",
+  "err.code.ACCOUNT_BLOCKED": "Ihr Konto wurde gesperrt. Bei Fragen schreiben Sie an @qalamaii_bot.",
   "err.code.GUESTS_OFF": "Registriere dich oder melde dich an, um fortzufahren.",
   "err.code.INVALID_CREDENTIALS": "Falscher Login oder falsches Passwort.",
   "kind.diploma": "Abschlussarbeit",

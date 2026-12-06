@@ -73,6 +73,7 @@
   "err.code.ALREADY_SIGNED_IN": "Jesteś już zalogowany.",
   "err.code.TOO_MANY_ATTEMPTS": "Zbyt wiele nieudanych prób. Spróbuj ponownie za 15 minut albo zaloguj się przez Google / Telegram.",
   "err.code.SIGN_IN_REQUIRED": "Zarejestruj się lub zaloguj, aby kontynuować.",
+  "err.code.ACCOUNT_BLOCKED": "Twoje konto zostało zablokowane. W razie pytań napisz do @qalamaii_bot.",
   "err.code.GUESTS_OFF": "Zarejestruj się lub zaloguj, aby kontynuować.",
   "err.code.INVALID_CREDENTIALS": "Nieprawidłowy login lub hasło.",
   "kind.diploma": "Praca dyplomowa",

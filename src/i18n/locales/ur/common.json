@@ -73,6 +73,7 @@
   "err.code.ALREADY_SIGNED_IN": "آپ پہلے سے سائن اِن ہیں۔",
   "err.code.TOO_MANY_ATTEMPTS": "بہت زیادہ غلط کوششیں۔ 15 منٹ بعد دوبارہ کوشش کریں، یا Google / Telegram سے سائن اِن کریں۔",
   "err.code.SIGN_IN_REQUIRED": "جاری رکھنے کے لیے سائن اپ یا سائن اِن کریں۔",
+  "err.code.ACCOUNT_BLOCKED": "آپ کا اکاؤنٹ بلاک کر دیا گیا ہے۔ سوالات ہوں تو @qalamaii_bot پر لکھیں۔",
   "err.code.GUESTS_OFF": "جاری رکھنے کے لیے سائن اپ یا سائن اِن کریں۔",
   "err.code.INVALID_CREDENTIALS": "لاگ اِن یا پاس ورڈ غلط ہے۔",
   "kind.diploma": "ڈپلومہ تھیسس",

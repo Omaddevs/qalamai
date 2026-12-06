@@ -481,6 +481,8 @@ export function createQalamBot({ db, api, auth, promos, config, storage, log, pa
 
   /** A notice for an account (notifier.send) is repeated in Telegram for the kinds above. Never throws. */
   async function notify(userId, kind, data = {}) {
+    // a message the team wrote to this one person in the admin panel: their own words
+    if (kind === 'announce' && data.personal && userId) return direct(userId, `📩 <b>${esc(data.title ?? '')}</b>\n\n${esc(data.body ?? '')}`)
     const key = NOTICE_TEXT[kind]
     if (!key || !userId) return
     try {
@@ -493,6 +495,20 @@ export function createQalamBot({ db, api, auth, promos, config, storage, log, pa
       }
     } catch (err) {
       log?.warn({ err, kind }, 'bot: notice not sent')
+    }
+  }
+
+  /** One text to every bot chat of an account. Never throws. */
+  async function direct(userId, text) {
+    try {
+      const rows = await db.select().from(botUsers).where(and(eq(botUsers.userId, userId), isNull(botUsers.blockedAt)))
+      for (const bu of rows) {
+        await send(bu.telegramId, text).catch((err) => {
+          if (err.status === 403) return db.update(botUsers).set({ blockedAt: new Date() }).where(eq(botUsers.telegramId, bu.telegramId))
+        })
+      }
+    } catch (err) {
+      log?.warn({ err }, 'bot: direct message not sent')
     }
   }
 

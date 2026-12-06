@@ -99,6 +99,12 @@ async function startSession() {
       if (r.ok) return setSession(await r.json())
       // Server errors / no network: keep whatever the user had, try again later.
       if (r.status >= 500) throw offline()
+      // blocked in the admin panel: signed out, and told why (not "session expired")
+      const e = r.status === 403 ? (await r.json().catch(() => null))?.error : null
+      if (e?.code === 'ACCOUNT_BLOCKED') {
+        signedOut('login')
+        throw new ApiError(403, e.code, errorText(e.code, e.message))
+      }
       // No account session: nothing in the app works without one (there are no guests). A browser
       // that had an account is told its session ended; anyone else goes to sign-up.
       const had = hadAccount()

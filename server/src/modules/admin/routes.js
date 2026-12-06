@@ -200,7 +200,7 @@ export async function adminRoutes(app) {
             type: 'object',
             properties: {
               q: { type: 'string', maxLength: 120 },
-              status: { type: 'string', enum: ['registered', 'guests', 'all', 'premium', 'active'], default: 'registered' },
+              status: { type: 'string', enum: ['registered', 'guests', 'all', 'premium', 'active', 'blocked'], default: 'registered' },
               method: { type: 'string', enum: ['', 'password', 'google', 'telegram', 'bot'], default: '' },
               sort: { type: 'string', enum: Object.keys(SORTS), default: 'registered' },
               order: { type: 'string', enum: ['asc', 'desc'], default: 'desc' },
@@ -217,6 +217,7 @@ export async function adminRoutes(app) {
         if (status === 'guests') where.push(sql`u.is_guest`)
         if (status === 'premium') where.push(sql`u.coins_purchased_at IS NOT NULL`)
         if (status === 'active') where.push(sql`NOT u.is_guest AND u.last_seen_at >= now() - interval '1 day'`)
+        if (status === 'blocked') where.push(sql`u.blocked_at IS NOT NULL`)
         if (method) where.push(sql`u.signup_method = ${method}`)
         if (q?.trim()) {
           const like = `%${q.trim().replace(/[%_\\]/g, '\\$&')}%`
@@ -243,7 +244,7 @@ export async function adminRoutes(app) {
       const [u] = await db.select().from(users).where(eq(users.id, req.params.id)).limit(1)
       if (!u) throw notFound('Foydalanuvçi topilmadi')
       const id = u.id
-      const [sess, ledger, dsg, docs, nFiles, nJobs, bio, journey, created, nDesigns, nDocs] = await Promise.all([
+      const [sess, ledger, dsg, docs, nFiles, nJobs, bio, journey, created, nDesigns, nDocs, sent] = await Promise.all([
         db.select().from(sessions).where(eq(sessions.userId, id)).orderBy(desc(sessions.createdAt)).limit(15),
         db.select().from(coinLedger).where(eq(coinLedger.userId, id)).orderBy(desc(coinLedger.createdAt)).limit(30),
         db.select({ id: designs.id, name: designs.name, kind: designs.kind, updatedAt: designs.updatedAt }).from(designs).where(eq(designs.userId, id)).orderBy(desc(designs.updatedAt)).limit(12),
@@ -255,6 +256,13 @@ export async function adminRoutes(app) {
         content.forUser(id),
         db.select({ n: count() }).from(designs).where(eq(designs.userId, id)),
         db.select({ n: count() }).from(documents).where(eq(documents.userId, id)),
+        db
+          .select({ id: notifications.id, title: notifications.title, body: notifications.body, createdAt: notifications.createdAt, readAt: notificationReads.readAt })
+          .from(notifications)
+          .leftJoin(notificationReads, and(eq(notificationReads.notificationId, notifications.id), eq(notificationReads.userId, id)))
+          .where(and(eq(notifications.userId, id), eq(notifications.kind, 'announce')))
+          .orderBy(desc(notifications.createdAt))
+          .limit(10),
       ])
       return {
         user: detail(u),
@@ -266,6 +274,7 @@ export async function adminRoutes(app) {
         created,
         bio,
         journey,
+        messages: sent.map((m) => ({ id: m.id, title: m.title, body: m.body, createdAt: m.createdAt, read: Boolean(m.readAt) })),
       }
     })
 
@@ -290,6 +299,65 @@ export async function adminRoutes(app) {
         if (!amount) throw badRequest('Miqdorni kiriting')
         if (u.coins + amount < 0) throw badRequest(`Balans yetmaydi: hozir ${u.coins} coin`)
         return coins.grant(u.id, amount, 'admin', note?.trim() || null)
+      },
+    )
+
+    const userParams = { type: 'object', properties: { id: { type: 'string', maxLength: 64 } } }
+    const findUser = async (id) => {
+      const [u] = await db.select({ id: users.id, role: users.role, blockedAt: users.blockedAt }).from(users).where(eq(users.id, id)).limit(1)
+      if (!u) throw notFound('Foydalanuvçi topilmadi')
+      return u
+    }
+
+    // Block: every session ends at once, sign-in and every request are refused until unblocked.
+    admin.post(
+      '/users/:id/block',
+      { schema: { hide: true, params: userParams, body: { type: 'object', additionalProperties: false, properties: { reason: { type: 'string', maxLength: 300 } } } } },
+      async (req) => {
+        const u = await findUser(req.params.id)
+        if (u.role === 'admin') throw badRequest('Admin hisobini bloklab bölmaydi')
+        const reason = req.body?.reason?.trim() || null
+        const [row] = await db.update(users).set({ blockedAt: new Date(), blockedReason: reason }).where(eq(users.id, u.id)).returning({ blockedAt: users.blockedAt, blockedReason: users.blockedReason })
+        await db.update(sessions).set({ revokedAt: new Date() }).where(and(eq(sessions.userId, u.id), isNull(sessions.revokedAt)))
+        return { blocked: true, blockedAt: row.blockedAt, blockedReason: row.blockedReason }
+      },
+    )
+
+    admin.delete('/users/:id/block', { schema: { hide: true, params: userParams } }, async (req) => {
+      const u = await findUser(req.params.id)
+      await db.update(users).set({ blockedAt: null, blockedReason: null }).where(eq(users.id, u.id))
+      return { blocked: false }
+    })
+
+    // Sign the account out on every device (it can sign in again).
+    admin.post('/users/:id/logout', { schema: { hide: true, params: userParams } }, async (req) => {
+      const u = await findUser(req.params.id)
+      const rows = await db.update(sessions).set({ revokedAt: new Date() }).where(and(eq(sessions.userId, u.id), isNull(sessions.revokedAt))).returning({ id: sessions.id })
+      return { ended: rows.length }
+    })
+
+    // A message to this one person: Bildirişnomalar on the site, a live notice, Web Push and the bot.
+    admin.post(
+      '/users/:id/message',
+      {
+        schema: {
+          hide: true,
+          params: userParams,
+          body: {
+            type: 'object',
+            required: ['title', 'body'],
+            additionalProperties: false,
+            properties: { title: { type: 'string', minLength: 2, maxLength: 120 }, body: { type: 'string', minLength: 2, maxLength: 1000 }, link: { type: 'string', maxLength: 500 } },
+          },
+        },
+      },
+      async (req) => {
+        const u = await findUser(req.params.id)
+        const link = req.body.link?.trim() || null
+        if (link && !/^(https:\/\/|#\/)/.test(link)) throw badRequest('Havola https:// yoki #/ bilan boşlanişi kerak')
+        const row = await notifier.send(u.id, 'announce', { personal: true, title: req.body.title.trim(), body: req.body.body.trim() }, link)
+        if (!row) throw new AppError(500, 'SEND_FAILED', 'Xabar yuborilmadi — qayta urinib köring')
+        return { id: row.id, createdAt: row.createdAt }
       },
     )
 
@@ -618,6 +686,7 @@ function listItem(r) {
     registeredAt: r.registered_at,
     createdAt: r.created_at,
     lastSeenAt: r.last_seen_at,
+    blocked: Boolean(r.blocked_at),
     counts: { designs: Number(r.designs ?? 0), documents: Number(r.documents ?? 0), files: Number(r.files ?? 0), created: Number(r.created ?? 0) },
   }
 }
@@ -641,6 +710,8 @@ function detail(u) {
     premium: Boolean(u.coinsPurchasedAt),
     coinsPurchasedAt: u.coinsPurchasedAt,
     profile: u.profile ?? {},
+    blockedAt: u.blockedAt,
+    blockedReason: u.blockedReason,
     signup: {
       ip: u.signupIp,
       country: u.signupCountry,

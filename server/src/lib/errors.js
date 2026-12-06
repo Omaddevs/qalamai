@@ -53,3 +53,7 @@ export function errorHandler(err, req, reply) {
   req.log.error({ err }, 'unhandled error')
   return reply.status(500).send({ error: { code: 'INTERNAL', message: 'Serverda kutilmagan xatolik. Birozdan keyin qayta urinib köring.' } })
 }
+
+/** The account was blocked by an admin (403 ACCOUNT_BLOCKED). */
+export const blockedError = (user) =>
+  new AppError(403, 'ACCOUNT_BLOCKED', user?.blockedReason ? `Hisobingiz bloklangan: ${user.blockedReason}` : 'Hisobingiz bloklangan. Savollar bölsa, @qalamaii_bot orqali yozing.')

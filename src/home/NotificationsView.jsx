@@ -73,7 +73,8 @@ function words(n, { onCreate, onOpenPricing }) {
       return { title: t('nt.support.reply.title'), body: d.reply ?? '', action: { label: t('nt.support.reply.action'), run: openQalamChat } }
     case 'announce':
       return {
-        badge: t('nt.announce.badge'),
+        // a message written to this one person carries no "announcement" badge
+        badge: n.data?.personal ? null : t('nt.announce.badge'),
         title: n.title,
         body: n.body,
         action: n.link ? { label: t('nt.announce.open'), run: () => openLink(n.link) } : null,

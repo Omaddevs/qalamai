@@ -2076,6 +2076,64 @@
   font-size: 11.5px;
   font-weight: 700;
 }
+.pe-scan-badge {
+  position: absolute;
+  top: 10px;
+  inset-inline-start: 10px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 20px);
+  padding: 4px 6px 4px 10px;
+  border-radius: 99px;
+  background: rgba(17, 17, 17, 0.86);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+.pe-scan-badge.done svg {
+  color: var(--brand, #c6f432);
+}
+.pe-scan-badge button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 0 4px 0 0;
+}
+.pe-scan-badge select {
+  max-width: 170px;
+  border: 0;
+  border-radius: 99px;
+  padding: 2px 6px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font: inherit;
+  font-weight: 500;
+}
+.pe-scan-badge select option {
+  color: #111;
+}
+.pe-scanpatch {
+  cursor: text;
+}
+.pe-scanpatch img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+.pe-scanpatch[data-sel] {
+  outline: 1.5px dashed rgba(79, 70, 229, 0.7);
+  outline-offset: 1px;
+}
 .pe-overlay {
   position: absolute;
   inset: 0;

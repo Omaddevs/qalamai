@@ -1,0 +1,640 @@
+// Scanned pages in the PDF editor. Text is recognised in the browser (tesseract.js; the page
+// never leaves the device) and an edit becomes a small picture laid over the scan: the
+// changed words are lifted off the paper, the paper is filled back from its surroundings,
+// and the new words are drawn in the line's own look (typeface, weight, letter height and
+// width, slant, ink colour and blur). Words after the edit move along when the length changes.
+import { renderSource } from './peKit.js'
+
+const DPI_SCALE = 300 / 72 // 300 dpi
+const MAX_SIDE = 4200 // longest side of the page raster, px
+
+/** Recognition languages the editor offers (names in their own language). */
+export const OCR_LANGS = [
+  { id: 'uzb+rus+eng', label: 'Oʻzbek · Русский · English' },
+  { id: 'uzb_cyrl+rus', label: 'Ўзбек (кирилл) · Русский' },
+  { id: 'rus+eng', label: 'Русский · English' },
+  { id: 'eng', label: 'English' },
+  { id: 'kaz+rus', label: 'Қазақ · Русский' },
+  { id: 'kir+rus', label: 'Кыргыз · Русский' },
+  { id: 'tgk+rus', label: 'Тоҷикӣ · Русский' },
+]
+
+/** A sensible default for the interface language. */
+export function defaultOcrLang(lang) {
+  return { 'uz-cyrl': 'uzb_cyrl+rus', ru: 'rus+eng', kk: 'kaz+rus', ky: 'kir+rus', tg: 'tgk+rus', en: 'eng' }[lang] ?? 'uzb+rus+eng'
+}
+
+/* ───────── OCR ───────── */
+
+let current = null // { lang, worker: Promise<Worker> }
+let listener = null
+
+function workerFor(lang) {
+  if (current?.lang === lang) return current.worker
+  const old = current
+  const worker = import('tesseract.js').then(({ createWorker }) => createWorker(lang.split('+'), 1, { logger: (m) => listener?.(m) }))
+  current = { lang, worker }
+  worker.catch(() => current?.worker === worker && (current = null))
+  old?.worker.then((w) => w.terminate()).catch(() => {})
+  return worker
+}
+
+/** Stop the OCR worker (editor closed). */
+export function releaseOcr() {
+  current?.worker.then((w) => w.terminate()).catch(() => {})
+  current = null
+}
+
+/** The page drawn at about 300 dpi: the pixels OCR reads and patches are cut from. */
+export async function rasterize(source, info) {
+  const scale = Math.min(DPI_SCALE, MAX_SIDE / Math.max(info.width, info.height))
+  const canvas = document.createElement('canvas')
+  await renderSource(source, canvas, scale, info).promise
+  return { canvas, scale: canvas.width / info.width, data: null }
+}
+
+const pixels = (r) => (r.data ??= r.canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, r.canvas.width, r.canvas.height))
+
+let seq = 0
+/**
+ * Recognise the text of a rasterised page. Lines come back as editable runs: the viewport box
+ * (page units, like pdf.js runs) plus the words with their boxes in raster pixels.
+ */
+export async function ocrPage(raster, lang, onProgress) {
+  const worker = await workerFor(lang)
+  listener = (m) => m.status === 'recognizing text' && onProgress?.(m.progress)
+  let data
+  try {
+    ;({ data } = await worker.recognize(raster.canvas, {}, { blocks: true, text: false }))
+  } finally {
+    listener = null
+  }
+  const k = 1 / raster.scale
+  const out = []
+  for (const b of data.blocks ?? [])
+    for (const p of b.paragraphs ?? [])
+      for (const l of p.lines ?? []) {
+        const words = (l.words ?? [])
+          .filter((w) => w.text?.trim() && w.confidence >= 25)
+          .map((w) => ({ text: w.text.trim(), x0: w.bbox.x0, y0: w.bbox.y0, x1: w.bbox.x1, y1: w.bbox.y1, conf: w.confidence }))
+        if (!words.length) continue
+        const conf = words.reduce((s, w) => s + w.conf, 0) / words.length
+        const letters = words.map((w) => w.text).join('').replace(/[^\p{L}\p{N}]/gu, '').length
+        if (conf < 45 || letters < 1) continue
+        const x0 = Math.min(...words.map((w) => w.x0))
+        const y0 = Math.min(...words.map((w) => w.y0))
+        const x1 = Math.max(...words.map((w) => w.x1))
+        const y1 = Math.max(...words.map((w) => w.y1))
+        if (y1 - y0 < 5) continue
+        out.push({
+          id: `ocr${++seq}`,
+          scan: true,
+          str: words.map((w) => w.text).join(' '),
+          words,
+          baseline: l.baseline,
+          box: { x0, y0, x1, y1 },
+          vx: x0 * k,
+          vy: y0 * k,
+          vw: (x1 - x0) * k,
+          vh: (y1 - y0) * k,
+        })
+      }
+  return out
+}
+
+/* ───────── Look of a line ───────── */
+
+const FAMILIES = {
+  serif: '"Times New Roman", Times, "Liberation Serif", "Noto Serif", serif',
+  sans: 'Arial, Helvetica, "Liberation Sans", "Noto Sans", sans-serif',
+  mono: '"Courier New", Courier, "Liberation Mono", monospace',
+}
+export const familyCss = (id) => FAMILIES[id] ?? FAMILIES.sans
+const fontOf = (f, px) => `${f.italic ? 'italic ' : ''}${f.bold ? 700 : 400} ${px.toFixed(2)}px ${familyCss(f.font)}`
+
+let ctx2d = null
+const measureCtx = () => (ctx2d ??= document.createElement('canvas').getContext('2d', { willReadFrequently: true }))
+
+function canvas(w, h) {
+  const c = document.createElement('canvas')
+  c.width = Math.max(1, Math.ceil(w))
+  c.height = Math.max(1, Math.ceil(h))
+  return c
+}
+
+const lumAt = (d, i) => 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]
+const median = (a) => {
+  if (!a.length) return 0
+  const s = [...a].sort((x, y) => x - y)
+  return s[s.length >> 1]
+}
+const hex = (rgb) => `#${rgb.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('')}`
+const fromHex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
+
+/** Otsu threshold of a luminance histogram. */
+function otsu(hist, total) {
+  let sum = 0
+  for (let i = 0; i < 256; i++) sum += i * hist[i]
+  let sumB = 0
+  let wB = 0
+  let best = 0
+  let t = 128
+  for (let i = 0; i < 256; i++) {
+    wB += hist[i]
+    if (!wB) continue
+    const wF = total - wB
+    if (!wF) break
+    sumB += i * hist[i]
+    const mB = sumB / wB
+    const mF = (sum - sumB) / wF
+    const between = wB * wF * (mB - mF) ** 2
+    if (between > best) {
+      best = between
+      t = i
+    }
+  }
+  return t
+}
+
+/** Paper and ink colours, threshold, blur and whether the scan is pure black-and-white. */
+function inkAndPaper(img, line) {
+  const { data, width } = img
+  const b = line.box
+  const pad = Math.round((b.y1 - b.y0) * 0.35)
+  const x0 = Math.max(0, b.x0 - pad)
+  const y0 = Math.max(0, b.y0 - pad)
+  const x1 = Math.min(img.width, b.x1 + pad)
+  const y1 = Math.min(img.height, b.y1 + pad)
+  const hist = new Array(256).fill(0)
+  let n = 0
+  for (let y = y0; y < y1; y++)
+    for (let x = x0; x < x1; x++) {
+      hist[Math.round(lumAt(data, (y * width + x) * 4))]++
+      n++
+    }
+  const T = otsu(hist, n)
+  const paper = [[], [], []]
+  const ink = []
+  for (let y = y0; y < y1; y += 1)
+    for (let x = x0; x < x1; x++) {
+      const i = (y * width + x) * 4
+      const l = lumAt(data, i)
+      if (l > T) {
+        if ((x + y) % 3 === 0) for (let c = 0; c < 3; c++) paper[c].push(data[i + c])
+      } else ink.push([l, data[i], data[i + 1], data[i + 2]])
+    }
+  const paperRgb = paper.map(median)
+  ink.sort((a, b) => a[0] - b[0])
+  const core = ink.slice(0, Math.max(1, Math.ceil(ink.length * 0.2)))
+  const inkRgb = [1, 2, 3].map((c) => core.reduce((s, p) => s + p[c], 0) / core.length)
+  const paperL = 0.299 * paperRgb[0] + 0.587 * paperRgb[1] + 0.114 * paperRgb[2]
+  const inkL = 0.299 * inkRgb[0] + 0.587 * inkRgb[1] + 0.114 * inkRgb[2]
+  const span = Math.max(20, paperL - inkL)
+
+  // edge width: pixels between 20 % and 80 % of the way from ink to paper, per ink↔paper crossing
+  const lo = inkL + span * 0.2
+  const hi = paperL - span * 0.2
+  let edges = 0
+  let edgePx = 0
+  let mid = 0
+  for (const w of line.words)
+    for (let y = w.y0; y < w.y1; y++) {
+      let run = 0
+      let from = 0 // −1 ink, 1 paper
+      for (let x = Math.max(0, w.x0 - 2); x < Math.min(img.width, w.x1 + 2); x++) {
+        const l = lumAt(data, (y * width + x) * 4)
+        const kind = l <= lo ? -1 : l >= hi ? 1 : 0
+        if (kind === 0) {
+          run++
+          mid++
+          continue
+        }
+        if (from && from !== kind && run <= 8) {
+          edges++
+          edgePx += run
+        }
+        from = kind
+        run = 0
+      }
+    }
+  const inkCount = Math.max(1, ink.length)
+  const bilevel = mid / inkCount < 0.06
+  const edge = edges ? edgePx / edges : 0
+  // a Gaussian edge spends ~1.68 σ between 20 % and 80 %; canvas anti-aliasing alone is ~0.45 px
+  const sigma = bilevel ? 0 : Math.sqrt(Math.max(0, (edge / 1.68) ** 2 - 0.45 ** 2))
+  return { T, paper: paperRgb, ink: inkRgb, paperL, inkL, bilevel, sigma }
+}
+
+/** Ink box of a string drawn with `font` (left/right are distances from the pen position). */
+function inkBox(str, font) {
+  const c = measureCtx()
+  c.font = font
+  const m = c.measureText(str)
+  return { left: m.actualBoundingBoxLeft, right: m.actualBoundingBoxRight, asc: m.actualBoundingBoxAscent, desc: m.actualBoundingBoxDescent, adv: m.width }
+}
+
+/** How a candidate typeface fits one word: size, width ratio and pixel overlap with the scan. */
+function fitWord(img, st, w, f) {
+  const ref = inkBox(w.text, fontOf(f, 100))
+  const ih = ref.asc + ref.desc
+  const iw = ref.left + ref.right
+  if (ih < 1 || iw < 1) return null
+  const W = w.x1 - w.x0
+  const H = w.y1 - w.y0
+  const px = (100 * H) / ih
+  const ratio = W / ((iw * px) / 100)
+  const c = canvas(W, H)
+  const g = c.getContext('2d', { willReadFrequently: true })
+  g.font = fontOf(f, px)
+  g.setTransform(ratio, 0, 0, 1, (ref.left * px * ratio) / 100, (ref.asc * px) / 100)
+  g.fillText(w.text, 0, 0)
+  const r = g.getImageData(0, 0, c.width, c.height).data
+  let both = 0
+  let either = 0
+  let mine = 0
+  let theirs = 0
+  let edge = 0
+  for (let y = 0; y < c.height; y++)
+    for (let x = 0; x < c.width; x++) {
+      const a = r[(y * c.width + x) * 4 + 3] > 127
+      const sx = w.x0 + x
+      const sy = w.y0 + y
+      const b = sx < img.width && sy < img.height && lumAt(img.data, (sy * img.width + sx) * 4) < st.T
+      if (a && b) both++
+      if (a || b) either++
+      if (a) {
+        mine++
+        const at = (xx, yy) => xx >= 0 && yy >= 0 && xx < c.width && yy < c.height && r[(yy * c.width + xx) * 4 + 3] > 127
+        if (!at(x - 1, y) || !at(x + 1, y) || !at(x, y - 1) || !at(x, y + 1)) edge++
+      }
+      if (b) theirs++
+    }
+  return { px, ratio, iou: either ? both / either : 0, mine, theirs, edge, desc: (ref.desc * px) / 100, cx: (w.x0 + w.x1) / 2, y1: w.y1 }
+}
+
+const CANDIDATES = ['serif', 'sans', 'mono'].flatMap((font) => [false, true].flatMap((bold) => [false, true].map((italic) => ({ font, bold, italic }))))
+
+/**
+ * Everything needed to write on this line as the scan does: typeface, size (raster px),
+ * width ratio, baseline, slant, ink spread, ink/paper colours and blur.
+ */
+export function analyzeLine(raster, line) {
+  const img = pixels(raster)
+  const st = inkAndPaper(img, line)
+  const sample = [...line.words]
+    .filter((w) => w.text.replace(/[^\p{L}\p{N}]/gu, '').length >= 2)
+    .sort((a, b) => b.text.length - a.text.length)
+    .slice(0, 4)
+  const probe = sample.length ? sample : line.words.slice(0, 2)
+  let best = null
+  for (const f of CANDIDATES) {
+    const fits = probe.map((w) => fitWord(img, st, w, f)).filter(Boolean)
+    if (!fits.length) continue
+    const iou = fits.reduce((s, x) => s + x.iou, 0) / fits.length
+    const stretch = median(fits.map((x) => Math.abs(Math.log(x.ratio))))
+    const score = iou - 0.6 * stretch
+    if (!best || score > best.score) best = { f, fits, score }
+  }
+  const f = best?.f ?? { font: 'serif', bold: false, italic: false }
+  const fits = best?.fits ?? []
+  const all = line.words.map((w) => fitWord(img, st, w, f)).filter(Boolean)
+  const px = median(all.map((x) => x.px)) || line.box.y1 - line.box.y0
+  const sx = Math.min(1.2, Math.max(0.85, median(fits.map((x) => x.ratio)) || 1))
+
+  // baseline: from each word's bottom minus its descent, slope from tesseract's baseline
+  const bl = line.baseline
+  const slope = bl && Math.abs(bl.x1 - bl.x0) > 10 ? Math.max(-0.1, Math.min(0.1, (bl.y1 - bl.y0) / (bl.x1 - bl.x0))) : 0
+  const cx = (line.box.x0 + line.box.x1) / 2
+  const by = median(all.map((x) => x.y1 - x.desc - (x.cx - cx) * slope)) || line.box.y1
+
+  // ink spread (toner, pen pressure): extra stroke width so the new words weigh the same
+  const mine = fits.reduce((s, x) => s + x.mine, 0)
+  const theirs = fits.reduce((s, x) => s + x.theirs, 0)
+  const edge = fits.reduce((s, x) => s + x.edge, 0)
+  const spread = edge && theirs > mine * 1.06 ? Math.min(px * 0.07, (2 * (theirs - mine)) / edge) : 0
+
+  // gap between words, for inserted / deleted ones
+  const gaps = line.words.slice(1).map((w, i) => w.x0 - line.words[i].x1).filter((g) => g > 0)
+  const space = median(gaps) || inkBox(' ', fontOf(f, px)).adv * sx
+
+  return {
+    ...f,
+    px,
+    sx,
+    slope,
+    base: { cx, y: by },
+    spread,
+    space,
+    T: st.T,
+    sigma: st.sigma,
+    bilevel: st.bilevel,
+    ink: hex(st.ink),
+    paper: hex(st.paper),
+    paperL: st.paperL,
+    inkL: st.inkL,
+  }
+}
+
+/* ───────── Patch ───────── */
+
+/**
+ * Old words against the new text, word by word (longest common subsequence): kept words
+ * keep their own pixels; each run of changes is a segment { from, to, tokens } of old indices.
+ */
+export function diffWords(words, text) {
+  const nw = text.trim().split(/\s+/).filter(Boolean)
+  const ow = words.map((w) => w.text)
+  const n = ow.length
+  const m = nw.length
+  const L = Array.from({ length: n + 1 }, () => new Int16Array(m + 1))
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = ow[i] === nw[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1])
+  const segs = []
+  let i = 0
+  let j = 0
+  let seg = null
+  const flush = () => seg && (segs.push(seg), (seg = null))
+  while (i < n || j < m) {
+    if (i < n && j < m && ow[i] === nw[j]) {
+      flush()
+      i++
+      j++
+    } else if (j < m && (i >= n || L[i][j + 1] >= L[i + 1][j])) {
+      seg ??= { from: i, to: i, tokens: [] }
+      seg.tokens.push(nw[j++])
+    } else {
+      seg ??= { from: i, to: i, tokens: [] }
+      seg.to = ++i
+    }
+  }
+  flush()
+  return segs
+}
+
+/** Separable Gaussian blur of a Float32 alpha plane in place. */
+function blur(a, w, h, sigma) {
+  if (sigma < 0.2) return
+  const r = Math.ceil(sigma * 3)
+  const k = []
+  let sum = 0
+  for (let i = -r; i <= r; i++) {
+    const v = Math.exp(-(i * i) / (2 * sigma * sigma))
+    k.push(v)
+    sum += v
+  }
+  for (let i = 0; i < k.length; i++) k[i] /= sum
+  const tmp = new Float32Array(a.length)
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      let v = 0
+      for (let i = -r; i <= r; i++) v += a[y * w + Math.min(w - 1, Math.max(0, x + i))] * k[i + r]
+      tmp[y * w + x] = v
+    }
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      let v = 0
+      for (let i = -r; i <= r; i++) v += tmp[Math.min(h - 1, Math.max(0, y + i)) * w + x] * k[i + r]
+      a[y * w + x] = v
+    }
+}
+
+/**
+ * Fill the masked pixels from the paper around them: a smooth base from the nearest clear
+ * pixels in the row and the column, plus the grain of clear paper pixels of this same area.
+ */
+function fillPaper(px, mask, w, h, paperT) {
+  const out = new Float32Array(w * h * 3)
+  // ordinary paper: not ink, and not the light halos JPEG leaves around letters
+  const lums = []
+  for (let i = 0; i < w * h; i += 3) if (!mask[i] && lumAt(px, i * 4) > paperT) lums.push(lumAt(px, i * 4))
+  const mid = median(lums)
+  const mad = median(lums.map((v) => Math.abs(v - mid))) * 1.4826 || 2
+  const clear = (i) => !mask[i] && Math.abs(lumAt(px, i * 4) - mid) < 3 * mad
+  // nearest clear pixel to the left / right in each row, above / below in each column
+  const L = new Int32Array(w * h)
+  const R = new Int32Array(w * h)
+  const U = new Int32Array(w * h)
+  const D = new Int32Array(w * h)
+  for (let y = 0; y < h; y++) {
+    let last = -1
+    for (let x = 0; x < w; x++) {
+      L[y * w + x] = last
+      if (clear(y * w + x)) last = x
+    }
+    last = -1
+    for (let x = w - 1; x >= 0; x--) {
+      R[y * w + x] = last
+      if (clear(y * w + x)) last = x
+    }
+  }
+  for (let x = 0; x < w; x++) {
+    let last = -1
+    for (let y = 0; y < h; y++) {
+      U[y * w + x] = last
+      if (clear(y * w + x)) last = y
+    }
+    last = -1
+    for (let y = h - 1; y >= 0; y--) {
+      D[y * w + x] = last
+      if (clear(y * w + x)) last = y
+    }
+  }
+  // paper smoothed over a 7×7 window of clear pixels: the base the grain is laid on (single
+  // pixels would streak along rows and columns)
+  const ok = new Uint8Array(w * h)
+  for (let i = 0; i < w * h; i++) ok[i] = clear(i) ? 1 : 0
+  const sat = new Float64Array((w + 1) * (h + 1) * 4) // summed-area table: r, g, b, count
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x
+      const o = ((y + 1) * (w + 1) + x + 1) * 4
+      const up = (y * (w + 1) + x + 1) * 4
+      const lf = ((y + 1) * (w + 1) + x) * 4
+      const ul = (y * (w + 1) + x) * 4
+      for (let c = 0; c < 4; c++) sat[o + c] = (c < 3 ? px[i * 4 + c] * ok[i] : ok[i]) + sat[up + c] + sat[lf + c] - sat[ul + c]
+    }
+  const smooth = (x, y, c) => {
+    const r = 3
+    const xa = Math.max(0, x - r)
+    const ya = Math.max(0, y - r)
+    const xb = Math.min(w, x + r + 1)
+    const yb = Math.min(h, y + r + 1)
+    const at = (xx, yy, k) => sat[(yy * (w + 1) + xx) * 4 + k]
+    const sum = (k) => at(xb, yb, k) - at(xa, yb, k) - at(xb, ya, k) + at(xa, ya, k)
+    const n = sum(3)
+    return n ? sum(c) / n : px[(y * w + x) * 4 + c]
+  }
+  const pool = []
+  for (let i = 0; i < w * h; i += 2) if (ok[i]) pool.push(i)
+  const mean = [0, 0, 0]
+  for (const i of pool) for (let c = 0; c < 3; c++) mean[c] += px[i * 4 + c] / pool.length
+  let seed = 12345
+  const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x
+      if (!mask[i]) continue
+      const est = [0, 0, 0]
+      let wt = 0
+      const add = (xx, yy, dist) => {
+        const k = 1 / (dist * dist)
+        for (let c = 0; c < 3; c++) est[c] += smooth(xx, yy, c) * k
+        wt += k
+      }
+      if (L[i] >= 0) add(L[i], y, x - L[i])
+      if (R[i] >= 0) add(R[i], y, R[i] - x)
+      if (U[i] >= 0) add(x, U[i], y - U[i])
+      if (D[i] >= 0) add(x, D[i], D[i] - y)
+      const g = pool.length ? pool[Math.floor(rnd() * pool.length)] : -1
+      for (let c = 0; c < 3; c++) {
+        const base = wt ? est[c] / wt : mean[c]
+        const grain = g >= 0 ? px[g * 4 + c] - mean[c] : 0
+        out[i * 3 + c] = base + grain
+      }
+    }
+  return out
+}
+
+/**
+ * Picture that replaces part of a scanned line with `text`. `look` is analyzeLine's result,
+ * overridden by what the user picked (size in page units, colour, typeface, bold, italic).
+ * Returns { src, x, y, w, h } in page units, or null when nothing has to change.
+ */
+export function makePatch(raster, line, text, look) {
+  const img = pixels(raster)
+  const S = raster.scale
+  const words = line.words
+  const segs = diffWords(words, text)
+  if (!segs.length) return null
+  const f = { font: look.font, bold: look.bold, italic: look.italic }
+  const font = fontOf(f, look.size * S)
+  const sx = look.sx
+  const gap = look.space
+  const baseAt = (x) => look.base.y + (x - look.base.cx) * look.slope
+
+  // lay the line out again from the first change: where each segment's new words go and how
+  // far the kept words after it move
+  const draws = [] // { str, x (ink start), ib }
+  const lifted = [] // old words taken off the paper
+  const moved = [] // { w, dx } kept words drawn again further along
+  let shift = 0
+  let k = segs[0].from
+  let reach = segs[0].from < words.length ? words[segs[0].from].x0 : words.at(-1).x1
+  for (const sg of segs) {
+    for (; k < sg.from; k++) if (Math.abs(shift) >= 0.5) moved.push({ w: words[k], dx: shift })
+    const str = sg.tokens.join(' ')
+    const ib = str ? inkBox(str, font) : null
+    const old = words.slice(sg.from, sg.to)
+    lifted.push(...old)
+    // a replaced run is set from the same pen position as the old words (as a typesetter
+    // would), so the gap before it stays the line's own; insertions start one gap after
+    let start
+    if (old.length && ib) {
+      const ob = inkBox(old.map((w) => w.text).join(' '), font)
+      const pen = old[0].x0 + shift + ob.left * sx
+      start = pen - ib.left * sx
+    } else if (old.length) start = old[0].x0 + shift
+    else if (sg.from > 0) start = words[sg.from - 1].x1 + shift + gap
+    else start = words[0].x0
+    const end = ib ? start + (ib.left + ib.right) * sx : start
+    if (ib) draws.push({ str, x: start, ib })
+    reach = Math.max(reach, end, old.at(-1)?.x1 ?? 0)
+    if (sg.to < words.length) {
+      const next = words[sg.to]
+      // the next kept word keeps its gap after new words, or takes the place of deleted ones
+      shift = ib ? (old.length ? end - old.at(-1).x1 : end + gap - next.x0) : start - next.x0
+    }
+    k = sg.to
+  }
+  for (; k < words.length; k++) if (Math.abs(shift) >= 0.5) moved.push({ w: words[k], dx: shift })
+  for (const m of moved) reach = Math.max(reach, m.w.x1, m.w.x1 + m.dx)
+  const first = Math.min(...[...lifted.map((w) => w.x0), ...draws.map((d) => d.x)])
+
+  // area of the patch, in raster pixels
+  const sigma = look.sigma
+  const pad = Math.ceil(10 + 3 * sigma + look.spread) // wider than the erased margin: clear paper on every side
+  let top = line.box.y0
+  let bottom = line.box.y1
+  for (const d of draws) {
+    const xe = d.x + (d.ib.left + d.ib.right) * sx
+    top = Math.min(top, baseAt(d.x) - d.ib.asc, baseAt(xe) - d.ib.asc)
+    bottom = Math.max(bottom, baseAt(d.x) + d.ib.desc, baseAt(xe) + d.ib.desc)
+  }
+  const X0 = Math.max(0, Math.floor(first - pad))
+  const X1 = Math.min(img.width, Math.ceil(reach + pad))
+  const Y0 = Math.max(0, Math.floor(top - pad))
+  const Y1 = Math.min(img.height, Math.ceil(bottom + pad))
+  const W = X1 - X0
+  const H = Y1 - Y0
+  if (W < 2 || H < 2) return null
+
+  const src = new Uint8ClampedArray(W * H * 4)
+  for (let y = 0; y < H; y++) src.set(img.data.subarray(((Y0 + y) * img.width + X0) * 4, ((Y0 + y) * img.width + X1) * 4), y * W * 4)
+
+  // 1. lift the old words (and the ones that move) off the paper: their whole box, with a
+  // margin for blur, ink spread and the JPEG ringing around letters
+  const mask = new Uint8Array(W * H)
+  const grow = Math.ceil(4 + 2 * sigma + look.spread)
+  const boxes = [...lifted, ...moved.map((m) => m.w)]
+  for (const w of boxes)
+    for (let y = Math.max(0, w.y0 - grow - Y0); y < Math.min(H, w.y1 + grow - Y0); y++)
+      for (let x = Math.max(0, w.x0 - grow - X0); x < Math.min(W, w.x1 + grow - X0); x++) mask[y * W + x] = 1
+  const filled = fillPaper(src, mask, W, H, look.T)
+  const out = new Float32Array(W * H * 3)
+  for (let i = 0; i < W * H; i++) for (let c = 0; c < 3; c++) out[i * 3 + c] = mask[i] ? filled[i * 3 + c] : src[i * 4 + c]
+
+  // 2. kept words that move: their own pixels, laid on as ink (darken)
+  for (const { w, dx: fdx } of moved) {
+    const dx = Math.round(fdx)
+    for (let y = Math.max(0, w.y0 - grow - Y0); y < Math.min(H, w.y1 + grow - Y0); y++)
+      for (let x = Math.max(0, w.x0 - grow - X0); x < Math.min(W, w.x1 + grow - X0); x++) {
+        const tx = x + dx
+        if (tx < 0 || tx >= W) continue
+        const i = (y * W + x) * 4
+        const j = (y * W + tx) * 3
+        for (let c = 0; c < 3; c++) out[j + c] = Math.min(out[j + c], src[i + c])
+      }
+  }
+
+  // 3. the new words in the line's look: drawn, spread, blurred like the scan, laid on as ink
+  if (draws.length) {
+    const c = canvas(W, H)
+    const g = c.getContext('2d', { willReadFrequently: true })
+    for (const d of draws) {
+      g.font = font
+      g.setTransform(1, 0, 0, 1, d.x - X0 + d.ib.left * sx, baseAt(d.x) - Y0)
+      g.rotate(Math.atan(look.slope))
+      g.scale(sx, 1)
+      g.fillStyle = '#000'
+      g.fillText(d.str, 0, 0)
+      if (look.spread > 0.25) {
+        g.lineJoin = 'round'
+        g.lineWidth = look.spread / sx
+        g.strokeStyle = '#000'
+        g.strokeText(d.str, 0, 0)
+      }
+    }
+    const r = g.getImageData(0, 0, W, H).data
+    const a = new Float32Array(W * H)
+    for (let i = 0; i < W * H; i++) a[i] = r[i * 4 + 3] / 255
+    blur(a, W, H, sigma)
+    const ink = fromHex(look.color)
+    for (let i = 0; i < W * H; i++) {
+      let q = a[i]
+      if (look.bilevel) q = q >= 0.5 ? 1 : 0
+      if (q <= 0) continue
+      for (let ch = 0; ch < 3; ch++) out[i * 3 + ch] = Math.min(out[i * 3 + ch], out[i * 3 + ch] * (1 - q) + ink[ch] * q)
+    }
+  }
+
+  const pc = canvas(W, H)
+  const pg = pc.getContext('2d')
+  const id = pg.createImageData(W, H)
+  for (let i = 0; i < W * H; i++) {
+    id.data[i * 4] = out[i * 3]
+    id.data[i * 4 + 1] = out[i * 3 + 1]
+    id.data[i * 4 + 2] = out[i * 3 + 2]
+    id.data[i * 4 + 3] = 255
+  }
+  pg.putImageData(id, 0, 0)
+  return { src: pc.toDataURL('image/png'), x: X0 / S, y: Y0 / S, w: W / S, h: H / S }
+}

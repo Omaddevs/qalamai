@@ -131,5 +131,10 @@
   "pe.prevPage": "Önceki sayfa",
   "pe.nextPage": "Sonraki sayfa",
   "pe.printPrep": "Yazdırmaya hazırlanıyor…",
-  "pe.sending": "Gönderiliyor"
+  "pe.sending": "Gönderiliyor",
+  "pe.scan.start": "Taranmış sayfa — metni tanı",
+  "pe.scan.reading": "Tarama okunuyor… %{pct}",
+  "pe.scan.ready": "Tarama: {n} satır — düzenlemek için tıklayın",
+  "pe.scan.failed": "Metin okunamadı — tekrar dene",
+  "pe.scan.lang": "Tarama dili"
 }

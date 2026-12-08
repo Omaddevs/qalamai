@@ -75,6 +75,8 @@ export const editOperation = z.discriminatedUnion('type', [
     rect,
     src: z.string().max(12_000_000).regex(/^data:image\/(png|jpeg);base64,/, 'Rasm PNG yoki JPEG data URL bölişi kerak'),
     opacity: opacity.default(1),
+    // a rewritten piece of a scanned page (the file is then marked as edited, see core/edit.js)
+    scan: z.boolean().optional(),
   }),
 ])
 

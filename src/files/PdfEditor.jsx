@@ -13,8 +13,9 @@ import { apiUrl, downloadFile, fetchFile } from '../api.js'
 import { addLocalFiles, runTool } from './store.js'
 import { loadPdfjs } from './pdfjs.js'
 import { Dropdown } from '../components/ui.jsx'
-import { formatDate, t } from '../i18n/index.js'
+import { formatDate, getLang, t } from '../i18n/index.js'
 import { A4, STAMPS, cropCanvas, findImages, flatViewport, imageBox, imagePageSize, imageUrl, loadImage, printBlob, renderSource, stampImage } from './peKit.js'
+import { OCR_LANGS, analyzeLine, defaultOcrLang, familyCss, makePatch, ocrPage, rasterize, releaseOcr } from './scanEdit.js'
 
 
 // `group` splits the tool rail: pick/edit · text · marks · shapes · insert
@@ -125,7 +126,7 @@ function applyEdit(all, src, id, text) {
   const a = list.find((x) => x.id === id)
   if (!a) return all
   if (a.type === 'text' && !text.trim()) return { ...all, [src]: list.filter((x) => x.id !== id) }
-  if (a.type === 'replace' && text === a.original && a.isNew) return { ...all, [src]: list.filter((x) => x.id !== id) }
+  if (a.type === 'replace' && text === a.original && (a.isNew || a.scan)) return { ...all, [src]: list.filter((x) => x.id !== id) }
   return { ...all, [src]: list.map((x) => (x.id === id ? { ...x, text, isNew: false } : x)) }
 }
 
@@ -271,7 +272,7 @@ function SignatureModal({ onDone, onClose }) {
 
 /* ───────── One page ───────── */
 
-function PageView({ source, src, info, zoom, plan, anns, tool, style, selected, editingId, onSelect, onCommit, onLive, onEditText, onFinishEdit, registerEditor, textRuns, pics, onTakeImage, loadText, placing, onPlace, hits }) {
+function PageView({ source, src, info, zoom, plan, anns, tool, style, selected, editingId, onSelect, onCommit, onLive, onEditText, onFinishEdit, registerEditor, textRuns, pics, onTakeImage, loadText, placing, onPlace, hits, scan, onScan, ocrLang, onOcrLang }) {
   const canvas = useRef(null)
   const wrap = useRef(null)
   const [visible, setVisible] = useState(false)
@@ -298,6 +299,11 @@ function PageView({ source, src, info, zoom, plan, anns, tool, style, selected, 
     // the PDF's own text and images are editable with the select tool as well as the edit tool
     if (visible && (tool === 'edit' || tool === 'select')) loadText(src)
   }, [visible, tool, src, loadText])
+
+  useEffect(() => {
+    // a scanned page: its text is recognised once the edit tool is in use
+    if (visible && tool === 'edit' && scan?.status === 'idle') onScan(src)
+  }, [visible, tool, scan?.status, src, onScan])
 
   const pt = (e) => {
     const r = wrap.current.getBoundingClientRect()
@@ -418,6 +424,34 @@ function PageView({ source, src, info, zoom, plan, anns, tool, style, selected, 
       <div ref={wrap} className={`pe-page tool-${tool} ${placing ? 'placing' : ''}`} style={{ width: z(W), height: z(H) }}>
         <canvas ref={canvas} style={{ width: z(W), height: z(H) }} />
         {plan.rotate ? <span className="pe-rot-badge">{t('pe.rotBadge', { deg: plan.rotate })}</span> : null}
+        {scan && (tool === 'edit' || tool === 'select') && !placing && (
+          <div className={`pe-scan-badge ${scan.status}`} onPointerDown={(e) => e.stopPropagation()}>
+            {scan.status === 'run' ? (
+              <>
+                <CircleNotch size={14} className="spin" /> {t('pe.scan.reading', { pct: Math.round((scan.progress ?? 0) * 100) })}
+              </>
+            ) : scan.status === 'done' ? (
+              <>
+                <CheckCircle size={14} weight="fill" /> {t('pe.scan.ready', { n: textRuns?.length ?? 0 })}
+                <select value={ocrLang} onChange={(e) => onOcrLang(e.target.value)} title={t('pe.scan.lang')} aria-label={t('pe.scan.lang')}>
+                  {OCR_LANGS.map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.label}
+                    </option>
+                  ))}
+                </select>
+              </>
+            ) : scan.status === 'fail' ? (
+              <button onClick={() => onScan(src, { again: true })}>
+                <WarningCircle size={14} /> {t('pe.scan.failed')}
+              </button>
+            ) : (
+              <button onClick={() => onScan(src)}>
+                <CursorText size={14} /> {t('pe.scan.start')}
+              </button>
+            )}
+          </div>
+        )}
 
         <div className="pe-overlay" onPointerDown={down} onPointerMove={move} onPointerUp={up}>
           {/* where a PDF image was taken from: covered, as it will be in the saved file */}
@@ -453,12 +487,26 @@ function PageView({ source, src, info, zoom, plan, anns, tool, style, selected, 
               case 'replace':
               case 'text': {
                 const editing = editingId === a.id
+                if (a.scan && a.patch && !editing)
+                  return (
+                    <div
+                      key={a.id}
+                      className="pe-ann pe-scanpatch"
+                      style={{ left: z(a.patch.x), top: z(a.patch.y), width: z(a.patch.w), height: z(a.patch.h) }}
+                      {...common}
+                      onDoubleClick={() => tool === 'select' && onEditText(src, a)}
+                      onClick={() => tool === 'edit' && onEditText(src, a)}
+                      title={t('pe.clickToEdit')}
+                    >
+                      <img src={a.patch.src} alt="" draggable={false} />
+                    </div>
+                  )
                 const st = {
                   left: z(a.type === 'replace' ? a.vx : a.x),
                   top: z(a.type === 'replace' ? a.vy : a.y),
                   fontSize: z(a.size),
                   color: a.color,
-                  fontFamily: a.font === 'serif' ? "'Noto Serif', 'Times New Roman', serif" : "'Inter', 'Noto Sans', Arial, sans-serif",
+                  fontFamily: a.scan ? familyCss(a.font) : a.font === 'serif' ? "'Noto Serif', 'Times New Roman', serif" : "'Inter', 'Noto Sans', Arial, sans-serif",
                   fontWeight: a.bold ? 700 : 400,
                   fontStyle: a.italic ? 'italic' : 'normal',
                   textAlign: a.align ?? 'left',
@@ -693,6 +741,8 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
   const [managing, setManaging] = useState(false)
   const [busy, setBusy] = useState(null) // 'insert' | 'print' while a side task runs
   const [search, setSearch] = useState({ open: false, q: '', hits: [], at: 0, scanning: false })
+  const [scans, setScans] = useState({}) // scanned pages by src: { status: idle|run|done|fail, progress }
+  const [ocrLang, setOcrLang] = useState(() => defaultOcrLang(getLang()))
   const [stampText, setStampText] = useState('')
   const [stampDate, setStampDate] = useState(true)
   const scroller = useRef(null)
@@ -709,6 +759,10 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
   const viewports = useRef({})
   const textLoading = useRef(new Map())
   const editor = useRef(null) // { el, src, id } of the in-place text being edited
+  const rasters = useRef(new Map()) // src → 300 dpi raster of a scanned page (OCR + patches)
+  const patching = useRef(new Set())
+
+  useEffect(() => releaseOcr, [])
 
   // load document
   useEffect(() => {
@@ -841,7 +895,10 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
       if (!pdf || !source) return Promise.resolve([])
       if (textLoading.current.has(src)) return textLoading.current.get(src)
       const job = (async () => {
-        if (source.type !== 'pdf') return []
+        if (source.type !== 'pdf') {
+          if (source.type === 'image') setScans((s) => (s[src] ? s : { ...s, [src]: { status: 'idle' } }))
+          return []
+        }
         const lib = await loadPdfjs()
         const page = await source.doc.getPage(source.n)
         const opList = await page.getOperatorList() // also loads fonts → real names for bold/italic
@@ -858,6 +915,13 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
           const [x2, y2] = vp.convertToViewportPoint(r.x + r.w, r.y + r.size * 0.96)
           return { ...r, vx: Math.min(x1, x2), vy: Math.min(y1, y2), vw: Math.abs(x2 - x1), vh: Math.abs(y2 - y1) }
         })
+        // no real text but a picture on the page: a scan, read with OCR
+        const chars = runs.reduce((n, r) => n + r.str.trim().length, 0)
+        const painted = opList.fnArray.some((fn) => fn === lib.OPS.paintImageXObject || fn === lib.OPS.paintInlineImageXObject || fn === lib.OPS.paintImageMaskXObject)
+        if (chars < 12 && painted) {
+          setScans((s) => (s[src] ? s : { ...s, [src]: { status: 'idle' } }))
+          return []
+        }
         setTexts((prev) => ({ ...prev, [src]: runs }))
         return runs
       })().catch((err) => {
@@ -895,6 +959,67 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
   )
   const onFinishEdit = useCallback(() => finishEditing(), [finishEditing])
 
+  /** Recognise the text of a scanned page (in the browser) and offer its lines for editing. */
+  const onScan = useCallback(
+    async (src, { again = false, lang = ocrLang } = {}) => {
+      const source = sources.current[src]
+      if (!source) return
+      setScans((s) => ({ ...s, [src]: { status: 'run', progress: 0 } }))
+      try {
+        let raster = rasters.current.get(src)
+        if (!raster || again) {
+          raster = await rasterize(source, infos[src])
+          rasters.current.set(src, raster)
+        }
+        const lines = await ocrPage(raster, lang, (p) => setScans((s) => ({ ...s, [src]: { status: 'run', progress: p } })))
+        setTexts((prev) => ({ ...prev, [src]: lines }))
+        setScans((s) => ({ ...s, [src]: { status: 'done' } }))
+      } catch (err) {
+        console.warn('PDF editor: OCR of page', src, err)
+        setScans((s) => ({ ...s, [src]: { status: 'fail' } }))
+      }
+    },
+    [ocrLang, infos],
+  )
+
+  /** Another recognition language: pages already read are read again. */
+  function changeOcrLang(lang) {
+    setOcrLang(lang)
+    for (const [src, s] of Object.entries(scans)) if (s.status === 'done' || s.status === 'fail') onScan(Number(src), { lang })
+  }
+
+  // scanned-page edits become pictures in the scan's look; redrawn when the text or style changes
+  useEffect(() => {
+    for (const [srcStr, list] of Object.entries(anns)) {
+      const src = Number(srcStr)
+      for (const a of list) {
+        if (a.type !== 'replace' || !a.scan || a.id === editingId) continue
+        const key = JSON.stringify([a.text, a.size, a.color, a.font, a.bold, a.italic])
+        if (a.patch?.key === key || patching.current.has(a.id + key)) continue
+        const raster = rasters.current.get(src)
+        if (!raster) continue
+        patching.current.add(a.id + key)
+        setTimeout(() => {
+          let patch = null
+          try {
+            patch = makePatch(raster, a.run, a.text, { ...a.look, size: a.size, color: a.color, font: a.font, bold: a.bold, italic: a.italic })
+          } catch (err) {
+            console.warn('PDF editor: scan patch', err)
+          }
+          patching.current.delete(a.id + key)
+          setAnns((all) => ({
+            ...all,
+            [src]: (all[src] ?? []).flatMap((x) => {
+              if (x.id !== a.id) return [x]
+              if (JSON.stringify([x.text, x.size, x.color, x.font, x.bold, x.italic]) !== key) return [x]
+              return patch ? [{ ...x, patch: { ...patch, key } }] : [] // nothing left to change
+            }),
+          }))
+        }, 0)
+      }
+    }
+  }, [anns, editingId])
+
   /** Start editing: existing PDF text (run), or a text/replace annotation. */
   const onEditText = useCallback(
     (src, target, canvasEl) => {
@@ -904,6 +1029,16 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
       }
       // a run of original text → new replace annotation, edited in place
       const r = target
+      if (r.scan) {
+        const raster = rasters.current.get(src)
+        if (!raster) return
+        const look = analyzeLine(raster, r)
+        const a = { id: uid(), type: 'replace', scan: true, runId: r.id, run: r, vx: r.vx, vy: r.vy, vw: r.vw, vh: r.vh, text: r.str, original: r.str, size: look.px / raster.scale, font: look.font, bold: look.bold, italic: look.italic, color: look.ink, cover: look.paper, look, isNew: true }
+        pushHistory()
+        setAnns((all) => ({ ...all, [src]: [...(all[src] ?? []), a] }))
+        setEditingId(a.id)
+        return
+      }
       const cover = canvasEl ? sampleCover(canvasEl, { x: r.vx, y: r.vy, w: r.vw, h: r.vh }, zoom) : '#ffffff'
       const a = { id: uid(), type: 'replace', runId: r.id, run: r, vx: r.vx, vy: r.vy, vw: r.vw, vh: r.vh, text: r.str, original: r.str, size: r.size, font: r.font, bold: r.bold, italic: r.italic, color: '#111111', cover, isNew: true }
       pushHistory()
@@ -945,6 +1080,26 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
       return null
     }
   }, [])
+
+  /** Before saving: scanned-line edits whose picture is not made yet get it now. */
+  function patchScans(all) {
+    let changed = false
+    const next = {}
+    for (const [srcStr, list] of Object.entries(all)) {
+      const raster = rasters.current.get(Number(srcStr))
+      next[srcStr] = list.flatMap((a) => {
+        if (a.type !== 'replace' || !a.scan || a.text === a.original || !raster) return [a]
+        const key = JSON.stringify([a.text, a.size, a.color, a.font, a.bold, a.italic])
+        if (a.patch?.key === key) return [a]
+        changed = true
+        const patch = makePatch(raster, a.run, a.text, { ...a.look, size: a.size, color: a.color, font: a.font, bold: a.bold, italic: a.italic })
+        return patch ? [{ ...a, patch: { ...patch, key } }] : []
+      })
+    }
+    if (!changed) return all
+    setAnns(next)
+    return next
+  }
 
   /** Before saving: PDF images that still show the screen crop get their own pixels. */
   async function sharpen(all) {
@@ -1313,6 +1468,11 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
         switch (a.type) {
           case 'replace': {
             if (a.text === a.original) break
+            if (a.scan) {
+              // a scanned line: the picture made in its look goes over the scan
+              if (a.patch) ops.push({ type: 'image', page: src, rect: R(a.patch.x, a.patch.y, a.patch.w, a.patch.h), src: a.patch.src, opacity: 1, scan: true })
+              break
+            }
             ops.push({ type: 'replace', page: src, rect: R(a.vx - 1, a.vy - 1, a.vw + 2, a.vh + 2), x: a.run.x, y: a.run.y, angle: 0, text: a.text, size: a.size, font: a.font, bold: a.bold, italic: a.italic, color: a.color, cover: a.cover })
             break
           }
@@ -1362,7 +1522,7 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
 
   /** The pdf-edit job for the current state, or null when nothing changed. */
   async function payload() {
-    const latest = await sharpen(finishEditing(anns) ?? anns)
+    const latest = patchScans(await sharpen(finishEditing(anns) ?? anns))
     const operations = toOps(latest)
     const own = sources.current.length - appended.current.length
     const planChanged = appended.current.length > 0 || pages.length !== own || pages.some((p, i) => p.src !== i || p.rotate)
@@ -1575,6 +1735,7 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
             <select className="pe-select" value={selAnn?.font ?? style.font} onChange={(e) => setStyleProp({ font: e.target.value })} aria-label={t('pe.font')}>
               <option value="sans">Sans</option>
               <option value="serif">Serif (Times)</option>
+              {selAnn?.scan && <option value="mono">Mono (Courier)</option>}
             </select>
             <input className="pe-num" type="number" min={6} max={96} value={selAnn?.size ? Math.round(selAnn.size) : style.size} onChange={(e) => setStyleProp({ size: Number(e.target.value) || 12 })} title={t('pe.fontSize')} />
             <button className={`fs-ibtn ${(selAnn?.bold ?? style.bold) ? 'on' : ''}`} onClick={() => setStyleProp({ bold: !(selAnn?.bold ?? style.bold) })} title={t('pe.bold')}>
@@ -1780,6 +1941,10 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
                   placing={placing}
                   onPlace={place}
                   hits={hitsBySrc[p.src]}
+                  scan={scans[p.src]}
+                  onScan={onScan}
+                  ocrLang={ocrLang}
+                  onOcrLang={changeOcrLang}
                 />
               </div>
             ))

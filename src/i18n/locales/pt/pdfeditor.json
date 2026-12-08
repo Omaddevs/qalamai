@@ -131,5 +131,10 @@
   "pe.prevPage": "Página anterior",
   "pe.nextPage": "Próxima página",
   "pe.printPrep": "Preparando para imprimir…",
-  "pe.sending": "Enviando"
+  "pe.sending": "Enviando",
+  "pe.scan.start": "Página digitalizada — reconhecer o texto",
+  "pe.scan.reading": "Lendo a digitalização… {pct}%",
+  "pe.scan.ready": "Digitalização: {n} linhas — clique para editar",
+  "pe.scan.failed": "Não foi possível ler o texto — tentar de novo",
+  "pe.scan.lang": "Idioma da digitalização"
 }

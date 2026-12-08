@@ -131,5 +131,10 @@
   "pe.prevPage": "Vorherige Seite",
   "pe.nextPage": "Nächste Seite",
   "pe.printPrep": "Druck wird vorbereitet …",
-  "pe.sending": "Wird gesendet"
+  "pe.sending": "Wird gesendet",
+  "pe.scan.start": "Gescannte Seite — Text erkennen",
+  "pe.scan.reading": "Scan wird gelesen… {pct} %",
+  "pe.scan.ready": "Scan: {n} Zeilen — zum Bearbeiten klicken",
+  "pe.scan.failed": "Text nicht erkannt — erneut versuchen",
+  "pe.scan.lang": "Sprache des Scans"
 }

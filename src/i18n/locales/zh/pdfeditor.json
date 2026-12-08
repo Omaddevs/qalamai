@@ -131,5 +131,10 @@
   "pe.prevPage": "上一页",
   "pe.nextPage": "下一页",
   "pe.printPrep": "正在准备打印…",
-  "pe.sending": "正在发送"
+  "pe.sending": "正在发送",
+  "pe.scan.start": "扫描页面 — 识别文字",
+  "pe.scan.reading": "正在识别扫描件… {pct}%",
+  "pe.scan.ready": "扫描：{n} 行 — 点击即可编辑",
+  "pe.scan.failed": "无法识别文字 — 重试",
+  "pe.scan.lang": "扫描语言"
 }

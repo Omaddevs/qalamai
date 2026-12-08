@@ -2,7 +2,7 @@
 // signatures, shapes, highlights and freehand ink; then rotate / reorder / delete pages.
 // Coordinates arrive in PDF user space (the editor converts with pdf.js
 // viewport.convertToPdfPoint), so they are correct for any page box or rotation.
-import { BlendMode, LineCapStyle, PDFDocument, PDFHexString, PDFString, degrees, rgb } from 'pdf-lib'
+import { BlendMode, LineCapStyle, PDFDocument, PDFHexString, PDFName, PDFString, degrees, rgb } from 'pdf-lib'
 import { ToolError } from '../../lib/errors.js'
 import { fontSet, printable } from './fonts.js'
 import { addImagePage, openInput } from './pdf.js'
@@ -225,6 +225,8 @@ export async function run({ inputs, options }, { progress, platform }) {
   let doc = await openInput(input)
   if (options.append?.length) await appendPages(doc, options.append, inputs, platform)
   if (options.operations.length) await applyOperations(doc, options.operations, progress, platform)
+  // scanned text rewritten as pictures: say so in the document information (not shown on the page)
+  const scanEdits = options.operations.filter((op) => op.type === 'image' && op.scan).length
   if (options.pages) {
     progress(85, 'Sahifalar tartiblanmoqda')
     doc = await arrangePages(doc, options.pages)
@@ -232,6 +234,11 @@ export async function run({ inputs, options }, { progress, platform }) {
   progress(92, 'Saqlanmoqda')
   doc.setProducer('QalamAI')
   doc.setModificationDate(new Date())
+  if (scanEdits) {
+    const info = doc.getInfoDict()
+    info.set(PDFName.of('QalamAIScanEdits'), PDFHexString.fromText(`${scanEdits} @ ${new Date().toISOString()}`))
+    doc.setKeywords([...(doc.getKeywords()?.split(/\s+/).filter(Boolean) ?? []), 'QalamAI-scan-edited'])
+  }
   const bytes = await doc.save({ useObjectStreams: true })
   return {
     outputs: [{ name: renameExt(input.name, 'pdf'), data: bytes }],

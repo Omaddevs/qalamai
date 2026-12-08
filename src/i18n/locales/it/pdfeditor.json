@@ -131,5 +131,10 @@
   "pe.prevPage": "Pagina precedente",
   "pe.nextPage": "Pagina successiva",
   "pe.printPrep": "Preparazione della stampa…",
-  "pe.sending": "Invio"
+  "pe.sending": "Invio",
+  "pe.scan.start": "Pagina scansionata — riconosci il testo",
+  "pe.scan.reading": "Lettura della scansione… {pct}%",
+  "pe.scan.ready": "Scansione: {n} righe — clicca per modificare",
+  "pe.scan.failed": "Testo non leggibile — riprova",
+  "pe.scan.lang": "Lingua della scansione"
 }

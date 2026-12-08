@@ -131,5 +131,10 @@
   "pe.prevPage": "Poprzednia strona",
   "pe.nextPage": "Następna strona",
   "pe.printPrep": "Przygotowywanie do druku…",
-  "pe.sending": "Wysyłanie"
+  "pe.sending": "Wysyłanie",
+  "pe.scan.start": "Zeskanowana strona — rozpoznaj tekst",
+  "pe.scan.reading": "Odczytywanie skanu… {pct}%",
+  "pe.scan.ready": "Skan: wierszy {n} — kliknij, aby edytować",
+  "pe.scan.failed": "Nie udało się odczytać tekstu — spróbuj ponownie",
+  "pe.scan.lang": "Język skanu"
 }

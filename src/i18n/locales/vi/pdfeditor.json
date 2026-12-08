@@ -137,5 +137,10 @@
   "pe.prevPage": "Trang trước",
   "pe.nextPage": "Trang sau",
   "pe.printPrep": "Đang chuẩn bị in…",
-  "pe.sending": "Đang gửi"
+  "pe.sending": "Đang gửi",
+  "pe.scan.start": "Trang scan — nhận dạng chữ",
+  "pe.scan.reading": "Đang đọc bản scan… {pct}%",
+  "pe.scan.ready": "Bản scan: {n} dòng — bấm để sửa",
+  "pe.scan.failed": "Không đọc được chữ — thử lại",
+  "pe.scan.lang": "Ngôn ngữ bản scan"
 }

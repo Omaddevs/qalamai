@@ -195,6 +195,20 @@ describe('PDF editing and organising', () => {
     assert.equal(doc.getPageCount(), 3)
   })
 
+  test('pdf-edit: a rewritten piece of a scan is laid on and the file says it was edited', async () => {
+    const piece = await sharp({ create: { width: 60, height: 20, channels: 3, background: '#f2eee4' } }).png().toBuffer()
+    const job = ok(
+      await c.runTool('pdf-edit', [pdf.id], {
+        operations: [{ type: 'image', page: 0, rect: [72, 700, 120, 40], src: `data:image/png;base64,${piece.toString('base64')}`, opacity: 1, scan: true }],
+      }),
+    )
+    const doc = await PDFDocument.load(await c.download(job.outputs[0]))
+    assert.match(doc.getKeywords() ?? '', /QalamAI-scan-edited/)
+    const { PDFName } = await import('pdf-lib')
+    const info = doc.context.lookup(doc.context.trailerInfo.Info)
+    assert.match(info.get(PDFName.of('QalamAIScanEdits')).decodeText(), /^1 @ /)
+  })
+
   test('pdf-edit: links, notes, aligned text, and pages inserted from blank / other PDF / image', async () => {
     const { PDFName } = await import('pdf-lib')
     const job = ok(

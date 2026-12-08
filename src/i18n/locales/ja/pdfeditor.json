@@ -131,5 +131,10 @@
   "pe.prevPage": "前のページ",
   "pe.nextPage": "次のページ",
   "pe.printPrep": "印刷の準備をしています…",
-  "pe.sending": "送信中"
+  "pe.sending": "送信中",
+  "pe.scan.start": "スキャンページ — 文字を認識",
+  "pe.scan.reading": "スキャンを読み取り中… {pct}%",
+  "pe.scan.ready": "スキャン: {n} 行 — クリックして編集",
+  "pe.scan.failed": "文字を認識できませんでした — 再試行",
+  "pe.scan.lang": "スキャンの言語"
 }

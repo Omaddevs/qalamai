@@ -143,5 +143,10 @@
   "pe.prevPage": "Página anterior",
   "pe.nextPage": "Página siguiente",
   "pe.printPrep": "Preparando la impresión…",
-  "pe.sending": "Enviando"
+  "pe.sending": "Enviando",
+  "pe.scan.start": "Página escaneada — reconocer el texto",
+  "pe.scan.reading": "Leyendo el escaneo… {pct}%",
+  "pe.scan.ready": "Escaneo: {n} líneas — haz clic para editar",
+  "pe.scan.failed": "No se pudo leer el texto — reintentar",
+  "pe.scan.lang": "Idioma del escaneo"
 }

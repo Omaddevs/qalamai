@@ -3240,6 +3240,11 @@
   position: absolute;
   pointer-events: none;
 }
+img.pe-cover {
+  display: block;
+  max-width: none;
+  user-select: none;
+}
 /* dragging on the page must not select (and tint) the page's pieces; typing still selects */
 .pe-overlay {
   -webkit-user-select: none;

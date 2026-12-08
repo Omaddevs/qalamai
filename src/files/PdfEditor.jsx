@@ -15,7 +15,7 @@ import { loadPdfjs } from './pdfjs.js'
 import { Dropdown } from '../components/ui.jsx'
 import { formatDate, getLang, t } from '../i18n/index.js'
 import { A4, STAMPS, cropCanvas, findImages, flatViewport, imageBox, imagePageSize, imageUrl, loadImage, printBlob, renderSource, stampImage } from './peKit.js'
-import { OCR_LANGS, analyzeLine, defaultOcrLang, familyCss, makePatch, ocrPage, pageMakeup, rasterize, releaseOcr, scanVerdict } from './scanEdit.js'
+import { OCR_LANGS, analyzeLine, defaultOcrLang, familyCss, liftRegion, makePatch, ocrPage, pageMakeup, rasterize, releaseOcr, scanVerdict } from './scanEdit.js'
 
 
 // `group` splits the tool rail: pick/edit · text · marks · shapes · insert
@@ -114,11 +114,19 @@ function sampleCover(canvas, rect, zoom) {
 
 /** A PDF image that was picked up but not changed — nothing to write for it. */
 const untouched = (a) => {
+  if (a.type === 'image' && a.home) {
+    // a lifted part of a scan: unchanged while it sits where it was
+    const h = a.home
+    return !a.swapped && (a.opacity ?? 1) === 1 && Math.abs(a.x - h.x) < 0.01 && Math.abs(a.y - h.y) < 0.01 && Math.abs(a.w - h.w) < 0.01 && Math.abs(a.h - h.h) < 0.01
+  }
   const o = a.orig
   if (a.type !== 'image' || !o || a.swapped || (a.opacity ?? 1) !== 1) return false
   // orig is the cover box: 0.75 larger than the image on every side
   return Math.abs(a.x - o.x - 0.75) < 0.01 && Math.abs(a.y - o.y - 0.75) < 0.01 && Math.abs(a.w - o.w + 1.5) < 0.01 && Math.abs(a.h - o.h + 1.5) < 0.01
 }
+
+/** PDF text that was dragged away from where the document had it. */
+const movedText = (a) => a.type === 'replace' && a.home && (Math.abs(a.vx - a.home.vx) > 0.01 || Math.abs(a.vy - a.home.vy) > 0.01)
 
 /** Apply finished in-place text to annotations (drops empty new text / unchanged new replaces). */
 function applyEdit(all, src, id, text) {
@@ -272,12 +280,13 @@ function SignatureModal({ onDone, onClose }) {
 
 /* ───────── One page ───────── */
 
-function PageView({ source, src, info, zoom, plan, anns, tool, style, selected, editingId, onSelect, onCommit, onLive, onEditText, onFinishEdit, registerEditor, textRuns, pics, onTakeImage, loadText, placing, onPlace, hits, scan, onScan, ocrLang, onOcrLang }) {
+function PageView({ source, src, info, zoom, plan, anns, tool, style, selected, editingId, onSelect, onCommit, onLive, onEditText, onFinishEdit, registerEditor, textRuns, pics, onTakeImage, loadText, placing, onPlace, hits, scan, onScan, ocrLang, onOcrLang, onLiftRun, onLiftRegion, canLift }) {
   const canvas = useRef(null)
   const wrap = useRef(null)
   const [visible, setVisible] = useState(false)
   const [draft, setDraft] = useState(null)
   const drag = useRef(null)
+  const pending = useRef(null) // a text line pressed with the select tool: dragged → lifted and moved
   const W = info.width
   const H = info.height
 
@@ -336,13 +345,31 @@ function PageView({ source, src, info, zoom, plan, anns, tool, style, selected, 
       setDraft(tool === 'ink' ? { type: 'ink', points: [[x, y]] } : { type: tool, x0: x, y0: y, x1: x, y1: y })
       return
     }
-    if (tool === 'select') onSelect(null)
+    if (tool === 'select') {
+      onSelect(null)
+      if (canLift) {
+        // on a scan: draw a box round anything (stamp, logo, signature, a block of text) to move it
+        e.currentTarget.setPointerCapture(e.pointerId)
+        drag.current = { kind: 'lift', x0: x, y0: y }
+        setDraft({ type: 'lift', x0: x, y0: y, x1: x, y1: y })
+      }
+    }
   }
 
   function move(e) {
+    const p = pending.current
+    if (p && !drag.current) {
+      const [x, y] = pt(e)
+      if (Math.hypot(x - p.start[0], y - p.start[1]) * zoom < 5) return
+      pending.current = null
+      const a = onLiftRun(src, p.run, canvas.current)
+      if (!a) return
+      e.currentTarget.setPointerCapture(e.pointerId)
+      drag.current = { kind: 'move', id: a.id, start: p.start, orig: structuredClone(a), before: true }
+    }
     if (!drag.current) return
     const [x, y] = pt(e)
-    if (drag.current.kind === 'draw') {
+    if (drag.current.kind === 'draw' || drag.current.kind === 'lift') {
       setDraft((d) => (d.type === 'ink' ? { ...d, points: [...d.points, [x, y]] } : { ...d, x1: x, y1: y }))
     } else if (drag.current.kind === 'move' || drag.current.kind === 'resize') {
       const { id, start, orig } = drag.current
@@ -356,15 +383,24 @@ function PageView({ source, src, info, zoom, plan, anns, tool, style, selected, 
         }
         if (a.type === 'line' || a.type === 'arrow') return { ...a, x1: orig.x1 + dx, y1: orig.y1 + dy, x2: orig.x2 + dx, y2: orig.y2 + dy }
         if (a.type === 'ink') return { ...a, points: orig.points.map(([px, py]) => [px + dx, py + dy]) }
+        if (a.type === 'replace') return { ...a, vx: orig.vx + dx, vy: orig.vy + dy }
         return { ...a, x: orig.x + dx, y: orig.y + dy }
       })
     }
   }
 
   function up() {
+    pending.current = null
     const d = drag.current
     drag.current = null
     if (!d) return
+    if (d.kind === 'lift') {
+      setDraft(null)
+      if (!draft) return
+      const box = { x: Math.min(draft.x0, draft.x1), y: Math.min(draft.y0, draft.y1), w: Math.abs(draft.x1 - draft.x0), h: Math.abs(draft.y1 - draft.y0) }
+      if (box.w * zoom > 6 && box.h * zoom > 6) onLiftRegion(src, box)
+      return
+    }
     if (d.kind === 'draw' && draft) {
       let a = null
       if (draft.type === 'ink') {
@@ -401,7 +437,7 @@ function PageView({ source, src, info, zoom, plan, anns, tool, style, selected, 
     }
     e.stopPropagation()
     onSelect({ page: src, id: a.id })
-    if (a.type === 'replace') return // edited PDF text stays where the original was
+    if (a.type === 'replace' && a.scan) return // a rewritten scan line stays where it was
     e.currentTarget.closest('.pe-overlay').setPointerCapture(e.pointerId)
     drag.current = { kind, id: a.id, start: pt(e), orig: structuredClone(a), before: true }
   }
@@ -455,7 +491,15 @@ function PageView({ source, src, info, zoom, plan, anns, tool, style, selected, 
 
         <div className="pe-overlay" onPointerDown={down} onPointerMove={move} onPointerUp={up}>
           {/* where a PDF image was taken from: covered, as it will be in the saved file */}
-          {anns.map((a) => (a.orig && !untouched(a) ? <div key={`c${a.id}`} className="pe-cover" style={{ left: z(a.orig.x), top: z(a.orig.y), width: z(a.orig.w), height: z(a.orig.h), background: a.orig.cover }} /> : null))}
+          {anns.map((a) => {
+            if (a.type === 'patch') return <img key={a.id} className="pe-cover" src={a.src} alt="" draggable={false} style={{ left: z(a.x), top: z(a.y), width: z(a.w), height: z(a.h) }} />
+            if (!a.orig || untouched(a)) return null
+            const box = { left: z(a.orig.x), top: z(a.orig.y), width: z(a.orig.w), height: z(a.orig.h) }
+            if (a.orig.patch) return <img key={`c${a.id}`} className="pe-cover" src={a.orig.patch} alt="" draggable={false} style={box} />
+            return <div key={`c${a.id}`} className="pe-cover" style={{ ...box, background: a.orig.cover }} />
+          })}
+          {/* PDF text moved away: its old place is covered */}
+          {anns.map((a) => (movedText(a) ? <div key={`h${a.id}`} className="pe-cover" style={{ left: z(a.home.vx - 1), top: z(a.home.vy - 1), width: z(a.vw + 2), height: z(a.vh + 2), background: a.cover }} /> : null))}
 
           {/* images the PDF paints (select / edit): press to pick one up */}
           {editable &&
@@ -468,15 +512,18 @@ function PageView({ source, src, info, zoom, plan, anns, tool, style, selected, 
           {/* existing text runs (select / edit): click to edit in place */}
           {editable &&
             textRuns?.map((r) => {
-              if (anns.some((a) => a.type === 'replace' && a.runId === r.id)) return null
+              if (anns.some((a) => a.runId === r.id)) return null
               return (
                 <button
                   key={r.id}
                   className="pe-run"
                   style={{ left: z(r.vx), top: z(r.vy), width: z(r.vw), height: z(r.vh) }}
-                  onPointerDown={(e) => e.stopPropagation()}
+                  onPointerDown={(e) => {
+                    e.stopPropagation()
+                    if (tool === 'select' && e.button === 0) pending.current = { run: r, start: pt(e) }
+                  }}
                   onClick={() => onEditText(src, r, canvas.current)}
-                  title={t('pe.clickToEdit')}
+                  title={t(tool === 'select' ? 'pe.clickOrDrag' : 'pe.clickToEdit')}
                 />
               )
             })}
@@ -511,7 +558,7 @@ function PageView({ source, src, info, zoom, plan, anns, tool, style, selected, 
                   fontStyle: a.italic ? 'italic' : 'normal',
                   textAlign: a.align ?? 'left',
                   opacity: a.opacity ?? 1,
-                  background: a.type === 'replace' ? a.cover : undefined,
+                  background: a.type === 'replace' && !movedText(a) ? a.cover : undefined,
                   minWidth: a.type === 'replace' ? z(a.vw) : undefined,
                   minHeight: a.type === 'replace' ? z(a.vh) : undefined,
                 }
@@ -670,7 +717,7 @@ function PageView({ source, src, info, zoom, plan, anns, tool, style, selected, 
                   height={z(Math.abs(draft.y1 - draft.y0))}
                   rx={draft.type === 'ellipse' ? z(Math.abs(draft.x1 - draft.x0)) / 2 : 0}
                   className={`pe-draft ${draft.type}`}
-                  style={draft.type === 'highlight' ? { fill: style.hl } : draft.type === 'whiteout' ? { fill: '#fff' } : draft.type === 'link' ? { stroke: '#2563eb', fill: 'rgba(37,99,235,.08)', strokeDasharray: '5 4' } : { stroke: style.color }}
+                  style={draft.type === 'lift' ? { stroke: '#4f46e5', fill: 'rgba(79,70,229,.08)', strokeDasharray: '6 4' } : draft.type === 'highlight' ? { fill: style.hl } : draft.type === 'whiteout' ? { fill: '#fff' } : draft.type === 'link' ? { stroke: '#2563eb', fill: 'rgba(37,99,235,.08)', strokeDasharray: '5 4' } : { stroke: style.color }}
                 />
               ))}
           </svg>
@@ -1027,6 +1074,44 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
     }
   }, [anns, editingId])
 
+  /** A part of a scan (box in page units) becomes a movable picture; its place gets paper. */
+  const liftScan = useCallback(
+    (src, box, runId) => {
+      const raster = rasters.current.get(src)
+      if (!raster) return null
+      const res = liftRegion(raster, box)
+      if (!res) return null
+      const { piece, fill } = res
+      const home = { x: piece.x, y: piece.y, w: piece.w, h: piece.h }
+      const a = { id: uid(), type: 'image', ...home, src: piece.src, opacity: 1, hi: true, home, orig: { x: fill.x, y: fill.y, w: fill.w, h: fill.h, patch: fill.src }, runId }
+      pushHistory()
+      startDragHistory.current = true // the drag that follows belongs to this same step
+      setAnns((all) => ({ ...all, [src]: [...(all[src] ?? []), a] }))
+      setSelected({ page: src, id: a.id })
+      return a
+    },
+    [pushHistory],
+  )
+
+  /** A text line dragged with the select tool: a scan line is lifted, PDF text moves as text. */
+  const liftRun = useCallback(
+    (src, r, canvasEl) => {
+      if (r.scan) {
+        const pad = r.vh * 0.22
+        return liftScan(src, { x: r.vx - pad, y: r.vy - pad, w: r.vw + 2 * pad, h: r.vh + 2 * pad }, r.id)
+      }
+      const cover = canvasEl ? sampleCover(canvasEl, { x: r.vx, y: r.vy, w: r.vw, h: r.vh }, zoom) : '#ffffff'
+      const a = { id: uid(), type: 'replace', runId: r.id, run: r, vx: r.vx, vy: r.vy, vw: r.vw, vh: r.vh, home: { vx: r.vx, vy: r.vy }, text: r.str, original: r.str, size: r.size, font: r.font, bold: r.bold, italic: r.italic, color: '#111111', cover, isNew: false }
+      pushHistory()
+      startDragHistory.current = true
+      setAnns((all) => ({ ...all, [src]: [...(all[src] ?? []), a] }))
+      setSelected({ page: src, id: a.id })
+      return a
+    },
+    [liftScan, zoom, pushHistory],
+  )
+  const liftBox = useCallback((src, box) => liftScan(src, box), [liftScan])
+
   /** Start editing: existing PDF text (run), or a text/replace annotation. */
   const onEditText = useCallback(
     (src, target, canvasEl) => {
@@ -1134,6 +1219,7 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
       commit(page, (list) =>
         list.flatMap((a) => {
           if (a.id !== id) return [a]
+          if (a.type === 'image' && a.orig?.patch) return [{ id: uid(), type: 'patch', x: a.orig.x, y: a.orig.y, w: a.orig.w, h: a.orig.h, src: a.orig.patch, runId: a.runId }]
           if (a.type === 'image' && a.orig) return [{ id: uid(), type: 'whiteout', x: a.orig.x, y: a.orig.y, w: a.orig.w, h: a.orig.h, color: a.orig.cover, imgId: a.imgId }]
           return []
         }),
@@ -1470,17 +1556,27 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
         return [Math.min(ax, bx), Math.min(ay, by), Math.abs(bx - ax), Math.abs(by - ay)]
       }
       // covers for moved PDF images go first, under everything else added on the page
-      for (const a of list) if (a.type === 'image' && a.orig && !untouched(a)) ops.push({ type: 'whiteout', page: src, rect: R(a.orig.x, a.orig.y, a.orig.w, a.orig.h), color: a.orig.cover })
+      for (const a of list) {
+        if (a.type === 'patch') ops.push({ type: 'image', page: src, rect: R(a.x, a.y, a.w, a.h), src: a.src, opacity: 1, scan: true })
+        if (a.type !== 'image' || !a.orig || untouched(a)) continue
+        if (a.orig.patch) ops.push({ type: 'image', page: src, rect: R(a.orig.x, a.orig.y, a.orig.w, a.orig.h), src: a.orig.patch, opacity: 1, scan: true })
+        else ops.push({ type: 'whiteout', page: src, rect: R(a.orig.x, a.orig.y, a.orig.w, a.orig.h), color: a.orig.cover })
+      }
       for (const a of list) {
         switch (a.type) {
           case 'replace': {
-            if (a.text === a.original) break
+            if (a.text === a.original && !movedText(a)) break
             if (a.scan) {
               // a scanned line: the picture made in its look goes over the scan
               if (a.patch) ops.push({ type: 'image', page: src, rect: R(a.patch.x, a.patch.y, a.patch.w, a.patch.h), src: a.patch.src, opacity: 1, scan: true })
               break
             }
-            ops.push({ type: 'replace', page: src, rect: R(a.vx - 1, a.vy - 1, a.vw + 2, a.vh + 2), x: a.run.x, y: a.run.y, angle: 0, text: a.text, size: a.size, font: a.font, bold: a.bold, italic: a.italic, color: a.color, cover: a.cover })
+            // moved text: the old place is covered, the text is set by as much as it was dragged
+            const hx = a.home?.vx ?? a.vx
+            const hy = a.home?.vy ?? a.vy
+            const [ax, ay] = P(hx, hy)
+            const [bx, by] = P(a.vx, a.vy)
+            ops.push({ type: 'replace', page: src, rect: R(hx - 1, hy - 1, a.vw + 2, a.vh + 2), x: a.run.x + bx - ax, y: a.run.y + by - ay, angle: 0, text: a.text, size: a.size, font: a.font, bold: a.bold, italic: a.italic, color: a.color, cover: a.cover })
             break
           }
           case 'text': {
@@ -1593,7 +1689,7 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
     scroller.current?.classList.remove('panning')
   }
 
-  const count = useMemo(() => Object.values(anns).reduce((n, l) => n + l.filter((a) => !(a.type === 'replace' && a.text === a.original) && !untouched(a)).length, 0), [anns]) + appended.current.length
+  const count = useMemo(() => Object.values(anns).reduce((n, l) => n + l.filter((a) => !(a.type === 'replace' && a.text === a.original && !movedText(a)) && !untouched(a)).length, 0), [anns]) + appended.current.length
   const selAnn = selected ? anns[selected.page]?.find((a) => a.id === selected.id) : null
   const textual = tool === 'text' || selAnn?.type === 'text' || selAnn?.type === 'replace'
   const drawing = ['rect', 'ellipse', 'arrow', 'line', 'ink'].includes(tool) || ['rect', 'ellipse', 'line', 'arrow', 'ink'].includes(selAnn?.type)
@@ -1952,6 +2048,9 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
                   onScan={onScan}
                   ocrLang={ocrLang}
                   onOcrLang={changeOcrLang}
+                  onLiftRun={liftRun}
+                  onLiftRegion={liftBox}
+                  canLift={scans[p.src]?.status === 'done' && rasters.current.has(p.src)}
                 />
               </div>
             ))

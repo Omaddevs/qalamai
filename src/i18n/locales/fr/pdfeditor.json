@@ -148,5 +148,6 @@
   "pe.scan.reading": "Lecture du scan… {pct} %",
   "pe.scan.ready": "Scan : {n} lignes — cliquez pour modifier",
   "pe.scan.failed": "Texte illisible — réessayer",
-  "pe.scan.lang": "Langue du scan"
+  "pe.scan.lang": "Langue du scan",
+  "pe.clickOrDrag": "Cliquez pour modifier, faites glisser pour déplacer"
 }

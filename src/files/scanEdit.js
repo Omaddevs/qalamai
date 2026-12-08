@@ -124,7 +124,7 @@ export async function ocrPage(raster, lang, onProgress) {
     for (const p of b.paragraphs ?? [])
       for (const l of p.lines ?? []) {
         const words = (l.words ?? [])
-          .filter((w) => w.text?.trim() && w.confidence >= 25)
+          .filter((w) => w.text?.trim()) // unsure words too: their pixels must go when the line changes
           .map((w) => ({ text: w.text.trim(), x0: w.bbox.x0, y0: w.bbox.y0, x1: w.bbox.x1, y1: w.bbox.y1, conf: w.confidence }))
         if (!words.length) continue
         const conf = words.reduce((s, w) => s + w.conf, 0) / words.length
@@ -450,96 +450,103 @@ function blur(a, w, h, sigma) {
  * Fill the masked pixels from the paper around them: a smooth base from the nearest clear
  * pixels in the row and the column, plus the grain of clear paper pixels of this same area.
  */
+/**
+ * Push-pull fill: holes (weight 0) take the weighted average of the clear pixels around them
+ * at ever coarser scales, blended back up — smooth, with no streaks along rows or columns.
+ */
+function pushPull(vals, wts, w, h) {
+  if (w <= 1 && h <= 1) return
+  const W2 = Math.ceil(w / 2)
+  const H2 = Math.ceil(h / 2)
+  const cv = new Float32Array(W2 * H2 * 3)
+  const cw = new Float32Array(W2 * H2)
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x
+      const k = wts[i]
+      if (!k) continue
+      const j = (y >> 1) * W2 + (x >> 1)
+      cw[j] += k
+      for (let c = 0; c < 3; c++) cv[j * 3 + c] += vals[i * 3 + c] * k
+    }
+  for (let j = 0; j < W2 * H2; j++) {
+    if (cw[j] > 0) for (let c = 0; c < 3; c++) cv[j * 3 + c] /= cw[j]
+    cw[j] = Math.min(1, cw[j])
+  }
+  pushPull(cv, cw, W2, H2)
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x
+      const k = Math.min(1, wts[i])
+      if (k >= 1) continue
+      // bilinear sample of the coarse level
+      const fx = Math.min(W2 - 1, Math.max(0, (x - 0.5) / 2))
+      const fy = Math.min(H2 - 1, Math.max(0, (y - 0.5) / 2))
+      const x0 = Math.floor(fx)
+      const y0 = Math.floor(fy)
+      const x1 = Math.min(W2 - 1, x0 + 1)
+      const y1 = Math.min(H2 - 1, y0 + 1)
+      const tx = fx - x0
+      const ty = fy - y0
+      for (let c = 0; c < 3; c++) {
+        const v = (cv[(y0 * W2 + x0) * 3 + c] * (1 - tx) + cv[(y0 * W2 + x1) * 3 + c] * tx) * (1 - ty) + (cv[(y1 * W2 + x0) * 3 + c] * (1 - tx) + cv[(y1 * W2 + x1) * 3 + c] * tx) * ty
+        vals[i * 3 + c] = vals[i * 3 + c] * k + v * (1 - k)
+      }
+      wts[i] = 1
+    }
+}
+
+/**
+ * Fill the masked pixels from the paper around them: a smooth base from the clear paper
+ * (push-pull), plus the grain of clear paper pixels of this same area.
+ */
 function fillPaper(px, mask, w, h, paperT) {
-  const out = new Float32Array(w * h * 3)
-  // ordinary paper: not ink, and not the light halos JPEG leaves around letters
+  // ordinary paper: not ink, not the light halos JPEG leaves around letters, and not the faint
+  // rim blur leaves right next to ink
   const lums = []
   for (let i = 0; i < w * h; i += 3) if (!mask[i] && lumAt(px, i * 4) > paperT) lums.push(lumAt(px, i * 4))
   const mid = median(lums)
   const mad = median(lums.map((v) => Math.abs(v - mid))) * 1.4826 || 2
-  const clear = (i) => !mask[i] && Math.abs(lumAt(px, i * 4) - mid) < 3 * mad
-  // nearest clear pixel to the left / right in each row, above / below in each column
-  const L = new Int32Array(w * h)
-  const R = new Int32Array(w * h)
-  const U = new Int32Array(w * h)
-  const D = new Int32Array(w * h)
-  for (let y = 0; y < h; y++) {
-    let last = -1
-    for (let x = 0; x < w; x++) {
-      L[y * w + x] = last
-      if (clear(y * w + x)) last = x
-    }
-    last = -1
-    for (let x = w - 1; x >= 0; x--) {
-      R[y * w + x] = last
-      if (clear(y * w + x)) last = x
-    }
-  }
-  for (let x = 0; x < w; x++) {
-    let last = -1
-    for (let y = 0; y < h; y++) {
-      U[y * w + x] = last
-      if (clear(y * w + x)) last = y
-    }
-    last = -1
-    for (let y = h - 1; y >= 0; y--) {
-      D[y * w + x] = last
-      if (clear(y * w + x)) last = y
-    }
-  }
-  // paper smoothed over a 7×7 window of clear pixels: the base the grain is laid on (single
-  // pixels would streak along rows and columns)
-  const ok = new Uint8Array(w * h)
-  for (let i = 0; i < w * h; i++) ok[i] = clear(i) ? 1 : 0
-  const sat = new Float64Array((w + 1) * (h + 1) * 4) // summed-area table: r, g, b, count
+  const inky = new Uint8Array(w * h)
+  for (let i = 0; i < w * h; i++) if (lumAt(px, i * 4) < mid - 3 * mad) inky[i] = 1
+  const near = new Uint8Array(w * h)
+  const R0 = 5
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
-      const i = y * w + x
-      const o = ((y + 1) * (w + 1) + x + 1) * 4
-      const up = (y * (w + 1) + x + 1) * 4
-      const lf = ((y + 1) * (w + 1) + x) * 4
-      const ul = (y * (w + 1) + x) * 4
-      for (let c = 0; c < 4; c++) sat[o + c] = (c < 3 ? px[i * 4 + c] * ok[i] : ok[i]) + sat[up + c] + sat[lf + c] - sat[ul + c]
+      if (!inky[y * w + x]) continue
+      for (let yy = Math.max(0, y - R0); yy <= Math.min(h - 1, y + R0); yy++) for (let xx = Math.max(0, x - R0); xx <= Math.min(w - 1, x + R0); xx++) near[yy * w + xx] = 1
     }
-  const smooth = (x, y, c) => {
-    const r = 3
-    const xa = Math.max(0, x - r)
-    const ya = Math.max(0, y - r)
-    const xb = Math.min(w, x + r + 1)
-    const yb = Math.min(h, y + r + 1)
-    const at = (xx, yy, k) => sat[(yy * (w + 1) + xx) * 4 + k]
-    const sum = (k) => at(xb, yb, k) - at(xa, yb, k) - at(xb, ya, k) + at(xa, ya, k)
-    const n = sum(3)
-    return n ? sum(c) / n : px[(y * w + x) * 4 + c]
-  }
+  const clear = (i) => !mask[i] && !near[i] && Math.abs(lumAt(px, i * 4) - mid) < 3 * mad
+
+  const vals = new Float32Array(w * h * 3)
+  const wts = new Float32Array(w * h)
   const pool = []
-  for (let i = 0; i < w * h; i += 2) if (ok[i]) pool.push(i)
   const mean = [0, 0, 0]
+  for (let i = 0; i < w * h; i++) {
+    if (!clear(i)) continue
+    wts[i] = 1
+    for (let c = 0; c < 3; c++) vals[i * 3 + c] = px[i * 4 + c]
+    if (i % 2 === 0) pool.push(i)
+  }
   for (const i of pool) for (let c = 0; c < 3; c++) mean[c] += px[i * 4 + c] / pool.length
+  // the base is the paper's slow shading only: blur the clear pixels' grain away first
+  const base = new Float32Array(vals)
+  const bw = new Float32Array(wts)
+  if (!pool.length) {
+    for (let i = 0; i < w * h; i++) for (let c = 0; c < 3; c++) base[i * 3 + c] = mid
+  } else {
+    // a coarse version of the clear paper, then push-pull into the holes
+    for (let i = 0; i < w * h; i++) if (bw[i]) for (let c = 0; c < 3; c++) base[i * 3 + c] = mean[c] * 0.5 + base[i * 3 + c] * 0.5
+    pushPull(base, bw, w, h)
+  }
   let seed = 12345
   const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++) {
-      const i = y * w + x
-      if (!mask[i]) continue
-      const est = [0, 0, 0]
-      let wt = 0
-      const add = (xx, yy, dist) => {
-        const k = 1 / (dist * dist)
-        for (let c = 0; c < 3; c++) est[c] += smooth(xx, yy, c) * k
-        wt += k
-      }
-      if (L[i] >= 0) add(L[i], y, x - L[i])
-      if (R[i] >= 0) add(R[i], y, R[i] - x)
-      if (U[i] >= 0) add(x, U[i], y - U[i])
-      if (D[i] >= 0) add(x, D[i], D[i] - y)
-      const g = pool.length ? pool[Math.floor(rnd() * pool.length)] : -1
-      for (let c = 0; c < 3; c++) {
-        const base = wt ? est[c] / wt : mean[c]
-        const grain = g >= 0 ? px[g * 4 + c] - mean[c] : 0
-        out[i * 3 + c] = base + grain
-      }
-    }
+  const out = new Float32Array(w * h * 3)
+  for (let i = 0; i < w * h; i++) {
+    if (!mask[i]) continue
+    const g = pool.length ? pool[Math.floor(rnd() * pool.length)] : -1
+    for (let c = 0; c < 3; c++) out[i * 3 + c] = base[i * 3 + c] + (g >= 0 ? px[g * 4 + c] - mean[c] : 0)
+  }
   return out
 }
 
@@ -564,6 +571,7 @@ export function makePatch(raster, line, text, look) {
   // far the kept words after it move
   const draws = [] // { str, x (ink start), ib }
   const lifted = [] // old words taken off the paper
+  const spans = [] // and everything between the first and last of each run of them
   const moved = [] // { w, dx } kept words drawn again further along
   let shift = 0
   let k = segs[0].from
@@ -574,6 +582,7 @@ export function makePatch(raster, line, text, look) {
     const ib = str ? inkBox(str, font) : null
     const old = words.slice(sg.from, sg.to)
     lifted.push(...old)
+    if (old.length > 1) spans.push({ x0: old[0].x0, x1: old.at(-1).x1 })
     // a replaced run is set from the same pen position as the old words (as a typesetter
     // would), so the gap before it stays the line's own; insertions start one gap after
     let start
@@ -623,7 +632,7 @@ export function makePatch(raster, line, text, look) {
   // margin for blur, ink spread and the JPEG ringing around letters
   const mask = new Uint8Array(W * H)
   const grow = Math.ceil(4 + 2 * sigma + look.spread)
-  const boxes = [...lifted, ...moved.map((m) => m.w)]
+  const boxes = [...lifted, ...moved.map((m) => m.w), ...spans.map((sp) => ({ x0: sp.x0, x1: sp.x1, y0: line.box.y0, y1: line.box.y1 }))]
   for (const w of boxes)
     for (let y = Math.max(0, w.y0 - grow - Y0); y < Math.min(H, w.y1 + grow - Y0); y++)
       for (let x = Math.max(0, w.x0 - grow - X0); x < Math.min(W, w.x1 + grow - X0); x++) mask[y * W + x] = 1
@@ -686,4 +695,84 @@ export function makePatch(raster, line, text, look) {
   }
   pg.putImageData(id, 0, 0)
   return { src: pc.toDataURL('image/png'), x: X0 / S, y: Y0 / S, w: W / S, h: H / S }
+}
+
+/* ───────── Moving parts of a scan ───────── */
+
+/**
+ * Lift a part of the scan (box in page units) so it can be moved: the piece is the ink on a
+ * transparent ground (paper taken out, colours kept), and `fill` is the paper put back where it
+ * was (a little larger picture, its edge untouched, so it joins the scan without a seam).
+ */
+export function liftRegion(raster, box) {
+  const img = pixels(raster)
+  const S = raster.scale
+  const x0 = Math.max(0, Math.floor(box.x * S))
+  const y0 = Math.max(0, Math.floor(box.y * S))
+  const x1 = Math.min(img.width, Math.ceil((box.x + box.w) * S))
+  const y1 = Math.min(img.height, Math.ceil((box.y + box.h) * S))
+  if (x1 - x0 < 3 || y1 - y0 < 3) return null
+  const M = 14 // clear paper around the hole, for the fill
+  const X0 = Math.max(0, x0 - M)
+  const Y0 = Math.max(0, y0 - M)
+  const X1 = Math.min(img.width, x1 + M)
+  const Y1 = Math.min(img.height, y1 + M)
+  const W = X1 - X0
+  const H = Y1 - Y0
+  const src = new Uint8ClampedArray(W * H * 4)
+  for (let y = 0; y < H; y++) src.set(img.data.subarray(((Y0 + y) * img.width + X0) * 4, ((Y0 + y) * img.width + X1) * 4), y * W * 4)
+
+  // paper and ink of this area
+  const hist = new Array(256).fill(0)
+  for (let i = 0; i < W * H; i++) hist[Math.round(lumAt(src, i * 4))]++
+  const T = otsu(hist, W * H)
+  const paperPx = [[], [], []]
+  const inkL = []
+  for (let i = 0; i < W * H; i += 2) {
+    const l = lumAt(src, i * 4)
+    if (l > T) for (let c = 0; c < 3; c++) paperPx[c].push(src[i * 4 + c])
+    else inkL.push(l)
+  }
+  const paper = paperPx.map(median)
+  const paperL = 0.299 * paper[0] + 0.587 * paper[1] + 0.114 * paper[2]
+  inkL.sort((a, b) => a - b)
+  const darkL = inkL.length ? inkL[Math.floor(inkL.length * 0.2)] : 0
+  const lums = paperPx[0].map((_, k) => 0.299 * paperPx[0][k] + 0.587 * paperPx[1][k] + 0.114 * paperPx[2][k])
+  const noise = median(lums.map((v) => Math.abs(v - paperL))) * 1.4826 * 2.5 || 4
+  const span = Math.max(20, paperL - darkL - noise)
+
+  // the piece: alpha from how far a pixel is below the paper, colour with the paper taken out
+  const pw = x1 - x0
+  const ph = y1 - y0
+  const piece = canvas(pw, ph)
+  const pg = piece.getContext('2d')
+  const pd = pg.createImageData(pw, ph)
+  for (let y = 0; y < ph; y++)
+    for (let x = 0; x < pw; x++) {
+      const i = ((y + y0 - Y0) * W + (x + x0 - X0)) * 4
+      const l = lumAt(src, i)
+      const a = Math.max(0, Math.min(1, (paperL - noise - l) / span))
+      const o = (y * pw + x) * 4
+      if (a <= 0) continue
+      for (let c = 0; c < 3; c++) pd.data[o + c] = (src[i + c] - paper[c] * (1 - a)) / a
+      pd.data[o + 3] = Math.round(a * 255)
+    }
+  pg.putImageData(pd, 0, 0)
+
+  // the hole, filled with paper
+  const mask = new Uint8Array(W * H)
+  for (let y = y0 - Y0; y < y1 - Y0; y++) for (let x = x0 - X0; x < x1 - X0; x++) mask[y * W + x] = 1
+  const filled = fillPaper(src, mask, W, H, T)
+  const fc = canvas(W, H)
+  const fg = fc.getContext('2d')
+  const fd = fg.createImageData(W, H)
+  for (let i = 0; i < W * H; i++) {
+    for (let c = 0; c < 3; c++) fd.data[i * 4 + c] = mask[i] ? filled[i * 3 + c] : src[i * 4 + c]
+    fd.data[i * 4 + 3] = 255
+  }
+  fg.putImageData(fd, 0, 0)
+  return {
+    piece: { src: piece.toDataURL('image/png'), x: x0 / S, y: y0 / S, w: pw / S, h: ph / S },
+    fill: { src: fc.toDataURL('image/png'), x: X0 / S, y: Y0 / S, w: W / S, h: H / S },
+  }
 }

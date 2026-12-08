@@ -148,5 +148,6 @@
   "pe.scan.reading": "Leyendo el escaneo… {pct}%",
   "pe.scan.ready": "Escaneo: {n} líneas — haz clic para editar",
   "pe.scan.failed": "No se pudo leer el texto — reintentar",
-  "pe.scan.lang": "Idioma del escaneo"
+  "pe.scan.lang": "Idioma del escaneo",
+  "pe.clickOrDrag": "Haz clic para editar, arrastra para mover"
 }

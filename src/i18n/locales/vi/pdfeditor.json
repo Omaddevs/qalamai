@@ -142,5 +142,6 @@
   "pe.scan.reading": "Đang đọc bản scan… {pct}%",
   "pe.scan.ready": "Bản scan: {n} dòng — bấm để sửa",
   "pe.scan.failed": "Không đọc được chữ — thử lại",
-  "pe.scan.lang": "Ngôn ngữ bản scan"
+  "pe.scan.lang": "Ngôn ngữ bản scan",
+  "pe.clickOrDrag": "Bấm để sửa, kéo để di chuyển"
 }

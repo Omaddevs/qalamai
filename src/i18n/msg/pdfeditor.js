@@ -22,6 +22,7 @@ export default {
   'pe.scan.ready': { uz: 'Skan: {n} qator — bosib tahrirlang', ru: 'Скан: строк — {n}, нажмите, чтобы править', en: 'Scan: {n} lines — click one to edit', kk: 'Скан: {n} жол — өңдеу үшін басыңыз', ky: 'Скан: {n} сап — түзөтүү үчүн басыңыз', tg: 'Скан: {n} сатр — барои таҳрир пахш кунед' },
   'pe.scan.failed': { uz: 'Matnni tanib bölmadi — qayta urinish', ru: 'Не удалось распознать — ещё раз', en: "Couldn't read the text — try again", kk: 'Мәтін танылмады — қайталау', ky: 'Текст таанылган жок — кайра аракет', tg: 'Матн шинохта нашуд — бори дигар' },
   'pe.scan.lang': { uz: 'Skan tili', ru: 'Язык скана', en: 'Scan language', kk: 'Скан тілі', ky: 'Скан тили', tg: 'Забони скан' },
+  'pe.clickOrDrag': { uz: 'Bosing — tahrirlaş, sudrang — boşqa joyga suriş', ru: 'Нажмите — править, перетащите — переместить', en: 'Click to edit, drag to move', kk: 'Басыңыз — өңдеу, сүйреңіз — жылжыту', ky: 'Басыңыз — түзөтүү, сүйрөңүз — жылдыруу', tg: 'Пахш кунед — таҳрир, кашед — ҷойивазкунӣ' },
   'pe.clickToEdit': { uz: 'Tahrirlaş uçun bosing', ru: 'Нажмите, чтобы редактировать', en: 'Click to edit', kk: 'Өңдеу үшін басыңыз', ky: 'Түзөтүү үчүн басыңыз', tg: 'Барои таҳрир пахш кунед' },
   'pe.typeText': { uz: 'Matn yozing', ru: 'Введите текст', en: 'Type text', kk: 'Мәтін жазыңыз', ky: 'Текст жазыңыз', tg: 'Матн нависед' },
   'pe.dblEdit': { uz: '2× bosing — tahrirlaş', ru: '2× нажмите — редактировать', en: 'Double-click to edit', kk: '2× басыңыз — өңдеу', ky: '2× басыңыз — түзөтүү', tg: '2× пахш кунед — таҳрир' },

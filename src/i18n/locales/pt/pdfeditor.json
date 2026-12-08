@@ -136,5 +136,6 @@
   "pe.scan.reading": "Lendo a digitalização… {pct}%",
   "pe.scan.ready": "Digitalização: {n} linhas — clique para editar",
   "pe.scan.failed": "Não foi possível ler o texto — tentar de novo",
-  "pe.scan.lang": "Idioma da digitalização"
+  "pe.scan.lang": "Idioma da digitalização",
+  "pe.clickOrDrag": "Clique para editar, arraste para mover"
 }

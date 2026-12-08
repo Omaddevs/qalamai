@@ -136,5 +136,6 @@
   "pe.scan.reading": "スキャンを読み取り中… {pct}%",
   "pe.scan.ready": "スキャン: {n} 行 — クリックして編集",
   "pe.scan.failed": "文字を認識できませんでした — 再試行",
-  "pe.scan.lang": "スキャンの言語"
+  "pe.scan.lang": "スキャンの言語",
+  "pe.clickOrDrag": "クリックで編集、ドラッグで移動"
 }

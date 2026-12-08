@@ -14,6 +14,8 @@
   "nt.error": "بارگیری اعلان‌ها ممکن نشد",
   "nt.welcome.title": "به QalamAI خوش آمدید!",
   "nt.welcome.body": "{coins} QalamCoin به‌عنوان هدیه به حساب شما افزوده شد. اولین کارتان را شروع کنید.",
+  "nt.withheld.title": "این دستگاه قبلاً هدیه خوش‌آمد را گرفته است",
+  "nt.withheld.body": "{coins} QalamCoin رایگان فقط یک بار برای هر دستگاه داده می‌شود. حساب شما آماده است — برای استفاده از همه امکانات سکه بخرید.",
   "nt.welcome.action": "شروع ساختن",
   "nt.coins.purchase.title": "{coins} سکه افزوده شد",
   "nt.coins.purchase.body": "از خرید شما سپاسگزاریم! موجودی: {balance}. خروجی بدون واترمارک و قالب‌های Pro باز شدند.",

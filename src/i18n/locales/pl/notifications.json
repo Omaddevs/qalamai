@@ -14,6 +14,8 @@
   "nt.error": "Nie udało się wczytać powiadomień",
   "nt.welcome.title": "Witaj w QalamAI!",
   "nt.welcome.body": "W prezencie dodaliśmy do Twojego konta {coins} QalamCoin. Stwórz swoją pierwszą pracę.",
+  "nt.withheld.title": "To urządzenie otrzymało już prezent powitalny",
+  "nt.withheld.body": "Darmowe {coins} QalamCoin przysługują tylko raz na urządzenie. Twoje konto jest gotowe — kup monety, aby korzystać ze wszystkich funkcji.",
   "nt.welcome.action": "Zacznij tworzyć",
   "nt.coins.purchase.title": "Dodano monety: {coins}",
   "nt.coins.purchase.body": "Dziękujemy za zakup! Saldo: {balance}. Eksport bez znaku wodnego i szablony Pro są odblokowane.",

@@ -14,6 +14,8 @@
   "nt.error": "تعذّر تحميل الإشعارات",
   "nt.welcome.title": "مرحبًا بك في QalamAI!",
   "nt.welcome.body": "أُضيفت {coins} QalamCoin إلى حسابك هديةً. ابدأ عملك الأول.",
+  "nt.withheld.title": "حصل هذا الجهاز على هدية الترحيب من قبل",
+  "nt.withheld.body": "تُمنح {coins} QalamCoin المجانية مرة واحدة فقط لكل جهاز. حسابك جاهز — اشترِ عملات لاستخدام جميع الميزات.",
   "nt.welcome.action": "ابدأ الإنشاء",
   "nt.coins.purchase.title": "أُضيفت {coins} عملة",
   "nt.coins.purchase.body": "شكرًا على شرائك! الرصيد: {balance}. أصبح التصدير بلا علامة مائية وقوالب Pro متاحة لك.",

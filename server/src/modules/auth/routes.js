@@ -5,6 +5,7 @@ import { ensureAvatar } from '../../lib/avatars.js'
 import { AppError } from '../../lib/errors.js'
 import { publicUser } from './service.js'
 import { VISITOR_COOKIE } from '../admin/analytics.js'
+import { FP_COOKIE } from '../coins/service.js'
 import { REF_COOKIE } from '../../../../shared/promos.js'
 import { verifyInitData } from '../bot/webapp.js'
 
@@ -44,7 +45,12 @@ const sessionReply = {
 /** @param {import('fastify').FastifyInstance} app */
 export default async function authRoutes(app) {
   const { auth, config, coins } = app.ctx
-  const meta = (req) => ({ ip: req.ip, userAgent: req.headers['user-agent'] })
+  // device: the browser id and fingerprint cookies set by src/track.js — the welcome bonus is per device
+  const meta = (req) => ({
+    ip: req.ip,
+    userAgent: req.headers['user-agent'],
+    device: { vid: req.cookies?.[VISITOR_COOKIE] ?? null, fp: req.cookies?.[FP_COOKIE] ?? null },
+  })
 
   // Browsers get the refresh token as an httpOnly cookie; native clients ask for it in the body.
   const send = async (req, reply, s, method) => {
@@ -290,7 +296,7 @@ export default async function authRoutes(app) {
       if (!tg) throw new AppError(401, 'TG_WEBAPP_INVALID', 'Telegram maʼlumotlari tasdiqlanmadi — ilovani botdan qayta oçing')
       const bu = await qalamBot.forMiniApp(tg)
       const name = [tg.firstName, tg.lastName].filter(Boolean).join(' ').slice(0, 80)
-      const { user, created } = await auth.telegramAccount({ telegramId: tg.id, telegramUsername: tg.username, name })
+      const { user, created } = await auth.telegramAccount({ telegramId: tg.id, telegramUsername: tg.username, name, device: { ...meta(req).device, ip: req.ip } })
       await qalamBot.linkAccount(tg.id, user.id, bu.lang ?? req.body.lang)
       let s = { user, ...(await auth.issueSession(user, meta(req))) }
       if (created && bu.refCode) {

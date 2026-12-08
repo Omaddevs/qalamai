@@ -14,6 +14,8 @@
   "nt.error": "Não foi possível carregar as notificações",
   "nt.welcome.title": "Boas-vindas à QalamAI!",
   "nt.welcome.body": "{coins} QalamCoin foram adicionadas à sua conta como presente. Comece seu primeiro trabalho.",
+  "nt.withheld.title": "Este dispositivo já recebeu o presente de boas-vindas",
+  "nt.withheld.body": "Os {coins} QalamCoin grátis são dados só uma vez por dispositivo. Sua conta está pronta — compre moedas para usar todos os recursos.",
   "nt.welcome.action": "Começar a criar",
   "nt.coins.purchase.title": "{coins} moedas adicionadas",
   "nt.coins.purchase.body": "Obrigado pela compra! Saldo: {balance}. A exportação sem marca d’água e os modelos Pro foram liberados.",

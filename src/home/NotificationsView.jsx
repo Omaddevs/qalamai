@@ -12,6 +12,7 @@ import './notifications.css'
 /** Look of each kind: icon + tint. */
 const KIND = {
   welcome: { icon: Gift, tone: 'teal' },
+  'welcome.withheld': { icon: Coins, tone: 'amber' },
   'coins.purchase': { icon: Coins, tone: 'amber' },
   'coins.grant': { icon: Gift, tone: 'violet' },
   'payment.rejected': { icon: XCircle, tone: 'red' },
@@ -30,6 +31,9 @@ function words(n, { onCreate, onOpenPricing }) {
   switch (n.kind) {
     case 'welcome':
       return { title: t('nt.welcome.title'), body: t('nt.welcome.body', { coins: d.coins }), action: { label: t('nt.welcome.action'), run: onCreate } }
+    case 'welcome.withheld':
+      // a new account on a device that already had the welcome bonus: no coins, say why
+      return { title: t('nt.withheld.title'), body: t('nt.withheld.body', { coins: d.coins }), action: { label: t('nt.coins.action'), run: onOpenPricing } }
     case 'coins.purchase':
     case 'coins.grant':
       // a card payment the team approved: congratulate and say how many coins arrived

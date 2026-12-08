@@ -14,6 +14,8 @@
   "nt.error": "Gagal memuat notifikasi",
   "nt.welcome.title": "Selamat datang di QalamAI!",
   "nt.welcome.body": "{coins} QalamCoin telah ditambahkan ke akun Anda sebagai hadiah. Mulailah karya pertama Anda.",
+  "nt.withheld.title": "Perangkat ini sudah menerima hadiah sambutan",
+  "nt.withheld.body": "{coins} QalamCoin gratis hanya diberikan sekali per perangkat. Akun Anda siap — beli koin untuk memakai semua fitur.",
   "nt.welcome.action": "Mulai berkarya",
   "nt.coins.purchase.title": "{coins} koin ditambahkan",
   "nt.coins.purchase.body": "Terima kasih atas pembelian Anda! Saldo: {balance}. Ekspor tanpa tanda air dan templat Pro kini terbuka.",

@@ -14,6 +14,8 @@
   "nt.error": "اطلاعات لوڈ نہیں ہو سکیں",
   "nt.welcome.title": "QalamAI میں خوش آمدید!",
   "nt.welcome.body": "تحفے کے طور پر آپ کے اکاؤنٹ میں {coins} QalamCoin شامل کیے گئے ہیں۔ اپنا پہلا کام شروع کریں۔",
+  "nt.withheld.title": "اس ڈیوائس پر خوش آمدید تحفہ پہلے ہی لیا جا چکا ہے",
+  "nt.withheld.body": "مفت {coins} QalamCoin ہر ڈیوائس کو صرف ایک بار دیے جاتے ہیں۔ آپ کا اکاؤنٹ تیار ہے — تمام سہولیات کے لیے کوائن خریدیں۔",
   "nt.welcome.action": "بنانا شروع کریں",
   "nt.coins.purchase.title": "{coins} کوائنز شامل ہو گئے",
   "nt.coins.purchase.body": "خریداری کا شکریہ! بیلنس: {balance}۔ واٹر مارک کے بغیر ایکسپورٹ اور Pro ٹیمپلیٹس کھل گئے ہیں۔",

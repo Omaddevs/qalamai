@@ -14,6 +14,8 @@
   "nt.error": "Bildirimler yüklenemedi",
   "nt.welcome.title": "QalamAI dünyasına hoş geldiniz!",
   "nt.welcome.body": "Hesabınıza hediye olarak {coins} QalamCoin eklendi. İlk çalışmanıza başlayın.",
+  "nt.withheld.title": "Bu cihaz hoş geldin hediyesini zaten aldı",
+  "nt.withheld.body": "Ücretsiz {coins} QalamCoin her cihaza yalnızca bir kez verilir. Hesabınız hazır — tüm özellikler için coin satın alın.",
   "nt.welcome.action": "Oluşturmaya başla",
   "nt.coins.purchase.title": "{coins} coin eklendi",
   "nt.coins.purchase.body": "Satın aldığınız için teşekkürler! Bakiye: {balance}. Filigransız dışa aktarma ve Pro şablonlar açıldı.",

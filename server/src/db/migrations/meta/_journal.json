@@ -169,6 +169,13 @@
       "when": 1796580856775,
       "tag": "0023_user_block",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796721231131,
+      "tag": "0024_bonus_devices",
+      "breakpoints": true
     }
   ]
 }

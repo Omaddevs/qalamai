@@ -45,6 +45,8 @@ export function publicUser(u, limits) {
     /** Sign-in methods linked to the account. */
     linked: { google: Boolean(u.googleId), telegram: Boolean(u.telegramId), password: Boolean(u.passwordHash) },
     coins: u.coins ?? 0,
+    /** Only right after sign-up: the welcome bonus was not given, this device already had it. */
+    ...(u.bonusWithheld ? { bonusWithheld: u.bonusWithheld } : {}),
     /** Bought coins at least once (or was given Pro/Taʼlim by hand): no watermark, Pro templates. */
     premium: limits ? ['premium', 'edu'].includes(limits.plan) : Boolean(u.coinsPurchasedAt),
     /** Start / Pro / Max by the biggest pack bought; null = free. Callers fill u.tier. */
@@ -85,6 +87,8 @@ export function createAuthService({ db, tokens, config, coins }) {
   async function issueSession(user, meta, family = newId('fam')) {
     // an account blocked in the admin panel can't sign in or keep a session going
     if (user.blockedAt) throw blockedError(user)
+    // a registered account used this browser: an account made here later gets no welcome bonus
+    if (!user.isGuest && meta.device) await coins.rememberDevice(user.id, { ...meta.device, ip: meta.ip })
     const refreshToken = randomToken()
     const expiresAt = new Date(Date.now() + refreshMs)
     await db.insert(sessions).values({
@@ -141,8 +145,9 @@ export function createAuthService({ db, tokens, config, coins }) {
         throw err
       }
       // the welcome bonus is keyed by ref 'signup', so an account can only ever get it once
-      const { balance } = await coins.signupBonus(user.id)
-      user = { ...user, coins: balance }
+      // once per account (ref 'signup') and once per device (browser id, fingerprint + IP)
+      const { balance, withheld } = await coins.signupBonus(user.id, { ...meta.device, ip: meta.ip })
+      user = { ...user, coins: balance, bonusWithheld: withheld ?? null }
       return { user, ...(await issueSession(user, meta)) }
     },
 
@@ -233,8 +238,9 @@ export function createAuthService({ db, tokens, config, coins }) {
         if (String(err.code) === '23505' || /unique/i.test(err.message)) throw conflict('Bu Google hisobi allaqaçon boşqa hisobga bağlangan')
         throw err
       }
-      const { balance } = await coins.signupBonus(user.id)
-      user = { ...user, coins: balance }
+      // once per account (ref 'signup') and once per device (browser id, fingerprint + IP)
+      const { balance, withheld } = await coins.signupBonus(user.id, { ...meta.device, ip: meta.ip })
+      user = { ...user, coins: balance, bonusWithheld: withheld ?? null }
       return { user, ...(await issueSession(user, meta)) }
     },
 
@@ -284,8 +290,9 @@ export function createAuthService({ db, tokens, config, coins }) {
         if (String(err.code) === '23505' || /unique/i.test(err.message)) throw conflict('Bu raqam bilan hisob allaqaçon bor — qaytadan urinib köring')
         throw err
       }
-      const { balance } = await coins.signupBonus(user.id)
-      user = { ...user, coins: balance }
+      // once per account (ref 'signup') and once per device (browser id, fingerprint + IP)
+      const { balance, withheld } = await coins.signupBonus(user.id, { ...meta.device, ip: meta.ip })
+      user = { ...user, coins: balance, bonusWithheld: withheld ?? null }
       return { user, ...(await issueSession(user, meta)) }
     },
 
@@ -294,10 +301,10 @@ export function createAuthService({ db, tokens, config, coins }) {
      * linked to this Telegram id → an account with the same number (a contact Telegram proved to be
      * the sender's own), which gets linked → a brand-new account with the welcome bonus.
      * Never signs anyone in by itself; callers issue a session when they need one.
-     * @param {{ telegramId: string, telegramUsername?: string|null, name?: string, phone?: string|null }} tg
+     * @param {{ telegramId: string, telegramUsername?: string|null, name?: string, phone?: string|null, device?: object|null }} tg
      * @returns {Promise<{ user: object, created: boolean }>}
      */
-    async telegramAccount({ telegramId, telegramUsername = null, name = '', phone = null }) {
+    async telegramAccount({ telegramId, telegramUsername = null, name = '', phone = null, device = null }) {
       const now = new Date()
       const id = String(telegramId)
       const [linked] = await db.select().from(users).where(eq(users.telegramId, id)).limit(1)
@@ -333,8 +340,9 @@ export function createAuthService({ db, tokens, config, coins }) {
         }
         throw err
       }
-      const { balance } = await coins.signupBonus(user.id)
-      return { user: { ...user, coins: balance }, created: true }
+      // device: known only in the Mini App (a browser); a bot chat sign-up is one Telegram account = one number
+      const { balance, withheld } = await coins.signupBonus(user.id, device)
+      return { user: { ...user, coins: balance, bonusWithheld: withheld ?? null }, created: true }
     },
 
     /** Rotate a refresh token. Presenting an already-rotated token revokes the whole family. */

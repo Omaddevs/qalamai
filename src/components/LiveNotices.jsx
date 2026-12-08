@@ -40,6 +40,8 @@ function wordsOf(notice) {
       }
     case 'payment.cancelled':
       return { tone: 'bad', title: t('nt.payment.cancelled.title'), body: t(d.taken ? 'nt.payment.cancelled.body' : 'nt.payment.cancelled.bodyNone', { coins: n(d.coins), taken: n(d.taken), reason: d.reason ?? '' }) }
+    case 'welcome.withheld':
+      return { tone: 'info', title: t('nt.withheld.title'), body: t('nt.withheld.body', { coins: n(d.coins) }), action: { label: t('nt.coins.action'), run: () => openCoinShop() } }
     case 'promo.friday':
       return { tone: 'gift', title: t('nt.promo.friday.title', { coins: n(d.coins) }), body: t('nt.promo.friday.body', { balance: n(d.balance) }) }
     case 'referral.reward':

@@ -1,12 +1,34 @@
 // QalamCoin wallet. The balance lives on users.coins; every change is one transaction that
 // moves the balance and appends a coin_ledger row, so the history always adds up.
-import { and, desc, eq, gte, inArray, sql } from 'drizzle-orm'
+import { and, countDistinct, desc, eq, gte, inArray, ne, sql } from 'drizzle-orm'
 import { schema } from '../../db/index.js'
 import { AppError, badRequest } from '../../lib/errors.js'
 import { ID_PREFIX, newId } from '../../lib/ids.js'
+import { sha256 } from '../../lib/crypto.js'
 import { COIN_PACKS, SIGNUP_BONUS, costOf, tierOf } from '../../../../shared/coins.js'
 
-const { users, coinLedger } = schema
+const { users, coinLedger, signupDevices } = schema
+
+/** The welcome bonus is per device: the same fingerprint on the same IP counts as one for this long. */
+const FP_WINDOW_MS = 30 * 86400_000
+/** At most this many welcome bonuses from one IP a day (mobile operators share addresses, so not 1). */
+const IP_DAILY = 3
+/** The cookie src/track.js keeps the browser fingerprint hash in. */
+export const FP_COOKIE = 'qalam_fp'
+const VID_RE = /^[A-Za-z0-9_-]{8,64}$/
+const FP_RE = /^[a-f0-9]{16,64}$/
+
+/**
+ * The keys of the device a request came from: { vid, fpip, ip }, each null when unknown.
+ * @param {{ vid?: string|null, fp?: string|null, ip?: string|null }} d
+ */
+export function deviceKeys(d = {}) {
+  const vid = d.vid && VID_RE.test(d.vid) ? d.vid : null
+  // loopback (development, tests) is no real address to limit
+  const ip = d.ip && !/^(127\.|::1$|::ffff:127\.)/.test(String(d.ip)) ? String(d.ip).slice(0, 64) : null
+  const fp = d.fp && FP_RE.test(d.fp) ? d.fp : null
+  return { vid, ip, fpip: fp && ip ? sha256(`${fp}|${ip}`) : null }
+}
 
 export const notEnoughCoins = (need, balance) =>
   new AppError(402, 'NOT_ENOUGH_COINS', `Coin yetmaydi: kerak ${need}, sizda ${balance}. Coin sotib oling.`, { need, balance })
@@ -46,6 +68,64 @@ export function createCoinService({ db, notifier = null }) {
       const [seen] = await db.select().from(coinLedger).where(and(eq(coinLedger.userId, userId), eq(coinLedger.ref, opts.ref))).limit(1)
       return { entry: seen, balance: seen.balance, repeated: true }
     }
+  }
+
+  /** Why this device gets no welcome bonus, or null when it may have one. */
+  async function withheldFor(userId, { vid, fpip, ip }) {
+    if (vid) {
+      const [seen] = await db
+        .select({ id: signupDevices.id })
+        .from(signupDevices)
+        .where(and(eq(signupDevices.kind, 'vid'), eq(signupDevices.key, vid), ne(signupDevices.userId, userId)))
+        .limit(1)
+      if (seen) return 'device'
+      // accounts made before this table existed: their sign-up browser id is on users.visitor_id
+      const [old] = await db
+        .select({ id: users.id })
+        .from(users)
+        .where(and(eq(users.visitorId, vid), ne(users.id, userId), eq(users.isGuest, false)))
+        .limit(1)
+      if (old) return 'device'
+    }
+    if (fpip) {
+      const [seen] = await db
+        .select({ id: signupDevices.id })
+        .from(signupDevices)
+        .where(
+          and(
+            eq(signupDevices.kind, 'fpip'),
+            eq(signupDevices.key, fpip),
+            ne(signupDevices.userId, userId),
+            gte(signupDevices.createdAt, new Date(Date.now() - FP_WINDOW_MS)),
+          ),
+        )
+        .limit(1)
+      if (seen) return 'device'
+    }
+    if (ip) {
+      const [{ n }] = await db
+        .select({ n: countDistinct(signupDevices.userId) })
+        .from(signupDevices)
+        .where(
+          and(
+            eq(signupDevices.kind, 'ip'),
+            eq(signupDevices.key, ip),
+            eq(signupDevices.bonus, true),
+            ne(signupDevices.userId, userId),
+            gte(signupDevices.createdAt, new Date(Date.now() - 86400_000)),
+          ),
+        )
+      if (Number(n) >= IP_DAILY) return 'ip'
+    }
+    return null
+  }
+
+  async function rememberKeys(userId, keys, { bonus, ip, fpip }) {
+    const rows = []
+    if (keys.vid) rows.push({ kind: 'vid', key: keys.vid, userId, bonus })
+    if (fpip && keys.fpip) rows.push({ kind: 'fpip', key: keys.fpip, userId, bonus })
+    if (ip && keys.ip) rows.push({ kind: 'ip', key: keys.ip, userId, bonus })
+    if (rows.length) await db.insert(signupDevices).values(rows).onConflictDoNothing()
   }
 
   return {
@@ -89,10 +169,30 @@ export function createCoinService({ db, notifier = null }) {
       for (const r of rows) n[r.item] = (n[r.item] ?? 0) + (r.reason === 'purchase' ? 1 : -1)
       return tierOf(Object.keys(n).filter((k) => n[k] > 0))
     },
-    async signupBonus(userId) {
-      const res = await moveOnce(userId, SIGNUP_BONUS, 'signup', { ref: 'signup' })
-      if (!res.repeated) await notifier?.send(userId, 'welcome', { coins: SIGNUP_BONUS })
-      return res
+    /**
+     * The welcome bonus: once per account and once per device. A device that already brought an
+     * account its bonus (same browser id; same fingerprint on the same IP within 30 days; or the
+     * IP's daily cap reached) gets the account signed up without coins — the ledger keeps a 0 row
+     * with the reason, so the admin panel shows why. Bought coins are never limited.
+     * @param {{ vid?: string|null, fp?: string|null, ip?: string|null }} [device] null: not checked (Telegram bot)
+     */
+    async signupBonus(userId, device = null) {
+      const [done] = await db.select().from(coinLedger).where(and(eq(coinLedger.userId, userId), eq(coinLedger.ref, 'signup'))).limit(1)
+      if (done) return { entry: done, balance: done.balance, repeated: true, withheld: done.delta === 0 ? done.meta?.withheld ?? 'device' : null }
+
+      const keys = deviceKeys(device ?? {})
+      const withheld = device ? await withheldFor(userId, keys) : null
+      const res = await moveOnce(userId, withheld ? 0 : SIGNUP_BONUS, 'signup', { ref: 'signup', meta: withheld ? { withheld } : {} })
+      if (!res.repeated) {
+        await rememberKeys(userId, keys, { bonus: !withheld, ip: true, fpip: true })
+        await notifier?.send(userId, withheld ? 'welcome.withheld' : 'welcome', { coins: SIGNUP_BONUS })
+      }
+      return { ...res, withheld }
+    },
+
+    /** A registered account signed in here: this browser counts as one that had an account. */
+    async rememberDevice(userId, device) {
+      await rememberKeys(userId, deviceKeys(device ?? {}), { bonus: false, ip: false, fpip: false }).catch(() => {})
     },
 
     /** Credit a paid pack. `ref` is the payment provider's transaction id. */

@@ -44,6 +44,8 @@ export function spokenUz(notice) {
       return `Tölovingiz bekor qilindi.${d.reason ? ` Sababi: ${sentence(d.reason)}` : ''}` // i18n-ignore
     case 'coins.grant':
       return `Sizga ${count(d.coins)} ta tanga sovğa qilindi.${balance}` // i18n-ignore
+    case 'welcome.withheld':
+      return `Bepul ${count(d.coins)} ta tanga har bir qurilmaga faqat bir marta beriladi. Bu qurilmada u allaqaçon olingan.` // i18n-ignore
     case 'promo.friday':
       return `Juma sovğasi! Hisobingizga ${count(d.coins)} ta tanga qöşildi.${balance}` // i18n-ignore
     case 'referral.reward':

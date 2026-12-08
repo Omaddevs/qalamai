@@ -2,6 +2,8 @@ import { after, before, describe, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { client, startServer } from './helpers.js'
 import { COIN_COSTS, COIN_PACKS, SIGNUP_BONUS } from '../../shared/coins.js'
+import { schema } from '../src/db/index.js'
+import { ID_PREFIX, newId } from '../src/lib/ids.js'
 
 let srv
 before(async () => {
@@ -109,5 +111,74 @@ describe('QalamCoin', () => {
     const { c, user } = await member()
     const r = await c.req('POST', '/api/v1/coins/grant', { json: { userId: user.id, amount: 100 } })
     assert.equal(r.status, 403)
+  })
+})
+
+describe('welcome bonus: once per device', () => {
+  const vid = () => `v_${Math.random().toString(36).slice(2, 14)}`
+  const signUp = async (cookie) => {
+    const c = client(srv.base)
+    const login = `d${Math.random().toString(36).slice(2, 10)}@test.uz`
+    const r = await c.req('POST', '/api/v1/auth/register', { json: { login, password: 'parol12345', name: 'Device' }, headers: { cookie } })
+    assert.equal(r.status, 200, JSON.stringify(r.body))
+    return { c, login, user: r.body.user }
+  }
+  const bareUser = async () => {
+    const [u] = await srv.app.ctx.db.insert(schema.users).values({ id: newId(ID_PREFIX.user), name: 'X', isGuest: false }).returning()
+    return u.id
+  }
+
+  test('a second account from the same browser gets no coins, and is told why', async () => {
+    const v = vid()
+    const a = await signUp(`qalam_vid=${v}`)
+    assert.equal(a.user.coins, SIGNUP_BONUS)
+    const b = await signUp(`qalam_vid=${v}`)
+    assert.equal(b.user.coins, 0)
+    assert.equal(b.user.bonusWithheld, 'device')
+    const w = await b.c.req('GET', '/api/v1/coins')
+    assert.equal(w.body.balance, 0)
+    assert.deepEqual(w.body.history.map((h) => [h.reason, h.delta]), [['signup', 0]])
+    const n = await b.c.req('GET', '/api/v1/notifications')
+    assert.ok(n.body.items.some((x) => x.kind === 'welcome.withheld'))
+    // another browser still gets it
+    const other = await signUp(`qalam_vid=${vid()}`)
+    assert.equal(other.user.coins, SIGNUP_BONUS)
+    // bought coins are never limited
+    await srv.app.ctx.coins.credit(b.user.id, 23, { item: 'test', ref: `buy-${b.user.id}` })
+    assert.equal((await b.c.req('GET', '/api/v1/coins')).body.balance, 23)
+  })
+
+  test('signing in to an account marks the browser too', async () => {
+    const a = await signUp(`qalam_vid=${vid()}`)
+    const v = vid()
+    const c = client(srv.base)
+    const r = await c.req('POST', '/api/v1/auth/login', { json: { login: a.login, password: 'parol12345' }, headers: { cookie: `qalam_vid=${v}` } })
+    assert.equal(r.status, 200)
+    const b = await signUp(`qalam_vid=${v}`)
+    assert.equal(b.user.coins, 0)
+  })
+
+  test('same fingerprint on the same IP counts as one device; the IP alone has a daily cap', async () => {
+    const coins = srv.app.ctx.coins
+    const fp = 'ab'.repeat(32)
+    const first = await coins.signupBonus(await bareUser(), { vid: vid(), fp, ip: '203.0.113.7' })
+    assert.equal(first.withheld, null)
+    const again = await coins.signupBonus(await bareUser(), { vid: vid(), fp, ip: '203.0.113.7' })
+    assert.equal(again.withheld, 'device')
+    assert.equal(again.balance, 0)
+    // the same phone model elsewhere is another device
+    const elsewhere = await coins.signupBonus(await bareUser(), { vid: vid(), fp, ip: '198.51.100.9' })
+    assert.equal(elsewhere.withheld, null)
+
+    const ip = '192.0.2.44'
+    for (let i = 0; i < 3; i++) assert.equal((await coins.signupBonus(await bareUser(), { vid: vid(), fp: 'cd'.repeat(32 - i), ip })).withheld, null)
+    const fourth = await coins.signupBonus(await bareUser(), { vid: vid(), fp: 'ef'.repeat(32), ip })
+    assert.equal(fourth.withheld, 'ip')
+    // asking twice for one account changes nothing
+    const id = await bareUser()
+    const once = await coins.signupBonus(id, { vid: vid(), ip: '203.0.113.200' })
+    const twice = await coins.signupBonus(id, { vid: vid(), ip: '203.0.113.200' })
+    assert.equal(twice.repeated, true)
+    assert.equal(twice.balance, once.balance)
   })
 })

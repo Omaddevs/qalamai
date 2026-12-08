@@ -240,6 +240,26 @@ export const coinLedger = pgTable(
 )
 
 /**
+ * Which device an account signed up or signed in from, so the welcome bonus is given once per
+ * device, not once per account. kind: vid — the browser's own id (localStorage + cookie);
+ * fpip — a hash of the browser fingerprint and the IP (survives cleared storage / incognito);
+ * ip — the address alone (a daily cap only: mobile networks share addresses).
+ */
+export const signupDevices = pgTable(
+  'signup_devices',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    kind: text('kind', { enum: ['vid', 'fpip', 'ip'] }).notNull(),
+    key: text('key').notNull(),
+    userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    /** This row came with a welcome bonus that was given (false: seen at sign-in, or bonus withheld). */
+    bonus: boolean('bonus').notNull().default(false),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex('signup_devices_uq').on(t.kind, t.key, t.userId), index('signup_devices_key_idx').on(t.kind, t.key, t.createdAt)],
+)
+
+/**
  * "Döst taklifi": one row per account that signed up through someone's link (friend_id is the
  * key, so an account is counted once). status: rewarded — the inviter got `coins`; skipped — the
  * promotion was off, the inviter hit the limit, or it looked like the same person (`reason`).

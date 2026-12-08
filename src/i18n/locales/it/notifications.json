@@ -14,6 +14,8 @@
   "nt.error": "Impossibile caricare le notifiche",
   "nt.welcome.title": "Benvenuto in QalamAI!",
   "nt.welcome.body": "Abbiamo aggiunto {coins} QalamCoin al tuo account in regalo. Inizia il tuo primo lavoro.",
+  "nt.withheld.title": "Questo dispositivo ha già ricevuto il regalo di benvenuto",
+  "nt.withheld.body": "I {coins} QalamCoin gratuiti si ricevono una sola volta per dispositivo. Il tuo account è pronto: acquista monete per usare tutte le funzioni.",
   "nt.welcome.action": "Inizia a creare",
   "nt.coins.purchase.title": "{coins} monete aggiunte",
   "nt.coins.purchase.body": "Grazie per l’acquisto! Saldo: {balance}. Esportazione senza filigrana e modelli Pro sbloccati.",

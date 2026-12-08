@@ -14,6 +14,8 @@
   "nt.error": "Không tải được thông báo",
   "nt.welcome.title": "Chào mừng bạn đến với QalamAI!",
   "nt.welcome.body": "{coins} QalamCoin đã được cộng vào tài khoản của bạn làm quà tặng. Hãy bắt đầu tác phẩm đầu tiên.",
+  "nt.withheld.title": "Thiết bị này đã nhận quà chào mừng",
+  "nt.withheld.body": "{coins} QalamCoin miễn phí chỉ được tặng một lần cho mỗi thiết bị. Tài khoản của bạn đã sẵn sàng — hãy mua xu để dùng mọi tính năng.",
   "nt.welcome.action": "Bắt đầu sáng tạo",
   "nt.coins.purchase.title": "Đã cộng {coins} xu",
   "nt.coins.purchase.body": "Cảm ơn bạn đã mua! Số dư: {balance}. Đã mở khóa xuất tệp không hình mờ và các mẫu Pro.",

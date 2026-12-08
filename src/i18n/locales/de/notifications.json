@@ -14,6 +14,8 @@
   "nt.error": "Benachrichtigungen konnten nicht geladen werden",
   "nt.welcome.title": "Willkommen bei QalamAI!",
   "nt.welcome.body": "Deinem Konto wurden {coins} QalamCoin als Geschenk gutgeschrieben. Starte dein erstes Projekt.",
+  "nt.withheld.title": "Dieses Gerät hat das Willkommensgeschenk schon erhalten",
+  "nt.withheld.body": "Die kostenlosen {coins} QalamCoin gibt es nur einmal pro Gerät. Dein Konto ist bereit — kaufe Coins, um alle Funktionen zu nutzen.",
   "nt.welcome.action": "Loslegen",
   "nt.coins.purchase.title": "{coins} Coins gutgeschrieben",
   "nt.coins.purchase.body": "Danke für deinen Kauf! Guthaben: {balance}. Export ohne Wasserzeichen und Pro-Vorlagen sind freigeschaltet.",

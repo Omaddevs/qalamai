@@ -24,6 +24,55 @@ export function defaultOcrLang(lang) {
   return { 'uz-cyrl': 'uzb_cyrl+rus', ru: 'rus+eng', kk: 'kaz+rus', ky: 'kir+rus', tg: 'tgk+rus', en: 'eng' }[lang] ?? 'uzb+rus+eng'
 }
 
+/* ───────── Is it a scan? ───────── */
+
+const mul = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]]
+
+/**
+ * What a page paints, from its pdf.js operator list: the share of the page its largest picture
+ * covers (rotated pictures included) and how many text-showing operators are invisible
+ * (render mode 3/7 — the OCR layer scanner apps lay over the picture) or visible.
+ */
+export function pageMakeup(opList, OPS, vp) {
+  const area = Math.max(1, vp.width * vp.height)
+  const IMAGE = new Set([OPS.paintImageXObject, OPS.paintInlineImageXObject, OPS.paintImageMaskXObject, OPS.paintImageXObjectRepeat, OPS.paintInlineImageXObjectGroup, OPS.paintImageMaskXObjectGroup].filter((x) => x != null))
+  const TEXT = new Set([OPS.showText, OPS.showSpacedText, OPS.nextLineShowText, OPS.nextLineSetSpacingShowText].filter((x) => x != null))
+  let ctm = [1, 0, 0, 1, 0, 0]
+  let mode = 0
+  const stack = []
+  let image = 0
+  let invisible = 0
+  let visible = 0
+  opList.fnArray.forEach((fn, i) => {
+    const a = opList.argsArray[i]
+    if (fn === OPS.save) stack.push([ctm, mode])
+    else if (fn === OPS.restore) [ctm, mode] = stack.pop() ?? [ctm, mode]
+    else if (fn === OPS.transform) ctm = mul(ctm, a)
+    else if (fn === OPS.paintFormXObjectBegin) {
+      stack.push([ctm, mode])
+      if (Array.isArray(a?.[0]) || ArrayBuffer.isView(a?.[0])) ctm = mul(ctm, [...a[0]])
+    } else if (fn === OPS.paintFormXObjectEnd) [ctm, mode] = stack.pop() ?? [ctm, mode]
+    else if (fn === OPS.setTextRenderingMode) mode = a?.[0] ?? 0
+    else if (TEXT.has(fn)) {
+      if (mode === 3 || mode === 7) invisible++
+      else visible++
+    } else if (IMAGE.has(fn)) image = Math.max(image, Math.min(1, Math.abs(ctm[0] * ctm[3] - ctm[1] * ctm[2]) / area))
+  })
+  return { image, invisible, visible }
+}
+
+/**
+ * Decide from the makeup and the page's text runs whether to read it with OCR, and which runs
+ * stay editable as PDF text: a scanner's invisible OCR layer is dropped (the picture under it
+ * is what shows), visible extras such as "Scanned with CamScanner" are kept.
+ */
+export function scanVerdict(mk, chars) {
+  const layer = mk.invisible > 0 && mk.invisible >= mk.visible
+  if (mk.image >= 0.45 && (layer || chars < 300)) return { scan: true, keepText: !layer }
+  if (chars < 12 && mk.image > 0) return { scan: true, keepText: true }
+  return { scan: false, keepText: true }
+}
+
 /* ───────── OCR ───────── */
 
 let current = null // { lang, worker: Promise<Worker> }

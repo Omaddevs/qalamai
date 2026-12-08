@@ -15,7 +15,7 @@ import { loadPdfjs } from './pdfjs.js'
 import { Dropdown } from '../components/ui.jsx'
 import { formatDate, getLang, t } from '../i18n/index.js'
 import { A4, STAMPS, cropCanvas, findImages, flatViewport, imageBox, imagePageSize, imageUrl, loadImage, printBlob, renderSource, stampImage } from './peKit.js'
-import { OCR_LANGS, analyzeLine, defaultOcrLang, familyCss, makePatch, ocrPage, rasterize, releaseOcr } from './scanEdit.js'
+import { OCR_LANGS, analyzeLine, defaultOcrLang, familyCss, makePatch, ocrPage, pageMakeup, rasterize, releaseOcr, scanVerdict } from './scanEdit.js'
 
 
 // `group` splits the tool rail: pick/edit · text · marks · shapes · insert
@@ -301,8 +301,8 @@ function PageView({ source, src, info, zoom, plan, anns, tool, style, selected, 
   }, [visible, tool, src, loadText])
 
   useEffect(() => {
-    // a scanned page: its text is recognised once the edit tool is in use
-    if (visible && tool === 'edit' && scan?.status === 'idle') onScan(src)
+    // a scanned page: its text is recognised as soon as the page is in view (select / edit)
+    if (visible && (tool === 'edit' || tool === 'select') && scan?.status === 'idle') onScan(src)
   }, [visible, tool, scan?.status, src, onScan])
 
   const pt = (e) => {
@@ -915,12 +915,14 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
           const [x2, y2] = vp.convertToViewportPoint(r.x + r.w, r.y + r.size * 0.96)
           return { ...r, vx: Math.min(x1, x2), vy: Math.min(y1, y2), vw: Math.abs(x2 - x1), vh: Math.abs(y2 - y1) }
         })
-        // no real text but a picture on the page: a scan, read with OCR
+        // a picture over (most of) the page with little or invisible text: a scan, read with OCR
         const chars = runs.reduce((n, r) => n + r.str.trim().length, 0)
-        const painted = opList.fnArray.some((fn) => fn === lib.OPS.paintImageXObject || fn === lib.OPS.paintInlineImageXObject || fn === lib.OPS.paintImageMaskXObject)
-        if (chars < 12 && painted) {
+        const verdict = scanVerdict(pageMakeup(opList, lib.OPS, vp), chars)
+        if (verdict.scan) {
+          const kept = verdict.keepText ? runs : []
+          setTexts((prev) => ({ ...prev, [src]: kept }))
           setScans((s) => (s[src] ? s : { ...s, [src]: { status: 'idle' } }))
-          return []
+          return kept
         }
         setTexts((prev) => ({ ...prev, [src]: runs }))
         return runs
@@ -972,7 +974,12 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
           rasters.current.set(src, raster)
         }
         const lines = await ocrPage(raster, lang, (p) => setScans((s) => ({ ...s, [src]: { status: 'run', progress: p } })))
-        setTexts((prev) => ({ ...prev, [src]: lines }))
+        // PDF text kept on the page (e.g. "Scanned with CamScanner") wins over OCR of the same place
+        const over = (a, b) => Math.max(0, Math.min(a.vx + a.vw, b.vx + b.vw) - Math.max(a.vx, b.vx)) * Math.max(0, Math.min(a.vy + a.vh, b.vy + b.vh) - Math.max(a.vy, b.vy))
+        setTexts((prev) => {
+          const kept = (prev[src] ?? []).filter((r) => !r.scan)
+          return { ...prev, [src]: [...kept, ...lines.filter((l) => !kept.some((r) => over(r, l) > 0.3 * l.vw * l.vh))] }
+        })
         setScans((s) => ({ ...s, [src]: { status: 'done' } }))
       } catch (err) {
         console.warn('PDF editor: OCR of page', src, err)

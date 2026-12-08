@@ -123,30 +123,42 @@ export async function ocrPage(raster, lang, onProgress) {
   for (const b of data.blocks ?? [])
     for (const p of b.paragraphs ?? [])
       for (const l of p.lines ?? []) {
-        const words = (l.words ?? [])
+        const all = (l.words ?? [])
           .filter((w) => w.text?.trim()) // unsure words too: their pixels must go when the line changes
           .map((w) => ({ text: w.text.trim(), x0: w.bbox.x0, y0: w.bbox.y0, x1: w.bbox.x1, y1: w.bbox.y1, conf: w.confidence }))
-        if (!words.length) continue
-        const conf = words.reduce((s, w) => s + w.conf, 0) / words.length
-        const letters = words.map((w) => w.text).join('').replace(/[^\p{L}\p{N}]/gu, '').length
-        if (conf < 45 || letters < 1) continue
-        const x0 = Math.min(...words.map((w) => w.x0))
-        const y0 = Math.min(...words.map((w) => w.y0))
-        const x1 = Math.max(...words.map((w) => w.x1))
-        const y1 = Math.max(...words.map((w) => w.y1))
-        if (y1 - y0 < 5) continue
-        out.push({
-          id: `ocr${++seq}`,
-          scan: true,
-          str: words.map((w) => w.text).join(' '),
-          words,
-          baseline: l.baseline,
-          box: { x0, y0, x1, y1 },
-          vx: x0 * k,
-          vy: y0 * k,
-          vw: (x1 - x0) * k,
-          vh: (y1 - y0) * k,
-        })
+          .sort((a, b) => a.x0 - b.x0)
+        if (!all.length) continue
+        // tesseract sometimes joins things that only share a height — a seal's letters, a margin
+        // note — with the line: split where the gap is far wider than a word space
+        const h = median(all.map((w) => w.y1 - w.y0)) || 10
+        const groups = [[all[0]]]
+        for (const w of all.slice(1)) {
+          const last = groups.at(-1).at(-1)
+          if (w.x0 - last.x1 > h * 1.6) groups.push([w])
+          else groups.at(-1).push(w)
+        }
+        for (const words of groups) {
+          const conf = words.reduce((sum, w) => sum + w.conf, 0) / words.length
+          const letters = words.map((w) => w.text).join('').replace(/[^\p{L}\p{N}]/gu, '').length
+          if (conf < 50 || letters < 2) continue
+          const x0 = Math.min(...words.map((w) => w.x0))
+          const y0 = Math.min(...words.map((w) => w.y0))
+          const x1 = Math.max(...words.map((w) => w.x1))
+          const y1 = Math.max(...words.map((w) => w.y1))
+          if (y1 - y0 < 5) continue
+          out.push({
+            id: `ocr${++seq}`,
+            scan: true,
+            str: words.map((w) => w.text).join(' '),
+            words,
+            baseline: l.baseline,
+            box: { x0, y0, x1, y1 },
+            vx: x0 * k,
+            vy: y0 * k,
+            vw: (x1 - x0) * k,
+            vh: (y1 - y0) * k,
+          })
+        }
       }
   return out
 }

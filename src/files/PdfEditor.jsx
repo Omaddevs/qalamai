@@ -280,7 +280,7 @@ function SignatureModal({ onDone, onClose }) {
 
 /* ───────── One page ───────── */
 
-function PageView({ source, src, info, zoom, plan, anns, tool, style, selected, editingId, onSelect, onCommit, onLive, onEditText, onFinishEdit, registerEditor, textRuns, pics, onTakeImage, loadText, placing, onPlace, hits, scan, onScan, ocrLang, onOcrLang, onLiftRun, onLiftRegion, canLift }) {
+function PageView({ source, src, info, zoom, plan, anns, tool, style, selected, editingId, onSelect, onCommit, onLive, onEditText, onFinishEdit, registerEditor, textRuns, pics, onTakeImage, loadText, placing, onPlace, hits, scan, onScan, ocrLang, onOcrLang, onLiftRun, onLiftRegion, onLiftEdited, canLift }) {
   const canvas = useRef(null)
   const wrap = useRef(null)
   const [visible, setVisible] = useState(false)
@@ -345,8 +345,8 @@ function PageView({ source, src, info, zoom, plan, anns, tool, style, selected, 
       setDraft(tool === 'ink' ? { type: 'ink', points: [[x, y]] } : { type: tool, x0: x, y0: y, x1: x, y1: y })
       return
     }
-    if (tool === 'select') {
-      onSelect(null)
+    if (tool === 'select' || tool === 'edit') {
+      if (tool === 'select') onSelect(null)
       if (canLift) {
         // on a scan: draw a box round anything (stamp, logo, signature, a block of text) to move it
         e.currentTarget.setPointerCapture(e.pointerId)
@@ -362,7 +362,7 @@ function PageView({ source, src, info, zoom, plan, anns, tool, style, selected, 
       const [x, y] = pt(e)
       if (Math.hypot(x - p.start[0], y - p.start[1]) * zoom < 5) return
       pending.current = null
-      const a = onLiftRun(src, p.run, canvas.current)
+      const a = p.ann ? onLiftEdited(src, p.ann) : onLiftRun(src, p.run, canvas.current)
       if (!a) return
       e.currentTarget.setPointerCapture(e.pointerId)
       drag.current = { kind: 'move', id: a.id, start: p.start, orig: structuredClone(a), before: true }
@@ -429,6 +429,13 @@ function PageView({ source, src, info, zoom, plan, anns, tool, style, selected, 
   }
 
   function startMove(e, a, kind = 'move') {
+    if (a.type === 'replace' && a.scan && a.patch && (tool === 'select' || tool === 'edit') && e.button === 0 && editingId !== a.id) {
+      // a rewritten scan line: click edits it again, a drag lifts it and moves it
+      e.stopPropagation()
+      if (tool === 'select') onSelect({ page: src, id: a.id })
+      pending.current = { ann: a, start: pt(e) }
+      return
+    }
     if (tool !== 'select' && !(tool === 'edit' && a.type === 'image')) {
       // clicking existing text with the text/edit tool re-opens it instead of adding a new box
       if ((tool === 'text' && a.type === 'text') || (tool === 'edit' && a.type === 'replace') || a.type === 'note') e.stopPropagation()
@@ -520,10 +527,10 @@ function PageView({ source, src, info, zoom, plan, anns, tool, style, selected, 
                   style={{ left: z(r.vx), top: z(r.vy), width: z(r.vw), height: z(r.vh) }}
                   onPointerDown={(e) => {
                     e.stopPropagation()
-                    if (tool === 'select' && e.button === 0) pending.current = { run: r, start: pt(e) }
+                    if ((tool === 'select' || tool === 'edit') && e.button === 0) pending.current = { run: r, start: pt(e) }
                   }}
                   onClick={() => onEditText(src, r, canvas.current)}
-                  title={t(tool === 'select' ? 'pe.clickOrDrag' : 'pe.clickToEdit')}
+                  title={t(r.scan || tool === 'select' ? 'pe.clickOrDrag' : 'pe.clickToEdit')}
                 />
               )
             })}
@@ -543,7 +550,7 @@ function PageView({ source, src, info, zoom, plan, anns, tool, style, selected, 
                       {...common}
                       onDoubleClick={() => tool === 'select' && onEditText(src, a)}
                       onClick={() => tool === 'edit' && onEditText(src, a)}
-                      title={t('pe.clickToEdit')}
+                      title={t('pe.clickOrDrag')}
                     >
                       <img src={a.patch.src} alt="" draggable={false} />
                     </div>
@@ -769,6 +776,8 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
   const [infos, setInfos] = useState([])
   const [pages, setPages] = useState([])
   const [anns, setAnns] = useState({})
+  const annsRef = useRef(anns)
+  annsRef.current = anns
   const [tool, setTool] = useState('select')
   const [style, setStyle] = useState({ color: '#111111', size: 14, font: 'sans', bold: false, italic: false, stroke: 2, fill: false, hl: '#fde047', opacity: 1, align: 'left', note: '#facc15' })
   const [shape, setShape] = useState('rect') // the Shapes button remembers the last shape
@@ -1074,10 +1083,49 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
     }
   }, [anns, editingId])
 
+  // decoded pictures of scan patches / paper fills, so a lift can see the page as it is now
+  const patchImgs = useRef(new Map())
+  useEffect(() => {
+    const want = (url) => {
+      if (!url || patchImgs.current.has(url)) return
+      const im = new Image()
+      im.src = url
+      patchImgs.current.set(url, im)
+    }
+    for (const list of Object.values(anns))
+      for (const a of list) {
+        if (a.type === 'patch') want(a.src)
+        if (a.type === 'replace' && a.scan) want(a.patch?.src)
+        if (a.type === 'image') want(a.orig?.patch)
+      }
+  }, [anns])
+
+  /** The page raster with the edits already made on it (rewritten lines, filled holes). */
+  function rasterNow(src, extra = []) {
+    const raster = rasters.current.get(src)
+    if (!raster) return null
+    const layers = [...extra]
+    for (const a of annsRef.current[src] ?? []) {
+      if (a.type === 'patch') layers.push(a)
+      if (a.type === 'replace' && a.scan && a.patch && a.text !== a.original) layers.push(a.patch)
+      if (a.type === 'image' && a.orig?.patch && !untouched(a)) layers.push({ ...a.orig, src: a.orig.patch })
+    }
+    const ready = layers.map((l) => [l, patchImgs.current.get(l.src)]).filter(([, im]) => im?.complete && im.naturalWidth)
+    if (!ready.length) return raster
+    const c = document.createElement('canvas')
+    c.width = raster.canvas.width
+    c.height = raster.canvas.height
+    const g = c.getContext('2d')
+    g.drawImage(raster.canvas, 0, 0)
+    const S = raster.scale
+    for (const [l, im] of ready) g.drawImage(im, l.x * S, l.y * S, l.w * S, l.h * S)
+    return { canvas: c, scale: S, data: null }
+  }
+
   /** A part of a scan (box in page units) becomes a movable picture; its place gets paper. */
   const liftScan = useCallback(
-    (src, box, runId) => {
-      const raster = rasters.current.get(src)
+    (src, box, runId, replaceId) => {
+      const raster = rasterNow(src)
       if (!raster) return null
       const res = liftRegion(raster, box)
       if (!res) return null
@@ -1086,11 +1134,32 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
       const a = { id: uid(), type: 'image', ...home, src: piece.src, opacity: 1, hi: true, home, orig: { x: fill.x, y: fill.y, w: fill.w, h: fill.h, patch: fill.src }, runId }
       pushHistory()
       startDragHistory.current = true // the drag that follows belongs to this same step
-      setAnns((all) => ({ ...all, [src]: [...(all[src] ?? []), a] }))
+      setAnns((all) => {
+        // a rewritten line that is lifted: its picture stays as plain paper-and-ink under the hole
+        let list = all[src] ?? []
+        if (replaceId) list = list.flatMap((x) => (x.id === replaceId ? (x.patch ? [{ id: uid(), type: 'patch', ...x.patch, runId: x.runId }] : []) : [x]))
+        return { ...all, [src]: [...list, a] }
+      })
       setSelected({ page: src, id: a.id })
       return a
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [pushHistory],
+  )
+
+  /** Drag a rewritten scan line: it is lifted as it now reads. */
+  const liftEdited = useCallback(
+    (src, a) => {
+      const box = { x: Math.min(a.vx, a.patch.x), y: Math.min(a.vy, a.patch.y), w: 0, h: 0 }
+      box.w = Math.max(a.vx + a.vw, a.patch.x + a.patch.w) - box.x
+      box.h = Math.max(a.vy + a.vh, a.patch.y + a.patch.h) - box.y
+      // the patch has paper margins: shrink to the line (plus a little)
+      const pad = a.vh * 0.22
+      const tight = { x: Math.max(box.x, a.vx - pad), y: a.vy - pad, w: 0, h: a.vh + 2 * pad }
+      tight.w = Math.min(box.x + box.w, a.patch.x + a.patch.w - 2) - tight.x
+      return liftScan(src, tight, a.runId, a.id)
+    },
+    [liftScan],
   )
 
   /** A text line dragged with the select tool: a scan line is lifted, PDF text moves as text. */
@@ -2050,6 +2119,7 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
                   onOcrLang={changeOcrLang}
                   onLiftRun={liftRun}
                   onLiftRegion={liftBox}
+                  onLiftEdited={liftEdited}
                   canLift={scans[p.src]?.status === 'done' && rasters.current.has(p.src)}
                 />
               </div>

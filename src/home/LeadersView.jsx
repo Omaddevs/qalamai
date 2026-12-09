@@ -431,7 +431,7 @@ export default function LeadersView({ onCreate, onTab }) {
                 <li>
                   <span className="lb-rule-ico prize"><Gift size={19} weight="duotone" /></span>
                   <span><b>{t('lb.rules.prize')}</b><small>{t('lb.rules.prizeHint')}</small></span>
-                  <em className="coin"><CoinIcon size={15} /></em>
+                  <em>+{formatNumber(data.prizes[0])}</em>
                 </li>
               )}
             </ul>

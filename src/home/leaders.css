@@ -332,7 +332,6 @@
 }
 .lb-row-prize svg { color: #e09a00 !important; }
 .lb-rule-ico.prize { background: #fff4cc; color: #c98a00; }
-.lb-rules em.coin { display: inline-flex; }
 .lb-winner-prize { display: inline-flex; align-items: center; gap: 4px; font: 700 13.5px var(--font-display); color: #8a5a00; }
 .lb-me-warn,
 .lb-me-prize { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; padding: 8px 10px; border-radius: 10px; font-size: 12.5px; }

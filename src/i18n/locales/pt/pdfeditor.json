@@ -137,5 +137,13 @@
   "pe.scan.ready": "Digitalização: {n} linhas — clique para editar",
   "pe.scan.failed": "Não foi possível ler o texto — tentar de novo",
   "pe.scan.lang": "Idioma da digitalização",
-  "pe.clickOrDrag": "Clique para editar, arraste para mover"
+  "pe.clickOrDrag": "Clique para editar, arraste para mover",
+  "pe.scan.rotL": "Girar para a esquerda",
+  "pe.scan.rotR": "Girar para a direita",
+  "pe.scan.straighten": "Endireitar",
+  "pe.scan.straightenHint": "Endireite uma digitalização inclinada para as linhas ficarem retas",
+  "pe.scan.dropEdits": "As edições feitas nesta digitalização (texto, partes movidas) serão descartadas. Continuar?",
+  "pe.scan.level": "A página já está reta",
+  "pe.scan.look": "Aspecto digitalizado",
+  "pe.scan.lookHint": "A imagem fica como o resto da digitalização: mesmo papel, desfoque e granulado"
 }

@@ -137,5 +137,13 @@
   "pe.scan.ready": "Scan: {n} Zeilen — zum Bearbeiten klicken",
   "pe.scan.failed": "Text nicht erkannt — erneut versuchen",
   "pe.scan.lang": "Sprache des Scans",
-  "pe.clickOrDrag": "Klicken zum Bearbeiten, ziehen zum Verschieben"
+  "pe.clickOrDrag": "Klicken zum Bearbeiten, ziehen zum Verschieben",
+  "pe.scan.rotL": "Nach links drehen",
+  "pe.scan.rotR": "Nach rechts drehen",
+  "pe.scan.straighten": "Begradigen",
+  "pe.scan.straightenHint": "Einen schiefen Scan begradigen, damit die Zeilen gerade liegen",
+  "pe.scan.dropEdits": "Änderungen an diesem Scan (Text, verschobene Teile) werden verworfen. Fortfahren?",
+  "pe.scan.level": "Die Seite ist bereits gerade",
+  "pe.scan.look": "Scan-Optik",
+  "pe.scan.lookHint": "Das Bild sieht aus wie der Rest des Scans: gleiches Papier, gleiche Unschärfe und Körnung"
 }

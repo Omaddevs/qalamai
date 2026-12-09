@@ -137,5 +137,13 @@
   "pe.scan.ready": "スキャン: {n} 行 — クリックして編集",
   "pe.scan.failed": "文字を認識できませんでした — 再試行",
   "pe.scan.lang": "スキャンの言語",
-  "pe.clickOrDrag": "クリックで編集、ドラッグで移動"
+  "pe.clickOrDrag": "クリックで編集、ドラッグで移動",
+  "pe.scan.rotL": "左に回転",
+  "pe.scan.rotR": "右に回転",
+  "pe.scan.straighten": "傾き補正",
+  "pe.scan.straightenHint": "傾いたスキャンを補正して行を水平にします",
+  "pe.scan.dropEdits": "このスキャンへの編集（テキスト、移動した部分）は破棄されます。続けますか？",
+  "pe.scan.level": "ページはすでに水平です",
+  "pe.scan.look": "スキャン風",
+  "pe.scan.lookHint": "画像がスキャンの他の部分と同じ見た目になります：同じ紙、ぼかし、粒子"
 }

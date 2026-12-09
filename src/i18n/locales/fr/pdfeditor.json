@@ -149,5 +149,13 @@
   "pe.scan.ready": "Scan : {n} lignes — cliquez pour modifier",
   "pe.scan.failed": "Texte illisible — réessayer",
   "pe.scan.lang": "Langue du scan",
-  "pe.clickOrDrag": "Cliquez pour modifier, faites glisser pour déplacer"
+  "pe.clickOrDrag": "Cliquez pour modifier, faites glisser pour déplacer",
+  "pe.scan.rotL": "Pivoter à gauche",
+  "pe.scan.rotR": "Pivoter à droite",
+  "pe.scan.straighten": "Redresser",
+  "pe.scan.straightenHint": "Redresser un scan incliné pour que les lignes soient droites",
+  "pe.scan.dropEdits": "Les modifications faites sur ce scan (texte, parties déplacées) seront supprimées. Continuer ?",
+  "pe.scan.level": "La page est déjà droite",
+  "pe.scan.look": "Aspect scan",
+  "pe.scan.lookHint": "L’image ressemble au reste du scan : même papier, flou et grain"
 }

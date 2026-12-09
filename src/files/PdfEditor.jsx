@@ -7,7 +7,7 @@ import {
   Eraser, Rectangle, Circle, ArrowUpRight, LineSegment, PenNib, Image as ImageIcon, Signature, ArrowClockwise, ArrowCounterClockwise,
   Trash, TextB, TextItalic, CircleNotch, CheckCircle, DownloadSimple, NotePencil, WarningCircle, ArrowsOutLineHorizontal,
   ChatCenteredText, LinkSimple, Stamp, Printer, MagnifyingGlass, Hand, CaretUp, CaretDown, Copy, Plus, FilePlus, File as FileIcon,
-  SquaresFour, TextAlignLeft, TextAlignCenter, TextAlignRight, Shapes, ArrowSquareOut, ImageSquare,
+  SquaresFour, TextAlignLeft, TextAlignCenter, TextAlignRight, Shapes, ArrowSquareOut, ImageSquare, Ruler, Scan,
 } from '@phosphor-icons/react'
 import { apiUrl, downloadFile, fetchFile } from '../api.js'
 import { addLocalFiles, runTool } from './store.js'
@@ -15,7 +15,7 @@ import { loadPdfjs } from './pdfjs.js'
 import { Dropdown } from '../components/ui.jsx'
 import { formatDate, getLang, t } from '../i18n/index.js'
 import { A4, STAMPS, cropCanvas, findImages, flatViewport, imageBox, imagePageSize, imageUrl, loadImage, printBlob, renderSource, stampImage } from './peKit.js'
-import { OCR_LANGS, analyzeLine, defaultOcrLang, familyCss, liftRegion, makePatch, ocrPage, pageMakeup, rasterize, releaseOcr, scanVerdict } from './scanEdit.js'
+import { OCR_LANGS, analyzeLine, defaultOcrLang, familyCss, liftRegion, makePatch, measureSkew, ocrPage, ocrScore, pageLook, pageMakeup, rasterize, releaseOcr, scanVerdict, scanify, shrinkRaster, turnRaster } from './scanEdit.js'
 
 
 // `group` splits the tool rail: pick/edit · text · marks · shapes · insert
@@ -280,7 +280,7 @@ function SignatureModal({ onDone, onClose }) {
 
 /* ───────── One page ───────── */
 
-function PageView({ source, src, info, zoom, plan, anns, tool, style, selected, editingId, onSelect, onCommit, onLive, onEditText, onFinishEdit, registerEditor, textRuns, pics, onTakeImage, loadText, placing, onPlace, hits, scan, onScan, ocrLang, onOcrLang, onLiftRun, onLiftRegion, onLiftEdited, canLift }) {
+function PageView({ source, src, info, zoom, plan, anns, tool, style, selected, editingId, onSelect, onCommit, onLive, onEditText, onFinishEdit, registerEditor, textRuns, pics, onTakeImage, loadText, placing, onPlace, hits, scan, onScan, ocrLang, onOcrLang, onLiftRun, onLiftRegion, onLiftEdited, canLift, onTurn }) {
   const canvas = useRef(null)
   const wrap = useRef(null)
   const [visible, setVisible] = useState(false)
@@ -466,6 +466,7 @@ function PageView({ source, src, info, zoom, plan, anns, tool, style, selected, 
     <div className="pe-page-wrap">
       <div ref={wrap} className={`pe-page tool-${tool} ${placing ? 'placing' : ''}`} style={{ width: z(W), height: z(H) }}>
         <canvas ref={canvas} style={{ width: z(W), height: z(H) }} />
+        {scan?.base && <img className="pe-scanbase" src={scan.base} alt="" draggable={false} style={{ width: z(W), height: z(H) }} />}
         {plan.rotate ? <span className="pe-rot-badge">{t('pe.rotBadge', { deg: plan.rotate })}</span> : null}
         {scan && (tool === 'edit' || tool === 'select') && !placing && (
           <div className={`pe-scan-badge ${scan.status}`} onPointerDown={(e) => e.stopPropagation()}>
@@ -476,6 +477,17 @@ function PageView({ source, src, info, zoom, plan, anns, tool, style, selected, 
             ) : scan.status === 'done' ? (
               <>
                 <CheckCircle size={14} weight="fill" /> {t('pe.scan.ready', { n: textRuns?.length ?? 0 })}
+                <span className="pe-scan-tools">
+                  <button onClick={() => onTurn(src, -90)} title={t('pe.scan.rotL')} aria-label={t('pe.scan.rotL')}>
+                    <ArrowCounterClockwise size={14} />
+                  </button>
+                  <button onClick={() => onTurn(src, 90)} title={t('pe.scan.rotR')} aria-label={t('pe.scan.rotR')}>
+                    <ArrowClockwise size={14} />
+                  </button>
+                  <button onClick={() => onTurn(src, null)} title={t('pe.scan.straightenHint')}>
+                    <Ruler size={14} /> {t('pe.scan.straighten')}
+                  </button>
+                </span>
                 <select value={ocrLang} onChange={(e) => onOcrLang(e.target.value)} title={t('pe.scan.lang')} aria-label={t('pe.scan.lang')}>
                   {OCR_LANGS.map((l) => (
                     <option key={l.id} value={l.id}>
@@ -510,6 +522,7 @@ function PageView({ source, src, info, zoom, plan, anns, tool, style, selected, 
 
           {/* images the PDF paints (select / edit): press to pick one up */}
           {editable &&
+            !scan?.base &&
             pics?.map((p) =>
               anns.some((a) => a.imgId === p.id) ? null : (
                 <div key={p.id} className="pe-pic" style={{ left: z(p.x), top: z(p.y), width: z(p.w), height: z(p.h) }} onPointerDown={(e) => grabPic(e, p)} title={t('pe.imgHint')} />
@@ -1018,32 +1031,101 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
   const onFinishEdit = useCallback(() => finishEditing(), [finishEditing])
 
   /** Recognise the text of a scanned page (in the browser) and offer its lines for editing. */
+  const scansRef = useRef(scans)
+  scansRef.current = scans
+  const rawRasters = useRef(new Map()) // src → the page as scanned (before turning / straightening)
+
+  /**
+   * Read a scanned page with OCR. On the first read an upside-down or sideways scan is found
+   * (the turn that reads best) and turned upright; `turn` / `skew` set it by hand.
+   */
   const onScan = useCallback(
-    async (src, { again = false, lang = ocrLang } = {}) => {
+    async (src, { again = false, lang = ocrLang, turn: wantTurn, skew: wantSkew } = {}) => {
       const source = sources.current[src]
       if (!source) return
-      setScans((s) => ({ ...s, [src]: { status: 'run', progress: 0 } }))
+      const cur = scansRef.current[src] ?? {}
+      const progress = (p) => setScans((s) => ({ ...s, [src]: { ...s[src], status: 'run', progress: p } }))
+      setScans((s) => ({ ...s, [src]: { ...s[src], status: 'run', progress: 0 } }))
       try {
-        let raster = rasters.current.get(src)
-        if (!raster || again) {
-          raster = await rasterize(source, infos[src])
-          rasters.current.set(src, raster)
+        let raw = rawRasters.current.get(src)
+        if (!raw || again) {
+          raw = await rasterize(source, infos[src])
+          rawRasters.current.set(src, raw)
         }
-        const lines = await ocrPage(raster, lang, (p) => setScans((s) => ({ ...s, [src]: { status: 'run', progress: p } })))
-        // PDF text kept on the page (e.g. "Scanned with CamScanner") wins over OCR of the same place
+        let turn = wantTurn ?? cur.turn ?? 0
+        const skew = wantSkew ?? cur.skew ?? 0
+        let raster = turn || skew ? turnRaster(raw, turn, skew) : raw
+        let lines = await ocrPage(raster, lang, progress)
+        if (wantTurn == null && cur.turn == null) {
+          // first read: if little reads well, try the page upside down, then sideways
+          if (ocrScore(lines) < 150) {
+            // trials on a smaller copy (quick); the full read only for the turn that wins
+            const small = shrinkRaster(raw, 1500)
+            let best = ocrScore(await ocrPage(small, lang, progress))
+            let bestTurn = 0
+            for (const t of [180, 90, 270]) {
+              if (t !== 180 && best >= 60) break
+              const sc = ocrScore(await ocrPage(turnRaster(small, t, 0), lang, progress))
+              if (sc > best * 1.5 + 10) [best, bestTurn] = [sc, t]
+            }
+            if (bestTurn) {
+              turn = bestTurn
+              raster = turnRaster(raw, turn, skew)
+              lines = await ocrPage(raster, lang, progress)
+            }
+          }
+        }
+        rasters.current.set(src, raster)
+        const base = turn || skew ? raster.canvas.toDataURL('image/jpeg', 0.92) : null
+        // PDF text kept on the page (e.g. "Scanned with CamScanner") wins over OCR of the same
+        // place — unless the page was turned, when that text no longer sits where it did
         const over = (a, b) => Math.max(0, Math.min(a.vx + a.vw, b.vx + b.vw) - Math.max(a.vx, b.vx)) * Math.max(0, Math.min(a.vy + a.vh, b.vy + b.vh) - Math.max(a.vy, b.vy))
         setTexts((prev) => {
-          const kept = (prev[src] ?? []).filter((r) => !r.scan)
+          const kept = base ? [] : (prev[src] ?? []).filter((r) => !r.scan)
           return { ...prev, [src]: [...kept, ...lines.filter((l) => !kept.some((r) => over(r, l) > 0.3 * l.vw * l.vh))] }
         })
-        setScans((s) => ({ ...s, [src]: { status: 'done' } }))
+        looks.current.delete(src)
+        setScans((s) => ({ ...s, [src]: { status: 'done', turn, skew, base } }))
       } catch (err) {
         console.warn('PDF editor: OCR of page', src, err)
-        setScans((s) => ({ ...s, [src]: { status: 'fail' } }))
+        setScans((s) => ({ ...s, [src]: { ...s[src], status: 'fail' } }))
       }
     },
     [ocrLang, infos],
   )
+
+  /** Edits made on a scan's pixels (lost when the page is turned: they no longer line up). */
+  const scanEdits = (list) => list.filter((a) => (a.type === 'replace' && a.scan) || a.type === 'patch' || (a.type === 'image' && a.home))
+
+  /** Turn a scanned page by a quarter-turn multiple, or straighten it (turn = null). */
+  function turnScan(src, delta) {
+    const cur = scans[src]
+    if (!cur || cur.status === 'run') return
+    const list = anns[src] ?? []
+    if (scanEdits(list).length) {
+      if (!window.confirm(t('pe.scan.dropEdits'))) return
+      pushHistory()
+      setAnns((all) => ({ ...all, [src]: (all[src] ?? []).filter((a) => !scanEdits([a]).length) }))
+    }
+    if (delta == null) {
+      const raster = rasters.current.get(src)
+      const extra = raster ? measureSkew(raster) : 0
+      if (!extra) {
+        notify(t('pe.scan.level'))
+        return
+      }
+      onScan(src, { turn: cur.turn ?? 0, skew: +((cur.skew ?? 0) + extra).toFixed(2) })
+    } else onScan(src, { turn: ((cur.turn ?? 0) + delta + 360) % 360, skew: cur.skew ?? 0 })
+  }
+
+  // the scan's look for pictures put on a scanned page (worked out once per page)
+  const looks = useRef(new Map())
+  function lookOf(src) {
+    const raster = rasters.current.get(src)
+    if (!raster || scans[src]?.status !== 'done') return null
+    if (!looks.current.has(src)) looks.current.set(src, pageLook(raster, (texts[src] ?? []).filter((r) => r.scan)))
+    return looks.current.get(src)
+  }
 
   /** Another recognition language: pages already read are read again. */
   function changeOcrLang(lang) {
@@ -1298,6 +1380,21 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
     [commit],
   )
 
+  /** Switch the selected picture between the scan's look and its plain self. */
+  function toggleLook() {
+    const sel = selected
+    const a = (anns[sel?.page] ?? []).find((x) => x.id === sel?.id)
+    const look = sel && lookOf(sel.page)
+    if (!a || !look) return
+    if (a.raw) {
+      commit(sel.page, (list) => list.map((x) => (x.id === a.id ? { ...x, src: x.raw, raw: undefined, plain: true } : x)))
+      return
+    }
+    const im = new Image()
+    im.onload = () => commit(sel.page, (list) => list.map((x) => (x.id === a.id ? { ...x, src: scanify(im, x.w, x.h, look), raw: x.src, plain: undefined } : x)))
+    im.src = a.src
+  }
+
   /** Put another picture in the selected image's box (fitted inside it, centred). */
   function swapImage(fileObj) {
     const sel = selected
@@ -1312,13 +1409,16 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height)
       const data = c.toDataURL(/png|svg|webp|gif/.test(fileObj.type) ? 'image/png' : 'image/jpeg', 0.9)
       URL.revokeObjectURL(url)
+      const look = lookOf(sel.page)
       commit(sel.page, (list) =>
         list.map((a) => {
           if (a.id !== sel.id) return a
           const f = Math.min(a.w / c.width, a.h / c.height)
           const w = c.width * f
           const h = c.height * f
-          return { ...a, src: data, swapped: true, x: a.x + (a.w - w) / 2, y: a.y + (a.h - h) / 2, w, h }
+          // on a scan the new picture is printed-and-scanned like the page around it
+          const src = look ? scanify(c, w, h, look) : data
+          return { ...a, src, raw: look ? data : undefined, swapped: true, x: a.x + (a.w - w) / 2, y: a.y + (a.h - h) / 2, w, h }
         }),
       )
     }
@@ -1551,7 +1651,14 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
   function place(src, x, y) {
     const w = Math.min(220, placing.w * 0.5)
     const h = w * (placing.h / placing.w)
-    commit(src, (list) => [...list, { id: uid(), type: 'image', x: x - w / 2, y: y - h / 2, w, h, src: placing.src, opacity: placing.kind === 'stamp' ? 0.92 : style.opacity }])
+    const look = placing.kind ? null : lookOf(src)
+    if (look) {
+      // a picture put on a scan: in the scan's look (the plain one is kept to switch back)
+      const im = new Image()
+      const id = uid()
+      im.onload = () => commit(src, (list) => [...list, { id, type: 'image', x: x - w / 2, y: y - h / 2, w, h, src: scanify(im, w, h, look), raw: placing.src, opacity: style.opacity }])
+      im.src = placing.src
+    } else commit(src, (list) => [...list, { id: uid(), type: 'image', x: x - w / 2, y: y - h / 2, w, h, src: placing.src, opacity: placing.kind === 'stamp' ? 0.92 : style.opacity }])
     setPlacing(null)
   }
 
@@ -1615,7 +1722,9 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
   /* save */
   const toOps = (all) => {
     const ops = []
-    for (const [srcStr, list] of Object.entries(all)) {
+    const srcs = new Set([...Object.keys(all), ...Object.keys(scans).filter((k) => scans[k]?.base)])
+    for (const srcStr of srcs) {
+      const list = all[srcStr] ?? []
       const src = Number(srcStr)
       const vp = viewports.current[src]
       const P = (x, y) => vp.convertToPdfPoint(x, y)
@@ -1624,6 +1733,9 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
         const [bx, by] = P(x + w, y + h)
         return [Math.min(ax, bx), Math.min(ay, by), Math.abs(bx - ax), Math.abs(by - ay)]
       }
+      // a turned / straightened scan: the upright picture covers the page, under every edit
+      const base = scans[srcStr]?.base
+      if (base) ops.push({ type: 'image', page: src, rect: R(0, 0, infos[src].width, infos[src].height), src: base, opacity: 1, scan: true })
       // covers for moved PDF images go first, under everything else added on the page
       for (const a of list) {
         if (a.type === 'patch') ops.push({ type: 'image', page: src, rect: R(a.x, a.y, a.w, a.h), src: a.src, opacity: 1, scan: true })
@@ -1758,7 +1870,7 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
     scroller.current?.classList.remove('panning')
   }
 
-  const count = useMemo(() => Object.values(anns).reduce((n, l) => n + l.filter((a) => !(a.type === 'replace' && a.text === a.original && !movedText(a)) && !untouched(a)).length, 0), [anns]) + appended.current.length
+  const count = useMemo(() => Object.values(anns).reduce((n, l) => n + l.filter((a) => !(a.type === 'replace' && a.text === a.original && !movedText(a)) && !untouched(a)).length, 0), [anns]) + appended.current.length + Object.values(scans).filter((x) => x.base).length
   const selAnn = selected ? anns[selected.page]?.find((a) => a.id === selected.id) : null
   const textual = tool === 'text' || selAnn?.type === 'text' || selAnn?.type === 'replace'
   const drawing = ['rect', 'ellipse', 'arrow', 'line', 'ink'].includes(tool) || ['rect', 'ellipse', 'line', 'arrow', 'ink'].includes(selAnn?.type)
@@ -1955,6 +2067,11 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
         {selAnn && (
           <>
             <span className="pe-sep" />
+            {selAnn.type === 'image' && lookOf(selected.page) && (selAnn.raw || selAnn.plain) && (
+              <button className={`fs-btn ghost ${selAnn.raw ? 'on' : ''}`} onClick={() => toggleLook()} title={t('pe.scan.lookHint')}>
+                <Scan size={16} /> {t('pe.scan.look')}
+              </button>
+            )}
             {selAnn.type === 'image' && (
               <button className="fs-btn ghost" onClick={() => swapInput.current?.click()} title={t('pe.swapImage')}>
                 <ImageSquare size={16} /> {t('pe.swapImage')}
@@ -2120,6 +2237,7 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
                   onLiftRun={liftRun}
                   onLiftRegion={liftBox}
                   onLiftEdited={liftEdited}
+                  onTurn={turnScan}
                   canLift={scans[p.src]?.status === 'done' && rasters.current.has(p.src)}
                 />
               </div>

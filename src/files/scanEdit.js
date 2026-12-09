@@ -140,7 +140,7 @@ export async function ocrPage(raster, lang, onProgress) {
         for (const words of groups) {
           const conf = words.reduce((sum, w) => sum + w.conf, 0) / words.length
           const letters = words.map((w) => w.text).join('').replace(/[^\p{L}\p{N}]/gu, '').length
-          if (conf < 50 || letters < 2) continue
+          if (conf < 40 || letters < 2) continue
           const x0 = Math.min(...words.map((w) => w.x0))
           const y0 = Math.min(...words.map((w) => w.y0))
           const x1 = Math.max(...words.map((w) => w.x1))
@@ -787,4 +787,180 @@ export function liftRegion(raster, box) {
     piece: { src: piece.toDataURL('image/png'), x: x0 / S, y: y0 / S, w: pw / S, h: ph / S },
     fill: { src: fc.toDataURL('image/png'), x: X0 / S, y: Y0 / S, w: W / S, h: H / S },
   }
+}
+
+/* ───────── Page orientation and straightening ───────── */
+
+/** Median colour of the raster's outer border: the paper the scanner saw around the page. */
+function borderPaper(c) {
+  const g = c.getContext('2d', { willReadFrequently: true })
+  const W = c.width
+  const H = c.height
+  const px = [[], [], []]
+  const take = (x, y, w, h) => {
+    const d = g.getImageData(x, y, w, h).data
+    for (let i = 0; i < d.length; i += 4 * 7) for (let k = 0; k < 3; k++) px[k].push(d[i + k])
+  }
+  const b = Math.max(2, Math.round(Math.min(W, H) * 0.01))
+  take(0, 0, W, b)
+  take(0, H - b, W, b)
+  take(0, 0, b, H)
+  take(W - b, 0, b, H)
+  return px.map(median)
+}
+
+/**
+ * The scan turned by a quarter-turn multiple and straightened by `skew` degrees, on a page of
+ * the same size (a sideways turn is fitted inside it); uncovered corners get the paper colour.
+ */
+export function turnRaster(raster, turn, skew = 0) {
+  const src = raster.canvas
+  const W = src.width
+  const H = src.height
+  const c = canvas(W, H)
+  const g = c.getContext('2d')
+  g.fillStyle = hex(borderPaper(src))
+  g.fillRect(0, 0, W, H)
+  g.translate(W / 2, H / 2)
+  g.rotate(((turn + skew) * Math.PI) / 180)
+  if (turn % 180) {
+    const k = Math.min(W / H, H / W)
+    g.scale(k, k)
+  }
+  g.imageSmoothingQuality = 'high'
+  g.drawImage(src, -W / 2, -H / 2)
+  return { canvas: c, scale: raster.scale, data: null }
+}
+
+/** A smaller copy of a raster (longest side at most `max` px), for quick trial reads. */
+export function shrinkRaster(raster, max) {
+  const src = raster.canvas
+  const k = Math.min(1, max / Math.max(src.width, src.height))
+  if (k === 1) return raster
+  const c = canvas(src.width * k, src.height * k)
+  const g = c.getContext('2d')
+  g.imageSmoothingQuality = 'high'
+  g.drawImage(src, 0, 0, c.width, c.height)
+  return { canvas: c, scale: raster.scale * k, data: null }
+}
+
+/** Skew of the text lines in degrees (what to turn by to make them level), from −6° to 6°. */
+export function measureSkew(raster) {
+  const src = raster.canvas
+  const k = Math.min(1, 1200 / src.width)
+  const w = Math.round(src.width * k)
+  const h = Math.round(src.height * k)
+  const c = canvas(w, h)
+  const g = c.getContext('2d', { willReadFrequently: true })
+  g.drawImage(src, 0, 0, w, h)
+  const d = g.getImageData(0, 0, w, h).data
+  const hist = new Array(256).fill(0)
+  for (let i = 0; i < w * h; i++) hist[Math.round(lumAt(d, i * 4))]++
+  const T = otsu(hist, w * h)
+  const pts = []
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (lumAt(d, (y * w + x) * 4) < T) pts.push(x, y)
+  if (pts.length < 200) return 0
+  const step = Math.max(1, Math.floor(pts.length / 2 / 150000))
+  const score = (deg) => {
+    const t = Math.tan((deg * Math.PI) / 180)
+    const bins = new Float64Array(h * 2 + 10)
+    for (let i = 0; i < pts.length; i += 2 * step) {
+      const y = Math.round(pts[i + 1] + pts[i] * t + h * 0.5)
+      if (y >= 0 && y < bins.length) bins[y]++
+    }
+    let s = 0
+    for (const b of bins) s += b * b
+    return s
+  }
+  let best = 0
+  let bestS = -1
+  for (let a = -6; a <= 6.001; a += 0.25) {
+    const s = score(a)
+    if (s > bestS) [best, bestS] = [a, s]
+  }
+  for (let a = best - 0.25; a <= best + 0.25; a += 0.05) {
+    const s = score(a)
+    if (s > bestS) [best, bestS] = [a, s]
+  }
+  // lines at slope −tan(best) in image space: turning by +best degrees makes them level
+  return Math.abs(best) < 0.1 ? 0 : +best.toFixed(2)
+}
+
+/** How well a page was read: letters in words recognised with good confidence. */
+export function ocrScore(lines) {
+  let n = 0
+  for (const l of lines) for (const w of l.words) if (w.conf >= 70) n += w.text.replace(/[^\p{L}\p{N}]/gu, '').length
+  return n
+}
+
+/* ───────── Pictures in the scan's look ───────── */
+
+/** The scan's look for pictures put on it: paper, ink, blur, grain, colour or grey. */
+export function pageLook(raster, lines) {
+  const img = pixels(raster)
+  const sample = lines.filter((l) => l.words.length >= 3).slice(0, 8)
+  const looks = sample.map((l) => inkAndPaper(img, l))
+  const paper = looks.length ? [0, 1, 2].map((c) => median(looks.map((x) => x.paper[c]))) : borderPaper(raster.canvas)
+  const ink = looks.length ? [0, 1, 2].map((c) => median(looks.map((x) => x.ink[c]))) : [30, 30, 30]
+  const sigma = looks.length ? median(looks.map((x) => x.sigma)) : 0.8
+  const bilevel = looks.length ? looks.filter((x) => x.bilevel).length > looks.length / 2 : false
+  // colour or grey: a colour scan has some clearly coloured pixels (blue ink, a stamp, a logo)
+  const d = img.data
+  let coloured = 0
+  let n = 0
+  for (let i = 0; i < d.length; i += 4 * 97) {
+    if (Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) > 45) coloured++
+    n++
+  }
+  // paper grain: spread of light pixels around the paper tone
+  const pl = 0.299 * paper[0] + 0.587 * paper[1] + 0.114 * paper[2]
+  const dev = []
+  for (let i = 0; i < d.length; i += 4 * 499) {
+    const l = lumAt(d, i)
+    if (Math.abs(l - pl) < 30) dev.push(Math.abs(l - pl))
+  }
+  const grain = (median(dev) || 1) * 1.4826
+  return { paper, ink, sigma, bilevel, grey: coloured / Math.max(1, n) < 0.002, grain, scale: raster.scale }
+}
+
+/**
+ * A picture (image element or canvas) made to look printed and scanned with the page: its
+ * tones laid between the page's ink and paper, grey when the scan is, blurred and grained like
+ * it, at the scan's resolution for a box of w × h page units. Transparent parts stay clear.
+ */
+export function scanify(image, w, h, look) {
+  const W = Math.max(1, Math.round(w * look.scale))
+  const H = Math.max(1, Math.round(h * look.scale))
+  const c = canvas(W, H)
+  const g = c.getContext('2d', { willReadFrequently: true })
+  g.imageSmoothingQuality = 'high'
+  g.drawImage(image, 0, 0, W, H)
+  const id = g.getImageData(0, 0, W, H)
+  const d = id.data
+  const planes = [new Float32Array(W * H), new Float32Array(W * H), new Float32Array(W * H)]
+  for (let i = 0; i < W * H; i++) {
+    const l = lumAt(d, i * 4)
+    for (let k = 0; k < 3; k++) {
+      const v = (look.grey ? l : d[i * 4 + k]) / 255
+      planes[k][i] = look.ink[k] + (look.paper[k] - look.ink[k]) * v
+    }
+  }
+  // the scan's blur (a touch more: a picture printed then scanned is softer than its text)
+  for (const p of planes) blur(p, W, H, Math.max(0.6, look.sigma * 1.15))
+  let seed = 9876
+  const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff
+  for (let i = 0; i < W * H; i++) {
+    const n = (rnd() + rnd() + rnd() - 1.5) * 2 * look.grain
+    for (let k = 0; k < 3; k++) {
+      let v = planes[k][i] + n
+      if (look.bilevel) v = v < (look.ink[k] + look.paper[k]) / 2 ? look.ink[k] : look.paper[k]
+      d[i * 4 + k] = v
+    }
+  }
+  g.putImageData(id, 0, 0)
+  const opaque = (() => {
+    for (let i = 3; i < d.length; i += 4 * 13) if (d[i] < 250) return false
+    return true
+  })()
+  return opaque ? c.toDataURL('image/jpeg', 0.9) : c.toDataURL('image/png')
 }

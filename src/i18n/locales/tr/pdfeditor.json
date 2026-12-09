@@ -137,5 +137,13 @@
   "pe.scan.ready": "Tarama: {n} satır — düzenlemek için tıklayın",
   "pe.scan.failed": "Metin okunamadı — tekrar dene",
   "pe.scan.lang": "Tarama dili",
-  "pe.clickOrDrag": "Düzenlemek için tıklayın, taşımak için sürükleyin"
+  "pe.clickOrDrag": "Düzenlemek için tıklayın, taşımak için sürükleyin",
+  "pe.scan.rotL": "Sola döndür",
+  "pe.scan.rotR": "Sağa döndür",
+  "pe.scan.straighten": "Düzelt",
+  "pe.scan.straightenHint": "Eğik bir taramayı satırlar düz olacak şekilde düzelt",
+  "pe.scan.dropEdits": "Bu taramada yapılan değişiklikler (metin, taşınan parçalar) silinecek. Devam edilsin mi?",
+  "pe.scan.level": "Sayfa zaten düz",
+  "pe.scan.look": "Tarama görünümü",
+  "pe.scan.lookHint": "Resim taramanın geri kalanı gibi görünür: aynı kâğıt, bulanıklık ve grenler"
 }

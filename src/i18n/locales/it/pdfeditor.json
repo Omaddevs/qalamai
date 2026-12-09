@@ -137,5 +137,13 @@
   "pe.scan.ready": "Scansione: {n} righe — clicca per modificare",
   "pe.scan.failed": "Testo non leggibile — riprova",
   "pe.scan.lang": "Lingua della scansione",
-  "pe.clickOrDrag": "Clicca per modificare, trascina per spostare"
+  "pe.clickOrDrag": "Clicca per modificare, trascina per spostare",
+  "pe.scan.rotL": "Ruota a sinistra",
+  "pe.scan.rotR": "Ruota a destra",
+  "pe.scan.straighten": "Raddrizza",
+  "pe.scan.straightenHint": "Raddrizza una scansione inclinata perché le righe siano dritte",
+  "pe.scan.dropEdits": "Le modifiche fatte su questa scansione (testo, parti spostate) verranno eliminate. Continuare?",
+  "pe.scan.level": "La pagina è già dritta",
+  "pe.scan.look": "Aspetto scansione",
+  "pe.scan.lookHint": "L’immagine sembra il resto della scansione: stessa carta, sfocatura e grana"
 }

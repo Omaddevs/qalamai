@@ -137,5 +137,13 @@
   "pe.scan.ready": "Pindaian: {n} baris — klik untuk mengedit",
   "pe.scan.failed": "Teks tidak terbaca — coba lagi",
   "pe.scan.lang": "Bahasa pindaian",
-  "pe.clickOrDrag": "Klik untuk mengedit, seret untuk memindahkan"
+  "pe.clickOrDrag": "Klik untuk mengedit, seret untuk memindahkan",
+  "pe.scan.rotL": "Putar ke kiri",
+  "pe.scan.rotR": "Putar ke kanan",
+  "pe.scan.straighten": "Luruskan",
+  "pe.scan.straightenHint": "Luruskan pindaian miring agar baris tetap rata",
+  "pe.scan.dropEdits": "Perubahan pada pindaian ini (teks, bagian yang dipindah) akan dihapus. Lanjutkan?",
+  "pe.scan.level": "Halaman sudah lurus",
+  "pe.scan.look": "Gaya pindaian",
+  "pe.scan.lookHint": "Gambar tampak seperti bagian pindaian lainnya: kertas, buram, dan butiran yang sama"
 }

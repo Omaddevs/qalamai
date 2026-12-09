@@ -137,5 +137,13 @@
   "pe.scan.ready": "Skan: wierszy {n} — kliknij, aby edytować",
   "pe.scan.failed": "Nie udało się odczytać tekstu — spróbuj ponownie",
   "pe.scan.lang": "Język skanu",
-  "pe.clickOrDrag": "Kliknij, aby edytować, przeciągnij, aby przenieść"
+  "pe.clickOrDrag": "Kliknij, aby edytować, przeciągnij, aby przenieść",
+  "pe.scan.rotL": "Obróć w lewo",
+  "pe.scan.rotR": "Obróć w prawo",
+  "pe.scan.straighten": "Wyprostuj",
+  "pe.scan.straightenHint": "Wyprostuj przekrzywiony skan, aby wiersze były poziome",
+  "pe.scan.dropEdits": "Zmiany na tym skanie (tekst, przeniesione części) zostaną usunięte. Kontynuować?",
+  "pe.scan.level": "Strona jest już prosta",
+  "pe.scan.look": "Wygląd skanu",
+  "pe.scan.lookHint": "Obraz wygląda jak reszta skanu: ten sam papier, rozmycie i ziarno"
 }

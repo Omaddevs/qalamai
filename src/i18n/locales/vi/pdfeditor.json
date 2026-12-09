@@ -143,5 +143,13 @@
   "pe.scan.ready": "Bản scan: {n} dòng — bấm để sửa",
   "pe.scan.failed": "Không đọc được chữ — thử lại",
   "pe.scan.lang": "Ngôn ngữ bản scan",
-  "pe.clickOrDrag": "Bấm để sửa, kéo để di chuyển"
+  "pe.clickOrDrag": "Bấm để sửa, kéo để di chuyển",
+  "pe.scan.rotL": "Xoay trái",
+  "pe.scan.rotR": "Xoay phải",
+  "pe.scan.straighten": "Làm thẳng",
+  "pe.scan.straightenHint": "Làm thẳng bản scan bị nghiêng để các dòng nằm ngang",
+  "pe.scan.dropEdits": "Các chỉnh sửa trên bản scan này (chữ, phần đã di chuyển) sẽ bị xóa. Tiếp tục?",
+  "pe.scan.level": "Trang đã thẳng",
+  "pe.scan.look": "Kiểu bản scan",
+  "pe.scan.lookHint": "Ảnh trông như phần còn lại của bản scan: cùng giấy, độ mờ và hạt"
 }

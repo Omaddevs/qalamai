@@ -137,5 +137,13 @@
   "pe.scan.ready": "扫描：{n} 行 — 点击即可编辑",
   "pe.scan.failed": "无法识别文字 — 重试",
   "pe.scan.lang": "扫描语言",
-  "pe.clickOrDrag": "点击编辑，拖动移动"
+  "pe.clickOrDrag": "点击编辑，拖动移动",
+  "pe.scan.rotL": "向左旋转",
+  "pe.scan.rotR": "向右旋转",
+  "pe.scan.straighten": "拉直",
+  "pe.scan.straightenHint": "拉直倾斜的扫描件，使文字行水平",
+  "pe.scan.dropEdits": "此页扫描件上的修改（文字、移动的部分）将被删除。继续吗？",
+  "pe.scan.level": "页面已经是水平的",
+  "pe.scan.look": "扫描效果",
+  "pe.scan.lookHint": "图片看起来与扫描件其他部分一致：相同的纸张、模糊和颗粒"
 }

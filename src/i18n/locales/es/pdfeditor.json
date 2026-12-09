@@ -149,5 +149,13 @@
   "pe.scan.ready": "Escaneo: {n} líneas — haz clic para editar",
   "pe.scan.failed": "No se pudo leer el texto — reintentar",
   "pe.scan.lang": "Idioma del escaneo",
-  "pe.clickOrDrag": "Haz clic para editar, arrastra para mover"
+  "pe.clickOrDrag": "Haz clic para editar, arrastra para mover",
+  "pe.scan.rotL": "Girar a la izquierda",
+  "pe.scan.rotR": "Girar a la derecha",
+  "pe.scan.straighten": "Enderezar",
+  "pe.scan.straightenHint": "Endereza un escaneo inclinado para que las líneas queden rectas",
+  "pe.scan.dropEdits": "Se descartarán los cambios hechos en este escaneo (texto, partes movidas). ¿Continuar?",
+  "pe.scan.level": "La página ya está recta",
+  "pe.scan.look": "Aspecto de escaneo",
+  "pe.scan.lookHint": "La imagen se ve como el resto del escaneo: mismo papel, desenfoque y grano"
 }

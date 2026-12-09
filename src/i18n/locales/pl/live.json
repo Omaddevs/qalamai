@@ -4,5 +4,7 @@
   "lv.new": "Nowe powiadomienie",
   "lv.close": "Zamknij",
   "lv.notifyMe": "Powiadom mnie po sprawdzeniu",
-  "lv.notifyOn": "Otrzymasz powiadomienie o wyniku"
+  "lv.notifyOn": "Otrzymasz powiadomienie o wyniku",
+  "nt.payment.partial.title": "Twoja płatność została zatwierdzona częściowo",
+  "nt.payment.partial.body": "Na potwierdzeniu widnieje {paid} sum, a zamówienie było na {expected} sum. Za otrzymaną kwotę dodano {coins} monet. Saldo: {balance}."
 }

@@ -66,5 +66,7 @@
   "lp.pr.customTitle": "必要な分だけぴったり購入",
   "lp.pr.customText": "パックは不要です。{n} コイン以上なら好きな数を指定でき、価格は自動で計算されます。多く買うほどお得です。",
   "lp.pr.customBuy": "{n} コインを購入",
-  "lp.pr.cards": "HUMO、UZCARD、VISA カードに対応"
+  "lp.pr.cards": "HUMO、UZCARD、VISA カードに対応",
+  "pay.exactHint": "末尾の {tail} スムはあなた専用の目印です。この金額をそのまま振り込むと、支払いがより早く（多くの場合すぐに）確認されます。",
+  "pay.partialNote": "{paid} スムを受領 — {coins} コインを付与（注文は {ordered}）"
 }

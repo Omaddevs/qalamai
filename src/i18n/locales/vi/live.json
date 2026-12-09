@@ -4,5 +4,7 @@
   "lv.new": "Thông báo mới",
   "lv.close": "Đóng",
   "lv.notifyMe": "Báo cho tôi khi đã kiểm tra",
-  "lv.notifyOn": "Bạn sẽ được thông báo kết quả"
+  "lv.notifyOn": "Bạn sẽ được thông báo kết quả",
+  "nt.payment.partial.title": "Thanh toán của bạn được duyệt một phần",
+  "nt.payment.partial.body": "Biên lai cho thấy {paid} sum, nhưng đơn hàng là {expected} sum. Đã cộng {coins} xu theo số tiền nhận được. Số dư: {balance}."
 }

@@ -96,6 +96,37 @@ export function priceFor(coins) {
   return Math.min(raw, ...COIN_PACKS.filter((p) => p.coins >= n).map((p) => p.price))
 }
 
+/**
+ * The coins a sum buys at the site's own prices — for an order paid only in part (35 000 söm sent
+ * for the 99 000 pack buys what 35 000 söm buys anywhere on the site). `discount`: the order's
+ * promo percentage, so the sum counts as the price before it. Below the smallest purchase the
+ * dearest per-coin price is used, so money that arrived is never lost. 0 when nothing fits.
+ */
+export function coinsForSom(sum, discount = 0) {
+  const paid = Math.floor(Number(sum))
+  if (!Number.isFinite(paid) || paid <= 0) return 0
+  const list = discount > 0 && discount < 100 ? Math.floor((paid * 100) / (100 - discount)) : paid
+  if (list < priceFor(CUSTOM_COINS.min)) return Math.floor(list / coinRate(1))
+  // priceFor never falls as the count grows: the biggest count whose price fits
+  let lo = CUSTOM_COINS.min
+  let hi = CUSTOM_COINS.max
+  while (lo < hi) {
+    const mid = Math.ceil((lo + hi) / 2)
+    if (priceFor(mid) <= list) lo = mid
+    else hi = mid - 1
+  }
+  return lo
+}
+
+/** A pack whose coins and price a sum covers exactly (its tier counts), or null. */
+export const packForCoins = (coins) => COIN_PACKS.find((p) => p.coins === coins)?.id ?? null
+
+/**
+ * The last söm of a transfer: every buyer is asked to send the price plus their own 1…99 söm, so
+ * a receipt's amount points to one account and an old or borrowed receipt does not fit.
+ */
+export const PAY_TAIL_MAX = 99
+
 /** Paid by card transfer until Click / Payme are connected: the team checks each receipt. */
 export const PAY_METHODS = ['humo', 'uzcard', 'visa']
 /** A receipt: a photo / screenshot or a PDF, up to this size. */

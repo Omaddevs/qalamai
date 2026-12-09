@@ -4,5 +4,7 @@
   "lv.new": "Notifikasi baru",
   "lv.close": "Tutup",
   "lv.notifyMe": "Beri tahu saya setelah diperiksa",
-  "lv.notifyOn": "Anda akan diberi tahu hasilnya"
+  "lv.notifyOn": "Anda akan diberi tahu hasilnya",
+  "nt.payment.partial.title": "Pembayaran Anda disetujui sebagian",
+  "nt.payment.partial.body": "Struk menunjukkan {paid} sum, padahal pesanan {expected} sum. Sesuai jumlah yang diterima, {coins} koin ditambahkan. Saldo: {balance}."
 }

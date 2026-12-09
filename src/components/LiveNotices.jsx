@@ -21,6 +21,15 @@ function wordsOf(notice) {
   const d = notice.data ?? {}
   switch (notice.kind) {
     case 'coins.purchase':
+      // approved for less than ordered: what arrived, what was asked, and the coins that sum bought
+      if (d.payment && d.paid != null) {
+        return {
+          tone: 'ok',
+          title: t('nt.payment.partial.title'),
+          body: t('nt.payment.partial.body', { paid: n(d.paid), expected: n(d.expected), coins: n(d.coins), balance: n(d.balance) }),
+          action: { label: t('nt.coins.action'), run: () => openCoinShop() },
+        }
+      }
       return d.payment
         ? {
             tone: 'ok',

@@ -66,5 +66,7 @@
   "lp.pr.customTitle": "Escolha exatamente a quantidade de que precisa",
   "lp.pr.customText": "Não precisa de pacote: qualquer quantidade a partir de {n} moedas — o preço é calculado para você, e quanto mais, mais barato.",
   "lp.pr.customBuy": "Comprar {n} moedas",
-  "lp.pr.cards": "Com cartões HUMO, UZCARD e VISA"
+  "lp.pr.cards": "Com cartões HUMO, UZCARD e VISA",
+  "pay.exactHint": "Os últimos {tail} sum são a sua marca pessoal. Transfira exatamente este valor e o pagamento será confirmado mais rápido — muitas vezes na hora.",
+  "pay.partialNote": "Chegaram {paid} sum — {coins} moedas creditadas (o pedido era de {ordered})"
 }

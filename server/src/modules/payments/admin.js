@@ -1,12 +1,16 @@
 // Admin side of card payments (registered inside the admin panel's guarded scope):
 //   GET   /admin/payments                — receipts to check, with counts and totals
 //   GET   /admin/payments/:id/receipt    — the receipt itself (image / PDF, shown inline)
-//   POST  /admin/payments/:id/approve    — credits the coins (once) and marks it approved
+//   POST  /admin/payments/:id/approve    — credits the coins (once) and marks it approved; body { paid }: the söm
+//                                          that arrived (less than the order → the coins that sum buys)
+//   POST  /admin/payments/:id/recheck    — the AI reads the receipt again (never approves by itself)
 //   POST  /admin/payments/:id/reject     — marks it rejected, the buyer is told why
 //   POST  /admin/payments/:id/cancel     — removes it with a comment (kept under «Öçirilgan»); an approved
 //                                          one's coins are taken back
 //   GET   /admin/payment-cards           — HUMO / UZCARD / VISA cards buyers pay to
 //   PUT   /admin/payment-cards
+//   GET   /admin/payment-check           — the AI check's settings (auto-approval limits) and today's auto-approvals
+//   PUT   /admin/payment-check
 import { and, count, desc, eq, gte, ilike, or, sql, sum } from 'drizzle-orm'
 import { schema } from '../../db/index.js'
 import { AppError, badRequest, notFound } from '../../lib/errors.js'
@@ -15,6 +19,7 @@ import { R2_MARK, privateR2 } from '../../lib/r2.js'
 import { Readable } from 'node:stream'
 import { PAY_METHODS } from '../../../../shared/coins.js'
 import { CARDS_KEY, digits, readCards } from './routes.js'
+import { readCheckSettings, saveCheckSettings, tashkentDayStart } from './check.js'
 
 const { paymentOrders: po, users, adminSettings } = schema
 const idParams = { type: 'object', properties: { id: { type: 'string', maxLength: 64 } } }
@@ -23,7 +28,7 @@ const idParams = { type: 'object', properties: { id: { type: 'string', maxLength
  * @param {import('fastify').FastifyInstance} admin  the guarded admin scope
  */
 export async function paymentAdminRoutes(admin) {
-  const { db, storage, coins, notifier, config, promoCodes, payReview } = admin.ctx
+  const { db, storage, config, payReview, payCheck } = admin.ctx
   const vault = privateR2(config.r2)
 
   admin.get(
@@ -88,6 +93,11 @@ export async function paymentAdminRoutes(admin) {
           amount: o.amount,
           listAmount: o.listAmount ?? o.amount,
           discount: o.discount ?? 0,
+          payAmount: o.payAmount ?? null,
+          ordered: o.ordered ?? null,
+          paid: o.paid ?? null,
+          decidedBy: o.decidedBy ?? null,
+          check: o.check ?? null,
           promoCode: promo ?? null,
           pack: o.pack,
           method: o.method,
@@ -128,9 +138,23 @@ export async function paymentAdminRoutes(admin) {
     return reply.send(body ?? storage.stream(o.key))
   })
 
-  admin.post('/payments/:id/approve', { schema: { hide: true, params: idParams } }, async (req) => {
-    const { row, balance, repeated } = await payReview.approve(req.params.id, { via: 'web' })
-    return { id: row.id, status: row.status, reviewedAt: row.reviewedAt, balance, repeated }
+  admin.post(
+    '/payments/:id/approve',
+    // body (optional): { paid } — checked in payReview.approve
+    { schema: { hide: true, params: idParams } },
+    async (req) => {
+      const paid = req.body && typeof req.body === 'object' ? req.body.paid : null
+      if (paid != null && !Number.isInteger(paid)) throw badRequest('Tuşgan summa butun son bölişi kerak')
+      const { row, balance, repeated, partial } = await payReview.approve(req.params.id, { via: 'web' }, { paid })
+      return { id: row.id, status: row.status, reviewedAt: row.reviewedAt, balance, repeated, partial: Boolean(partial), coins: row.coins, amount: row.amount, pack: row.pack, ordered: row.ordered ?? null, paid: row.paid ?? null, decidedBy: row.decidedBy }
+    },
+  )
+
+  admin.post('/payments/:id/recheck', { schema: { hide: true, params: idParams } }, async (req) => {
+    if (!payCheck?.enabled) throw new AppError(503, 'CHECK_OFF', 'AI tekşiruvi ulanmagan (ANTHROPIC_API_KEY yöq)')
+    const res = await payCheck.recheck(req.params.id)
+    if (!res) throw notFound('Tölov topilmadi')
+    return { id: req.params.id, check: res.result }
   })
 
   admin.post(
@@ -160,29 +184,46 @@ export async function paymentAdminRoutes(admin) {
     async (req) => {
       const reason = req.body.reason.trim()
       if (reason.length < 2) throw badRequest('Izoh yozing')
-      const [o] = await db.select().from(po).where(eq(po.id, req.params.id)).limit(1)
-      if (!o) throw notFound('Tölov topilmadi')
-      if (o.status === 'cancelled') throw new AppError(409, 'ALREADY_CANCELLED', 'Bu tölov allaqaçon öçirilgan')
-      // claim it first, so two clicks can't both take the coins back
-      const [row] = await db
-        .update(po)
-        .set({ status: 'cancelled', reason, cancelledAt: new Date(), reviewedAt: sql`coalesce(${po.reviewedAt}, now())` })
-        .where(and(eq(po.id, o.id), eq(po.status, o.status)))
-        .returning()
-      if (!row) throw new AppError(409, 'CHANGED', 'Tölov holati özgardi — sahifani yangilang')
-      payReview.changed(row, { via: 'web' })
-      await promoCodes?.releaseDiscount(o.id)
-      let taken = 0
-      let balance = null
-      if (o.status === 'approved') {
-        const r = await coins.reverse(o.userId, o.coins, { item: o.pack ?? 'custom', ref: `void:pay:${o.id}`, meta: { payment: o.id, reason } })
-        taken = r.taken
-        balance = r.balance
-        await db.update(po).set({ revertedCoins: taken }).where(eq(po.id, o.id))
-        if (req.body.notify !== false) await notifier.send(o.userId, 'payment.cancelled', { coins: o.coins, taken, reason, balance }, '#/')
-      }
-      return { id: row.id, status: 'cancelled', reason, cancelledAt: row.cancelledAt, revertedCoins: o.status === 'approved' ? taken : null, balance, was: o.status }
+      const r = await payReview.cancel(req.params.id, reason, { via: 'web' }, { notify: req.body.notify !== false })
+      return { id: r.row.id, status: 'cancelled', reason, cancelledAt: r.row.cancelledAt, revertedCoins: r.taken, balance: r.balance, was: r.was }
     },
+  )
+
+  admin.get('/payment-check', { schema: { hide: true } }, async () => {
+    const day = tashkentDayStart()
+    const [today] = await db
+      .select({ n: count(), som: sum(sql`coalesce(${po.paid}, ${po.amount})`) })
+      .from(po)
+      .where(and(eq(po.decidedBy, 'auto'), eq(po.status, 'approved'), gte(po.reviewedAt, day)))
+    const [undone] = await db.select({ n: count() }).from(po).where(and(eq(po.decidedBy, 'auto'), eq(po.status, 'cancelled'), gte(po.createdAt, new Date(Date.now() - 30 * 86400_000))))
+    return {
+      settings: await readCheckSettings(db),
+      ai: Boolean(payCheck?.enabled),
+      today: { n: Number(today?.n ?? 0), som: Number(today?.som ?? 0) },
+      undone30: Number(undone?.n ?? 0),
+    }
+  })
+
+  admin.put(
+    '/payment-check',
+    {
+      schema: {
+        hide: true,
+        body: {
+          type: 'object',
+          additionalProperties: false,
+          properties: {
+            ai: { type: 'boolean' },
+            auto: { type: 'boolean' },
+            partial: { type: 'boolean' },
+            autoMax: { type: 'integer', minimum: 0, maximum: 10000000 },
+            perUserDay: { type: 'integer', minimum: 0, maximum: 50 },
+            dayMax: { type: 'integer', minimum: 0, maximum: 100000000 },
+          },
+        },
+      },
+    },
+    async (req) => ({ settings: await saveCheckSettings(db, req.body) }),
   )
 
   admin.get('/payment-cards', { schema: { hide: true } }, async () => {

@@ -58,7 +58,11 @@ export const admin = {
   announce: (body) => request('POST', '/notifications', body),
   deleteAnnouncement: (id) => request('DELETE', `/notifications/${encodeURIComponent(id)}`),
   payments: (params) => request('GET', `/payments?${new URLSearchParams(Object.entries(params).filter(([, v]) => v !== '' && v != null))}`),
-  approvePayment: (id) => request('POST', `/payments/${encodeURIComponent(id)}/approve`),
+  /** paid: the söm that arrived on the card (less than the order → the coins that sum buys). */
+  approvePayment: (id, paid) => request('POST', `/payments/${encodeURIComponent(id)}/approve`, paid != null ? { paid } : undefined),
+  recheckPayment: (id) => request('POST', `/payments/${encodeURIComponent(id)}/recheck`),
+  paymentCheck: () => request('GET', '/payment-check'),
+  savePaymentCheck: (patch) => request('PUT', '/payment-check', patch),
   rejectPayment: (id, reason) => request('POST', `/payments/${encodeURIComponent(id)}/reject`, { reason }),
   cancelPayment: (id, reason, notify) => request('POST', `/payments/${encodeURIComponent(id)}/cancel`, { reason, notify }),
   paymentCards: () => request('GET', '/payment-cards'),

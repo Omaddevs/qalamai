@@ -66,5 +66,7 @@
   "lp.pr.customTitle": "필요한 만큼 정확히 고르세요",
   "lp.pr.customText": "패키지가 없어도 돼요. {n}코인부터 원하는 수량을 고르면 가격이 자동 계산되고, 많이 살수록 저렴해요.",
   "lp.pr.customBuy": "{n}코인 구매",
-  "lp.pr.cards": "HUMO, UZCARD, VISA 카드로 결제"
+  "lp.pr.cards": "HUMO, UZCARD, VISA 카드로 결제",
+  "pay.exactHint": "마지막 {tail} 숨은 회원님만의 표시입니다. 이 금액을 정확히 보내시면 결제가 더 빨리(대개 즉시) 확인됩니다.",
+  "pay.partialNote": "{paid} 숨 입금 — {coins} 코인 지급 (주문은 {ordered})"
 }

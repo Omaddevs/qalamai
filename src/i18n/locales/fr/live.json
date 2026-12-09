@@ -4,5 +4,7 @@
   "lv.new": "Nouvelle notification",
   "lv.close": "Fermer",
   "lv.notifyMe": "Me prévenir après la vérification",
-  "lv.notifyOn": "Vous serez prévenu du résultat"
+  "lv.notifyOn": "Vous serez prévenu du résultat",
+  "nt.payment.partial.title": "Votre paiement a été validé en partie",
+  "nt.payment.partial.body": "Votre reçu indique {paid} sum, mais la commande était de {expected} sum. {coins} pièces ont été ajoutées pour le montant reçu. Solde : {balance}."
 }

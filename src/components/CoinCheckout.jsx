@@ -324,7 +324,7 @@ function Dropzone({ file, onFile, error }) {
   )
 }
 
-function PayStep({ coins, pack, methods, onBack, onSent, promo }) {
+function PayStep({ coins, pack, methods, tail = 0, onBack, onSent, promo }) {
   const [method, setMethod] = useState(methods?.[0]?.id ?? null)
   const [file, setFile] = useState(null)
   const [note, setNote] = useState('')
@@ -332,7 +332,9 @@ function PayStep({ coins, pack, methods, onBack, onSent, promo }) {
   const [error, setError] = useState(null)
   const [copied, copy] = useCopy()
   const off = discountOf(promo)
-  const price = discountedPrice(priceFor(coins), off)
+  // the price plus this account's own last söm (1…99): the receipt then points to this buyer, and the
+  // AI check can approve an exactly matching one at once
+  const price = discountedPrice(priceFor(coins), off) + tail
   const m = methods?.find((x) => x.id === method)
   useEffect(() => {
     if (!method && methods?.length) setMethod(methods[0].id)
@@ -396,6 +398,11 @@ function PayStep({ coins, pack, methods, onBack, onSent, promo }) {
             {copied === 'sum' ? <Check size={16} /> : <Copy size={16} />} {copied === 'sum' ? t('pay.copied') : t('pay.copy')}
           </button>
         </div>
+        {tail > 0 && (
+          <p className="ck-exact">
+            <Sparkles size={14} /> {t('pay.exactHint', { tail })}
+          </p>
+        )}
         <ol className="ck-steps">
           <li>{tr('pay.step1', { sum: `${som(price)} ${t('lp.pr.som')}` })}</li>
           <li>{t('pay.step2')}</li>
@@ -469,7 +476,7 @@ function DoneStep({ order, onClose, onHistory }) {
         <div>
           <small>{t('pay.paid')}</small>
           <b>
-            {som(order.amount)} {t('lp.pr.som')}
+            {som(order.ordered ? order.amount : order.payAmount ?? order.amount)} {t('lp.pr.som')}
           </b>
         </div>
         <div>
@@ -542,8 +549,9 @@ function HistoryView({ orders, onBack }) {
                 <div className="ck-history-main">
                   <b>{t('pay.orderCoins', { n: som(o.coins) })}</b>
                   <small>
-                    {som(o.amount)} {t('lp.pr.som')} · {o.method.toUpperCase()} · {formatDate(new Date(o.createdAt), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                    {som(o.ordered ? o.amount : o.payAmount ?? o.amount)} {t('lp.pr.som')} · {o.method.toUpperCase()} · {formatDate(new Date(o.createdAt), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
                   </small>
+                  {o.ordered && o.status !== 'rejected' && <p className="ck-history-reason partial">{t('pay.partialNote', { paid: som(o.paid ?? o.amount), coins: som(o.coins), ordered: som(o.ordered.coins) })}</p>}
                   {(o.status === 'rejected' || o.status === 'cancelled') && o.reason && <p className="ck-history-reason">{o.reason}</p>}
                 </div>
                 <span className={`ck-pill ${o.status}`}>
@@ -569,6 +577,7 @@ export default function CoinCheckout({ reason, intent, onClose }) {
   const [choice, setChoice] = useState(() => (intent?.pack ? { pack: intent.pack, coins: startCoins } : intent?.coins || short ? { pack: null, coins: startCoins } : { pack: 'c300', coins: startCoins }))
   const [step, setStep] = useState('pick') // pick · pay · done · history
   const [methods, setMethods] = useState(null)
+  const [tail, setTail] = useState(0)
   const [orders, setOrders] = useState(null)
   const [order, setOrder] = useState(null)
   const coins = choice.pack ? COIN_PACKS.find((p) => p.id === choice.pack).coins : choice.coins
@@ -585,7 +594,13 @@ export default function CoinCheckout({ reason, intent, onClose }) {
 
   useEffect(() => {
     if (guest) return
-    getPayMethods().then((r) => setMethods(r.methods), () => setMethods([]))
+    getPayMethods().then(
+      (r) => {
+        setMethods(r.methods)
+        setTail(Number(r.tail) || 0)
+      },
+      () => setMethods([]),
+    )
     myPayments().then(setOrders, () => setOrders([]))
   }, [guest])
 
@@ -595,7 +610,8 @@ export default function CoinCheckout({ reason, intent, onClose }) {
       onLive((ev) => {
         if (ev.type !== 'payment' || !ev.payment) return
         const p = ev.payment
-        const patch = (o) => (o?.id === p.id ? { ...o, status: p.status, reason: p.reason } : o)
+        // approved for less than ordered: the coins (and what was ordered) change too
+        const patch = (o) => (o?.id === p.id ? { ...o, status: p.status, reason: p.reason, ...(p.coins != null ? { coins: p.coins } : {}), ...(p.ordered ? { ordered: p.ordered, paid: p.paid, amount: p.amount } : {}) } : o)
         setOrders((list) => list?.map(patch) ?? list)
         setOrder(patch)
       }),
@@ -681,6 +697,7 @@ export default function CoinCheckout({ reason, intent, onClose }) {
               coins={coins}
               pack={choice.pack}
               methods={methods}
+              tail={tail}
               promo={promo}
               onBack={() => setStep('pick')}
               onSent={(o) => {

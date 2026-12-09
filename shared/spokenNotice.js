@@ -35,6 +35,7 @@ export function spokenUz(notice) {
   const balance = typeof d.balance === 'number' ? ` Endi hisobingizda ${count(d.balance)} ta tanga bor.` : '' // i18n-ignore
   switch (notice.kind) {
     case 'coins.purchase':
+      if (d.payment && d.paid != null) return `Tölovingiz qisman tasdiqlandi. Çekda ${count(d.paid)} söm körindi, buyurtma esa ${count(d.expected)} söm edi. Hisobingizga ${count(d.coins)} ta tanga qöşildi.${balance}` // i18n-ignore
       return d.payment
         ? `Tabriklaymiz! Tölovingiz tasdiqlandi. Hisobingizga ${count(d.coins)} ta tanga qöşildi.${balance}` // i18n-ignore
         : `Xaridingiz uçun rahmat! Hisobingizga ${count(d.coins)} ta tanga qöşildi.${balance}` // i18n-ignore

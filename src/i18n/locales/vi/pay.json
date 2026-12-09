@@ -66,5 +66,7 @@
   "lp.pr.customTitle": "Chọn đúng số lượng bạn cần",
   "lp.pr.customText": "Không cần chọn gói: bất kỳ số lượng nào từ {n} xu — giá được tính sẵn cho bạn, mua càng nhiều càng rẻ.",
   "lp.pr.customBuy": "Mua {n} xu",
-  "lp.pr.cards": "Bằng thẻ HUMO, UZCARD và VISA"
+  "lp.pr.cards": "Bằng thẻ HUMO, UZCARD và VISA",
+  "pay.exactHint": "{tail} sum cuối là dấu hiệu riêng của bạn. Hãy chuyển đúng số tiền này để thanh toán được xác nhận nhanh hơn — thường là ngay lập tức.",
+  "pay.partialNote": "Đã nhận {paid} sum — cộng {coins} xu (đơn hàng là {ordered})"
 }

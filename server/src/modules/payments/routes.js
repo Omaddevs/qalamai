@@ -12,6 +12,7 @@ import { detectType } from '../../lib/filetypes.js'
 import { ID_PREFIX, newId } from '../../lib/ids.js'
 import { R2_MARK, privateR2 } from '../../lib/r2.js'
 import { readFile } from 'node:fs/promises'
+import { payTail, sha256 } from './check.js'
 import { COIN_PACKS, CUSTOM_COINS, MAX_PENDING_PAYMENTS, PAY_METHODS, RECEIPT_MAX_MB, priceFor } from '../../../../shared/coins.js'
 import { discountedPrice } from '../../../../shared/promoCodes.js'
 
@@ -44,6 +45,11 @@ export const orderOut = (o) => ({
   amount: o.amount,
   listAmount: o.listAmount ?? o.amount,
   discount: o.discount ?? 0,
+  /** What to transfer: the price plus the buyer's own last söm. */
+  payAmount: o.payAmount ?? o.amount,
+  /** Approved for less than asked: what was ordered ({ coins, amount, pack }). */
+  ordered: o.ordered ?? null,
+  paid: o.paid ?? null,
   pack: o.pack,
   method: o.method,
   status: o.status,
@@ -56,7 +62,8 @@ export const orderOut = (o) => ({
 
 /** @param {import('fastify').FastifyInstance} app */
 export default async function paymentRoutes(app) {
-  const { db, storage, bot, config, promoCodes, qalamBot } = app.ctx
+  const { db, storage, bot, config, promoCodes, qalamBot, payCheck } = app.ctx
+  const tailOf = (userId) => payTail(userId, config.auth.jwtSecret)
   // receipts go to the private R2 bucket when there is one (nothing kept on this server); else to local storage
   const vault = privateR2(config.r2)
 
@@ -65,10 +72,12 @@ export default async function paymentRoutes(app) {
     if (req.user.isGuest) throw new AppError(403, 'REGISTER_REQUIRED', 'Coin sotib oliş uçun röyxatdan öting.')
   })
 
-  app.get('/methods', { schema: { tags: ['payments'], summary: 'Tölov kartalari (HUMO, UZCARD, VISA) va çegaralar' } }, async () => ({
+  app.get('/methods', { schema: { tags: ['payments'], summary: 'Tölov kartalari (HUMO, UZCARD, VISA) va çegaralar' } }, async (req) => ({
     methods: liveCards(await readCards(db)),
     custom: CUSTOM_COINS,
     receiptMaxMb: RECEIPT_MAX_MB,
+    // the buyer's own last söm: transfer price + tail, so the receipt points to this account
+    tail: tailOf(req.user.id),
   }))
 
   app.get('/orders', { schema: { tags: ['payments'], summary: 'Mening tölovlarim' } }, async (req) => {
@@ -133,8 +142,10 @@ export default async function paymentRoutes(app) {
         }
 
         let key = `receipts/${id}.${receipt.type.ext}`
+        const bytes = await readFile(storage.pathOf(tmpKey))
+        const receiptHash = sha256(bytes)
         if (vault) {
-          await vault.put(key, await readFile(storage.pathOf(tmpKey)), receipt.type.mime)
+          await vault.put(key, bytes, receipt.type.mime)
           await storage.remove(tmpKey).catch(() => {})
           key = `${R2_MARK}${key}`
         } else await storage.putFile(key, storage.pathOf(tmpKey))
@@ -159,6 +170,8 @@ export default async function paymentRoutes(app) {
             promoCodeId: promo.promoCodeId,
             discount: promo.discount,
             listAmount,
+            payAmount: amount + tailOf(req.user.id),
+            receiptHash,
           })
           .returning()
 
@@ -167,7 +180,7 @@ export default async function paymentRoutes(app) {
           const text = [
             `💳 <b>Yangi tölov</b> · ${esc(card.id.toUpperCase())}`,
             '',
-            `🪙 <b>${fmtSom(coins)} coin</b> — ${fmtSom(amount)} söm${pack ? ` (${esc(pack)})` : ''}${promo.discount ? ` · promokod −${promo.discount}%` : ''}`,
+            `🪙 <b>${fmtSom(coins)} coin</b> — ${fmtSom(amount + tailOf(u.id))} söm${pack ? ` (${esc(pack)})` : ''}${promo.discount ? ` · promokod −${promo.discount}%` : ''}`,
             `👤 ${esc(u.name || u.email || u.phone || u.id)}`,
             u.telegramUsername && `💬 @${esc(u.telegramUsername)}`,
             note && `📝 ${esc(note)}`,
@@ -176,8 +189,10 @@ export default async function paymentRoutes(app) {
           ].filter((x) => x !== null && x !== undefined && x !== false)
           bot.sendMessage(config.support.chatId, text.join('\n')).catch((err) => req.log.warn({ err }, 'payments: telegram notify failed'))
         }
-        // the receipt itself, with approve / reject buttons, to every admin of @qalamaii_bot
-        qalamBot?.payments?.announce(order.id).catch((err) => req.log.warn({ err }, 'payments: bot alert failed'))
+        // the AI reads the receipt (and approves a fully matching one within the team's limits), then the
+        // receipt with the reading and the buttons goes to every admin of @qalamaii_bot
+        if (payCheck) payCheck.process(order.id)
+        else qalamBot?.payments?.announce(order.id).catch((err) => req.log.warn({ err }, 'payments: bot alert failed'))
         reply.status(201)
         return { order: orderOut(order) }
       } catch (err) {

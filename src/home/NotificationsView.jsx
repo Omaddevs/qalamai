@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Bell, Checks, Check, Gift, Coins, ChatCircleText, Megaphone, ArrowRight, ArrowsClockwise, XCircle, UsersThree } from '@phosphor-icons/react'
 import { listNotifications, markAllRead, markRead, onUnread } from '../notifications.js'
 import { onLive } from '../live.js'
-import { formatDate, t } from '../i18n/index.js'
+import { formatDate, formatNumber, t } from '../i18n/index.js'
 import { timeAgo } from '../store.js'
 import { openQalamChat } from '../components/qalamChatBus.js'
 import './notifications.css'
@@ -37,6 +37,13 @@ function words(n, { onCreate, onOpenPricing }) {
     case 'coins.purchase':
     case 'coins.grant':
       // a card payment the team approved: congratulate and say how many coins arrived
+      if (n.kind === 'coins.purchase' && d.payment && d.paid != null) {
+        return {
+          title: t('nt.payment.partial.title'),
+          body: t('nt.payment.partial.body', { paid: formatNumber(d.paid), expected: formatNumber(d.expected), coins: d.coins, balance: d.balance }),
+          action: { label: t('nt.coins.action'), run: onOpenPricing },
+        }
+      }
       if (n.kind === 'coins.purchase' && d.payment) {
         return {
           title: t('nt.payment.approved.title'),

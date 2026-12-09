@@ -89,7 +89,7 @@ test('setup: cards, a buyer who also uses the bot', async () => {
   await srv.app.ctx.db.insert(schema.botUsers).values({ telegramId: '7777', userId: buyer.user.id, lang: 'ru' })
 })
 
-test('a new receipt reaches the bot admin as a photo with the order and the buttons; ✅ asks first, then pays once', async () => {
+test('a new receipt reaches the bot admin as a photo with the order and the buttons; ✅ asks for the sum that arrived, then pays once', async () => {
   const { id, photo } = await send({ coins: 150, method: 'humo', note: 'Kartam 4321' })
   assert.equal(photo.mime, 'image/png')
   assert.ok(photo.bytes.length > 50, 'the receipt itself')
@@ -104,13 +104,25 @@ test('a new receipt reaches the bot admin as a photo with the order and the butt
   assert.equal(buttons[2].url, 'https://qalamai.test/admin#payments')
 
   const msg = { message_id: 101, chat: { id: ADMIN, type: 'private' }, photo: [{}] }
+  // ✅ without an AI reading: the admin must type what arrived on the card
   await press(admin, `pay:ok:${id}`, msg)
-  const confirm = of('editMessageReplyMarkup', ADMIN).at(-1)
-  assert.equal(confirm.reply_markup.inline_keyboard[0][0].callback_data, `pay:yes:${id}`)
+  const ask = of('sendMessage', ADMIN).at(-1)
+  assert.match(ask.text, /haqiqatda tuşgan summani/)
+  assert.ok(ask.reply_markup.force_reply)
+  assert.equal(of('editMessageReplyMarkup', ADMIN).at(-1).reply_markup.inline_keyboard[0][0].callback_data, `pay:back:${id}`)
   let me = (await buyer.c.req('GET', '/api/v1/me')).body
   assert.equal(me.coins, SIGNUP_BONUS, 'nothing before the confirm')
 
-  await press(admin, `pay:yes:${id}`, msg)
+  await say(admin, 'salom')
+  assert.match(of('sendMessage', ADMIN).at(-1).text, /faqat raqam bilan/)
+  const { payAmount } = (await buyer.c.req('GET', '/api/v1/payments/orders')).body.orders.find((o) => o.id === id)
+  await say(admin, `${payAmount.toLocaleString('fr-FR')} söm`)
+  const sure = of('sendMessage', ADMIN).at(-1)
+  assert.match(sure.text, /töliq tölangan/)
+  assert.equal(sure.reply_markup.inline_keyboard[0][0].callback_data, `pay:pp:${payAmount}:${id}`)
+  assert.equal((await buyer.c.req('GET', '/api/v1/me')).body.coins, SIGNUP_BONUS, 'still nothing')
+
+  await press(admin, `pay:pp:${payAmount}:${id}`, { message_id: 555, chat: { id: ADMIN, type: 'private' } })
   me = (await buyer.c.req('GET', '/api/v1/me')).body
   assert.equal(me.coins, SIGNUP_BONUS + 150)
   const done = await until(() => of('editMessageCaption', ADMIN).find((c) => c.caption.includes(id) && c.caption.includes('Tasdiqlandi')))
@@ -118,7 +130,7 @@ test('a new receipt reaches the bot admin as a photo with the order and the butt
   assert.ok(!done.reply_markup.inline_keyboard.flat().some((b) => b.callback_data), 'no buttons after the decision')
 
   // a second tap does nothing
-  await press(admin, `pay:yes:${id}`, msg)
+  await press(admin, `pay:pp:${payAmount}:${id}`, msg)
   assert.match(calls.filter((c) => c.method === 'answerCallbackQuery').at(-1).text, /allaqaçon tasdiqlangan/)
   assert.equal((await buyer.c.req('GET', '/api/v1/me')).body.coins, SIGNUP_BONUS + 150)
 })
@@ -166,4 +178,89 @@ test('a decision in the web panel updates the bot copy; 💳 Tölovlar resends w
   })
   assert.equal(edits.length, 2, 'the first copy and the resent one')
   assert.ok(pending.id)
+})
+
+test('the AI check in the bot: an auto-approved receipt comes with ↩️ undo; a short one offers 🟡; a green one may be taken with one tap', async () => {
+  const { cleanReading } = await import('../src/modules/payments/check.js')
+  const { randomBytes } = await import('node:crypto')
+  const { priceFor } = await import('../../shared/coins.js')
+  let next
+  srv.app.ctx.payCheck.useReader(async () => ({ reading: cleanReading(next), model: 'test' }))
+  const t = new Date(Date.now() + 5 * 3600_000 - 60_000).toISOString().slice(0, 16).replace('T', ' ')
+  const good = (amount, x = {}) => ({ is_receipt: true, status: 'success', amount, recipient_card: '9860 **** **** 9012', recipient_name: 'QALAM AI', paid_at: t, transaction_id: `T${randomBytes(5).toString('hex')}`, tampering: [], confidence: 0.95, ...x })
+  const fresh = async () => {
+    const c = client(srv.base)
+    await c.req('POST', '/api/v1/auth/guest')
+    const r = await c.req('POST', '/api/v1/auth/register', { json: { login: `b${Math.random().toString(36).slice(2, 9)}@test.uz`, password: 'parol12345', name: 'Yangi' } })
+    return { c, user: r.body.user, tail: (await c.req('GET', '/api/v1/payments/methods')).body.tail }
+  }
+  const sendAs = async (b, fields) => {
+    const form = new FormData()
+    for (const [k, v] of Object.entries(fields)) form.append(k, String(v))
+    form.append('receipt', new Blob([Buffer.concat([png, randomBytes(12)])], { type: 'image/png' }), 'chek.png')
+    const r = await b.c.req('POST', '/api/v1/payments/orders', { form })
+    assert.equal(r.status, 201, JSON.stringify(r.body))
+    const id = r.body.order.id
+    return { id, photo: await until(() => of('sendPhoto', ADMIN).find((c) => c.caption.includes(id))) }
+  }
+  const coins = async (b) => (await b.c.req('GET', '/api/v1/me')).body.coins
+
+  // exact → approved before the admins even see it; the copy says so and offers the undo
+  const b = await fresh()
+  next = good(priceFor(100) + b.tail)
+  const auto = await sendAs(b, { pack: 'c100', method: 'humo' })
+  assert.match(auto.photo.caption, /AI avto-tasdiqladi/)
+  assert.match(auto.photo.caption, /hammasi mos/)
+  assert.match(auto.photo.caption, /🟢 Karta •• 9012 — bizniki/)
+  assert.equal(auto.photo.reply_markup.inline_keyboard[0][0].callback_data, `pay:undo:${auto.id}`)
+  assert.equal(await coins(b), SIGNUP_BONUS + 100)
+  const m = { message_id: 900, chat: { id: ADMIN, type: 'private' }, photo: [{}] }
+  await press(admin, `pay:undo:${auto.id}`, m)
+  assert.equal(of('editMessageReplyMarkup', ADMIN).at(-1).reply_markup.inline_keyboard[0][0].callback_data, `pay:undo2:${auto.id}`)
+  await press(admin, `pay:undo2:${auto.id}`, m)
+  assert.equal(await coins(b), SIGNUP_BONUS, 'the coins went back')
+  await until(() => of('editMessageCaption', ADMIN).find((c) => c.caption.includes(auto.id) && c.caption.includes('Öçirildi')))
+  await press(admin, `pay:undo2:${auto.id}`, m)
+  assert.match(calls.filter((c) => c.method === 'answerCallbackQuery').at(-1).text, /allaqaçon bekor/)
+
+  // less than asked, and the card does not match → red, no auto, and no one-tap partial
+  const b2 = await fresh()
+  next = good(35_000, { recipient_card: '8600 **** **** 4444' })
+  const wrong = await sendAs(b2, { pack: 'c1000', method: 'humo' })
+  assert.match(wrong.photo.caption, /DIQQAT/)
+  assert.match(wrong.photo.caption, /BIZNIKI EMAS/)
+  assert.ok(!wrong.photo.reply_markup.inline_keyboard.flat().some((x) => x.callback_data?.startsWith('pay:pt:')), 'no partial button with a foreign card')
+
+  // less than asked on our card, above the auto limit for a partial → 🟡 button
+  await web('PUT', '/api/v1/admin/payment-check', { partial: false })
+  const b3 = await fresh()
+  next = good(35_000)
+  const part = await sendAs(b3, { pack: 'c1000', method: 'humo' })
+  assert.match(part.photo.caption, /Kam: 35 000 söm/)
+  const pt = part.photo.reply_markup.inline_keyboard.flat().find((x) => x.callback_data === `pay:pt:${part.id}`)
+  assert.match(pt.text, /35 000 söm böyiça 301 coin/)
+  await press(admin, `pay:pt:${part.id}`, m)
+  assert.equal(of('editMessageReplyMarkup', ADMIN).at(-1).reply_markup.inline_keyboard[0][0].callback_data, `pay:pp:35000:${part.id}`)
+  await press(admin, `pay:pp:35000:${part.id}`, m)
+  assert.equal(await coins(b3), SIGNUP_BONUS + 301)
+  // the buyer's chat with the bot (Russian) hears what arrived and what was asked
+  await srv.app.ctx.db.insert(schema.botUsers).values({ telegramId: '8888', userId: b3.user.id, lang: 'ru' })
+  await srv.app.ctx.qalamBot.notify(b3.user.id, 'coins.purchase', { coins: 301, balance: 341, payment: part.id, paid: 35000, expected: 99000 + b3.tail, ordered: 1000 })
+  const told = of('sendMessage', 8888).at(-1)
+  assert.match(told.text, /В чеке 35 000 сум/)
+  assert.match(told.text, /\+301 QalamCoin/)
+  await web('PUT', '/api/v1/admin/payment-check', { partial: true })
+
+  // green but above the auto limit → ✅ offers the AI's sum with one tap
+  const b4 = await fresh()
+  next = good(priceFor(1000) + b4.tail)
+  const big = await sendAs(b4, { pack: 'c1000', method: 'humo' })
+  assert.match(big.photo.caption, /Avto emas: summa avto-çegaradan katta/)
+  await press(admin, `pay:ok:${big.id}`, m)
+  const kb = of('editMessageReplyMarkup', ADMIN).at(-1).reply_markup.inline_keyboard
+  assert.equal(kb[0][0].callback_data, `pay:yes:${big.id}`)
+  assert.equal(kb[1][0].callback_data, `pay:sum:${big.id}`)
+  await press(admin, `pay:yes:${big.id}`, m)
+  assert.equal(await coins(b4), SIGNUP_BONUS + 1000)
+  srv.app.ctx.payCheck.useReader(null)
 })

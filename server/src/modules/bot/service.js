@@ -483,13 +483,15 @@ export function createQalamBot({ db, api, auth, promos, config, storage, log, pa
   async function notify(userId, kind, data = {}) {
     // a message the team wrote to this one person in the admin panel: their own words
     if (kind === 'announce' && data.personal && userId) return direct(userId, `📩 <b>${esc(data.title ?? '')}</b>\n\n${esc(data.body ?? '')}`)
-    const key = NOTICE_TEXT[kind]
+    // a card payment approved for less than it asked says what arrived and what was asked
+    const key = kind === 'coins.purchase' && data.paid != null ? 'coinsPartial' : NOTICE_TEXT[kind]
     if (!key || !userId) return
+    const sums = (n) => String(Math.round(Number(n ?? 0))).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
     try {
       const rows = await db.select().from(botUsers).where(and(eq(botUsers.userId, userId), isNull(botUsers.blockedAt)))
       for (const bu of rows) {
         const lang = langOf(bu)
-        await send(bu.telegramId, tx(lang, key, { coins: data.coins ?? 0, balance: data.balance ?? 0, name: data.name ?? '', reason: data.reason ?? '', question: data.question ?? '', reply: data.reply ?? '' })).catch((err) => {
+        await send(bu.telegramId, tx(lang, key, { coins: data.coins ?? 0, balance: data.balance ?? 0, name: data.name ?? '', reason: data.reason ?? '', question: data.question ?? '', reply: data.reply ?? '', paid: sums(data.paid), expected: sums(data.expected) })).catch((err) => {
           if (err.status === 403) return db.update(botUsers).set({ blockedAt: new Date() }).where(eq(botUsers.telegramId, bu.telegramId))
         })
       }

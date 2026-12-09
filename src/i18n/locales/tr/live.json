@@ -4,5 +4,7 @@
   "lv.new": "Yeni bildirim",
   "lv.close": "Kapat",
   "lv.notifyMe": "İncelenince bana haber ver",
-  "lv.notifyOn": "Sonuç size bildirilecek"
+  "lv.notifyOn": "Sonuç size bildirilecek",
+  "nt.payment.partial.title": "Ödemeniz kısmen onaylandı",
+  "nt.payment.partial.body": "Makbuzda {paid} sum görünüyor, ancak sipariş {expected} sum idi. Gelen tutara göre {coins} coin eklendi. Bakiye: {balance}."
 }

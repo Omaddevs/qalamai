@@ -66,5 +66,7 @@
   "lp.pr.customTitle": "按需选择数量",
   "lp.pr.customText": "无需套餐：{n} 金币起任意数量，价格自动计算，买得越多越便宜。",
   "lp.pr.customBuy": "购买 {n} 金币",
-  "lp.pr.cards": "支持 HUMO、UZCARD 和 VISA 卡"
+  "lp.pr.cards": "支持 HUMO、UZCARD 和 VISA 卡",
+  "pay.exactHint": "最后的 {tail} 苏姆是您的专属标记。请精确转账此金额，付款会更快确认（通常是即时的）。",
+  "pay.partialNote": "到账 {paid} 苏姆 — 已发放 {coins} 金币（订单为 {ordered}）"
 }

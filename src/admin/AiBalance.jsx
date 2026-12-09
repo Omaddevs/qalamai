@@ -18,6 +18,7 @@ const SOURCE = {
   'ai-detect': 'AI detektor',
   humanize: 'Humanizer',
   originality: 'Originallik',
+  receipt: 'Tölov çeki tekşiruvi',
   ai: 'Boşqa AI',
 }
 const LOW = 1 // $ — below this the balance card turns red

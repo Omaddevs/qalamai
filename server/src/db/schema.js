@@ -353,12 +353,27 @@ export const paymentOrders = pgTable(
     listAmount: integer('list_amount'),
     /** The receipt as sent to the bot admins: [{ chat, msg, kind: 'photo' | 'doc' | 'text' }], so a decision updates every copy. */
     botMessages: jsonb('bot_messages').notNull().default([]),
+    /** What the buyer was asked to transfer: amount + their own 1…99 söm tail (shared/coins.js PAY_TAIL_MAX). */
+    payAmount: integer('pay_amount'),
+    /** sha256 of the receipt file and the transaction number read from it: one receipt pays once. */
+    receiptHash: text('receipt_hash'),
+    receiptTx: text('receipt_tx'),
+    /** The AI reading of the receipt and the verdict (payments/check.js), null when not checked. */
+    check: jsonb('check'),
+    /** An order approved for less than it asked: the original { coins, amount, pack } (coins/amount/pack then hold what was credited). */
+    ordered: jsonb('ordered'),
+    /** Söm that arrived, as the approver confirmed it (typed, or read by the AI). */
+    paid: integer('paid'),
+    /** Who approved it: 'auto' (the AI check), 'web', or 'bot'. */
+    decidedBy: text('decided_by'),
     createdAt: createdAt(),
   },
   (t) => [
     index('payment_orders_user_idx').on(t.userId, t.createdAt),
     index('payment_orders_status_idx').on(t.status, t.createdAt),
     index('payment_orders_promo_idx').on(t.promoCodeId, t.status),
+    index('payment_orders_hash_idx').on(t.receiptHash),
+    index('payment_orders_tx_idx').on(t.receiptTx),
   ],
 )
 

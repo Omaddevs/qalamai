@@ -1,10 +1,15 @@
-// Tölovlar: coin purchases paid by card transfer. Each one comes with the buyer's receipt; the team
-// opens it, checks the money arrived and approves (the coins are credited then) or rejects with a
-// reason the buyer sees. On top: the HUMO / UZCARD / VISA cards buyers are shown.
+// Tölovlar: coin purchases paid by card transfer. Each one comes with the buyer's receipt, read by the
+// AI check (server/src/modules/payments/check.js: the sum, our card, the date, a reused receipt…). The
+// team approves by TYPING the söm that arrived on the card (less than ordered → the coins that sum
+// buys) or rejects with a reason the buyer sees. A fully matching receipt may be approved by the AI
+// within the limits set here («AI tekşiruvi»); those come marked 🤖 and can be undone. On top: the
+// HUMO / UZCARD / VISA cards buyers are shown.
 import { useEffect, useMemo, useState } from 'react'
 import {
-  Ban, Banknote, Check, CheckCircle2, ChevronLeft, ChevronRight, Clock, Coins, CreditCard, ExternalLink, FileText, Inbox, Pencil, Search, Send, Trash2, X, XCircle,
+  AlertTriangle, Ban, Banknote, Bot, Check, CheckCircle2, ChevronLeft, ChevronRight, Clock, Coins, CreditCard, ExternalLink, FileText, Inbox, Pencil, RefreshCw, Search, Send,
+  ShieldCheck, Trash2, X, XCircle,
 } from 'lucide-react'
+import { coinsForSom } from '../../shared/coins.js'
 import { admin, apiUrl } from './api.js'
 import { ago, dateOnly, fmt, timeOnly } from './format.js'
 import { Avatar, ErrorBox, Kpi, PageHead, RefreshButton, Segmented, useLoad } from './parts.jsx'
@@ -16,6 +21,13 @@ const STATUS = { pending: 'Kutilmoqda', approved: 'Tasdiqlangan', rejected: 'Rad
 const STATUS_ICON = { pending: Clock, approved: CheckCircle2, rejected: XCircle, cancelled: Ban }
 const REASONS = ['Pul tuşmagan', 'Çekdagi summa mos emas', 'Çek önqib bölmaydi yoki notöğri', 'Bu çek avval işlatilgan']
 const groups = (n) => (n ?? '').replace(/(\d{4})(?=\d)/g, '$1 ')
+const LEVEL_ICON = { ok: CheckCircle2, warn: AlertTriangle, bad: XCircle }
+const FLAG_ORDER = { amount: 0, card: 1, status: 2, date: 3, dupe: 4, edit: 5, name: 6, receipt: 7, currency: 8, confidence: 9 }
+/** The AI read a fully paid receipt with nothing red: its sum may be taken. */
+const aiSure = (p) => p.check?.state === 'done' && ['exact', 'enough'].includes(p.check.verdict) && !p.check.flags?.some((f) => f.level === 'bad')
+/** What approving with `paid` söm credits (the server decides the same way). */
+const planFor = (p, paid) => (!paid ? null : paid >= p.amount ? { coins: p.coins, partial: false } : { coins: coinsForSom(paid, p.discount ?? 0), partial: true })
+const digitsOnly = (v) => Number(String(v ?? '').replace(/\D/g, '')) || 0
 
 /** Tells the sidebar badge to recount waiting payments. */
 export const PAYMENTS_CHANGED = 'qalam-admin-payments'
@@ -39,17 +51,31 @@ export default function PaymentsPage() {
   const pages = data ? Math.max(1, Math.ceil(data.total / LIMIT)) : 1
   const decided = Object.keys(local).length
 
-  const decide = async (p, action, reason, notify) => {
+  const decide = async (p, action, reason, notify, paid) => {
+    if (action === 'recheck') {
+      const res = await admin.recheckPayment(p.id)
+      setLocal((x) => ({ ...x, [p.id]: { ...(x[p.id] ?? {}), check: res.check } }))
+      return res
+    }
     const res =
-      action === 'approve' ? await admin.approvePayment(p.id) : action === 'cancel' ? await admin.cancelPayment(p.id, reason, notify) : await admin.rejectPayment(p.id, reason)
-    setLocal((x) => ({ ...x, [p.id]: { status: res.status, reason: res.reason ?? null, balance: res.balance, ...(action === 'cancel' ? { revertedCoins: res.revertedCoins } : {}) } }))
+      action === 'approve' ? await admin.approvePayment(p.id, paid) : action === 'cancel' ? await admin.cancelPayment(p.id, reason, notify) : await admin.rejectPayment(p.id, reason)
+    setLocal((x) => ({
+      ...x,
+      [p.id]: {
+        status: res.status,
+        reason: res.reason ?? null,
+        balance: res.balance,
+        ...(action === 'cancel' ? { revertedCoins: res.revertedCoins } : {}),
+        ...(action === 'approve' ? { coins: res.coins, amount: res.amount, pack: res.pack, ordered: res.ordered, paid: res.paid, decidedBy: res.decidedBy } : {}),
+      },
+    }))
     window.dispatchEvent(new Event(PAYMENTS_CHANGED))
     return res
   }
 
   return (
     <div className="ad-page">
-      <PageHead title="Tölovlar" sub="Karta orqali coin xaridlari: çekni tekşiring va tasdiqlang — coinlar şunda hisobga tuşadi">
+      <PageHead title="Tölovlar" sub="Karta orqali coin xaridlari: çekni AI öqiydi, siz kartaga tuşgan summani yozib tasdiqlaysiz — coinlar şunda hisobga tuşadi">
         <RefreshButton onClick={reload} busy={busy} />
       </PageHead>
 
@@ -60,6 +86,7 @@ export default function PaymentsPage() {
         <Kpi icon={Coins} label="Sotilgan coin" value={data ? fmt(data.coinsSold) : '—'} foot={data ? `${fmt(data.counts.rejected)} ta rad etilgan` : ' '} />
       </div>
 
+      <CheckPanel />
       <CardsPanel />
 
       <section className="ad-card ad-pay">
@@ -156,16 +183,79 @@ function Receipt({ p, onView }) {
   )
 }
 
+/** The AI check: what it read and every mismatch, green / yellow / red. */
+function CheckBox({ p, onDecide }) {
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState(null)
+  const c = p.check
+  if (!c || c.state === 'off') return null
+  const recheck = async () => {
+    setBusy(true)
+    setErr(null)
+    try {
+      await onDecide(p, 'recheck')
+    } catch (e) {
+      setErr(e.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  const again = p.status === 'pending' && (
+    <button className="ad-pay-check-again" onClick={recheck} disabled={busy} title="AI çekni qaytadan öqiydi (avto-tasdiqlamaydi)">
+      <RefreshCw size={13} className={busy ? 'ad-spin' : ''} /> {busy ? 'Öqilmoqda…' : 'Qayta tekşiriş'}
+    </button>
+  )
+  if (c.state === 'error') {
+    return (
+      <div className="ad-pay-check lv-warn">
+        <div className="ad-pay-check-head">
+          <Bot size={15} /> <b>AI tekşiruvi</b> <span>{c.error} — çekni özingiz tekşiring</span>
+          {again}
+        </div>
+        {err && <p className="ad-pay-err">{err}</p>}
+      </div>
+    )
+  }
+  const flags = [...(c.flags ?? [])].sort((x, y) => (FLAG_ORDER[x.k] ?? 9) - (FLAG_ORDER[y.k] ?? 9))
+  const level = flags.some((f) => f.level === 'bad') ? 'bad' : flags.some((f) => f.level === 'warn') ? 'warn' : 'ok'
+  const r = c.read ?? {}
+  return (
+    <div className={`ad-pay-check lv-${level}`}>
+      <div className="ad-pay-check-head">
+        <Bot size={15} /> <b>AI tekşiruvi</b>
+        <span>{level === 'ok' ? 'hammasi mos' : level === 'warn' ? 'qisman mos — diqqat bilan tekşiring' : 'DIQQAT: mos kelmagan joylar bor'}</span>
+        {again}
+      </div>
+      <ul className="ad-pay-check-flags">
+        {flags.map((f) => {
+          const Icon = LEVEL_ICON[f.level] ?? AlertTriangle
+          return (
+            <li key={f.k} className={`lv-${f.level}`}>
+              <Icon size={14} /> {f.text}
+            </li>
+          )
+        })}
+      </ul>
+      {p.status === 'pending' && c.auto && !c.auto.ok && c.auto.why?.length > 0 && level !== 'bad' && <p className="ad-pay-check-why">Avto-tasdiqlanmadi: {c.auto.why.join(' · ')}</p>}
+      <p className="ad-pay-check-read">
+        {[r.app, r.senderName && `yuboruvçi: ${r.senderName}`, r.senderCard && `karta: ${r.senderCard}`, r.txId && `tranzaksiya: ${r.txId}`, r.fee ? `komissiya: ${fmt(r.fee)}` : null].filter(Boolean).join(' · ')}
+      </p>
+      {err && <p className="ad-pay-err">{err}</p>}
+    </div>
+  )
+}
+
 function Decision({ p, onDecide, compact = false }) {
-  const [mode, setMode] = useState(null) // null | reject
+  const [mode, setMode] = useState(null) // null | approve | reject
   const [reason, setReason] = useState('')
+  const [paid, setPaid] = useState('')
   const [busy, setBusy] = useState(null)
   const [err, setErr] = useState(null)
   const run = async (action) => {
     setBusy(action)
     setErr(null)
     try {
-      await onDecide(p, action, reason.trim())
+      await onDecide(p, action, reason.trim(), undefined, action === 'approve' ? digitsOnly(paid) : undefined)
       setMode(null)
     } catch (e) {
       setErr(e.message)
@@ -197,14 +287,76 @@ function Decision({ p, onDecide, compact = false }) {
       </div>
     )
   }
+  if (mode === 'approve') {
+    // the admin types what really arrived on the card — no approving a receipt without looking
+    const sum = digitsOnly(paid)
+    const plan = planFor(p, sum)
+    const want = p.payAmount ?? p.amount
+    const aiRead = p.check?.state === 'done' ? p.check.paid : null
+    return (
+      <div className={`ad-pay-reject ad-pay-approvebox ${compact ? 'compact' : ''}`}>
+        <label className="ad-pay-approve-label" htmlFor={`paid-${p.id}`}>
+          Kartaga <b>haqiqatda tuşgan</b> summa — ilova yoki SMS'dan qarab yozing
+        </label>
+        <div className="ad-pay-paid">
+          <input
+            id={`paid-${p.id}`}
+            className="ad-input mono"
+            inputMode="numeric"
+            value={paid}
+            onChange={(e) => setPaid(e.target.value.replace(/[^\d\s]/g, '').slice(0, 12))}
+            placeholder={`Kutilgan: ${fmt(want)}`}
+            autoFocus
+          />
+          <span>söm</span>
+        </div>
+        {aiRead != null && (
+          <div className="ad-pay-reasons">
+            <button className={sum === aiRead ? 'on ok' : ''} onClick={() => setPaid(String(aiRead))}>
+              AI çekda öqigan: {fmt(aiRead)}
+            </button>
+          </div>
+        )}
+        {sum > 0 &&
+          (plan.coins < 1 ? (
+            <p className="ad-pay-plan bad">Bu summaga coin tegmaydi — tölovni rad eting.</p>
+          ) : plan.partial ? (
+            <p className="ad-pay-plan warn">
+              <AlertTriangle size={14} /> Kam tuşgan: kerak {fmt(want)} söm. Şu summaga yaraşa <b>{fmt(plan.coins)} coin</b> beriladi (buyurtma {fmt(p.coins)} coin), foydalanuvçiga sababi aytiladi.
+            </p>
+          ) : (
+            <p className="ad-pay-plan ok">
+              <CheckCircle2 size={14} /> Töliq tölangan: <b>{fmt(plan.coins)} coin</b> qöşiladi.
+            </p>
+          ))}
+        {aiRead != null && sum > 0 && sum !== aiRead && <p className="ad-pay-plan warn">AI çekda {fmt(aiRead)} söm deb öqigan — yana bir bor tekşiring.</p>}
+        {err && <p className="ad-pay-err">{err}</p>}
+        <div className="ad-pay-actions">
+          <button className="ad-btn" onClick={() => (setMode(null), setErr(null))} disabled={Boolean(busy)}>
+            Bekor qiliş
+          </button>
+          <button className="ad-btn ad-btn-primary ad-pay-approve" onClick={() => run('approve')} disabled={!plan || plan.coins < 1 || Boolean(busy)}>
+            <Check size={15} /> {busy ? 'Tasdiqlanmoqda…' : plan && plan.coins > 0 ? `Tasdiqlaş · ${fmt(plan.coins)} coin` : 'Tasdiqlaş'}
+          </button>
+        </div>
+      </div>
+    )
+  }
   return (
     <div className="ad-pay-actions">
       {err && <p className="ad-pay-err">{err}</p>}
       <button className="ad-btn" onClick={() => setMode('reject')} disabled={Boolean(busy)}>
         <X size={15} /> Rad etiş
       </button>
-      <button className="ad-btn ad-btn-primary ad-pay-approve" onClick={() => run('approve')} disabled={Boolean(busy)}>
-        <Check size={15} /> {busy ? 'Tasdiqlanmoqda…' : `Tasdiqlaş · ${fmt(p.coins)} coin`}
+      <button
+        className="ad-btn ad-btn-primary ad-pay-approve"
+        onClick={() => {
+          setPaid(aiSure(p) ? String(p.check.paid) : '')
+          setMode('approve')
+        }}
+        disabled={Boolean(busy)}
+      >
+        <Check size={15} /> Tasdiqlaş…
       </button>
     </div>
   )
@@ -278,12 +430,17 @@ function Payment({ p, onDecide, onUser, onView }) {
       <Receipt p={p} onView={onView} />
       <div className="ad-pay-main">
         <header className="ad-pay-head">
-          <span className="ad-pay-sum">
-            {fmt(p.amount)} <small>söm</small>
+          <span className="ad-pay-sum" title={p.payAmount && p.payAmount !== p.amount ? `Narx ${fmt(p.amount)} + xaridorning noyob ${fmt(p.payAmount - p.amount)} sömi` : undefined}>
+            {fmt(p.ordered ? p.ordered.amount : (p.payAmount ?? p.amount))} <small>söm</small>
           </span>
           <span className="ad-pay-coins">
-            <Coins size={14} /> {fmt(p.coins)} coin{p.pack ? ` · ${p.pack}` : ' · istalgan miqdor'}
+            <Coins size={14} /> {fmt(p.ordered?.coins ?? p.coins)} coin{(p.ordered?.pack ?? p.pack) ? ` · ${p.ordered?.pack ?? p.pack}` : ' · istalgan miqdor'}
           </span>
+          {p.decidedBy === 'auto' && (
+            <span className="ad-pay-auto" title="AI çekni tekşirib, avtomatik tasdiqlagan. Kartaga pul tuşmagan bölsa — «Öçiriş» coinlarni qaytarib oladi.">
+              <Bot size={13} /> AI avto
+            </span>
+          )}
           {p.promoCode && (
             <span className="ad-pay-promo" title={p.discount ? `Çegirmasiz: ${fmt(p.listAmount)} söm` : 'Hamkor kodi bilan kelgan'}>
               {p.promoCode}
@@ -303,6 +460,12 @@ function Payment({ p, onDecide, onUser, onView }) {
           </span>
         </div>
         {p.note && <p className="ad-pay-note">“{p.note}”</p>}
+        {p.ordered && p.status !== 'rejected' && (
+          <p className="ad-pay-partial">
+            <AlertTriangle size={14} /> Qisman: {fmt(p.paid ?? p.amount)} söm tuşgan → <b>{fmt(p.coins)} coin</b> berildi (buyurtma {fmt(p.ordered.amount)} söm / {fmt(p.ordered.coins)} coin)
+          </p>
+        )}
+        <CheckBox p={p} onDecide={onDecide} />
         {p.status === 'rejected' && p.reason && <p className="ad-pay-reason">Sabab: {p.reason}</p>}
         {p.status === 'cancelled' && (
           <p className="ad-pay-reason cancelled">
@@ -342,6 +505,7 @@ function Payment({ p, onDecide, onUser, onView }) {
 
 function ReceiptViewer({ p, onClose, onDecide }) {
   const [state, setState] = useState(p)
+  const want = p.payAmount ?? p.amount
   const url = apiUrl(p.receipt.url)
   const image = p.receipt.mime.startsWith('image/') && !p.receipt.mime.includes('heic')
   useEffect(() => {
@@ -361,7 +525,7 @@ function ReceiptViewer({ p, onClose, onDecide }) {
           </button>
           <span className="ad-pay-viewer-label">Ötkazilişi kerak</span>
           <b className="ad-pay-viewer-sum">
-            {fmt(p.amount)} <small>söm</small>
+            {fmt(p.ordered ? p.ordered.amount : want)} <small>söm</small>
           </b>
           <span className="ad-pay-coins">
             <Coins size={14} /> {fmt(p.coins)} coin
@@ -389,6 +553,14 @@ function ReceiptViewer({ p, onClose, onDecide }) {
               </>
             )}
           </dl>
+          <CheckBox
+            p={state}
+            onDecide={async (x, action) => {
+              const r = await onDecide(x, action)
+              setState((s) => ({ ...s, check: r.check }))
+              return r
+            }}
+          />
           <a className="ad-btn" href={url} target="_blank" rel="noreferrer">
             <ExternalLink size={15} /> Yangi oynada oçiş
           </a>
@@ -396,9 +568,9 @@ function ReceiptViewer({ p, onClose, onDecide }) {
             <Decision
               p={state}
               compact
-              onDecide={async (x, action, reason) => {
-                const r = await onDecide(x, action, reason)
-                setState((s) => ({ ...s, status: r.status }))
+              onDecide={async (x, action, reason, notify, paid) => {
+                const r = await onDecide(x, action, reason, notify, paid)
+                setState((s) => ({ ...s, status: r.status, ...(action === 'approve' ? { coins: r.coins, ordered: r.ordered, paid: r.paid, decidedBy: r.decidedBy } : {}) }))
                 return r
               }}
             />
@@ -420,6 +592,100 @@ function ReceiptViewer({ p, onClose, onDecide }) {
         </aside>
       </div>
     </div>
+  )
+}
+
+/* ───────── the AI check and auto-approval ───────── */
+
+function CheckPanel() {
+  const { data, error, reload } = useLoad(() => admin.paymentCheck(), [])
+  const [form, setForm] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState(null)
+  const [saved, setSaved] = useState(false)
+  useEffect(() => {
+    if (data) setForm({ ...data.settings })
+  }, [data])
+  const s = data?.settings
+  const dirty = form && s && ['autoMax', 'perUserDay', 'dayMax'].some((k) => Number(form[k]) !== s[k])
+  const save = async (patch) => {
+    setBusy(true)
+    setErr(null)
+    try {
+      await admin.savePaymentCheck(patch)
+      setSaved(true)
+      setTimeout(() => setSaved(false), 1600)
+      reload()
+    } catch (e) {
+      setErr(e.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  // plain render helpers, not components: a component made inside a render would remount its input on every key
+  const toggle = ({ k, label, hint, disabled }) => (
+    <label key={k} className={`ad-paycheck-toggle ${disabled ? 'off' : ''}`}>
+      <input type="checkbox" checked={Boolean(form?.[k])} disabled={busy || !form || disabled} onChange={(e) => save({ [k]: e.target.checked })} />
+      <span>
+        <b>{label}</b>
+        <small>{hint}</small>
+      </span>
+    </label>
+  )
+  const num = ({ k, label, unit }) => (
+    <label key={k} className="ad-paycheck-num">
+      <span>{label}</span>
+      <span className="ad-pay-paid">
+        <input className="ad-input mono" inputMode="numeric" value={form ? fmt(form[k]) : ''} onChange={(e) => setForm((f) => ({ ...f, [k]: digitsOnly(e.target.value) }))} disabled={busy || !form} />
+        <span>{unit}</span>
+      </span>
+    </label>
+  )
+  return (
+    <section className="ad-card ad-paycheck">
+      <div className="ad-card-head">
+        <div>
+          <h2>
+            <ShieldCheck size={18} /> AI tekşiruvi va avto-tasdiq
+          </h2>
+          <p>
+            {!data
+              ? 'Yuklanmoqda…'
+              : !data.ai
+                ? 'AI ulanmagan (ANTHROPIC_API_KEY yöq) — çeklarni faqat siz tekşirasiz'
+                : `Bugun AI ${fmt(data.today.n)} ta tölovni avto-tasdiqladi · ${fmt(data.today.som)} söm${data.undone30 ? ` · 30 kunda ${fmt(data.undone30)} tasi bekor qilingan` : ''}`}
+          </p>
+        </div>
+        {saved && (
+          <span className="ad-paycheck-saved">
+            <Check size={14} /> Saqlandi
+          </span>
+        )}
+      </div>
+      {error && !data ? (
+        <ErrorBox error={error} onRetry={reload} />
+      ) : (
+        <div className="ad-paycheck-body">
+          <div className="ad-paycheck-toggles">
+            {toggle({ k: 'ai', label: 'Çekni AI öqisin', hint: 'Summa, karta, ism, sana, holat, takroriy çek va tahrir belgilari tekşiriladi (bir çek ≈ 3–5 söm)', disabled: !data?.ai })}
+            {toggle({ k: 'auto', label: 'Töliq mos çekni avto-tasdiqlaş', hint: 'Faqat noyob summa (masalan 99 037), bizning karta, yangi sana va hammasi yaşil bölsa', disabled: !form?.ai || !data?.ai })}
+            {toggle({ k: 'partial', label: 'Kam tölovni ham avto-tasdiqlaş', hint: 'Tuşgan summaga yaraşa coin beriladi (35 000 söm → 301 coin), qolgani yaşil bölsa', disabled: !form?.ai || !form?.auto || !data?.ai })}
+          </div>
+          <div className='ad-paycheck-limits'>
+            {num({ k: 'autoMax', label: 'Avto-tasdiq çegarasi (bitta tölov)', unit: 'söm' })}
+            {num({ k: 'perUserDay', label: 'Bir foydalanuvçiga kuniga', unit: 'ta' })}
+            {num({ k: 'dayMax', label: 'Kunlik jami avto-tasdiq', unit: 'söm' })}
+            <button className="ad-btn ad-btn-primary" disabled={!dirty || busy} onClick={() => save({ autoMax: Number(form.autoMax), perUserDay: Number(form.perUserDay), dayMax: Number(form.dayMax) })}>
+              {busy ? 'Saqlanmoqda…' : 'Saqlaş'}
+            </button>
+          </div>
+          <p className="ad-paycheck-note">
+            <AlertTriangle size={14} /> AI faqat rasmni öqiydi — pul haqiqatda tuşganini bilmaydi. Avto-tasdiqlangan har bir tölov botga «↩️ Bekor qiliş» tugmasi bilan keladi: kartangizda tuşum körinmasa, coinlar qaytarib olinadi. Rad etilgan tölovi bor foydalanuvçilar avto-tasdiqlanmaydi.
+          </p>
+          {err && <p className="ad-pay-err">{err}</p>}
+        </div>
+      )}
+    </section>
   )
 }
 

@@ -4,5 +4,7 @@
   "lv.new": "새 알림",
   "lv.close": "닫기",
   "lv.notifyMe": "확인되면 알려 주세요",
-  "lv.notifyOn": "결과를 알려 드립니다"
+  "lv.notifyOn": "결과를 알려 드립니다",
+  "nt.payment.partial.title": "결제가 일부 승인되었습니다",
+  "nt.payment.partial.body": "영수증에는 {paid} 숨이 표시되어 있지만 주문은 {expected} 숨이었습니다. 입금된 금액만큼 {coins} 코인이 추가되었습니다. 잔액: {balance}"
 }

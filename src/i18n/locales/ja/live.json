@@ -4,5 +4,7 @@
   "lv.new": "新しいお知らせ",
   "lv.close": "閉じる",
   "lv.notifyMe": "確認が終わったら知らせる",
-  "lv.notifyOn": "結果をお知らせします"
+  "lv.notifyOn": "結果をお知らせします",
+  "nt.payment.partial.title": "お支払いが一部承認されました",
+  "nt.payment.partial.body": "レシートの金額は {paid} スムですが、注文は {expected} スムでした。受け取った金額に応じて {coins} コインを追加しました。残高：{balance}"
 }

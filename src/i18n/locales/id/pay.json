@@ -66,5 +66,7 @@
   "lp.pr.customTitle": "Pilih jumlah yang benar-benar Anda perlukan",
   "lp.pr.customText": "Tak perlu paket: jumlah berapa pun mulai {n} koin — harga dihitung otomatis, makin banyak makin murah.",
   "lp.pr.customBuy": "Beli {n} koin",
-  "lp.pr.cards": "Dengan kartu HUMO, UZCARD, dan VISA"
+  "lp.pr.cards": "Dengan kartu HUMO, UZCARD, dan VISA",
+  "pay.exactHint": "{tail} sum terakhir adalah tanda pribadi Anda. Transfer tepat jumlah ini dan pembayaran dikonfirmasi lebih cepat — sering kali seketika.",
+  "pay.partialNote": "{paid} sum diterima — {coins} koin dikreditkan (pesanan {ordered})"
 }

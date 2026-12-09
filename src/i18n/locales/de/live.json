@@ -4,5 +4,7 @@
   "lv.new": "Neue Benachrichtigung",
   "lv.close": "Schließen",
   "lv.notifyMe": "Benachrichtige mich nach der Prüfung",
-  "lv.notifyOn": "Du wirst über das Ergebnis informiert"
+  "lv.notifyOn": "Du wirst über das Ergebnis informiert",
+  "nt.payment.partial.title": "Deine Zahlung wurde teilweise bestätigt",
+  "nt.payment.partial.body": "Dein Beleg zeigt {paid} Sum, bestellt waren aber {expected} Sum. Für den eingegangenen Betrag wurden {coins} Coins gutgeschrieben. Guthaben: {balance}."
 }

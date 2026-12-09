@@ -66,5 +66,7 @@
   "lp.pr.customTitle": "اختر المبلغ الذي تحتاجه بالضبط",
   "lp.pr.customText": "لا حاجة إلى حزمة: أي عدد بدءًا من {n} عملة — يُحسب السعر تلقائيًا، وكلما زاد العدد قلّ السعر.",
   "lp.pr.customBuy": "شراء {n} عملة",
-  "lp.pr.cards": "ببطاقات HUMO وUZCARD وVISA"
+  "lp.pr.cards": "ببطاقات HUMO وUZCARD وVISA",
+  "pay.exactHint": "آخر {tail} سوم هي علامتك الشخصية. حوّل هذا المبلغ بالضبط ليُؤكَّد دفعك أسرع، وغالبًا فورًا.",
+  "pay.partialNote": "وصل {paid} سوم — أُضيفت {coins} عملة (كان الطلب {ordered})"
 }

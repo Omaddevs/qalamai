@@ -4,5 +4,7 @@
   "lv.new": "新通知",
   "lv.close": "关闭",
   "lv.notifyMe": "审核完成后通知我",
-  "lv.notifyOn": "审核结果将通知您"
+  "lv.notifyOn": "审核结果将通知您",
+  "nt.payment.partial.title": "您的付款已部分确认",
+  "nt.payment.partial.body": "收据显示 {paid} 苏姆，但订单为 {expected} 苏姆。已按到账金额添加 {coins} 金币。余额：{balance}。"
 }

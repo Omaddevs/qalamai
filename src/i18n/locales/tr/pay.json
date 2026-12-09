@@ -66,5 +66,7 @@
   "lp.pr.customTitle": "Tam ihtiyacınız kadarını seçin",
   "lp.pr.customText": "Paket şart değil: {n} coinden başlayarak istediğiniz sayıyı seçin — fiyat sizin için hesaplanır, çok aldıkça ucuzlar.",
   "lp.pr.customBuy": "{n} coin satın al",
-  "lp.pr.cards": "HUMO, UZCARD ve VISA kartlarıyla"
+  "lp.pr.cards": "HUMO, UZCARD ve VISA kartlarıyla",
+  "pay.exactHint": "Son {tail} sum size özel işarettir. Tam olarak bu tutarı gönderin; ödemeniz daha hızlı, çoğu zaman anında onaylanır.",
+  "pay.partialNote": "{paid} sum geldi — {coins} coin yüklendi (sipariş {ordered} idi)"
 }

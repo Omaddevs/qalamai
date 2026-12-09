@@ -21,6 +21,7 @@ import { createTelegramLogin } from './modules/telegram/login.js'
 import { createQalamBot } from './modules/bot/service.js'
 import { createBackupBot } from './modules/backupbot/service.js'
 import { createPaymentReview } from './modules/payments/review.js'
+import { createPaymentCheck } from './modules/payments/check.js'
 import userRoutes from './modules/users/routes.js'
 import aiPicRoutes from './modules/ai/picRoutes.js'
 import avatarRoutes from './modules/users/avatar.js'
@@ -142,12 +143,21 @@ export async function buildApp(config) {
       }
       return row
     }
-    payReview.onChange((row) => live.publish(row.userId, { type: 'payment', payment: { id: row.id, status: row.status, coins: row.coins, reason: row.reason ?? null } }))
+    payReview.onChange((row) =>
+      live.publish(row.userId, {
+        type: 'payment',
+        payment: { id: row.id, status: row.status, coins: row.coins, reason: row.reason ?? null, ...(row.ordered ? { ordered: row.ordered, paid: row.paid, amount: row.amount } : {}) },
+      }),
+    )
   }
   const analytics = createAnalytics({ db, config })
   // Originality suite: plagiarism / AI estimate / Humanizer runs in a background queue
   // every Claude API call is priced and saved (ai_usage) for the admin panel's live Anthropic balance
   const aiMeter = createAiMeter({ db, log: app.log })
+  // every new card payment's receipt is read by the AI and compared with the order; a fully matching
+  // one is approved within the team's limits, then the receipt (with the reading) goes to the bot admins
+  const payCheck = createPaymentCheck({ db, config, review: payReview, meter: aiMeter, log: app.log })
+  if (qalamBot?.payments) payCheck.onDone((id) => qalamBot.payments.announce(id))
   const originality = createOriginalityService({ db, coins, config, log: app.log, aiMeter })
   originality.recover().catch((err) => app.log.warn({ err }, 'originality recover failed'))
   originality.purge().catch(() => {})
@@ -155,7 +165,7 @@ export async function buildApp(config) {
   purgeTimer.unref()
   // designs and documents made before the creations log existed are counted too (admin panel)
   backfillCreations(db, app.log).catch((err) => app.log.warn({ err }, 'creations backfill failed'))
-  app.decorate('ctx', { config, db, storage, tokens, pool, files, jobs, auth, coins, promos, promoCodes, payReview, originality, notifier, google, bot, telegram, botApi, qalamBot, backupBotApi, backupBot, live, push, driver, analytics, aiMeter })
+  app.decorate('ctx', { config, db, storage, tokens, pool, files, jobs, auth, coins, promos, promoCodes, payReview, payCheck, originality, notifier, google, bot, telegram, botApi, qalamBot, backupBotApi, backupBot, live, push, driver, analytics, aiMeter })
 
   /* ── auth decorators ── */
   const loadUser = async (req) => {

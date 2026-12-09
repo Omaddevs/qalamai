@@ -4,5 +4,7 @@
   "lv.new": "إشعار جديد",
   "lv.close": "إغلاق",
   "lv.notifyMe": "أبلغني عند المراجعة",
-  "lv.notifyOn": "سيصلك إشعار بالنتيجة"
+  "lv.notifyOn": "سيصلك إشعار بالنتيجة",
+  "nt.payment.partial.title": "تم تأكيد دفعتك جزئيًا",
+  "nt.payment.partial.body": "يُظهر الإيصال {paid} سوم، بينما كان الطلب {expected} سوم. أُضيفت {coins} عملة مقابل المبلغ المستلم. الرصيد: {balance}."
 }

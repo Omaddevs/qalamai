@@ -66,5 +66,7 @@
   "lp.pr.customTitle": "Wähle genau die Menge, die du brauchst",
   "lp.pr.customText": "Kein Paket nötig: jede Anzahl ab {n} Coins – der Preis wird für dich berechnet, mehr ist günstiger.",
   "lp.pr.customBuy": "{n} Coins kaufen",
-  "lp.pr.cards": "Mit HUMO-, UZCARD- und VISA-Karten"
+  "lp.pr.cards": "Mit HUMO-, UZCARD- und VISA-Karten",
+  "pay.exactHint": "Die letzten {tail} Sum sind deine persönliche Kennung. Überweise genau diesen Betrag, dann wird deine Zahlung schneller bestätigt – oft sofort.",
+  "pay.partialNote": "{paid} Sum eingegangen — {coins} Coins gutgeschrieben (bestellt waren {ordered})"
 }

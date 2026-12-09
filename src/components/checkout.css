@@ -608,6 +608,21 @@
   transition: background 0.15s;
 }
 .ck-amount-copy:hover { background: rgba(255, 255, 255, 0.18); }
+/* the buyer's own last söm: why the sum is not round */
+.ck-exact {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: -4px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--brand-soft, #f4fcdb);
+  color: var(--brand-fg, #4f6b00);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.ck-exact svg { flex: none; margin-top: 2px; }
 
 .ck-steps { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 0; padding: 0; list-style: none; counter-reset: ck; }
 .ck-steps li { position: relative; padding-inline-start: 36px; color: #4b5160; font-size: 14px; line-height: 1.45; counter-increment: ck; }
@@ -777,6 +792,7 @@
 .ck-history-main b { display: block; font-size: 15px; }
 .ck-history-main small { color: #8a909c; font-size: 12.5px; }
 .ck-history-reason { margin: 6px 0 0; padding: 8px 10px; border-radius: 10px; background: #fef2f2; color: #991b1b; font-size: 13px; }
+.ck-history-reason.partial { background: #fffbeb; color: #92400e; }
 .ck-history-empty { color: #8a909c; }
 .ck-history-sk { display: flex; flex-direction: column; gap: 10px; width: 100%; }
 .ck-history-sk i { height: 72px; border-radius: 18px; background: linear-gradient(110deg, #eceef2 30%, #f6f7f9 50%, #eceef2 70%); background-size: 200% 100%; animation: ck-sk 1.2s linear infinite; }

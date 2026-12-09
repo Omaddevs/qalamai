@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
 import { client, startServer } from './helpers.js'
-import { levelOf, periodRange, previousRange, shortName } from '../src/modules/leaders/service.js'
+import { currentStreak, levelOf, periodRange, previousRange, shortName, streakRuns } from '../src/modules/leaders/service.js'
 
 let srv
 before(async () => {
@@ -9,10 +9,11 @@ before(async () => {
 })
 after(() => srv.close())
 
-async function member(name) {
+async function member(name, { ref, vid } = {}) {
   const c = client(srv.base)
   const login = `l${Math.random().toString(36).slice(2, 10)}@test.uz`
-  const r = await c.req('POST', '/api/v1/auth/register', { json: { login, password: 'parol12345', name } })
+  const cookie = [ref && `qalam_ref=${ref}`, `qalam_vid=${vid ?? `vid-${Math.random().toString(36).slice(2, 12)}`}`].join('; ')
+  const r = await c.req('POST', '/api/v1/auth/register', { json: { login, password: 'parol12345', name }, headers: { cookie } })
   assert.equal(r.status, 200, JSON.stringify(r.body))
   return { c, user: r.body.user }
 }
@@ -36,16 +37,21 @@ test('periods in Tashkent time, names, levels', () => {
   assert.equal(shortName('Madina'), 'Madina')
   assert.equal(shortName(''), null)
   assert.equal(levelOf(0), 'new')
-  assert.equal(levelOf(50), 'active')
-  assert.equal(levelOf(3000), 'legend')
+  assert.equal(levelOf(100), 'active')
+  assert.equal(levelOf(6000), 'legend')
+  assert.deepEqual(streakRuns(['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-05', '2026-12-31', '2027-01-01']), [3, 1, 2])
+  const now = new Date('2026-12-09T10:00:00Z') // 9 December in Tashkent
+  assert.equal(currentStreak(['2026-12-07', '2026-12-08', '2026-12-09'], now), 3)
+  assert.equal(currentStreak(['2026-12-07', '2026-12-08'], now), 2) // today not yet: still counts up to yesterday
+  assert.equal(currentStreak(['2026-12-06', '2026-12-07'], now), 0)
 })
 
 test('board: points, order, own line, short names, no ids', async () => {
   const a = await member('Aziz Karimov')
   const b = await member('Bobur Aliyev')
   const idle = await member('Sardor Toirov')
-  await makeDocs(a.c, 3) // 9 points
-  await makeDocs(b.c, 5) // 15 points
+  await makeDocs(a.c, 3) // 9 + 5 for the active day = 14
+  await makeDocs(b.c, 5) // 15 + 5 = 20
 
   const r = await a.c.req('GET', '/api/v1/leaders?period=week')
   assert.equal(r.status, 200, JSON.stringify(r.body))
@@ -53,11 +59,14 @@ test('board: points, order, own line, short names, no ids', async () => {
   assert.ok(names.indexOf('Bobur A.') < names.indexOf('Aziz K.'))
   const bob = r.body.top.find((x) => x.name === 'Bobur A.')
   assert.equal(bob.works, 5)
-  assert.equal(bob.points, 15)
+  assert.equal(bob.points, 20)
+  assert.equal(bob.parts, undefined) // nobody sees what others' points are made of
   assert.equal(bob.me, false)
   assert.equal(r.body.me.me, true)
-  assert.equal(r.body.me.points, 9)
-  assert.equal(r.body.me.toNext, 7) // 15 − 9 + 1
+  assert.equal(r.body.me.points, 14)
+  assert.deepEqual(r.body.me.parts, { ai: 0, buy: 0, friends: 0, works: 9, tools: 0, days: 5, streak: 0, friday: 0 })
+  assert.equal(r.body.me.streakNow, 1)
+  assert.equal(r.body.me.toNext, 7) // 20 − 14 + 1
   assert.ok(!JSON.stringify(r.body).includes(a.user.id))
   assert.ok(!names.includes('Sardor T.'))
 
@@ -80,7 +89,7 @@ test('a day counts at most 10 works', async () => {
   const board = await createLeaders({ db: srv.app.ctx.db }).get('week', null)
   const k = board.top.find((x) => x.name === 'Kamola U.')
   assert.equal(k.works, 10)
-  assert.equal(k.points, 30)
+  assert.equal(k.points, 35)
 })
 
 test('prizes: the top three with an AI work get coins once, with a notice', async () => {
@@ -88,7 +97,7 @@ test('prizes: the top three with an AI work get coins once, with a notice', asyn
   const { c, user } = await member('Laylo Rasulova')
   const spent = await c.req('POST', '/api/v1/coins/spend', { json: { action: 'prezentatsiya', ref: 'prize-test-1' } })
   assert.equal(spent.status, 200, JSON.stringify(spent.body))
-  await makeDocs(c, 2) // 10 + 6 = 16 points, and the only one here with an AI work
+  await makeDocs(c, 2) // 35 + 6 + 5 = 46 points, and the only one here with an AI work
   const before = (await c.req('GET', '/api/v1/coins')).body.balance
 
   const { coins, notifier, promos, db } = srv.app.ctx
@@ -137,4 +146,33 @@ test('prizes: switched off pays nothing; weeks before the launch are never paid'
   } finally {
     await promos.save(s)
   }
+})
+
+test('points: AI coins, payments (not demo), friends in three steps, tools, Friday', async () => {
+  const { createLeaders } = await import('../src/modules/leaders/service.js')
+  const { coins, db } = srv.app.ctx
+  const inviter = await member('Rustam Qosimov')
+  const code = (await inviter.c.req('GET', '/api/v1/promos')).body.referral.code
+  const friend = await member('Doniyor Xolmatov', { ref: code })
+
+  await coins.credit(inviter.user.id, 201, { item: 'card', ref: 'pay-lb-1' }) // a checked card payment: 100 ⚡
+  await coins.purchase(inviter.user.id, 'c1000', 'demo:lb-1', { demo: true }) // demo: nothing
+  assert.equal((await inviter.c.req('POST', '/api/v1/coins/spend', { json: { action: 'kurs-ishi', ref: 'lb-kurs-1' } })).status, 200) // 190 ⚡
+  // 25 browser tool runs today: 20 count
+  const today = new Date(Date.now() + 5 * 3_600_000).toISOString().slice(0, 10)
+  await db.execute(`INSERT INTO usage (user_id, day, metric, count) VALUES ('${inviter.user.id}', '${today}', 'tool:pdf-merge', 25)`)
+  await coins.award(inviter.user.id, 20, 'promo', { item: 'friday', ref: 'friday:lb-test' }) // 10 ⚡
+
+  const leaders = createLeaders({ db })
+  const me1 = (await leaders.get('week', inviter.user)).me
+  assert.deepEqual(me1.parts, { ai: 190, buy: 100, friends: 20, works: 0, tools: 20, days: 5, streak: 0, friday: 10 })
+
+  // the friend's first AI work and first payment bring the inviter more
+  assert.equal((await friend.c.req('POST', '/api/v1/coins/spend', { json: { action: 'prezentatsiya', ref: 'lb-friend-1' } })).status, 200)
+  await coins.credit(friend.user.id, 100, { item: 'card', ref: 'pay-lb-2' })
+  await coins.credit(friend.user.id, 100, { item: 'card', ref: 'pay-lb-3' }) // only the first payment counts
+  const me2 = (await createLeaders({ db }).get('week', inviter.user)).me
+  assert.equal(me2.parts.friends, 20 + 30 + 50)
+  assert.equal(me2.points, 190 + 100 + 100 + 20 + 5 + 10)
+  assert.equal(me2.friends, 1)
 })

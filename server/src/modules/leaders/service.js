@@ -1,8 +1,13 @@
-// «Reyting» (leaderboard): who made the most on QalamAI this week, this month, all time.
-// Points come only from what the database already records, so nobody can type a score in:
-//   AI iş     a coin spend on an AI action that was not refunded          POINTS.ai
-//   iş        a design / document made (creations), at most WORK_DAY_CAP a day count
-//   döst      a friend who signed up through the user's link and was rewarded
+// «Reyting» (leaderboard): who did the most on QalamAI this week, this month, all time.
+// Points (⚡) come only from what the database already records, so nobody can type a score in:
+//   AI            1 ⚡ for every coin spent on an AI action (not refunded): a coursework counts more than a slide
+//   tölov         1 ⚡ for every BUY_COINS coins bought (card payments; demo purchases don't count)
+//   döst          a friend who signed up through the link (rewarded), more when that friend makes a first
+//                 AI work, most when the friend pays for the first time — fake accounts get only the first part
+//   loyiha        a design / document made, at most WORK_DAY_CAP a day
+//   vositalar     a file tool or alifbo run, at most TOOL_DAY_CAP a day
+//   faollik       every day with an own action, and a bonus for each STREAK_DAYS days in a row
+//   juma          taking the Friday gift
 // Guests and blocked accounts are left out. Names are shortened ("Aziz K.") and ids never leave
 // the server. A board is computed once per period and kept for TTL, so the page costs few queries.
 //
@@ -14,15 +19,17 @@ import { eq, sql } from 'drizzle-orm'
 import { schema } from '../../db/index.js'
 import { avatarUrlOf } from '../../lib/avatars.js'
 
-export const POINTS = { ai: 10, work: 3, friend: 25 }
+export const POINTS = { aiCoin: 1, buyCoins: 2, friend: 20, friendAi: 30, friendPay: 50, work: 3, tool: 1, day: 5, streak: 50, friday: 10 }
 export const WORK_DAY_CAP = 10
+export const TOOL_DAY_CAP = 20
+export const STREAK_DAYS = 7
 export const PERIODS = ['week', 'month', 'all']
 /** Levels by all-time points: the badge next to a name. */
 export const LEVELS = [
-  { id: 'legend', min: 3000 },
-  { id: 'master', min: 1000 },
-  { id: 'pro', min: 300 },
-  { id: 'active', min: 50 },
+  { id: 'legend', min: 6000 },
+  { id: 'master', min: 2000 },
+  { id: 'pro', min: 500 },
+  { id: 'active', min: 100 },
   { id: 'new', min: 0 },
 ]
 const TOP = 50
@@ -69,6 +76,32 @@ export function shortName(name) {
   return parts[1] ? `${first} ${[...parts[1]][0].toUpperCase()}.` : first
 }
 
+/** Lengths of the runs of consecutive days in a sorted list of 'YYYY-MM-DD'. */
+export function streakRuns(days) {
+  const runs = []
+  let prev = null
+  for (const d of days) {
+    const t = Date.parse(`${d}T00:00:00Z`)
+    if (prev !== null && t - prev === DAY) runs[runs.length - 1]++
+    else runs.push(1)
+    prev = t
+  }
+  return runs
+}
+
+/** Days in a row up to today (or yesterday, when today has nothing yet), Tashkent time. */
+export function currentStreak(days, now = new Date()) {
+  const set = new Set(days)
+  const today = Date.parse(`${dayKey(now)}T00:00:00Z`)
+  let t = set.has(dayKey(now)) ? today : today - DAY
+  let n = 0
+  while (set.has(new Date(t).toISOString().slice(0, 10))) {
+    n++
+    t -= DAY
+  }
+  return n
+}
+
 export function createLeaders({ db, coins = null, notifier = null, promos = null, log = null }) {
   const cache = new Map()
   const prizeSettings = async () => (promos ? (await promos.settings()).leaders : null)
@@ -77,44 +110,88 @@ export function createLeaders({ db, coins = null, notifier = null, promos = null
   async function compute(from, to) {
     const inRange = (col) =>
       from ? sql`${sql.raw(col)} >= ${from.toISOString()} AND ${sql.raw(col)} < ${to.toISOString()}` : sql`TRUE`
-    const rows = rowsOf(
-      await db.execute(sql`
-        WITH ai AS (
-          SELECT s.user_id, count(*)::int AS n, max(s.created_at) AS last FROM coin_ledger s
-          WHERE s.reason = 'spend' AND ${inRange('s.created_at')}
-            AND NOT EXISTS (SELECT 1 FROM coin_ledger r WHERE r.user_id = s.user_id AND r.reason = 'refund' AND r.ref = 'refund:' || s.ref)
-          GROUP BY 1
-        ), works AS (
-          SELECT user_id, sum(LEAST(n, ${WORK_DAY_CAP}))::int AS n, max(last) AS last FROM (
-            SELECT user_id, ((created_at AT TIME ZONE 'UTC') + interval '5 hours')::date AS d, count(*) AS n, max(created_at) AS last
-            FROM creations c WHERE ${inRange('c.created_at')} GROUP BY 1, 2
-          ) x GROUP BY 1
-        ), fr AS (
-          SELECT referrer_id AS user_id, count(*)::int AS n, max(created_at) AS last FROM referrals f
-          WHERE f.status = 'rewarded' AND ${inRange('f.created_at')} GROUP BY 1
-        ), ids AS (SELECT user_id FROM ai UNION SELECT user_id FROM works UNION SELECT user_id FROM fr)
-        SELECT u.id, u.name, u.avatar_key, u.avatar_at,
-          coalesce(ai.n, 0) AS ai, coalesce(works.n, 0) AS works, coalesce(fr.n, 0) AS friends,
-          greatest(ai.last, works.last, fr.last) AS last
-        FROM ids JOIN users u ON u.id = ids.user_id
-        LEFT JOIN ai ON ai.user_id = u.id LEFT JOIN works ON works.user_id = u.id LEFT JOIN fr ON fr.user_id = u.id
-        WHERE NOT u.is_guest AND u.blocked_at IS NULL
-      `),
-    )
-    return rows
-      .map((r) => {
-        const ai = Number(r.ai)
-        const works = Number(r.works)
-        const friends = Number(r.friends)
+    const day = (col) => sql.raw(`to_char((${col} AT TIME ZONE 'UTC') + interval '5 hours', 'YYYY-MM-DD')`)
+    const q = async (query) => rowsOf(await db.execute(query))
+    const dayRange = from ? sql`u.day >= ${dayKey(from)} AND u.day < ${dayKey(to)}` : sql`TRUE`
+    const notDemo = sql.raw(`coalesce(l.meta->>'demo', '') <> 'true'`)
+    const [spend, buy, made, tools, friday, invited, friendAi, friendPay] = await Promise.all([
+      q(sql`SELECT s.user_id, ${day('s.created_at')} AS d, count(*)::int AS n, sum(-s.delta)::int AS coins, max(s.created_at) AS last
+        FROM coin_ledger s WHERE s.reason = 'spend' AND ${inRange('s.created_at')}
+          AND NOT EXISTS (SELECT 1 FROM coin_ledger r WHERE r.user_id = s.user_id AND r.reason = 'refund' AND r.ref = 'refund:' || s.ref)
+        GROUP BY 1, 2`),
+      q(sql`SELECT l.user_id, ${day('l.created_at')} AS d, sum(l.delta)::int AS coins, max(l.created_at) AS last
+        FROM coin_ledger l WHERE l.reason IN ('purchase', 'reversal') AND ${notDemo} AND ${inRange('l.created_at')} GROUP BY 1, 2`),
+      q(sql`SELECT c.user_id, ${day('c.created_at')} AS d, count(*)::int AS n, max(c.created_at) AS last
+        FROM creations c WHERE ${inRange('c.created_at')} GROUP BY 1, 2`),
+      // browser runs (usage "tool:<id>", per day) and server runs (jobs)
+      q(sql`SELECT user_id, d, sum(n)::int AS n FROM (
+          SELECT u.user_id, u.day AS d, sum(u.count) AS n FROM usage u WHERE u.metric LIKE 'tool:%' AND ${dayRange} GROUP BY 1, 2
+          UNION ALL
+          SELECT j.user_id, ${day('j.created_at')} AS d, count(*) AS n FROM jobs j WHERE j.status = 'done' AND ${inRange('j.created_at')} GROUP BY 1, 2
+        ) x GROUP BY 1, 2`),
+      q(sql`SELECT l.user_id, ${day('l.created_at')} AS d, count(*)::int AS n, max(l.created_at) AS last
+        FROM coin_ledger l WHERE l.reason = 'promo' AND l.item = 'friday' AND ${inRange('l.created_at')} GROUP BY 1, 2`),
+      q(sql`SELECT f.referrer_id AS user_id, count(*)::int AS n FROM referrals f
+        WHERE f.status = 'rewarded' AND ${inRange('f.created_at')} GROUP BY 1`),
+      // a rewarded friend's first AI work / first payment ever, when it falls in the period
+      q(sql`SELECT f.referrer_id AS user_id, count(*)::int AS n FROM referrals f
+        JOIN (SELECT user_id, min(created_at) AS first FROM coin_ledger WHERE reason = 'spend' GROUP BY 1) x ON x.user_id = f.friend_id
+        WHERE f.status = 'rewarded' AND ${inRange('x.first')} GROUP BY 1`),
+      q(sql`SELECT f.referrer_id AS user_id, count(*)::int AS n FROM referrals f
+        JOIN (SELECT l.user_id, min(l.created_at) AS first FROM coin_ledger l WHERE l.reason = 'purchase' AND ${notDemo} GROUP BY 1) x ON x.user_id = f.friend_id
+        WHERE f.status = 'rewarded' AND ${inRange('x.first')} GROUP BY 1`),
+    ])
+
+    const acc = new Map()
+    const of = (id) => {
+      let a = acc.get(id)
+      if (!a) acc.set(id, (a = { id, aiCount: 0, aiCoins: 0, buyCoins: 0, works: 0, tools: 0, friday: 0, friends: 0, friendAi: 0, friendPay: 0, days: new Set(), last: null }))
+      return a
+    }
+    const seen = (a, d, last) => {
+      a.days.add(d)
+      if (last && (!a.last || new Date(last) > a.last)) a.last = new Date(last)
+    }
+    for (const r of spend) { const a = of(r.user_id); a.aiCount += Number(r.n); a.aiCoins += Number(r.coins); seen(a, r.d, r.last) }
+    for (const r of buy) { const a = of(r.user_id); a.buyCoins += Number(r.coins); if (Number(r.coins) > 0) seen(a, r.d, r.last) }
+    for (const r of made) { const a = of(r.user_id); a.works += Math.min(Number(r.n), WORK_DAY_CAP); seen(a, r.d, r.last) }
+    for (const r of tools) { const a = of(r.user_id); a.tools += Math.min(Number(r.n), TOOL_DAY_CAP); seen(a, r.d, null) }
+    for (const r of friday) { const a = of(r.user_id); a.friday += Number(r.n); seen(a, r.d, r.last) }
+    for (const r of invited) of(r.user_id).friends += Number(r.n)
+    for (const r of friendAi) of(r.user_id).friendAi += Number(r.n)
+    for (const r of friendPay) of(r.user_id).friendPay += Number(r.n)
+
+    const ids = [...acc.keys()]
+    const people = ids.length
+      ? await q(sql`SELECT id, name, avatar_key, avatar_at FROM users
+          WHERE id IN (${sql.join(ids.map((id) => sql`${id}`), sql`, `)}) AND NOT is_guest AND blocked_at IS NULL`)
+      : []
+    return people
+      .map((u) => {
+        const a = acc.get(u.id)
+        const days = [...a.days].sort()
+        const parts = {
+          ai: a.aiCoins * POINTS.aiCoin,
+          buy: Math.max(0, Math.floor(a.buyCoins / POINTS.buyCoins)),
+          friends: a.friends * POINTS.friend + a.friendAi * POINTS.friendAi + a.friendPay * POINTS.friendPay,
+          works: a.works * POINTS.work,
+          tools: a.tools * POINTS.tool,
+          days: days.length * POINTS.day,
+          streak: streakRuns(days).reduce((n, run) => n + Math.floor(run / STREAK_DAYS), 0) * POINTS.streak,
+          friday: a.friday * POINTS.friday,
+        }
         return {
-          id: r.id,
-          name: shortName(r.name),
-          avatarUrl: avatarUrlOf(r.id, r.avatar_key, r.avatar_at),
-          ai,
-          works,
-          friends,
-          points: ai * POINTS.ai + works * POINTS.work + friends * POINTS.friend,
-          lastAt: r.last ? new Date(r.last).toISOString() : null,
+          id: u.id,
+          name: shortName(u.name),
+          avatarUrl: avatarUrlOf(u.id, u.avatar_key, u.avatar_at),
+          ai: a.aiCount,
+          works: a.works,
+          friends: a.friends,
+          activeDays: days.length,
+          streakNow: currentStreak(days),
+          parts,
+          points: Object.values(parts).reduce((n, x) => n + x, 0),
+          lastAt: a.last ? a.last.toISOString() : null,
         }
       })
       .filter((r) => r.points > 0)
@@ -146,6 +223,8 @@ export function createLeaders({ db, coins = null, notifier = null, promos = null
     level: levelOf(levels.get(r.id) ?? r.points),
     me: r.id === meId,
     prize,
+    // what the points are made of (payments included) is shown only to the person themself
+    ...(r.id === meId ? { parts: r.parts, activeDays: r.activeDays, streakNow: r.streakNow } : {}),
   })
 
   const paidKey = (period, from) => `leaders:${period}:${dayKey(from)}`
@@ -230,12 +309,14 @@ export function createLeaders({ db, coins = null, notifier = null, promos = null
         players: rows.length,
         points: POINTS,
         workDayCap: WORK_DAY_CAP,
+        toolDayCap: TOOL_DAY_CAP,
+        streakDays: STREAK_DAYS,
         prizes,
         top: rows.slice(0, TOP).map((r) => pub(r, levels, meId, prizeOf.get(r.id) || null)),
         me: meId
           ? mine
             ? { ...pub(mine, levels, meId, prizeOf.get(mine.id) || null), toNext: ahead ? ahead.points - mine.points + 1 : 0 }
-            : { rank: null, points: 0, ai: 0, works: 0, friends: 0, level: levelOf(levels.get(meId) ?? 0), me: true, toNext: null, prize: null }
+            : { rank: null, points: 0, ai: 0, works: 0, friends: 0, level: levelOf(levels.get(meId) ?? 0), me: true, toNext: null, prize: null, parts: null, activeDays: 0, streakNow: 0 }
           : null,
         winners: before ? eligible(before).slice(0, 3).map((r) => pub(r, levels, meId, paid?.get(r.id) ?? null)) : [],
       }

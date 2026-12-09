@@ -4,7 +4,7 @@
 // Points are counted by the server (GET /leaders) from what really happened — nothing is faked here.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  Trophy, MagicWand, FilePlus, UserPlus, Timer, UsersThree, ArrowsClockwise, Sparkle, Crown as CrownIcon, ArrowUp, Lightning, SignIn, Medal, Gift, Info,
+  Trophy, MagicWand, FilePlus, UserPlus, Timer, UsersThree, ArrowsClockwise, Sparkle, Crown as CrownIcon, ArrowUp, Lightning, SignIn, Medal, Gift, Info, Coins, Toolbox, Fire, CalendarCheck,
 } from '@phosphor-icons/react'
 import { api, apiUrl, currentUser, onUser } from '../api.js'
 import { formatNumber, t } from '../i18n/index.js'
@@ -164,6 +164,61 @@ function Countdown({ to }) {
   )
 }
 
+/** "1 🪙 = 1 ⚡": how many coins make one point. */
+const Ratio = ({ coins }) => (
+  <span className="lb-ratio">
+    {coins}
+    <CoinIcon size={13} />=1<Lightning size={12} weight="fill" />
+  </span>
+)
+
+/** Every way to earn points, with the server's numbers (defaults until the board arrives). */
+function rules(data) {
+  const P = { aiCoin: 1, buyCoins: 2, friend: 20, friendAi: 30, friendPay: 50, work: 3, tool: 1, day: 5, streak: 50, friday: 10, ...data?.points }
+  const list = [
+    { id: 'ai', icon: MagicWand, title: t('lb.rules.ai'), hint: t('lb.rules.aiHint'), value: <Ratio coins={P.aiCoin} /> },
+    { id: 'buy', icon: Coins, title: t('lb.rules.buy'), hint: t('lb.rules.buyHint'), value: <Ratio coins={P.buyCoins} /> },
+    { id: 'friend', icon: UserPlus, title: t('lb.rules.friend'), hint: t('lb.rules.friendSteps', { a: P.friend, b: P.friendAi, c: P.friendPay }), value: `+${P.friend + P.friendAi + P.friendPay}` },
+    { id: 'work', icon: FilePlus, title: t('lb.rules.work'), hint: t('lb.rules.workHint', { n: data?.workDayCap ?? 10 }), value: `+${P.work}` },
+    { id: 'tools', icon: Toolbox, title: t('lb.rules.tools'), hint: t('lb.rules.workHint', { n: data?.toolDayCap ?? 20 }), value: `+${P.tool}` },
+    { id: 'day', icon: Fire, title: t('lb.rules.day'), hint: t('lb.rules.dayHint', { n: data?.streakDays ?? 7, bonus: P.streak }), value: `+${P.day}` },
+    { id: 'friday', icon: CalendarCheck, title: t('lb.rules.friday'), hint: t('lb.rules.fridayHint'), value: `+${P.friday}` },
+  ]
+  if (data?.prizes) list.push({ id: 'prize', icon: Gift, title: t('lb.rules.prize'), hint: t('lb.rules.prizeHint'), value: `+${formatNumber(data.prizes[0])}` })
+  return list
+}
+
+const PARTS = ['ai', 'buy', 'friends', 'works', 'tools', 'days', 'streak', 'friday']
+
+/** The user's own points split by source: a stacked bar and a legend. */
+function Parts({ me }) {
+  const parts = me.parts
+  const total = parts ? PARTS.reduce((n, k) => n + (parts[k] ?? 0), 0) : 0
+  if (!total) return null
+  const shown = PARTS.filter((k) => parts[k] > 0)
+  return (
+    <div className="lb-parts">
+      <div className="lb-parts-head">
+        <span>{t('lb.parts.title')}</span>
+        {me.streakNow > 1 && <em>{t('lb.streak', { n: me.streakNow })}</em>}
+      </div>
+      <div className="lb-parts-bar">
+        {shown.map((k) => (
+          <i key={k} className={`p-${k}`} style={{ flexGrow: parts[k] }} title={`${t(`lb.part.${k}`)}: ${parts[k]}`} />
+        ))}
+      </div>
+      <ul>
+        {shown.map((k) => (
+          <li key={k}>
+            <i className={`p-${k}`} />
+            {t(`lb.part.${k}`)} <b>{formatNumber(parts[k])}</b>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 function MeCard({ me, top, prizes }) {
   if (!me)
     return (
@@ -200,6 +255,7 @@ function MeCard({ me, top, prizes }) {
         <div><b>{me.works}</b><span>{t('lb.works')}</span></div>
         <div><b>{me.friends}</b><span>{t('lb.friends')}</span></div>
       </div>
+      <Parts me={me} />
       <div className="lb-progress" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
         <i style={{ width: `${pct}%` }} />
       </div>
@@ -412,28 +468,13 @@ export default function LeadersView({ onCreate, onTab }) {
           <div className="lb-card lb-rules">
             <h3>{t('lb.rules.title')}</h3>
             <ul>
-              <li>
-                <span className="lb-rule-ico ai"><MagicWand size={19} weight="duotone" /></span>
-                <span><b>{t('lb.rules.ai')}</b><small>{t('lb.rules.aiHint')}</small></span>
-                <em>+{data?.points.ai ?? 10}</em>
-              </li>
-              <li>
-                <span className="lb-rule-ico work"><FilePlus size={19} weight="duotone" /></span>
-                <span><b>{t('lb.rules.work')}</b><small>{t('lb.rules.workHint', { n: data?.workDayCap ?? 10 })}</small></span>
-                <em>+{data?.points.work ?? 3}</em>
-              </li>
-              <li>
-                <span className="lb-rule-ico friend"><UserPlus size={19} weight="duotone" /></span>
-                <span><b>{t('lb.rules.friend')}</b><small>{t('lb.rules.friendHint')}</small></span>
-                <em>+{data?.points.friend ?? 25}</em>
-              </li>
-              {data?.prizes && (
-                <li>
-                  <span className="lb-rule-ico prize"><Gift size={19} weight="duotone" /></span>
-                  <span><b>{t('lb.rules.prize')}</b><small>{t('lb.rules.prizeHint')}</small></span>
-                  <em>+{formatNumber(data.prizes[0])}</em>
+              {rules(data).map((r) => (
+                <li key={r.id}>
+                  <span className={`lb-rule-ico ${r.id}`}><r.icon size={19} weight="duotone" /></span>
+                  <span><b>{r.title}</b><small>{r.hint}</small></span>
+                  <em>{r.value}</em>
                 </li>
-              )}
+              ))}
             </ul>
             <div className="lb-rules-cta">
               <button className="lb-btn lime" onClick={onCreate}>

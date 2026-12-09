@@ -10,6 +10,7 @@ import { fridayWindow } from '../../shared/promos.js'
 
 const REASONS = { off: 'Aksiya öçiq edi', limit: 'Limitga yetgan', same_device: 'Öziga öziça (bir qurilma)' }
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+const PART_NAMES = { friday: 'Juma aksiyasi', referral: 'Döst taklifi', leaders: 'Reyting sovğasi' }
 
 export default function PromosPage() {
   const { data, error, busy, reload } = useLoad(() => admin.promos(), [])
@@ -46,7 +47,7 @@ export default function PromosPage() {
     setDraft(next)
     try {
       await admin.savePromos(saved)
-      setMsg({ ok: true, text: `${part === 'friday' ? 'Juma aksiyasi' : 'Döst taklifi'} ${next[part].enabled ? 'yoqildi' : 'öçirildi'}.` })
+      setMsg({ ok: true, text: `${PART_NAMES[part]} ${next[part].enabled ? 'yoqildi' : 'öçirildi'}.` })
       reload()
     } catch (err) {
       setDraft(draft)
@@ -79,6 +80,10 @@ export default function PromosPage() {
           <FridayEditor v={draft.friday} saved={data.settings.friday} limits={L} weeks={week} registered={s.registered} onChange={(p) => set('friday', p)} onToggle={() => toggle('friday')} />
           <ReferralEditor v={draft.referral} saved={data.settings.referral} limits={L} daily={s.referral.daily} onChange={(p) => set('referral', p)} onToggle={() => toggle('referral')} />
         </div>
+      )}
+
+      {draft?.leaders && L?.leaderCoins && (
+        <LeadersEditor v={draft.leaders} saved={data.settings.leaders} limits={L.leaderCoins} onChange={(p) => set('leaders', p)} onToggle={() => toggle('leaders')} />
       )}
 
       {s && (
@@ -227,6 +232,41 @@ function EditorHead({ icon: Icon, title, sub, on, onToggle, changed }) {
       <span className={`ad-pr-state ${on ? 'on' : ''}`}>{on ? 'Faol' : 'Öçiq'}</span>
       <Switch on={on} onClick={onToggle} label={on ? 'Öçiriş' : 'Yoqiş'} />
     </div>
+  )
+}
+
+const PLACES = ['1-örin', '2-örin', '3-örin']
+
+/** «Reyting» prizes: coins for the top three of each week and month (paid when the period ends). */
+function LeadersEditor({ v, saved, limits, onChange, onToggle }) {
+  const put = (period, i, n) => onChange({ [period]: v[period].map((x, j) => (j === i ? n : x)) })
+  const sum = (a) => a.reduce((x, y) => x + y, 0)
+  const row = (period, title, presets) => (
+    <div className="ad-pr-lb-row">
+      <h3>{title}</h3>
+      <div className="ad-pr-lb-grid">
+        {v[period].map((n, i) => (
+          <Stepper key={i} label={PLACES[i]} value={n} onChange={(x) => put(period, i, x)} min={limits.min} max={limits.max} step={10} presets={presets[i]} zero="Yöq" />
+        ))}
+      </div>
+    </div>
+  )
+  return (
+    <section className={`ad-card ad-pr-card ad-pr-lb ${v.enabled ? '' : 'is-off'}`}>
+      <EditorHead
+        icon={Trophy}
+        title="Reyting sovğasi"
+        sub="Hafta va oy tugaganda «Reyting»ning top-3 taliga coin beriladi (kamida 1 ta AI iş qilganlarga)"
+        on={v.enabled}
+        onToggle={onToggle}
+        changed={!same(v.week, saved.week) || !same(v.month, saved.month)}
+      />
+      {row('week', 'Har hafta (duşanba 00:00 da yopiladi)', [[50, 100, 200], [30, 60, 100], [15, 30, 50]])}
+      {row('month', 'Har oy (1-sanada yopiladi)', [[150, 300, 500], [75, 150, 250], [40, 75, 120]])}
+      <p className="ad-pr-note">
+        Haftasiga eñ köpi <b>{fmt(sum(v.week))} coin</b>, oyiga yana <b>{fmt(sum(v.month))} coin</b>. Coin va bildirişnoma davr tugagandan keyin bir soat içida avtomatik boradi; har bir davr faqat bir marta tölanadi.
+      </p>
+    </section>
   )
 }
 

@@ -50,5 +50,10 @@
   "lb.rules.friendHint": "내 링크로 가입한 친구마다",
   "lb.invite": "친구 초대",
   "lb.winners.week": "지난주 우승자",
-  "lb.winners.month": "지난달 우승자"
+  "lb.winners.month": "지난달 우승자",
+  "lb.prizeChip": "톱 3 상품:",
+  "lb.rules.prize": "톱 3에게 상품",
+  "lb.rules.prizeHint": "기간 종료 시 코인 지급 · AI 작업 1개 이상 필요",
+  "lb.prize.needAi": "상품을 받으려면 이번 기간에 AI 작업을 1개 이상 하세요",
+  "lb.prize.yours": "현재 순위 상품: +{n} 코인"
 }

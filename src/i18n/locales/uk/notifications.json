@@ -36,5 +36,8 @@
   "nt.referral.welcome.title": "Подарунок за запрошення: +{coins} коїнів",
   "nt.referral.welcome.body": "Додаткові коїни за реєстрацію за запрошенням друга. Баланс: {balance}.",
   "nt.support.reply.title": "Команда QalamAI відповіла",
-  "nt.support.reply.action": "Відкрити чат"
+  "nt.support.reply.action": "Відкрити чат",
+  "nt.leaders.prize.title": "{place}-е місце в рейтингу: +{coins} коїнів 🏆",
+  "nt.leaders.prize.body": "Вітаємо! Приз зараховано на рахунок. Баланс: {balance}.",
+  "nt.leaders.action": "Відкрити рейтинг"
 }

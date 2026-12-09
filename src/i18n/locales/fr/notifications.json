@@ -36,5 +36,8 @@
   "nt.referral.welcome.title": "Cadeau d’invitation : +{coins} pièces",
   "nt.referral.welcome.body": "Pièces en plus pour l’inscription via l’invitation d’un ami. Solde : {balance}.",
   "nt.support.reply.title": "L’équipe QalamAI a répondu",
-  "nt.support.reply.action": "Ouvrir le chat"
+  "nt.support.reply.action": "Ouvrir le chat",
+  "nt.leaders.prize.title": "N°{place} du classement : +{coins} pièces 🏆",
+  "nt.leaders.prize.body": "Félicitations ! Votre prix a été crédité. Solde : {balance}.",
+  "nt.leaders.action": "Voir le classement"
 }

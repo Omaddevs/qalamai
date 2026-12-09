@@ -77,8 +77,64 @@ test('a day counts at most 10 works', async () => {
   await makeDocs(c, 12)
   // the board is cached for a minute: build a fresh one through the service
   const { createLeaders } = await import('../src/modules/leaders/service.js')
-  const board = await createLeaders(srv.app.ctx.db).get('week', null)
+  const board = await createLeaders({ db: srv.app.ctx.db }).get('week', null)
   const k = board.top.find((x) => x.name === 'Kamola U.')
   assert.equal(k.works, 10)
   assert.equal(k.points, 30)
+})
+
+test('prizes: the top three with an AI work get coins once, with a notice', async () => {
+  const { createLeaders, periodRange } = await import('../src/modules/leaders/service.js')
+  const { c, user } = await member('Laylo Rasulova')
+  const spent = await c.req('POST', '/api/v1/coins/spend', { json: { action: 'prezentatsiya', ref: 'prize-test-1' } })
+  assert.equal(spent.status, 200, JSON.stringify(spent.body))
+  await makeDocs(c, 2) // 10 + 6 = 16 points, and the only one here with an AI work
+  const before = (await c.req('GET', '/api/v1/coins')).body.balance
+
+  const { coins, notifier, promos, db } = srv.app.ctx
+  const leaders = createLeaders({ db, coins, notifier, promos })
+  // a week later: this week is "the period before"
+  const later = new Date(periodRange('week').to.getTime() + 3_600_000)
+  const paid = await leaders.settle('week', later)
+  const mine = paid.find((w) => w.userId === user.id)
+  assert.ok(mine, JSON.stringify(paid))
+  assert.equal(mine.place, 1)
+  assert.equal(mine.coins, 100)
+  // people with no AI work (Kamola, 30 points) win nothing
+  assert.equal(paid.length, 1)
+  assert.equal((await c.req('GET', '/api/v1/coins')).body.balance, before + 100)
+
+  // paid once, even when asked again or by a second instance
+  assert.equal(await leaders.settle('week', later), null)
+  assert.equal(await createLeaders({ db, coins, notifier, promos }).settle('week', later), null)
+  assert.equal((await c.req('GET', '/api/v1/coins')).body.balance, before + 100)
+
+  const notes = await c.req('GET', '/api/v1/notifications')
+  const note = notes.body.items.find((n) => n.kind === 'leaders.prize')
+  assert.equal(note.data.place, 1)
+  assert.equal(note.data.coins, 100)
+
+  // next week's page shows the winner with the prize; this week's board shows the prize that's coming
+  const next = await leaders.get('week', user, later)
+  assert.equal(next.winners[0].me, true)
+  assert.equal(next.winners[0].prize, 100)
+  const now = await leaders.get('week', user)
+  assert.deepEqual(now.prizes, [100, 60, 30])
+  assert.equal(now.me.prize, 100)
+  assert.equal(now.top.find((x) => x.name === 'Kamola U.').prize, null)
+})
+
+test('prizes: switched off pays nothing; weeks before the launch are never paid', async () => {
+  const { createLeaders } = await import('../src/modules/leaders/service.js')
+  const { coins, notifier, promos, db } = srv.app.ctx
+  const leaders = createLeaders({ db, coins, notifier, promos })
+  assert.equal(await leaders.settle('week', new Date('2026-12-02T10:00:00Z')), null) // pays Nov 23–30: before launch
+  const s = await promos.settings()
+  await promos.save({ ...s, leaders: { ...s.leaders, enabled: false } })
+  try {
+    assert.equal(await leaders.settle('month', new Date(Date.now() + 40 * 86_400_000)), null)
+    assert.equal((await leaders.get('month', null)).prizes, null)
+  } finally {
+    await promos.save(s)
+  }
 })

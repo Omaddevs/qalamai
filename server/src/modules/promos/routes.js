@@ -65,6 +65,16 @@ export async function promoAdminRoutes(admin, promos) {
                 maxPerUser: int(PROMO_LIMITS.maxPerUser),
               },
             },
+            leaders: {
+              type: 'object',
+              required: ['enabled', 'week', 'month'],
+              additionalProperties: false,
+              properties: {
+                enabled: { type: 'boolean' },
+                week: { type: 'array', minItems: 3, maxItems: 3, items: int(PROMO_LIMITS.leaderCoins) },
+                month: { type: 'array', minItems: 3, maxItems: 3, items: int(PROMO_LIMITS.leaderCoins) },
+              },
+            },
           },
         },
       },

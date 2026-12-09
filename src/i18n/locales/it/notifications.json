@@ -36,5 +36,8 @@
   "nt.referral.welcome.title": "Regalo d’invito: +{coins} monete",
   "nt.referral.welcome.body": "Monete extra per esserti registrato con l’invito di un amico. Saldo: {balance}.",
   "nt.support.reply.title": "Il team QalamAI ha risposto",
-  "nt.support.reply.action": "Apri chat"
+  "nt.support.reply.action": "Apri chat",
+  "nt.leaders.prize.title": "#{place} in classifica: +{coins} monete 🏆",
+  "nt.leaders.prize.body": "Congratulazioni! Il premio è stato accreditato. Saldo: {balance}.",
+  "nt.leaders.action": "Apri classifica"
 }

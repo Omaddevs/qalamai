@@ -50,5 +50,10 @@
   "lb.rules.friendHint": "Setiap teman yang bergabung lewat tautan Anda",
   "lb.invite": "Undang teman",
   "lb.winners.week": "Pemenang minggu lalu",
-  "lb.winners.month": "Pemenang bulan lalu"
+  "lb.winners.month": "Pemenang bulan lalu",
+  "lb.prizeChip": "Hadiah 3 teratas:",
+  "lb.rules.prize": "Hadiah untuk 3 teratas",
+  "lb.rules.prizeHint": "Koin di akhir periode · minimal 1 karya AI",
+  "lb.prize.needAi": "Buat minimal 1 karya AI periode ini untuk mendapat hadiah",
+  "lb.prize.yours": "Hadiah untuk posisi Anda saat ini: +{n} koin"
 }

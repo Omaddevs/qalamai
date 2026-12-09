@@ -36,5 +36,8 @@
   "nt.referral.welcome.title": "هدیه دعوت: +{coins} سکه",
   "nt.referral.welcome.body": "سکه اضافه برای پیوستن با دعوت دوست. موجودی: {balance}.",
   "nt.support.reply.title": "تیم QalamAI پاسخ داد",
-  "nt.support.reply.action": "باز کردن گفتگو"
+  "nt.support.reply.action": "باز کردن گفتگو",
+  "nt.leaders.prize.title": "رتبه {place} در رده‌بندی: +{coins} سکه 🏆",
+  "nt.leaders.prize.body": "تبریک! جایزه به حساب شما اضافه شد. موجودی: {balance}.",
+  "nt.leaders.action": "باز کردن رده‌بندی"
 }

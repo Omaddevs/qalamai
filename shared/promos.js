@@ -2,11 +2,14 @@
 //   Juma sovğasi:   every Friday (Tashkent time) each registered account can take free coins once.
 //   Döst taklifi:   an account shares its link; when someone signs up through it, the inviter gets coins
 //                   (and, if the admin sets it, the new friend gets extra coins on top of the welcome bonus).
+//   Reyting sovğasi: when a week / month ends, the top three of «Reyting» get coins (only people who
+//                   made at least one AI work in it, so empty projects can't win coins).
 // The admin turns each one on/off and sets the amounts (admin_settings key 'promos').
 
 export const PROMO_DEFAULTS = {
   friday: { enabled: true, coins: 20 },
   referral: { enabled: true, coins: 30, friendCoins: 0, maxPerUser: 0 },
+  leaders: { enabled: true, week: [100, 60, 30], month: [300, 150, 75] },
 }
 
 /** Allowed ranges for the admin's numbers. maxPerUser 0 = no limit; friendCoins 0 = no extra for the friend. */
@@ -15,6 +18,7 @@ export const PROMO_LIMITS = {
   referralCoins: { min: 1, max: 1000 },
   friendCoins: { min: 0, max: 1000 },
   maxPerUser: { min: 0, max: 10000 },
+  leaderCoins: { min: 0, max: 5000 },
 }
 
 /** ?ref=<code> on any page of the site; the browser keeps it in this cookie until sign-up. */
@@ -34,7 +38,18 @@ export function promoSettings(saved) {
   return {
     friday: { ...PROMO_DEFAULTS.friday, ...(s.friday ?? {}) },
     referral: { ...PROMO_DEFAULTS.referral, ...(s.referral ?? {}) },
+    leaders: {
+      enabled: s.leaders?.enabled ?? PROMO_DEFAULTS.leaders.enabled,
+      week: prizeList(s.leaders?.week, PROMO_DEFAULTS.leaders.week),
+      month: prizeList(s.leaders?.month, PROMO_DEFAULTS.leaders.month),
+    },
   }
+}
+
+/** Three whole prize amounts (1st, 2nd, 3rd place); anything else falls back to the defaults. */
+function prizeList(v, fallback) {
+  const { min, max } = PROMO_LIMITS.leaderCoins
+  return Array.isArray(v) && v.length === 3 && v.every((n) => Number.isInteger(n) && n >= min && n <= max) ? [...v] : [...fallback]
 }
 
 /* ───────── Friday in Tashkent time (UTC+5, no daylight saving) ───────── */

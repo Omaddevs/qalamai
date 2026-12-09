@@ -36,5 +36,8 @@
   "nt.referral.welcome.title": "Prezent za zaproszenie: +{coins} monet",
   "nt.referral.welcome.body": "Dodatkowe monety za dołączenie z zaproszenia znajomego. Saldo: {balance}.",
   "nt.support.reply.title": "Zespół QalamAI odpowiedział",
-  "nt.support.reply.action": "Otwórz czat"
+  "nt.support.reply.action": "Otwórz czat",
+  "nt.leaders.prize.title": "{place}. miejsce w rankingu: +{coins} monet 🏆",
+  "nt.leaders.prize.body": "Gratulacje! Nagroda trafiła na konto. Saldo: {balance}.",
+  "nt.leaders.action": "Otwórz ranking"
 }

@@ -36,5 +36,8 @@
   "nt.referral.welcome.title": "Davet hediyesi: +{coins} jeton",
   "nt.referral.welcome.body": "Arkadaş davetiyle katıldığın için ek jeton. Bakiye: {balance}.",
   "nt.support.reply.title": "QalamAI ekibi yanıtladı",
-  "nt.support.reply.action": "Sohbeti aç"
+  "nt.support.reply.action": "Sohbeti aç",
+  "nt.leaders.prize.title": "Sıralamada {place}.: +{coins} jeton 🏆",
+  "nt.leaders.prize.body": "Tebrikler! Ödülün hesabına eklendi. Bakiye: {balance}.",
+  "nt.leaders.action": "Sıralamayı aç"
 }

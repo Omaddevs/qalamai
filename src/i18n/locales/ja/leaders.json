@@ -50,5 +50,10 @@
   "lb.rules.friendHint": "あなたのリンクから登録した友達1人ごと",
   "lb.invite": "友達を招待",
   "lb.winners.week": "先週の勝者",
-  "lb.winners.month": "先月の勝者"
+  "lb.winners.month": "先月の勝者",
+  "lb.prizeChip": "トップ3賞品：",
+  "lb.rules.prize": "トップ3に賞品",
+  "lb.rules.prizeHint": "期間終了時にコイン付与 · AI作品1件以上が条件",
+  "lb.prize.needAi": "賞品には期間中にAI作品を1件以上作成してください",
+  "lb.prize.yours": "現在の順位の賞品：+{n} コイン"
 }

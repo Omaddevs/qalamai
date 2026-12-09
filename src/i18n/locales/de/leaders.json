@@ -50,5 +50,10 @@
   "lb.rules.friendHint": "Jeder Freund, der über deinen Link kommt",
   "lb.invite": "Freund einladen",
   "lb.winners.week": "Gewinner der letzten Woche",
-  "lb.winners.month": "Gewinner des letzten Monats"
+  "lb.winners.month": "Gewinner des letzten Monats",
+  "lb.prizeChip": "Preise Top 3:",
+  "lb.rules.prize": "Ein Preis für die Top 3",
+  "lb.rules.prizeHint": "Coins am Ende des Zeitraums · mind. 1 KI-Werk nötig",
+  "lb.prize.needAi": "Erstelle in diesem Zeitraum mind. 1 KI-Werk, um den Preis zu bekommen",
+  "lb.prize.yours": "Preis für deinen aktuellen Platz: +{n} Coins"
 }

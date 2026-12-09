@@ -50,5 +50,10 @@
   "lb.rules.friendHint": "每位通过你的链接加入的好友",
   "lb.invite": "邀请好友",
   "lb.winners.week": "上周冠军",
-  "lb.winners.month": "上月冠军"
+  "lb.winners.month": "上月冠军",
+  "lb.prizeChip": "前三名奖励：",
+  "lb.rules.prize": "前三名有奖励",
+  "lb.rules.prizeHint": "周期结束时发放金币 · 至少需 1 份 AI 作品",
+  "lb.prize.needAi": "本周期至少完成 1 份 AI 作品才能获得奖励",
+  "lb.prize.yours": "当前名次奖励：+{n} 枚金币"
 }

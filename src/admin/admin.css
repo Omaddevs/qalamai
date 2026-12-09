@@ -3070,6 +3070,13 @@
 .ad-pr-note { margin: 16px 0 0; padding: 12px 14px; border: 1px dashed var(--ad-line); border-radius: 12px; color: var(--ad-muted); font-size: 12.5px; line-height: 1.55; }
 .ad-pr-note b { color: var(--ad-ink); }
 
+/* Reyting sovğasi: 1-, 2-, 3-örin for a week and a month */
+.ad-pr-lb { margin-top: 18px; }
+.ad-pr-lb-row { margin-top: 18px; }
+.ad-pr-lb-row h3 { margin: 0 0 4px; font-size: 13.5px; font-weight: 700; }
+.ad-pr-lb-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 860px) { .ad-pr-lb-grid { grid-template-columns: 1fr; } }
+
 .ad-pr-chart { margin-top: 18px; }
 .ad-pr-chart-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
 .ad-pr-chart-head span { font-size: 13px; font-weight: 650; }

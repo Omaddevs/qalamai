@@ -36,5 +36,8 @@
   "nt.referral.welcome.title": "邀请礼物：+{coins} 枚金币",
   "nt.referral.welcome.body": "通过好友邀请注册的额外金币。余额：{balance}。",
   "nt.support.reply.title": "QalamAI 团队已回复",
-  "nt.support.reply.action": "打开聊天"
+  "nt.support.reply.action": "打开聊天",
+  "nt.leaders.prize.title": "排行榜第 {place} 名：+{coins} 枚金币 🏆",
+  "nt.leaders.prize.body": "恭喜！奖励已到账。余额：{balance}。",
+  "nt.leaders.action": "查看排行榜"
 }

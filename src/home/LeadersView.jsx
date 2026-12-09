@@ -4,11 +4,12 @@
 // Points are counted by the server (GET /leaders) from what really happened — nothing is faked here.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  Trophy, MagicWand, FilePlus, UserPlus, Timer, UsersThree, ArrowsClockwise, Sparkle, Crown as CrownIcon, ArrowUp, Lightning, SignIn, Medal,
+  Trophy, MagicWand, FilePlus, UserPlus, Timer, UsersThree, ArrowsClockwise, Sparkle, Crown as CrownIcon, ArrowUp, Lightning, SignIn, Medal, Gift, Info,
 } from '@phosphor-icons/react'
 import { api, apiUrl, currentUser, onUser } from '../api.js'
 import { formatNumber, t } from '../i18n/index.js'
 import { useCountdown } from '../promos.js'
+import { CoinIcon } from '../components/Coins.jsx'
 import './leaders.css'
 
 const PERIODS = ['week', 'month', 'all']
@@ -114,7 +115,7 @@ const Name = ({ p }) => (
   </>
 )
 
-function Seat({ p, place }) {
+function Seat({ p, place, prize }) {
   return (
     <div className={`lb-seat s${place} ${p ? '' : 'empty'} ${p?.me ? 'is-me' : ''}`}>
       <div className="lb-seat-who">
@@ -133,6 +134,11 @@ function Seat({ p, place }) {
               <Lightning size={13} weight="fill" /> <Count value={p.points} />
             </span>
           </div>
+        )}
+        {prize > 0 && (
+          <span className="lb-seat-prize" title={t('lb.rules.prizeHint')}>
+            <CoinIcon size={14} /> +{formatNumber(prize)}
+          </span>
         )}
       </div>
       <div className="lb-block">
@@ -158,7 +164,7 @@ function Countdown({ to }) {
   )
 }
 
-function MeCard({ me, top }) {
+function MeCard({ me, top, prizes }) {
   if (!me)
     return (
       <div className="lb-card lb-me guest">
@@ -197,6 +203,16 @@ function MeCard({ me, top }) {
       <div className="lb-progress" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
         <i style={{ width: `${pct}%` }} />
       </div>
+      {prizes && me.rank && me.rank <= 3 && me.ai === 0 && (
+        <p className="lb-me-warn">
+          <Info size={15} weight="bold" /> {t('lb.prize.needAi')}
+        </p>
+      )}
+      {me.prize > 0 && (
+        <p className="lb-me-prize">
+          <Gift size={15} weight="fill" /> {t('lb.prize.yours', { n: formatNumber(me.prize) })}
+        </p>
+      )}
       <p className="lb-me-hint">
         {!me.rank ? (
           t('lb.me.join')
@@ -301,6 +317,13 @@ export default function LeadersView({ onCreate, onTab }) {
               t('lb.allTime')
             )}
           </span>
+          {data?.prizes && (
+            <span className="lb-chip prize">
+              <Gift size={15} weight="fill" />
+              {t('lb.prizeChip')} <b>{data.prizes.map((n) => formatNumber(n)).join(' · ')}</b>
+              <CoinIcon size={14} />
+            </span>
+          )}
           <span className="lb-chip">
             <UsersThree size={15} weight="bold" />
             {t('lb.players')} <b>{data ? formatNumber(data.players) : '…'}</b>
@@ -309,7 +332,7 @@ export default function LeadersView({ onCreate, onTab }) {
 
         <div className={`lb-podium ${data ? 'ready' : ''}`} key={period}>
           {podium.map((p, i) => (
-            <Seat key={i} p={p} place={[2, 1, 3][i]} />
+            <Seat key={i} p={p} place={[2, 1, 3][i]} prize={p ? p.prize : data?.prizes?.[[1, 0, 2][i]]} />
           ))}
         </div>
       </section>
@@ -369,6 +392,11 @@ export default function LeadersView({ onCreate, onTab }) {
                   <span className="c-n" role="cell" data-label={t('lb.friends')}>{p.friends}</span>
                   <span className="c-ago" role="cell">{ago(p.lastAt)}</span>
                   <span className="c-pts" role="cell">
+                    {p.prize > 0 && (
+                      <i className="lb-row-prize" title={t('lb.rules.prizeHint')}>
+                        <Gift size={12} weight="fill" />+{formatNumber(p.prize)}
+                      </i>
+                    )}
                     <Lightning size={14} weight="fill" />
                     {formatNumber(p.points)}
                   </span>
@@ -379,7 +407,7 @@ export default function LeadersView({ onCreate, onTab }) {
         </section>
 
         <aside className="lb-side">
-          {data && <MeCard me={data.me} top={top} />}
+          {data && <MeCard me={data.me} top={top} prizes={data.prizes} />}
 
           <div className="lb-card lb-rules">
             <h3>{t('lb.rules.title')}</h3>
@@ -399,6 +427,13 @@ export default function LeadersView({ onCreate, onTab }) {
                 <span><b>{t('lb.rules.friend')}</b><small>{t('lb.rules.friendHint')}</small></span>
                 <em>+{data?.points.friend ?? 25}</em>
               </li>
+              {data?.prizes && (
+                <li>
+                  <span className="lb-rule-ico prize"><Gift size={19} weight="duotone" /></span>
+                  <span><b>{t('lb.rules.prize')}</b><small>{t('lb.rules.prizeHint')}</small></span>
+                  <em className="coin"><CoinIcon size={15} /></em>
+                </li>
+              )}
             </ul>
             <div className="lb-rules-cta">
               <button className="lb-btn lime" onClick={onCreate}>
@@ -413,12 +448,16 @@ export default function LeadersView({ onCreate, onTab }) {
           {data?.winners?.length > 0 && (
             <div className="lb-card lb-winners">
               <h3>{t(`lb.winners.${period}`)}</h3>
-              {data.winners.map((p) => (
-                <div key={p.rank} className={`lb-winner w${p.rank} ${p.me ? 'is-me' : ''}`}>
-                  <span className="lb-winner-medal">{p.rank}</span>
+              {data.winners.map((p, i) => (
+                <div key={i} className={`lb-winner w${i + 1} ${p.me ? 'is-me' : ''}`}>
+                  <span className="lb-winner-medal">{i + 1}</span>
                   <Avatar p={p} size={34} />
                   <b><Name p={p} /></b>
-                  <span className="lb-winner-pts">{formatNumber(p.points)}</span>
+                  {p.prize > 0 ? (
+                    <span className="lb-winner-prize"><CoinIcon size={14} /> +{formatNumber(p.prize)}</span>
+                  ) : (
+                    <span className="lb-winner-pts">{formatNumber(p.points)}</span>
+                  )}
                 </div>
               ))}
             </div>

@@ -50,5 +50,10 @@
   "lb.rules.friendHint": "هر دوستی که با پیوند شما بپیوندد",
   "lb.invite": "دعوت از دوست",
   "lb.winners.week": "برندگان هفته گذشته",
-  "lb.winners.month": "برندگان ماه گذشته"
+  "lb.winners.month": "برندگان ماه گذشته",
+  "lb.prizeChip": "جوایز ۳ نفر برتر:",
+  "lb.rules.prize": "جایزه برای ۳ نفر برتر",
+  "lb.rules.prizeHint": "سکه در پایان دوره · دست‌کم ۱ کار AI لازم است",
+  "lb.prize.needAi": "برای گرفتن جایزه در این دوره دست‌کم ۱ کار AI انجام دهید",
+  "lb.prize.yours": "جایزه جایگاه فعلی شما: +{n} سکه"
 }

@@ -36,5 +36,8 @@
   "nt.referral.welcome.title": "Einladungsgeschenk: +{coins} Coins",
   "nt.referral.welcome.body": "Extra-Coins für die Registrierung über die Einladung eines Freundes. Guthaben: {balance}.",
   "nt.support.reply.title": "Das QalamAI-Team hat geantwortet",
-  "nt.support.reply.action": "Chat öffnen"
+  "nt.support.reply.action": "Chat öffnen",
+  "nt.leaders.prize.title": "Platz {place} der Bestenliste: +{coins} Coins 🏆",
+  "nt.leaders.prize.body": "Glückwunsch! Dein Preis wurde gutgeschrieben. Guthaben: {balance}.",
+  "nt.leaders.action": "Bestenliste öffnen"
 }

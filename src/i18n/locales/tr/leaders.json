@@ -50,5 +50,10 @@
   "lb.rules.friendHint": "Bağlantınla katılan her arkadaş",
   "lb.invite": "Arkadaş davet et",
   "lb.winners.week": "Geçen haftanın kazananları",
-  "lb.winners.month": "Geçen ayın kazananları"
+  "lb.winners.month": "Geçen ayın kazananları",
+  "lb.prizeChip": "İlk 3 ödülü:",
+  "lb.rules.prize": "İlk 3'e ödül",
+  "lb.rules.prizeHint": "Dönem sonunda jeton · en az 1 AI işi gerekir",
+  "lb.prize.needAi": "Ödül için bu dönemde en az 1 AI işi yap",
+  "lb.prize.yours": "Şu anki sıran için ödül: +{n} jeton"
 }

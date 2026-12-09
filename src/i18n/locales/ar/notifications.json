@@ -36,5 +36,8 @@
   "nt.referral.welcome.title": "هدية الدعوة: +{coins} عملة",
   "nt.referral.welcome.body": "عملات إضافية للتسجيل عبر دعوة صديق. الرصيد: {balance}.",
   "nt.support.reply.title": "رد فريق QalamAI",
-  "nt.support.reply.action": "فتح الدردشة"
+  "nt.support.reply.action": "فتح الدردشة",
+  "nt.leaders.prize.title": "المركز {place} في لوحة الصدارة: +{coins} عملة 🏆",
+  "nt.leaders.prize.body": "تهانينا! أُضيفت جائزتك. الرصيد: {balance}.",
+  "nt.leaders.action": "افتح لوحة الصدارة"
 }

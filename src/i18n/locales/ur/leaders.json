@@ -50,5 +50,10 @@
   "lb.rules.friendHint": "آپ کے لنک سے شامل ہونے والا ہر دوست",
   "lb.invite": "دوست کو مدعو کریں",
   "lb.winners.week": "پچھلے ہفتے کے فاتحین",
-  "lb.winners.month": "پچھلے مہینے کے فاتحین"
+  "lb.winners.month": "پچھلے مہینے کے فاتحین",
+  "lb.prizeChip": "ٹاپ 3 انعامات:",
+  "lb.rules.prize": "ٹاپ 3 کے لیے انعام",
+  "lb.rules.prizeHint": "مدت کے آخر میں کوائن · کم از کم 1 AI کام ضروری",
+  "lb.prize.needAi": "انعام کے لیے اس مدت میں کم از کم 1 AI کام کریں",
+  "lb.prize.yours": "موجودہ پوزیشن کا انعام: +{n} کوائن"
 }

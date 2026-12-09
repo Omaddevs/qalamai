@@ -50,5 +50,10 @@
   "lb.rules.friendHint": "Ogni amico che si iscrive con il tuo link",
   "lb.invite": "Invita un amico",
   "lb.winners.week": "Vincitori della scorsa settimana",
-  "lb.winners.month": "Vincitori del mese scorso"
+  "lb.winners.month": "Vincitori del mese scorso",
+  "lb.prizeChip": "Premi top 3:",
+  "lb.rules.prize": "Un premio per i primi 3",
+  "lb.rules.prizeHint": "Monete a fine periodo · serve almeno 1 lavoro IA",
+  "lb.prize.needAi": "Fai almeno 1 lavoro IA in questo periodo per avere il premio",
+  "lb.prize.yours": "Premio per la posizione attuale: +{n} monete"
 }

@@ -36,5 +36,8 @@
   "nt.referral.welcome.title": "Quà mời: +{coins} xu",
   "nt.referral.welcome.body": "Xu thêm vì tham gia qua lời mời của bạn bè. Số dư: {balance}.",
   "nt.support.reply.title": "Đội ngũ QalamAI đã trả lời",
-  "nt.support.reply.action": "Mở trò chuyện"
+  "nt.support.reply.action": "Mở trò chuyện",
+  "nt.leaders.prize.title": "Hạng {place} bảng xếp hạng: +{coins} xu 🏆",
+  "nt.leaders.prize.body": "Chúc mừng! Phần thưởng đã được cộng. Số dư: {balance}.",
+  "nt.leaders.action": "Mở bảng xếp hạng"
 }

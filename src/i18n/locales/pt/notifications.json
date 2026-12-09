@@ -36,5 +36,8 @@
   "nt.referral.welcome.title": "Presente de convite: +{coins} moedas",
   "nt.referral.welcome.body": "Moedas extras por entrar pelo convite de um amigo. Saldo: {balance}.",
   "nt.support.reply.title": "A equipe QalamAI respondeu",
-  "nt.support.reply.action": "Abrir chat"
+  "nt.support.reply.action": "Abrir chat",
+  "nt.leaders.prize.title": "#{place} na classificação: +{coins} moedas 🏆",
+  "nt.leaders.prize.body": "Parabéns! Seu prêmio foi creditado. Saldo: {balance}.",
+  "nt.leaders.action": "Ver classificação"
 }

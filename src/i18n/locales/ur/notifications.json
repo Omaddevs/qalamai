@@ -36,5 +36,8 @@
   "nt.referral.welcome.title": "دعوت کا تحفہ: +{coins} کوائن",
   "nt.referral.welcome.body": "دوست کی دعوت سے شامل ہونے پر اضافی کوائن۔ بیلنس: {balance}۔",
   "nt.support.reply.title": "QalamAI ٹیم نے جواب دیا",
-  "nt.support.reply.action": "چیٹ کھولیں"
+  "nt.support.reply.action": "چیٹ کھولیں",
+  "nt.leaders.prize.title": "لیڈر بورڈ پر #{place}: +{coins} کوائن 🏆",
+  "nt.leaders.prize.body": "مبارک ہو! آپ کا انعام شامل ہو گیا۔ بیلنس: {balance}۔",
+  "nt.leaders.action": "لیڈر بورڈ کھولیں"
 }

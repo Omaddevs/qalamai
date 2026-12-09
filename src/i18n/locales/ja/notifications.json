@@ -36,5 +36,8 @@
   "nt.referral.welcome.title": "招待プレゼント：+{coins} コイン",
   "nt.referral.welcome.body": "友だちの招待で登録した特典コインです。残高：{balance}。",
   "nt.support.reply.title": "QalamAI チームから返信がありました",
-  "nt.support.reply.action": "チャットを開く"
+  "nt.support.reply.action": "チャットを開く",
+  "nt.leaders.prize.title": "ランキング{place}位：+{coins} コイン 🏆",
+  "nt.leaders.prize.body": "おめでとうございます！賞品が付与されました。残高：{balance}",
+  "nt.leaders.action": "ランキングを見る"
 }

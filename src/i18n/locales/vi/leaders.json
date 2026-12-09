@@ -50,5 +50,10 @@
   "lb.rules.friendHint": "Mỗi người bạn tham gia qua liên kết của bạn",
   "lb.invite": "Mời bạn bè",
   "lb.winners.week": "Người thắng tuần trước",
-  "lb.winners.month": "Người thắng tháng trước"
+  "lb.winners.month": "Người thắng tháng trước",
+  "lb.prizeChip": "Giải top 3:",
+  "lb.rules.prize": "Phần thưởng cho top 3",
+  "lb.rules.prizeHint": "Nhận xu cuối kỳ · cần ít nhất 1 bài AI",
+  "lb.prize.needAi": "Hãy làm ít nhất 1 bài AI trong kỳ này để nhận thưởng",
+  "lb.prize.yours": "Thưởng cho hạng hiện tại: +{n} xu"
 }

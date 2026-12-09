@@ -50,5 +50,10 @@
   "lb.rules.friendHint": "Każdy znajomy, który dołączy z Twojego linku",
   "lb.invite": "Zaproś znajomego",
   "lb.winners.week": "Zwycięzcy zeszłego tygodnia",
-  "lb.winners.month": "Zwycięzcy zeszłego miesiąca"
+  "lb.winners.month": "Zwycięzcy zeszłego miesiąca",
+  "lb.prizeChip": "Nagrody top 3:",
+  "lb.rules.prize": "Nagroda dla top 3",
+  "lb.rules.prizeHint": "Monety na koniec okresu · min. 1 praca AI",
+  "lb.prize.needAi": "Zrób w tym okresie min. 1 pracę AI, by dostać nagrodę",
+  "lb.prize.yours": "Nagroda za obecne miejsce: +{n} monet"
 }

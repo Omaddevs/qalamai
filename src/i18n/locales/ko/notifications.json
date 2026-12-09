@@ -36,5 +36,8 @@
   "nt.referral.welcome.title": "초대 선물: +{coins} 코인",
   "nt.referral.welcome.body": "친구 초대로 가입한 보너스 코인이에요. 잔액: {balance}.",
   "nt.support.reply.title": "QalamAI 팀이 답변했습니다",
-  "nt.support.reply.action": "채팅 열기"
+  "nt.support.reply.action": "채팅 열기",
+  "nt.leaders.prize.title": "리더보드 {place}위: +{coins} 코인 🏆",
+  "nt.leaders.prize.body": "축하합니다! 상품이 지급되었어요. 잔액: {balance}",
+  "nt.leaders.action": "리더보드 열기"
 }

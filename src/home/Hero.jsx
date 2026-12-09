@@ -583,9 +583,15 @@ export default function Hero({ mode, onMode, q, onQ, inputRef, typeLabel, onType
                     className="hx-type-pop"
                     button={({ toggle, open }) => (
                       <button type="button" className={`hx-pill ${open ? 'open' : ''}`} onClick={toggle} aria-label={t('hx.type')}>
-                        <span className="hx-pill-ic" style={{ background: COLORS[type.color].to }}>
-                          <type.icon size={14} weight="fill" color="#fff" />
-                        </span>
+                        {type.img ? (
+                          <span className="hx-pill-ic art">
+                            <img src={type.img} alt="" draggable="false" />
+                          </span>
+                        ) : (
+                          <span className="hx-pill-ic" style={{ background: COLORS[type.color].to }}>
+                            <type.icon size={14} weight="fill" color="#fff" />
+                          </span>
+                        )}
                         <span className="hx-pill-label">{type.label}</span>
                         <CaretDown size={11} weight="bold" className="hx-pill-caret" />
                       </button>
@@ -607,7 +613,7 @@ export default function Hero({ mode, onMode, q, onQ, inputRef, typeLabel, onType
                                 close()
                               }}
                             >
-                              <CatTile icon={c.icon} color={c.color} />
+                              <CatTile icon={c.icon} color={c.color} img={c.img} />
                               <span className="hx-type-text">
                                 {c.label}
                                 <small>{blueprintOf(c.id).format === 'doc' ? t('hx.a4') : t('hx.slides')}</small>

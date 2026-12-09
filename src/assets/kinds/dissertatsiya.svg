@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><defs>
+<linearGradient id="qdissertatsiya-lime" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6FCA2"/><stop offset="1" stop-color="#AEDC2E"/></linearGradient>
+<linearGradient id="qdissertatsiya-lav" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9CFFF"/><stop offset="1" stop-color="#8C78F0"/></linearGradient>
+<linearGradient id="qdissertatsiya-lavl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEE9FF"/><stop offset="1" stop-color="#C3B6FA"/></linearGradient>
+<linearGradient id="qdissertatsiya-ink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3D3D3D"/><stop offset="1" stop-color="#0F0F0F"/></linearGradient>
+<linearGradient id="qdissertatsiya-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F1EFE7"/></linearGradient>
+<linearGradient id="qdissertatsiya-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8F25A" stop-opacity=".95"/><stop offset="1" stop-color="#C8F25A" stop-opacity=".15"/></linearGradient>
+<filter id="qdissertatsiya-sh" x="-25%" y="-25%" width="150%" height="160%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.6" flood-color="#141414" flood-opacity=".18"/></filter>
+</defs><ellipse cx="32" cy="59.5" rx="19" ry="2.4" fill="#141414" opacity=".10"/>
+<path d="M28 11v13L15.5 45.5A5 5 0 0 0 19.8 53h24.4a5 5 0 0 0 4.3-7.5L36 24V11Z" fill="url(#qdissertatsiya-paper)" filter="url(#qdissertatsiya-sh)"/>
+<path d="M21 36q5.5-3.2 11 0t11 0l5.5 9.5a5 5 0 0 1-4.3 7.5H19.8a5 5 0 0 1-4.3-7.5Z" fill="url(#qdissertatsiya-lav)"/>
+<path d="M28 11v13L15.5 45.5A5 5 0 0 0 19.8 53h24.4a5 5 0 0 0 4.3-7.5L36 24V11" fill="none" stroke="#141414" stroke-width="2.4" stroke-linejoin="round"/>
+<rect x="24.5" y="6.5" width="15" height="5.5" rx="2.75" fill="url(#qdissertatsiya-ink)"/>
+<circle cx="27" cy="45" r="3" fill="url(#qdissertatsiya-lime)"/><circle cx="35" cy="41" r="2" fill="url(#qdissertatsiya-lime)"/><circle cx="37.5" cy="47.5" r="1.6" fill="#fff" opacity=".8"/>
+<circle cx="32" cy="30" r="1.5" fill="#C8F25A"/><circle cx="30" cy="24" r="1.1" fill="#B6A6F7"/>
+<rect x="30.2" y="14" width="1.4" height="8" rx=".7" fill="#fff" opacity=".9"/>
+<path transform="translate(48 14) scale(1.1)" d="M0-4.5C.5-1.2 1.2-.5 4.5 0 1.2.5.5 1.2 0 4.5-.5 1.2-1.2.5-4.5 0-1.2-.5-.5-1.2 0-4.5Z" fill="#141414"/><path transform="translate(16 22) scale(0.6)" d="M0-4.5C.5-1.2 1.2-.5 4.5 0 1.2.5.5 1.2 0 4.5-.5 1.2-1.2.5-4.5 0-1.2-.5-.5-1.2 0-4.5Z" fill="#9C8AF2"/></svg>

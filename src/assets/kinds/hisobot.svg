@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><defs>
+<linearGradient id="qhisobot-lime" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6FCA2"/><stop offset="1" stop-color="#AEDC2E"/></linearGradient>
+<linearGradient id="qhisobot-lav" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9CFFF"/><stop offset="1" stop-color="#8C78F0"/></linearGradient>
+<linearGradient id="qhisobot-lavl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEE9FF"/><stop offset="1" stop-color="#C3B6FA"/></linearGradient>
+<linearGradient id="qhisobot-ink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3D3D3D"/><stop offset="1" stop-color="#0F0F0F"/></linearGradient>
+<linearGradient id="qhisobot-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F1EFE7"/></linearGradient>
+<linearGradient id="qhisobot-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8F25A" stop-opacity=".95"/><stop offset="1" stop-color="#C8F25A" stop-opacity=".15"/></linearGradient>
+<filter id="qhisobot-sh" x="-25%" y="-25%" width="150%" height="160%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.6" flood-color="#141414" flood-opacity=".18"/></filter>
+</defs><ellipse cx="32" cy="59.5" rx="19" ry="2.4" fill="#141414" opacity=".10"/>
+<rect x="8" y="8" width="48" height="46" rx="7" fill="url(#qhisobot-paper)" filter="url(#qhisobot-sh)"/>
+<rect x="13" y="13.5" width="14" height="3.4" rx="1.7" fill="#141414"/>
+<rect x="13" y="19.5" width="9" height="2" rx="1" fill="#CFCBC0"/>
+<rect x="38" y="13" width="13" height="7" rx="3.5" fill="url(#qhisobot-lavl)"/>
+<path d="M41.5 17.8l2.2-2.4 1.8 1.6 2.4-2.6" stroke="#6E58E0" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g stroke="#ECE9E0" stroke-width="1"><path d="M13 30h38M13 38h38M13 46h38"/></g>
+<path d="M13 46 20 39.5l7 3.5 9-11 6.5 3.5L51 27v22H13Z" fill="url(#qhisobot-area)"/>
+<path d="M13 46 20 39.5l7 3.5 9-11 6.5 3.5L51 27" stroke="#141414" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="36" cy="32" r="3.2" fill="url(#qhisobot-lav)" stroke="#fff" stroke-width="1.6"/>
+<circle cx="51" cy="27" r="2.4" fill="#C8F25A" stroke="#141414" stroke-width="1.6"/>
+</svg>

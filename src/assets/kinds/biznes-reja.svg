@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><defs>
+<linearGradient id="qbiznesreja-lime" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6FCA2"/><stop offset="1" stop-color="#AEDC2E"/></linearGradient>
+<linearGradient id="qbiznesreja-lav" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9CFFF"/><stop offset="1" stop-color="#8C78F0"/></linearGradient>
+<linearGradient id="qbiznesreja-lavl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEE9FF"/><stop offset="1" stop-color="#C3B6FA"/></linearGradient>
+<linearGradient id="qbiznesreja-ink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3D3D3D"/><stop offset="1" stop-color="#0F0F0F"/></linearGradient>
+<linearGradient id="qbiznesreja-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F1EFE7"/></linearGradient>
+<linearGradient id="qbiznesreja-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8F25A" stop-opacity=".95"/><stop offset="1" stop-color="#C8F25A" stop-opacity=".15"/></linearGradient>
+<filter id="qbiznesreja-sh" x="-25%" y="-25%" width="150%" height="160%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.6" flood-color="#141414" flood-opacity=".18"/></filter>
+</defs><ellipse cx="32" cy="59.5" rx="19" ry="2.4" fill="#141414" opacity=".10"/>
+<path d="M24 19v-4a4.5 4.5 0 0 1 4.5-4.5h7A4.5 4.5 0 0 1 40 15v4" stroke="url(#qbiznesreja-ink)" stroke-width="3.6" fill="none"/>
+<rect x="7" y="18" width="50" height="36" rx="7" fill="url(#qbiznesreja-ink)" filter="url(#qbiznesreja-sh)"/>
+<rect x="7" y="31" width="50" height="5" fill="#C8F25A" opacity=".95"/>
+<rect x="11" y="21" width="30" height="2" rx="1" fill="#fff" opacity=".12"/>
+<rect x="27" y="28" width="10" height="11" rx="2.6" fill="url(#qbiznesreja-lime)" stroke="#141414" stroke-width="2"/>
+<circle cx="32" cy="33.5" r="1.5" fill="#141414"/>
+<g filter="url(#qbiznesreja-sh)"><circle cx="50" cy="15" r="9" fill="url(#qbiznesreja-lav)" stroke="#fff" stroke-width="2"/></g>
+<path d="M46 18.5l3-3.2 2.2 2.2 3.3-4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M51.5 13.4h3v3" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

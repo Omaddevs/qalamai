@@ -11,7 +11,7 @@ import { COLORS } from '../data.js'
 import { KIT_TYPES } from '../creators/kitTypes.js'
 import { blueprintOf } from '../blueprints.js'
 import { QalamNib } from '../components/ui.jsx'
-import { CREATE } from './create.jsx'
+import { CREATE, ART, TOOL_ART } from './create.jsx'
 import { t } from '../i18n/index.js'
 import './create-sheet.css'
 
@@ -23,7 +23,7 @@ const KITS = [
   { type: 'cv', icon: IdentificationCard, color: 'blue' },
 ]
 // the invitation website studio stands where the "Taklifnoma" type used to
-const INVITE_KIT = { type: 'invite', icon: Confetti, color: 'pink' }
+const INVITE_KIT = { type: 'invite', icon: Confetti, color: 'pink', img: ART.taklifnoma }
 
 const TOOLS = [
   { app: 'alifbo', icon: TextAa, color: 'teal' },
@@ -37,7 +37,7 @@ function buildGroups({ onAi, onBlank, onKit, onTool }) {
   const type = (id) => {
     const c = byId(id)
     return {
-      key: id, label: c.label, desc: t(`cs.d.${id}`), icon: c.icon, color: c.color,
+      key: id, label: c.label, desc: t(`cs.d.${id}`), icon: c.icon, img: c.img, color: c.color,
       art: blueprintOf(id).format === 'doc' ? 'doc' : 'slide',
       actions: [
         { id: 'ai', label: t('cs.withAi'), icon: Sparkle, run: (topic) => onAi(id, topic) },
@@ -47,13 +47,13 @@ function buildGroups({ onAi, onBlank, onKit, onTool }) {
       primary: (topic) => (topic ? 'ai' : 'blank'),
     }
   }
-  const kit = ({ type: k, icon, color }) => ({
-    key: k, label: KIT_TYPES[k].label, desc: t(`cs.d.${k}`), icon, color, art: 'icon',
+  const kit = ({ type: k, icon, color, img }) => ({
+    key: k, label: KIT_TYPES[k].label, desc: t(`cs.d.${k}`), icon, img, color, art: 'icon',
     actions: [{ id: 'open', label: t('cs.open'), icon: ArrowUpRight, run: () => onKit(k) }],
     primary: () => 'open',
   })
   const tool = ({ app, icon, color }) => ({
-    key: app, label: t(`hm.tools.${app}`), desc: t(`cs.d.${app}`), icon, color, soft: true, art: 'icon',
+    key: app, label: t(`hm.tools.${app}`), desc: t(`cs.d.${app}`), icon, img: TOOL_ART[app], color, soft: true, art: 'icon',
     actions: [{ id: 'open', label: t('cs.open'), icon: ArrowUpRight, run: () => onTool(app) }],
     primary: () => 'open',
   })
@@ -65,7 +65,14 @@ function buildGroups({ onAi, onBlank, onKit, onTool }) {
   ]
 }
 
-function Tile({ icon: Icon, color, soft, size = 20 }) {
+function Tile({ icon: Icon, color, soft, img, size = 20 }) {
+  if (img) {
+    return (
+      <span className="ys-tile art">
+        <img src={img} alt="" draggable="false" />
+      </span>
+    )
+  }
   const c = COLORS[color]
   return (
     <span
@@ -111,7 +118,7 @@ function Art({ item, topic }) {
         <div className="ys-mock">
           <span className="ys-orbit o1" />
           <span className="ys-orbit o2" />
-          <span className="ys-glass"><Icon size={54} weight="duotone" /></span>
+          <span className={`ys-glass ${item.img ? 'art' : ''}`}>{item.img ? <img src={item.img} alt="" draggable="false" /> : <Icon size={54} weight="duotone" />}</span>
         </div>
       )}
     </div>
@@ -265,7 +272,7 @@ export default function CreateSheet({ onClose, onAi, onBlank, onKit, onTool }) {
                         onPointerEnter={() => setActive(i)}
                         onClick={() => run(it)}
                       >
-                        <Tile icon={it.icon} color={it.color} soft={it.soft} />
+                        <Tile icon={it.icon} color={it.color} soft={it.soft} img={it.img} />
                         <span className="ys-text">
                           <b>{it.label}</b>
                           <small>{it.desc}</small>

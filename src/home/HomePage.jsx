@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import ProBadge from '../components/ProBadge.jsx'
 // Icons: Phosphor (rounded duotone set) — https://phosphoricons.com
 import {
-  TextAa, FilePdf, Translate, FileMagnifyingGlass, SquaresFour,
+  TextAa, FilePdf, Translate, FileMagnifyingGlass,
   HouseSimple, FolderSimple, Layout, Images, FileText, Bell, CaretLeft, CaretRight, SignOut, SignIn, Plus, MagicWand, Gift, ShieldCheck,
 } from '@phosphor-icons/react'
 import { blueprintOf } from '../blueprints.js'
@@ -21,7 +21,7 @@ import { apiUrl, currentUser, onUser } from '../api.js'
 import { signOut } from '../account.js'
 import SyncBadge from '../components/SyncBadge.jsx'
 import { blankDoc, loadDocs, saveDocs } from '../docs.js'
-import { CREATE, CatTile } from './create.jsx'
+import { CREATE, CatTile, ART, TOOL_ART } from './create.jsx'
 import '../editor/editor.css'
 import './home.css'
 import './mobile-tabs.css'
@@ -71,7 +71,8 @@ const TOOLS = [
 ].map((x) => ({ ...x, get label() { return t(`hm.tools.${x.app}`) } }))
 
 /** Soft tinted tile for utility tools (distinct from the gradient "create" tiles). */
-function ToolTile({ icon: Icon, color }) {
+function ToolTile({ icon: Icon, color, app }) {
+  if (TOOL_ART[app]) return <CatTile img={TOOL_ART[app]} />
   const c = COLORS[color]
   return (
     <span className="hm-cat-tile soft" style={{ background: c.band, color: c.to }}>
@@ -615,9 +616,7 @@ export default function HomePage({
                     align="right"
                     button={({ toggle }) => (
                       <button className="hm-cat tool" onClick={toggle}>
-                        <span className="hm-cat-tile soft neutral">
-                          <SquaresFour size={27} weight="duotone" />
-                        </span>
+                        <CatTile img={ART.koproq} />
                         <span>{t('hm.more')}</span>
                       </button>
                     )}
@@ -638,14 +637,14 @@ export default function HomePage({
               >
                 {CREATE.map((c) => (
                   <button key={c.id} className={`hm-cat ${typeChosen && heroType === c.id ? 'on' : ''}`} onClick={() => pickType(c.id)}>
-                    <CatTile icon={c.icon} color={c.color} />
+                    <CatTile icon={c.icon} color={c.color} img={c.img} />
                     <span>{c.label}</span>
                   </button>
                 ))}
                 <span className="hm-cats-div" />
                 {TOOLS.map((tool) => (
                   <button key={tool.app} className="hm-cat tool" onClick={() => openApp(tool.app)}>
-                    <ToolTile icon={tool.icon} color={tool.color} />
+                    <ToolTile icon={tool.icon} color={tool.color} app={tool.app} />
                     <span>{tool.label}</span>
                   </button>
                 ))}

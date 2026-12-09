@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><defs>
+<linearGradient id="qoquvqollanma-lime" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6FCA2"/><stop offset="1" stop-color="#AEDC2E"/></linearGradient>
+<linearGradient id="qoquvqollanma-lav" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9CFFF"/><stop offset="1" stop-color="#8C78F0"/></linearGradient>
+<linearGradient id="qoquvqollanma-lavl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEE9FF"/><stop offset="1" stop-color="#C3B6FA"/></linearGradient>
+<linearGradient id="qoquvqollanma-ink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3D3D3D"/><stop offset="1" stop-color="#0F0F0F"/></linearGradient>
+<linearGradient id="qoquvqollanma-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F1EFE7"/></linearGradient>
+<linearGradient id="qoquvqollanma-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8F25A" stop-opacity=".95"/><stop offset="1" stop-color="#C8F25A" stop-opacity=".15"/></linearGradient>
+<filter id="qoquvqollanma-sh" x="-25%" y="-25%" width="150%" height="160%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.6" flood-color="#141414" flood-opacity=".18"/></filter>
+</defs><ellipse cx="32" cy="59.5" rx="19" ry="2.4" fill="#141414" opacity=".10"/>
+<g filter="url(#qoquvqollanma-sh)">
+<rect x="9" y="15" width="13" height="41" rx="3" fill="url(#qoquvqollanma-lime)"/>
+<rect x="23" y="9" width="13" height="47" rx="3" fill="url(#qoquvqollanma-lav)"/>
+<g transform="rotate(14 50 56)"><rect x="38" y="15" width="13" height="41" rx="3" fill="url(#qoquvqollanma-ink)"/>
+<rect x="38" y="22" width="13" height="2.4" fill="#C8F25A"/><rect x="38" y="47" width="13" height="2.4" fill="#C8F25A"/><rect x="42" y="29" width="5" height="12" rx="2.5" fill="#fff" opacity=".15"/></g>
+</g>
+<rect x="9" y="21" width="13" height="2.4" fill="#141414" opacity=".85"/><rect x="9" y="48" width="13" height="2.4" fill="#141414" opacity=".85"/>
+<rect x="12.5" y="27" width="6" height="15" rx="3" fill="#fff" opacity=".55"/>
+<rect x="23" y="16" width="13" height="2.4" fill="#fff"/><rect x="23" y="49" width="13" height="2.4" fill="#fff"/>
+<circle cx="29.5" cy="33" r="4" fill="url(#qoquvqollanma-paper)"/><path transform="translate(29.5 33) scale(0.6)" d="M0-4.5C.5-1.2 1.2-.5 4.5 0 1.2.5.5 1.2 0 4.5-.5 1.2-1.2.5-4.5 0-1.2-.5-.5-1.2 0-4.5Z" fill="#141414"/></svg>

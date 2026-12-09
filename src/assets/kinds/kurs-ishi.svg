@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><defs>
+<linearGradient id="qkursishi-lime" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6FCA2"/><stop offset="1" stop-color="#AEDC2E"/></linearGradient>
+<linearGradient id="qkursishi-lav" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9CFFF"/><stop offset="1" stop-color="#8C78F0"/></linearGradient>
+<linearGradient id="qkursishi-lavl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEE9FF"/><stop offset="1" stop-color="#C3B6FA"/></linearGradient>
+<linearGradient id="qkursishi-ink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3D3D3D"/><stop offset="1" stop-color="#0F0F0F"/></linearGradient>
+<linearGradient id="qkursishi-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F1EFE7"/></linearGradient>
+<linearGradient id="qkursishi-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8F25A" stop-opacity=".95"/><stop offset="1" stop-color="#C8F25A" stop-opacity=".15"/></linearGradient>
+<filter id="qkursishi-sh" x="-25%" y="-25%" width="150%" height="160%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.6" flood-color="#141414" flood-opacity=".18"/></filter>
+</defs><ellipse cx="32" cy="59.5" rx="19" ry="2.4" fill="#141414" opacity=".10"/>
+<rect x="11" y="40" width="42" height="15" rx="4" fill="url(#qkursishi-lav)" filter="url(#qkursishi-sh)"/>
+<rect x="14" y="43.5" width="39" height="6" rx="2" fill="url(#qkursishi-paper)"/>
+<rect x="14" y="45.6" width="36" height=".9" fill="#DEDAD0"/><rect x="14" y="47.4" width="36" height=".9" fill="#DEDAD0"/>
+<path d="M19 25v9c0 4.6 26 4.6 26 0v-9L32 31Z" fill="#232323"/>
+<path d="M32 9.5 57 21 32 32.5 7 21Z" fill="url(#qkursishi-ink)" filter="url(#qkursishi-sh)"/>
+<path d="M32 12 51.5 21 32 14Z" fill="#fff" opacity=".14"/>
+<path d="M32 21 50.5 23.5V35" stroke="url(#qkursishi-lime)" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+<circle cx="32" cy="21" r="2.4" fill="url(#qkursishi-lime)"/>
+<path d="M48.2 34h4.6l1 7.5a1 1 0 0 1-1 1.1h-4.6a1 1 0 0 1-1-1.1Z" fill="url(#qkursishi-lime)"/>
+</svg>

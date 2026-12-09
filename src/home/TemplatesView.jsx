@@ -8,7 +8,7 @@ import { QalamNib } from '../components/ui.jsx'
 import Slide from '../editor/Slide.jsx'
 import { CATEGORIES, TEMPLATES, catLabel, getTemplate, sampleDeck, templatesFor } from '../editor/templates.js'
 import { useHoverPreview } from './DesignCard.jsx'
-import { CREATE, CatTile } from './create.jsx'
+import { CREATE, CatTile, ART } from './create.jsx'
 import KitThumb, { Scaled } from '../creators/KitThumb.jsx'
 import { BioPage } from '../creators/BioPhone.jsx'
 import CvPage from '../creators/CvPage.jsx'
@@ -69,7 +69,7 @@ function CategoryCard({ c, i, onCreate }) {
   return (
     <button className={`tv-cat ${soon ? 'soon' : ''}`} style={{ '--i': i }} onClick={soon ? undefined : () => onCreate({ templateId: c.templateId, kind: c.kind, blank: true })} disabled={soon}>
       <span className="tv-cat-text">
-        <CatTile icon={c.icon} color={c.color} />
+        <CatTile icon={c.icon} color={c.color} img={c.img} />
         <b>{c.label}</b>
         <span className="tv-cat-count">
           {soon ? (
@@ -293,7 +293,7 @@ function KitCategoryCard({ type, i, onOpen }) {
   return (
     <button className={`tv-cat kit kit-${type}`} style={{ '--i': i }} onClick={() => onOpen(type)}>
       <span className="tv-cat-text">
-        <CatTile icon={KIT_ICON[type]} color={meta.color} />
+        <CatTile icon={KIT_ICON[type]} color={meta.color} img={type === 'invite' ? ART.taklifnoma : undefined} />
         <b>{KIT_TYPES[type].label}</b>
         <span className="tv-cat-count">
           {t('tv.count', { n: tpls.length })} <ArrowRight size={12} weight="bold" />

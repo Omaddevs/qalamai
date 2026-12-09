@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><defs>
+<linearGradient id="qmaqola-lime" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6FCA2"/><stop offset="1" stop-color="#AEDC2E"/></linearGradient>
+<linearGradient id="qmaqola-lav" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9CFFF"/><stop offset="1" stop-color="#8C78F0"/></linearGradient>
+<linearGradient id="qmaqola-lavl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEE9FF"/><stop offset="1" stop-color="#C3B6FA"/></linearGradient>
+<linearGradient id="qmaqola-ink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3D3D3D"/><stop offset="1" stop-color="#0F0F0F"/></linearGradient>
+<linearGradient id="qmaqola-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F1EFE7"/></linearGradient>
+<linearGradient id="qmaqola-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8F25A" stop-opacity=".95"/><stop offset="1" stop-color="#C8F25A" stop-opacity=".15"/></linearGradient>
+<filter id="qmaqola-sh" x="-25%" y="-25%" width="150%" height="160%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.6" flood-color="#141414" flood-opacity=".18"/></filter>
+</defs><ellipse cx="32" cy="59.5" rx="19" ry="2.4" fill="#141414" opacity=".10"/>
+<rect x="15" y="9" width="40" height="45" rx="5" fill="url(#qmaqola-lav)" transform="rotate(7 35 31)"/>
+<rect x="9" y="9" width="41" height="45" rx="5" fill="url(#qmaqola-paper)" filter="url(#qmaqola-sh)"/>
+<rect x="14" y="14.5" width="24" height="4" rx="2" fill="#141414"/>
+<circle cx="43.5" cy="16.5" r="2.4" fill="url(#qmaqola-lime)"/>
+<rect x="14" y="23" width="15" height="13" rx="2.5" fill="url(#qmaqola-lavl)"/>
+<path d="M14 33.5 19 28l4 4 2.4-2.4L29 33.5V34a2 2 0 0 1-2 2H16a2 2 0 0 1-2-2Z" fill="#8C78F0"/>
+<circle cx="25" cy="26.8" r="1.8" fill="#C8F25A"/>
+<rect x="32" y="23.5" width="13" height="2.2" rx="1.1" fill="#D2CEC3"/>
+<rect x="32" y="28.5" width="13" height="2.2" rx="1.1" fill="#D2CEC3"/>
+<rect x="32" y="33.5" width="9" height="2.2" rx="1.1" fill="#D2CEC3"/>
+<rect x="13" y="39.6" width="18" height="4" rx="2" fill="#C8F25A" opacity=".75"/>
+<rect x="14" y="40.5" width="31" height="2.2" rx="1.1" fill="#BFBAAE"/>
+<rect x="14" y="45.5" width="22" height="2.2" rx="1.1" fill="#D2CEC3"/>
+</svg>

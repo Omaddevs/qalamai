@@ -5,23 +5,46 @@ import {
 import { COLORS } from '../data.js'
 import { t } from '../i18n/index.js'
 import { kindLabel } from '../i18n/kinds.js'
+import artPrezentatsiya from '../assets/kinds/prezentatsiya.svg'
+import artReferat from '../assets/kinds/referat.svg'
+import artMustaqil from '../assets/kinds/mustaqil-ish.svg'
+import artKurs from '../assets/kinds/kurs-ishi.svg'
+import artDiplom from '../assets/kinds/diplom-ishi.svg'
+import artDissertatsiya from '../assets/kinds/dissertatsiya.svg'
+import artMaqola from '../assets/kinds/maqola.svg'
+import artDars from '../assets/kinds/dars-ishlanma.svg'
+import artQollanma from '../assets/kinds/oquv-qollanma.svg'
+import artBiznes from '../assets/kinds/biznes-reja.svg'
+import artHisobot from '../assets/kinds/hisobot.svg'
+import artTaklifnoma from '../assets/kinds/taklifnoma.svg'
+import artPortfolio from '../assets/kinds/portfolio.svg'
+import artKoproq from '../assets/kinds/koproq.svg'
+import artAlifbo from '../assets/kinds/alifbo.png'
+import artPdf from '../assets/kinds/pdf.png'
+import artTarjima from '../assets/kinds/tarjima.png'
+import artOriginallik from '../assets/kinds/originallik.png'
+
+// The illustrated 3D icons of the create types (lime · lavender · ink, like the brand).
+export const ART = { taklifnoma: artTaklifnoma, koproq: artKoproq }
+// the same set for the tool tiles, by app id
+export const TOOL_ART = { alifbo: artAlifbo, pdf: artPdf, tarjima: artTarjima, plagiat: artOriginallik }
 
 // templateId/alt: the type's own slide templates. Only presentations have them so far; the other
 // types get theirs later (until then AI results use DEFAULT_TEMPLATE, and no template is listed).
 export const CREATE = [
-  { id: 'Prezentatsiya', icon: PresentationChart, color: 'purple', templateId: 'pitch', alt: 'brand', kind: 'Taqdimot' },
-  { id: 'Referat', icon: FileText, color: 'sky', templateId: null, alt: null, kind: 'Referat' },
-  { id: 'Mustaqil iş', icon: NotePencil, color: 'blue', templateId: null, alt: null, kind: 'Mustaqil iş' }, // i18n-ignore (type id)
-  { id: 'Kurs işi', icon: GraduationCap, color: 'indigo', templateId: null, alt: null, kind: 'Kurs işi' },
-  { id: 'Diplom işi', icon: Certificate, color: 'purple', templateId: null, alt: null, kind: 'Diplom işi' }, // i18n-ignore (type id)
-  { id: 'Dissertatsiya', icon: Flask, color: 'amber', templateId: null, alt: null, kind: 'Dissertatsiya' },
-  { id: 'Maqola', icon: Newspaper, color: 'green', templateId: null, alt: null, kind: 'Maqola' },
-  { id: 'Dars işlanma', icon: ChalkboardTeacher, color: 'emerald', templateId: null, alt: null, kind: 'Dars' },
-  { id: 'Öquv qöllanma', icon: Books, color: 'teal', templateId: null, alt: null, kind: 'Öquv qöllanma' }, // i18n-ignore (type id)
-  { id: 'Biznes reja', icon: Briefcase, color: 'teal', templateId: null, alt: null, kind: 'Biznes reja' },
-  { id: 'Hisobot', icon: ChartLineUp, color: 'orange', templateId: null, alt: null, kind: 'Hisobot' },
-  { id: 'Taklifnoma', icon: Confetti, color: 'pink', templateId: null, alt: null, kind: 'Taklifnoma' },
-  { id: 'Portfolio', icon: Palette, color: 'red', templateId: null, alt: null, kind: 'Portfolio' },
+  { id: 'Prezentatsiya', img: artPrezentatsiya, icon: PresentationChart, color: 'purple', templateId: 'pitch', alt: 'brand', kind: 'Taqdimot' },
+  { id: 'Referat', img: artReferat, icon: FileText, color: 'sky', templateId: null, alt: null, kind: 'Referat' },
+  { id: 'Mustaqil iş', img: artMustaqil, icon: NotePencil, color: 'blue', templateId: null, alt: null, kind: 'Mustaqil iş' }, // i18n-ignore (type id)
+  { id: 'Kurs işi', img: artKurs, icon: GraduationCap, color: 'indigo', templateId: null, alt: null, kind: 'Kurs işi' },
+  { id: 'Diplom işi', img: artDiplom, icon: Certificate, color: 'purple', templateId: null, alt: null, kind: 'Diplom işi' }, // i18n-ignore (type id)
+  { id: 'Dissertatsiya', img: artDissertatsiya, icon: Flask, color: 'amber', templateId: null, alt: null, kind: 'Dissertatsiya' },
+  { id: 'Maqola', img: artMaqola, icon: Newspaper, color: 'green', templateId: null, alt: null, kind: 'Maqola' },
+  { id: 'Dars işlanma', img: artDars, icon: ChalkboardTeacher, color: 'emerald', templateId: null, alt: null, kind: 'Dars' },
+  { id: 'Öquv qöllanma', img: artQollanma, icon: Books, color: 'teal', templateId: null, alt: null, kind: 'Öquv qöllanma' }, // i18n-ignore (type id)
+  { id: 'Biznes reja', img: artBiznes, icon: Briefcase, color: 'teal', templateId: null, alt: null, kind: 'Biznes reja' },
+  { id: 'Hisobot', img: artHisobot, icon: ChartLineUp, color: 'orange', templateId: null, alt: null, kind: 'Hisobot' },
+  { id: 'Taklifnoma', img: artTaklifnoma, icon: Confetti, color: 'pink', templateId: null, alt: null, kind: 'Taklifnoma' },
+  { id: 'Portfolio', img: artPortfolio, icon: Palette, color: 'red', templateId: null, alt: null, kind: 'Portfolio' },
   // `id` is the stable type id (ACTION_BY_TYPE, blueprints); `label` follows the interface language.
 ].map((c) => ({ ...c, get label() { return kindLabel(c.id) } }))
 
@@ -32,7 +55,14 @@ export const KIND_COLOR = {
   Logo: '#f59e0b', 'Link in Bio': '#14b8a6', Rezyume: '#2563eb',
 }
 
-export function CatTile({ icon: Icon, color }) {
+export function CatTile({ icon: Icon, color, img }) {
+  if (img) {
+    return (
+      <span className="hm-cat-tile art">
+        <img src={img} alt="" draggable="false" />
+      </span>
+    )
+  }
   const c = COLORS[color]
   return (
     <span className="hm-cat-tile" style={{ background: c.to, '--from': c.from, '--to': c.to }}>
@@ -49,7 +79,7 @@ export function CreateMenu({ onCreate, close }) {
       {CREATE.map((c) => (
         <button key={c.id} className="menu-item hm-create-item" onClick={() => { close(); onCreate({ templateId: c.templateId, kind: c.kind, blank: true }) }}>
           <span className="hm-create-row">
-            <CatTile icon={c.icon} color={c.color} />
+            <CatTile icon={c.icon} color={c.color} img={c.img} />
             {c.label}
           </span>
         </button>

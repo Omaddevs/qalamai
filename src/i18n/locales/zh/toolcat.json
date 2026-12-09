@@ -39,5 +39,6 @@
   "err.code.MODEL_MISSING": "AI 模型暂不可用，请稍后重试。",
   "err.code.ENGINE_MISSING": "服务器尚未安装此工具。",
   "err.code.SHUTDOWN": "服务器正在重启，请一分钟后重试。",
-  "err.code.CANCELED": "已取消。"
+  "err.code.CANCELED": "已取消。",
+  "fs.tool.qr-code": "二维码生成器|粘贴链接 —— 16 种精美设计的二维码：带标志，清晰的 PNG、SVG 和 PDF。"
 }

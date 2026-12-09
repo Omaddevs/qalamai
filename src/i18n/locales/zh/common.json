@@ -79,5 +79,6 @@
   "kind.diploma": "毕业论文",
   "kind.dissertation": "学位论文",
   "kind.article": "文章",
-  "kind.manual": "教学指导书"
+  "kind.manual": "教学指导书",
+  "kind.qrLogo": "二维码标志"
 }

@@ -79,5 +79,6 @@
   "kind.diploma": "졸업 논문",
   "kind.dissertation": "학위 논문",
   "kind.article": "논문",
-  "kind.manual": "교수 지침서"
+  "kind.manual": "교수 지침서",
+  "kind.qrLogo": "QR 코드 로고"
 }

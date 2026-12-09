@@ -79,5 +79,6 @@
   "kind.diploma": "مشروع تخرج",
   "kind.dissertation": "أطروحة",
   "kind.article": "مقال",
-  "kind.manual": "دليل تعليمي"
+  "kind.manual": "دليل تعليمي",
+  "kind.qrLogo": "شعار رمز QR"
 }

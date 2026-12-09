@@ -39,5 +39,6 @@
   "err.code.MODEL_MISSING": "Model AI sedang tidak tersedia. Silakan coba lagi sebentar lagi.",
   "err.code.ENGINE_MISSING": "Alat ini belum terpasang di server.",
   "err.code.SHUTDOWN": "Server sedang dimulai ulang. Silakan coba lagi dalam satu menit.",
-  "err.code.CANCELED": "Dibatalkan."
+  "err.code.CANCELED": "Dibatalkan.",
+  "fs.tool.qr-code": "Pembuat kode QR|Tempel tautan — kode QR dalam 16 desain cantik: dengan logo, PNG, SVG, dan PDF tajam."
 }

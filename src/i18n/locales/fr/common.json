@@ -99,5 +99,6 @@
   "kind.diploma": "Mémoire de fin d’études",
   "kind.dissertation": "Thèse",
   "kind.article": "Article",
-  "kind.manual": "Manuel pédagogique"
+  "kind.manual": "Manuel pédagogique",
+  "kind.qrLogo": "Logo du QR code"
 }

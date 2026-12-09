@@ -79,5 +79,6 @@
   "kind.diploma": "TCC",
   "kind.dissertation": "Dissertação",
   "kind.article": "Artigo",
-  "kind.manual": "Manual didático"
+  "kind.manual": "Manual didático",
+  "kind.qrLogo": "Logo do QR code"
 }

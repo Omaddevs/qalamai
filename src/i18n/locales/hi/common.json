@@ -79,5 +79,6 @@
   "kind.diploma": "डिप्लोमा थीसिस",
   "kind.dissertation": "शोध-प्रबंध",
   "kind.article": "लेख",
-  "kind.manual": "शिक्षण पुस्तिका"
+  "kind.manual": "शिक्षण पुस्तिका",
+  "kind.qrLogo": "QR कोड लोगो"
 }

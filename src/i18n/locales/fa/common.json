@@ -79,5 +79,6 @@
   "kind.diploma": "پایان‌نامه",
   "kind.dissertation": "رساله دکتری",
   "kind.article": "مقاله",
-  "kind.manual": "راهنمای آموزشی"
+  "kind.manual": "راهنمای آموزشی",
+  "kind.qrLogo": "لوگوی کد QR"
 }

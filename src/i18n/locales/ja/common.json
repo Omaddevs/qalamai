@@ -79,5 +79,6 @@
   "kind.diploma": "卒業論文",
   "kind.dissertation": "学位論文",
   "kind.article": "論文記事",
-  "kind.manual": "教材・指導書"
+  "kind.manual": "教材・指導書",
+  "kind.qrLogo": "QRコードのロゴ"
 }

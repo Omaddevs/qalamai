@@ -2,7 +2,7 @@
 // labels for option values (in the interface language), and which options depend on others.
 import {
   FileDoc, FileImage, FileTxt, FileXls, FilePpt, NotePencil, ArrowsMerge, Scissors, ArrowClockwise, ArrowsInSimple,
-  Stamp, ListNumbers, MagicWand, ArrowsLeftRight, ArrowsIn, CornersOut, FilePdf, FileText, UserFocus, DeviceMobileCamera,
+  Stamp, ListNumbers, MagicWand, ArrowsLeftRight, ArrowsIn, CornersOut, FilePdf, FileText, UserFocus, DeviceMobileCamera, QrCode,
 } from '@phosphor-icons/react'
 import { has, t } from '../i18n/index.js'
 
@@ -12,12 +12,13 @@ export const TOOL_UI = {
   'image-portrait': { icon: UserFocus, color: 'blue', from: 'JPG', to: '3×4', hero: true },
   'image-remove-bg': { icon: MagicWand, color: 'purple', from: 'JPG', to: 'PNG', tag: 'AI', hero: true },
   'pdf-edit': { icon: NotePencil, color: 'indigo', from: 'PDF', to: 'PDF', get tag() { return t('fs.tagNew') }, hero: true },
-  'pdf-to-docx': { icon: FileDoc, color: 'sky', from: 'PDF', to: 'DOCX', hero: true },
+  'qr-code': { icon: QrCode, color: 'purple', from: 'URL', to: 'QR', get tag() { return t('fs.tagNew') }, hero: true },
   'images-to-pdf': { icon: FileText, color: 'red', from: 'JPG', to: 'PDF' },
   'doc-to-pdf': { icon: FilePdf, color: 'red', from: 'DOCX', to: 'PDF' },
   'xlsx-to-pdf': { icon: FileXls, color: 'green', from: 'XLSX', to: 'PDF' },
   'pptx-to-pdf': { icon: FilePpt, color: 'orange', from: 'PPTX', to: 'PDF' },
   'pdf-to-images': { icon: FileImage, color: 'amber', from: 'PDF', to: 'JPG' },
+  'pdf-to-docx': { icon: FileDoc, color: 'sky', from: 'PDF', to: 'DOCX' },
   'pdf-compress': { icon: ArrowsInSimple, color: 'emerald', from: 'PDF', to: '−70%' },
   'pdf-merge': { icon: ArrowsMerge, color: 'red', from: 'PDF+', to: 'PDF' },
   'heic-to-jpg': { icon: DeviceMobileCamera, color: 'pink', from: 'HEIC', to: 'JPG' },
@@ -44,6 +45,15 @@ export const TOOL_UI = {
 export function portraitTool() {
   const [title, description] = t('fs.tool.image-portrait').split('|')
   return { id: 'image-portrait', category: 'image', title, description, accepts: ['image'], soon: true, available: true, options: {} }
+}
+
+/**
+ * QR code generator: drawn in the browser (src/qr/QrStudio.jsx), it takes a link rather than a file,
+ * so the file studio adds the card itself, like the portrait.
+ */
+export function qrTool() {
+  const [title, description] = t('fs.tool.qr-code').split('|')
+  return { id: 'qr-code', category: 'image', title, description, accepts: [], local: true, available: true, options: {} }
 }
 
 /** Display order in the grid. */

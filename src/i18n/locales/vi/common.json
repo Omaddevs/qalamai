@@ -89,5 +89,6 @@
   "kind.diploma": "Khóa luận tốt nghiệp",
   "kind.dissertation": "Luận án",
   "kind.article": "Bài báo",
-  "kind.manual": "Giáo trình hướng dẫn"
+  "kind.manual": "Giáo trình hướng dẫn",
+  "kind.qrLogo": "Logo mã QR"
 }

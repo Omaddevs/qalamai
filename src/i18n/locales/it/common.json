@@ -79,5 +79,6 @@
   "kind.diploma": "Tesi di laurea",
   "kind.dissertation": "Tesi di dottorato",
   "kind.article": "Articolo",
-  "kind.manual": "Manuale didattico"
+  "kind.manual": "Manuale didattico",
+  "kind.qrLogo": "Logo del codice QR"
 }

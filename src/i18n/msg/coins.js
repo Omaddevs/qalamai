@@ -59,4 +59,5 @@ export default {
   'coin.note.oquv-qollanma': { uz: '10–40 bet', ru: '10–40 страниц', en: '10–40 pages', kk: '10–40 бет', ky: '10–40 бет', tg: '10–40 саҳифа' },
   'coin.note.maqola': { uz: '5–15 bet', ru: '5–15 страниц', en: '5–15 pages', kk: '5–15 бет', ky: '5–15 бет', tg: '5–15 саҳифа' },
   'coin.note.dissertatsiya': { uz: '100–120 bet', ru: '100–120 страниц', en: '100–120 pages', kk: '100–120 бет', ky: '100–120 бет', tg: '100–120 саҳифа' },
+  "coin.note.qr-logo": { uz: "1 havola, logosiz yoki öz logo", ru: "1 ссылка, без логотипа или со своим", en: "1 link, no logo or your own", kk: "1 сілтеме, логотипсіз не өз логотипіңіз", ky: "1 шилтеме, логотипсиз же өз логотибиңиз", tg: "1 пайванд, бе логотип ё бо логотипи худ" },
 }

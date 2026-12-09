@@ -104,5 +104,6 @@
   "kind.diploma": "Дипломна робота",
   "kind.dissertation": "Дисертація",
   "kind.article": "Стаття",
-  "kind.manual": "Навчальний посібник"
+  "kind.manual": "Навчальний посібник",
+  "kind.qrLogo": "Логотип QR-коду"
 }

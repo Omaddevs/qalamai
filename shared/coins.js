@@ -34,6 +34,8 @@ export const COIN_COSTS = {
   'pro-shablon': { label: 'Pro şablon', cost: 30, note: '1 dizayn' },
   // «AI taqdimotçi»: the spoken script with pen cues and the voice for it (TTS ≈ $16 / 1M characters)
   taqdimotchi: { label: 'AI taqdimotçi', cost: 20, per: '10 slayd' },
+  // QR kod generator: the QalamAI mark in the middle is free; removing it or putting your own logo costs this once per link
+  'qr-logo': { label: 'QR kod logosi', cost: 10, note: '1 havola' },
 }
 
 /** Bosh sahifadagi yaratiş turlari (src/home/create.jsx CREATE.label) → amal. */

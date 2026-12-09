@@ -39,5 +39,6 @@
   "err.code.MODEL_MISSING": "O modelo de IA não está disponível no momento. Tente novamente daqui a pouco.",
   "err.code.ENGINE_MISSING": "Esta ferramenta ainda não está instalada no servidor.",
   "err.code.SHUTDOWN": "O servidor está reiniciando. Tente novamente em um minuto.",
-  "err.code.CANCELED": "Cancelado."
+  "err.code.CANCELED": "Cancelado.",
+  "fs.tool.qr-code": "Gerador de QR code|Cole um link — um QR code em 16 designs lindos: com logo, PNG, SVG e PDF nítidos."
 }

@@ -79,5 +79,6 @@
   "kind.diploma": "Abschlussarbeit",
   "kind.dissertation": "Dissertation",
   "kind.article": "Artikel",
-  "kind.manual": "Lehrhandbuch"
+  "kind.manual": "Lehrhandbuch",
+  "kind.qrLogo": "QR-Code-Logo"
 }

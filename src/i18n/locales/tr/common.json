@@ -79,5 +79,6 @@
   "kind.diploma": "Bitirme tezi",
   "kind.dissertation": "Doktora tezi",
   "kind.article": "Makale",
-  "kind.manual": "Ders kılavuzu"
+  "kind.manual": "Ders kılavuzu",
+  "kind.qrLogo": "QR kod logosu"
 }

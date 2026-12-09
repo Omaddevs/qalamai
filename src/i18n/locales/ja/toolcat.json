@@ -39,5 +39,6 @@
   "err.code.MODEL_MISSING": "現在 AI モデルを利用できません。しばらくしてから再度お試しください。",
   "err.code.ENGINE_MISSING": "このツールはまだサーバーにインストールされていません。",
   "err.code.SHUTDOWN": "サーバーを再起動しています。1 分ほどしてから再度お試しください。",
-  "err.code.CANCELED": "キャンセルしました。"
+  "err.code.CANCELED": "キャンセルしました。",
+  "fs.tool.qr-code": "QRコードジェネレーター|リンクを貼るだけ — 16種類の美しいデザインのQRコード：ロゴ入り、高精細なPNG・SVG・PDF。"
 }

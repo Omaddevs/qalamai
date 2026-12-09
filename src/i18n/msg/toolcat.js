@@ -331,4 +331,5 @@ export default {
     ky: 'Жокко чыгарылды.',
     tg: 'Бекор карда шуд.',
   },
+  "fs.tool.qr-code": { uz: "QR kod generator|Havola kiriting — 16 xil çiroyli dizaynda QR kod: logo bilan, tiniq PNG, SVG va PDF.", ru: "Генератор QR-кодов|Вставьте ссылку — QR-код в 16 красивых дизайнах: с логотипом, чёткие PNG, SVG и PDF.", en: "QR code generator|Paste a link — a QR code in 16 beautiful designs: with a logo, crisp PNG, SVG and PDF.", kk: "QR код генераторы|Сілтеме енгізіңіз — 16 әдемі дизайндағы QR код: логотиппен, анық PNG, SVG және PDF.", ky: "QR код генератору|Шилтеме киргизиңиз — 16 кооз дизайндагы QR код: логотип менен, так PNG, SVG жана PDF.", tg: "Генератори рамзи QR|Пайванд ворид кунед — рамзи QR дар 16 дизайни зебо: бо логотип, PNG, SVG ва PDF-и равшан." },
 }

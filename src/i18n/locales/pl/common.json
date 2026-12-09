@@ -79,5 +79,6 @@
   "kind.diploma": "Praca dyplomowa",
   "kind.dissertation": "Rozprawa doktorska",
   "kind.article": "Artykuł",
-  "kind.manual": "Podręcznik dydaktyczny"
+  "kind.manual": "Podręcznik dydaktyczny",
+  "kind.qrLogo": "Logo kodu QR"
 }

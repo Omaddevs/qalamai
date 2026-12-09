@@ -39,5 +39,6 @@
   "err.code.MODEL_MISSING": "Yapay zekâ modeli şu anda kullanılamıyor. Lütfen biraz sonra tekrar deneyin.",
   "err.code.ENGINE_MISSING": "Bu araç henüz sunucuya kurulmadı.",
   "err.code.SHUTDOWN": "Sunucu yeniden başlatılıyor. Lütfen bir dakika sonra tekrar deneyin.",
-  "err.code.CANCELED": "İptal edildi."
+  "err.code.CANCELED": "İptal edildi.",
+  "fs.tool.qr-code": "QR kod oluşturucu|Bağlantıyı yapıştırın — 16 güzel tasarımda QR kod: logolu, net PNG, SVG ve PDF."
 }

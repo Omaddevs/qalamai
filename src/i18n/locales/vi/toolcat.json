@@ -39,5 +39,6 @@
   "err.code.MODEL_MISSING": "Mô hình AI hiện không khả dụng. Vui lòng thử lại sau ít phút.",
   "err.code.ENGINE_MISSING": "Công cụ này chưa được cài đặt trên máy chủ.",
   "err.code.SHUTDOWN": "Máy chủ đang khởi động lại. Vui lòng thử lại sau một phút.",
-  "err.code.CANCELED": "Đã hủy."
+  "err.code.CANCELED": "Đã hủy.",
+  "fs.tool.qr-code": "Trình tạo mã QR|Dán liên kết — mã QR với 16 thiết kế đẹp: có logo, PNG, SVG và PDF sắc nét."
 }

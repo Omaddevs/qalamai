@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   CloudArrowUp, X, ArrowRight, Sparkle, DownloadSimple, Trash, NotePencil, ShieldCheck, Lightning, FolderOpen, CheckCircle, CircleNotch,
 } from '@phosphor-icons/react'
@@ -7,10 +7,12 @@ import { LOCAL_TOOLS, addLocalFiles, listFiles, removeFile } from './store.js'
 import { COLORS } from '../data.js'
 import { Offline, Thumb, ToolIcon } from './parts.jsx'
 import FileEditorView from '../home/FileEditorView.jsx'
-import { CATEGORIES, TOOL_ORDER, TOOL_UI, portraitTool, suggest } from './toolMeta.js'
+import { CATEGORIES, TOOL_ORDER, TOOL_UI, portraitTool, qrTool, suggest } from './toolMeta.js'
 import ToolWorkspace from './ToolWorkspace.jsx'
 import PdfEditor from './PdfEditor.jsx'
 import './files.css'
+
+const QrStudio = lazy(() => import('../qr/QrStudio.jsx'))
 import { t } from '../i18n/index.js'
 
 export const ACCEPT_ALL = '.pdf,.docx,.xlsx,.pptx,.txt,.md,.html,.htm,.csv,.jpg,.jpeg,.png,.webp,.gif,.avif,.heic,.heif,.tif,.tiff,.bmp,.svg'
@@ -301,6 +303,7 @@ export default function FilesStudio({ notify, onOpenPricing, initialTab = 'tools
   const [dragging, setDragging] = useState(false)
   const [workspace, setWorkspace] = useState(null)
   const [editing, setEditing] = useState(null)
+  const [qrOpen, setQrOpen] = useState(false)
   const [refreshKey, setRefreshKey] = useState(0)
   const picker = useRef(null)
   const depth = useRef(0)
@@ -308,7 +311,7 @@ export default function FilesStudio({ notify, onOpenPricing, initialTab = 'tools
   const loadTools = useCallback(() => {
     setToolsError(null)
     getTools()
-      .then((list) => setTools([...list, portraitTool()]))
+      .then((list) => setTools([...list, portraitTool(), qrTool()]))
       .catch(setToolsError)
   }, [])
   useEffect(loadTools, [loadTools])
@@ -344,7 +347,7 @@ export default function FilesStudio({ notify, onOpenPricing, initialTab = 'tools
 
   // whole-page drag & drop on the tools tab
   useEffect(() => {
-    if (tab !== 'tools' || workspace || editing) return
+    if (tab !== 'tools' || workspace || editing || qrOpen) return
     const has = (e) => [...(e.dataTransfer?.types ?? [])].includes('Files')
     const enter = (e) => {
       if (!has(e)) return
@@ -375,10 +378,11 @@ export default function FilesStudio({ notify, onOpenPricing, initialTab = 'tools
       window.removeEventListener('dragleave', leave)
       window.removeEventListener('drop', drop)
     }
-  }, [tab, workspace, editing, addFiles])
+  }, [tab, workspace, editing, qrOpen, addFiles])
 
   const openTool = (tool, files) => {
     if (tool.soon) return notify(`${tool.title} — ${t('ui.soon').toLowerCase()}`)
+    if (tool.id === 'qr-code') return setQrOpen(true)
     if ((tool.available === false && !LOCAL_TOOLS.has(tool.id))) return notify(t('fs.engineMissing', { name: tool.title }))
     const usable = (files ?? staged.filter((s) => s.record).map((s) => s.record)).filter((f) => (tool.editor ? ['pdf'] : tool.accepts).includes(f.kind) && (!tool.exts || tool.exts.includes(f.ext)))
     if (tool.editor) {
@@ -477,6 +481,11 @@ export default function FilesStudio({ notify, onOpenPricing, initialTab = 'tools
             setTab('docs')
           }}
         />
+      )}
+      {qrOpen && (
+        <Suspense fallback={null}>
+          <QrStudio notify={notify} onClose={() => setQrOpen(false)} />
+        </Suspense>
       )}
       {editing && (
         <PdfEditor

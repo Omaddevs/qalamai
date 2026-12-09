@@ -39,5 +39,6 @@
   "err.code.MODEL_MISSING": "Model AI jest teraz niedostępny. Spróbuj ponownie za chwilę.",
   "err.code.ENGINE_MISSING": "To narzędzie nie jest jeszcze zainstalowane na serwerze.",
   "err.code.SHUTDOWN": "Serwer uruchamia się ponownie. Spróbuj za minutę.",
-  "err.code.CANCELED": "Anulowano."
+  "err.code.CANCELED": "Anulowano.",
+  "fs.tool.qr-code": "Generator kodów QR|Wklej link — kod QR w 16 pięknych wzorach: z logo, ostre PNG, SVG i PDF."
 }

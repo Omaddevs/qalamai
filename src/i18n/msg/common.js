@@ -95,4 +95,5 @@ export default {
   'kind.dissertation': { uz: 'Dissertatsiya', ru: 'Диссертация', en: 'Dissertation', kk: 'Диссертация', ky: 'Диссертация', tg: 'Диссертатсия' },
   'kind.article': { uz: 'Maqola', ru: 'Статья', en: 'Article', kk: 'Мақала', ky: 'Макала', tg: 'Мақола' },
   'kind.manual': { uz: 'Öquv qöllanma', ru: 'Учебное пособие', en: 'Teaching manual', kk: 'Оқу құралы', ky: 'Окуу куралы', tg: 'Дастури таълимӣ' },
+  "kind.qrLogo": { uz: "QR kod logosi", ru: "Логотип QR-кода", en: "QR code logo", kk: "QR код логотипі", ky: "QR код логотиби", tg: "Логотипи рамзи QR" },
 }

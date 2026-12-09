@@ -79,5 +79,6 @@
   "kind.diploma": "Skripsi",
   "kind.dissertation": "Disertasi",
   "kind.article": "Artikel",
-  "kind.manual": "Buku ajar"
+  "kind.manual": "Buku ajar",
+  "kind.qrLogo": "Logo kode QR"
 }

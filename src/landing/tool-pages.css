@@ -13,6 +13,7 @@
   display: inline-grid; place-items: center; width: 68px; height: 68px; margin-bottom: 18px;
   border-radius: 20px; background: var(--tint, var(--lp-accent-t)); color: var(--tone, var(--lp-ink));
 }
+.tp-hero-art { display: block; width: 112px; height: 112px; margin: 0 auto 10px; }
 .tp-h1 {
   font-size: clamp(34px, 5vw, 58px); font-weight: 600; letter-spacing: -0.05em; line-height: 1.04;
   color: var(--lp-ink); text-wrap: balance;
@@ -40,6 +41,7 @@
   flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px;
   background: var(--tint, var(--lp-accent-t)); color: var(--tone, var(--lp-ink));
 }
+.tp-card-art { flex: none; width: 52px; height: 52px; margin: -5px; }
 .tp-card-txt { display: grid; gap: 3px; min-width: 0; }
 .tp-card-txt strong { font-size: 15px; font-weight: 600; color: var(--lp-ink); }
 .tp-card-txt small { font-size: 13px; line-height: 1.45; color: var(--lp-text-2); }

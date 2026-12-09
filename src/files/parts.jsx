@@ -5,9 +5,15 @@ import { apiUrl } from '../api.js'
 import { pdfThumb } from './store.js'
 import { COLORS } from '../data.js'
 import { TOOL_UI } from './toolMeta.js'
+import { toolArt } from './toolArt.js'
 import { t } from '../i18n/index.js'
 
 export function ToolIcon({ id, size = 46 }) {
+  const art = toolArt(id)
+  if (art) {
+    const px = Math.round(size * 1.2)
+    return <img className="fs-ticon art" src={art} width={px} height={px} alt="" aria-hidden="true" draggable="false" style={{ margin: (size - px) / 2 }} />
+  }
   const ui = TOOL_UI[id] ?? { icon: FileIcon, color: 'teal' }
   const c = COLORS[ui.color]
   const Icon = ui.icon

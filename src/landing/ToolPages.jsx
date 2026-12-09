@@ -5,6 +5,7 @@ import { ArrowRight, ShieldCheck, Gift, Translate } from '@phosphor-icons/react'
 import { COLORS } from '../data.js'
 import { t } from '../i18n/index.js'
 import { TOOL_UI } from '../files/toolMeta.js'
+import { toolArt } from '../files/toolArt.js'
 import { go, linkClick } from '../nav.js'
 import { TOOL_PAGES, pathOf, relatedTools } from './pages.js'
 import { FREE_LIMITS, pageTexts } from './seo-meta.js'
@@ -29,7 +30,7 @@ function ToolCard({ page }) {
   const { name, lead } = pageTexts(page, t)
   return (
     <Link to={page.path} className="tp-card" style={{ '--tint': c.band, '--tone': c.to }}>
-      <span className="tp-card-ic" aria-hidden="true">{Icon && <Icon size={22} weight="duotone" />}</span>
+      {toolArt(page.tool) ? <img className="tp-card-art" src={toolArt(page.tool)} width="52" height="52" alt="" aria-hidden="true" /> : <span className="tp-card-ic" aria-hidden="true">{Icon && <Icon size={22} weight="duotone" />}</span>}
       <span className="tp-card-txt">
         <strong>{name}</strong>
         <small>{lead}</small>
@@ -85,7 +86,7 @@ export function ToolLanding({ page, onStart }) {
     <section className="tp">
       <Crumbs items={[['QalamAI', '/'], [t('seo.page.tools.h1'), pathOf('tools')], [name]]} />
       <header className="tp-hero tp-hero-tool" style={{ '--tint': c.band, '--tone': c.to }}>
-        <span className="tp-hero-ic" aria-hidden="true">{Icon && <Icon size={34} weight="duotone" />}</span>
+        {toolArt(page.tool) ? <img className="tp-hero-art" src={toolArt(page.tool)} width="112" height="112" alt="" aria-hidden="true" /> : <span className="tp-hero-ic" aria-hidden="true">{Icon && <Icon size={34} weight="duotone" />}</span>}
         <h1 className="tp-h1">{name}</h1>
         <p className="tp-lead">{lead}</p>
         {ui.from && (

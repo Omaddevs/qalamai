@@ -175,7 +175,7 @@ function ToolCard({ tool, onOpen }) {
   return (
     <button className={`fs-tool ${ui.hero ? 'hero' : ''} ${tool.soon ? 'soon' : ''}`} onClick={() => onOpen(tool)} style={{ '--tint': COLORS[ui.color ?? 'teal'].band, '--tone': COLORS[ui.color ?? 'teal'].to }}>
       <div className="fs-tool-top">
-        <ToolIcon id={tool.id} />
+        <ToolIcon id={tool.id} size={54} />
         {tool.soon ? (
           <span className="fs-tag soon">{t('ui.soon')}</span>
         ) : (tool.available === false && !LOCAL_TOOLS.has(tool.id)) ? (

@@ -3,7 +3,7 @@ import ProBadge from '../components/ProBadge.jsx'
 // Icons: Phosphor (rounded duotone set) — https://phosphoricons.com
 import {
   TextAa, FilePdf, Translate, FileMagnifyingGlass,
-  HouseSimple, FolderSimple, Layout, Images, FileText, Bell, CaretLeft, CaretRight, SignOut, SignIn, Plus, MagicWand, Gift, ShieldCheck,
+  HouseSimple, FolderSimple, Layout, Images, FileText, Bell, CaretLeft, CaretRight, SignOut, SignIn, Plus, MagicWand, Gift, ShieldCheck, Trophy,
 } from '@phosphor-icons/react'
 import { blueprintOf } from '../blueprints.js'
 import { CoinChip } from '../components/Coins.jsx'
@@ -45,6 +45,7 @@ const NotificationsView = lazy(() => import('./NotificationsView.jsx'))
 const AiDeckView = lazy(() => import('./AiDeckView.jsx'))
 const OriginalityView = lazy(() => import('./OriginalityView.jsx'))
 const PromosView = lazy(() => import('./PromosView.jsx'))
+const LeadersView = lazy(() => import('./LeadersView.jsx'))
 const FridayGift = lazy(() => import('./FridayGift.jsx'))
 const PromoLinkPop = lazy(() => import('./PromoLinkPop.jsx'))
 const TabLoading = () => <div className="page-loading" role="status" aria-busy="true" />
@@ -369,6 +370,7 @@ export default function HomePage({
     { id: 'files', label: t('hm.rail.files'), icon: FileText, onClick: () => { setTab('files'); setQ('') } },
     { id: 'alifbo', label: t('hm.rail.alifbo'), icon: TextAa, onClick: () => { setTab('alifbo'); setQ('') } },
     { id: 'promos', label: t('ak.rail'), icon: Gift, dot: gift?.canClaim, onClick: () => { setTab('promos'); setQ('') } },
+    { id: 'leaders', label: t('lb.rail'), icon: Trophy, onClick: () => { setTab('leaders'); setQ('') } },
   ]
 
   return (
@@ -556,6 +558,10 @@ export default function HomePage({
         ) : tab === 'promos' ? (
           <Suspense fallback={<TabLoading />}>
           <PromosView notify={notify} />
+          </Suspense>
+        ) : tab === 'leaders' ? (
+          <Suspense fallback={<TabLoading />}>
+          <LeadersView onCreate={openCreate} onTab={(next) => { setTab(next); setQ(''); window.scrollTo({ top: 0 }) }} />
           </Suspense>
         ) : tab === 'profile' ? (
           <Suspense fallback={<TabLoading />}>

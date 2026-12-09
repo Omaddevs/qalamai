@@ -57,6 +57,8 @@ import { createOriginalityService } from './modules/originality/service.js'
 import { adminRoutes, createAnalytics, trackRoutes, uiErrorRoutes, verificationRoutes } from './modules/admin/routes.js'
 import { COIN_COSTS, COIN_PACKS, SIGNUP_BONUS } from '../../shared/coins.js'
 import { createAiMeter } from './lib/aiMeter.js'
+import leaderRoutes from './modules/leaders/routes.js'
+import { createLeaders } from './modules/leaders/service.js'
 
 const SEEN_EVERY_MS = 5 * 60_000
 
@@ -165,7 +167,9 @@ export async function buildApp(config) {
   purgeTimer.unref()
   // designs and documents made before the creations log existed are counted too (admin panel)
   backfillCreations(db, app.log).catch((err) => app.log.warn({ err }, 'creations backfill failed'))
-  app.decorate('ctx', { config, db, storage, tokens, pool, files, jobs, auth, coins, promos, promoCodes, payReview, payCheck, originality, notifier, google, bot, telegram, botApi, qalamBot, backupBotApi, backupBot, live, push, driver, analytics, aiMeter })
+  // «Reyting»: points from AI works, creations and invited friends, cached per period
+  const leaders = createLeaders(db)
+  app.decorate('ctx', { config, db, storage, tokens, pool, files, jobs, auth, coins, promos, promoCodes, payReview, payCheck, originality, notifier, google, bot, telegram, botApi, qalamBot, backupBotApi, backupBot, live, push, driver, analytics, aiMeter, leaders })
 
   /* ── auth decorators ── */
   const loadUser = async (req) => {
@@ -227,6 +231,7 @@ export async function buildApp(config) {
       await api.register(avatarRoutes, { prefix: '/avatars' })
       await api.register(coinRoutes, { prefix: '/coins' })
       await api.register(promoRoutes, { prefix: '/promos' })
+      await api.register(leaderRoutes, { prefix: '/leaders' })
       await api.register(promoCodeRoutes, { prefix: '/promocodes' })
       await api.register(paymentRoutes, { prefix: '/payments' })
       await api.register(fileRoutes, { prefix: '/files' })

@@ -14,6 +14,7 @@ import { avatarUrlOf } from '../../lib/avatars.js'
 import { createAnalytics, VISITOR_COOKIE } from './analytics.js'
 import { parseUa } from './detect.js'
 import { paymentAdminRoutes } from '../payments/admin.js'
+import { donationAdminRoutes } from '../donations/admin.js'
 import { siteAdminRoutes } from '../site/admin.js'
 import { promoAdminRoutes } from '../promos/routes.js'
 import { promoCodeAdminRoutes } from '../promocodes/routes.js'
@@ -152,6 +153,7 @@ export async function adminRoutes(app) {
 
     /* ───────── card payments (receipts to check, the cards buyers pay to) ───────── */
     await paymentAdminRoutes(admin)
+    await donationAdminRoutes(admin)
     await siteAdminRoutes(admin)
     await promoAdminRoutes(admin, app.ctx.promos)
     await promoCodeAdminRoutes(admin, app.ctx.promoCodes)

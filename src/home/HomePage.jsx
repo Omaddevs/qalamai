@@ -20,6 +20,7 @@ import { onSynced } from '../changes.js'
 import { apiUrl, currentUser, onUser } from '../api.js'
 import { signOut } from '../account.js'
 import SyncBadge from '../components/SyncBadge.jsx'
+import { DonateButton } from '../components/Donate.jsx'
 import { blankDoc, loadDocs, saveDocs } from '../docs.js'
 import { CREATE, CatTile, ART, TOOL_ART } from './create.jsx'
 import '../editor/editor.css'
@@ -512,7 +513,9 @@ export default function HomePage({
             {me && <SyncBadge />}
             <LangSwitch />
             <CoinChip onClick={onOpenPricing} />
+            {isPhone && <DonateButton compact />}
           </div>
+          {!isPhone && <DonateButton className="hm-top-donate" />}
         </header>
 
         {tab === 'aideck' ? (

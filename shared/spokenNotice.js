@@ -49,8 +49,12 @@ export function spokenUz(notice) {
       return `Bepul ${count(d.coins)} ta tanga har bir qurilmaga faqat bir marta beriladi. Bu qurilmada u allaqaçon olingan.` // i18n-ignore
     case 'promo.friday':
       return `Juma sovğasi! Hisobingizga ${count(d.coins)} ta tanga qöşildi.${balance}` // i18n-ignore
+    case 'leaders.prize':
+      return `Tabriklaymiz! Siz reytingda ${count(d.place)}-örinni egalladingiz. Hisobingizga ${count(d.coins)} ta tanga qöşildi.${balance}` // i18n-ignore
     case 'referral.reward':
       return `Döstingiz sizning havolangiz orqali röyxatdan ötdi. Hisobingizga ${count(d.coins)} ta tanga qöşildi.` // i18n-ignore
+    case 'donation.thanks':
+      return `Katta rahmat! Sizning ${count(d.amount)} söm yordamingiz tasdiqlandi. Siz bilan Qalam yanada yaxşilanadi.` // i18n-ignore
     case 'support.done':
       return 'Qöllab-quvvatlaş xizmatidan sizga javob keldi.' // i18n-ignore
     case 'support.reply':

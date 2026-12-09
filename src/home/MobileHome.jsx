@@ -6,6 +6,8 @@ import {
   Plus, HouseSimple, FolderSimple, List, X, ArrowUpRight, UserPlus,
 } from '@phosphor-icons/react'
 import { CoinIcon } from '../components/Coins.jsx'
+import { DonateHeart } from '../components/Donate.jsx'
+import { openDonate } from '../donate.js'
 import { COIN_COSTS, som, useWallet } from '../coins.js'
 import { apiUrl } from '../api.js'
 import { initials } from '../profile.js'
@@ -120,6 +122,9 @@ export default function MobileHome({ me, profile, designs, gift, unread, search,
             <button type="button" className="mx-round soft" onClick={() => onTab('notifications')} aria-label={t('hm.notifs')}>
               <Bell size={21} weight="fill" />
               {unread > 0 && <span className="mx-count">{unread > 9 ? '9+' : unread}</span>}
+            </button>
+            <button type="button" className="mx-round donate" onClick={openDonate} aria-label={t('don.btnTitle')}>
+              <DonateHeart size={21} />
             </button>
             <button type="button" className="mx-round gift" onClick={() => onTab('promos')} aria-label={t('ak.rail')}>
               <Gift size={21} weight="fill" />

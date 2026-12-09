@@ -396,6 +396,7 @@
   height: 64px;
 }
 .hm-top-right { display: flex; align-items: center; gap: 6px; }
+.hm-top-donate { margin-inline-start: auto; }
 
 .hm .btn {
   display: inline-flex;

@@ -53,8 +53,12 @@ function wordsOf(notice) {
       return { tone: 'info', title: t('nt.withheld.title'), body: t('nt.withheld.body', { coins: n(d.coins) }), action: { label: t('nt.coins.action'), run: () => openCoinShop() } }
     case 'promo.friday':
       return { tone: 'gift', title: t('nt.promo.friday.title', { coins: n(d.coins) }), body: t('nt.promo.friday.body', { balance: n(d.balance) }) }
+    case 'leaders.prize':
+      return { tone: 'gift', title: t('nt.leaders.prize.title', { coins: n(d.coins), place: d.place }), body: t('nt.leaders.prize.body', { balance: n(d.balance) }) }
     case 'referral.reward':
       return { tone: 'gift', title: t('nt.referral.reward.title', { coins: n(d.coins) }), body: t(d.name ? 'nt.referral.reward.body' : 'nt.referral.reward.bodyNoName', { name: d.name ?? '', balance: n(d.balance) }) }
+    case 'donation.thanks':
+      return { tone: 'gift', title: t('nt.donation.thanks.title'), body: t(d.public ? 'nt.donation.thanks.body' : 'nt.donation.thanks.bodyPrivate', { amount: n(d.amount) }) }
     case 'welcome':
     case 'referral.welcome':
       return null // shown on the sign-up screen itself

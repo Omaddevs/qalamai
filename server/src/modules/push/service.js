@@ -41,6 +41,8 @@ export function pushWords(row, lang) {
       return { title: tr('push.promo.friday.title', v), body: tr('push.promo.friday.body', v) }
     case 'referral.reward':
       return { title: tr('push.referral.reward.title', v), body: tr(d.name ? 'push.referral.reward.body' : 'push.referral.reward.bodyNoName', v) }
+    case 'leaders.prize':
+      return { title: tr('push.leaders.prize.title', { ...v, place: num(d.place) }), body: tr('push.leaders.prize.body', v) }
     case 'announce':
       return { title: clip(row.title, 120) || tr('push.new'), body: clip(row.body) }
     default:

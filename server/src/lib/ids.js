@@ -23,6 +23,7 @@ export const ID_PREFIX = {
   notification: 'ntf',
   push: 'psh',
   payment: 'pay',
+  donation: 'don',
   news: 'nws',
   partner: 'prt',
   member: 'tm',

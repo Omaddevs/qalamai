@@ -148,6 +148,13 @@
     background: var(--mx-field);
     color: #3a3d45;
   }
+  .mx-round.donate {
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(198, 244, 50, 0.35), 0 4px 12px rgba(11, 11, 13, 0.12);
+  }
+  .mx-round.donate .dn-heart-ico {
+    animation: dn-beat 1.6s ease-in-out infinite;
+  }
   .mx-round.gift {
     background: var(--mx-ink);
     color: var(--brand);

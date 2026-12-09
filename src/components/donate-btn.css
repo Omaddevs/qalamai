@@ -1,0 +1,144 @@
+/* «Qöllab-quvvatlaş» header pill (Donate.jsx): white glass, a black orb with a beating lime heart,
+   little hearts drifting up on hover and a slow shine that catches the eye now and then. */
+.dn-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 40px;
+  padding: 0 16px 0 5px;
+  overflow: hidden;
+  border: 1px solid rgba(11, 11, 13, 0.1);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff 0%, #fbfdf3 100%);
+  color: #0b0b0d;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 8px 22px -12px rgba(120, 170, 0, 0.55),
+    0 2px 6px -3px rgba(11, 11, 13, 0.12);
+  cursor: pointer;
+  isolation: isolate;
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1.2), box-shadow 0.2s, border-color 0.2s;
+}
+.dn-btn::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(120% 140% at 0% 50%, rgba(198, 244, 50, 0.35), transparent 55%);
+  opacity: 0.7;
+  transition: opacity 0.25s;
+}
+.dn-btn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(143, 207, 18, 0.55);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 14px 30px -12px rgba(120, 170, 0, 0.7),
+    0 2px 6px -3px rgba(11, 11, 13, 0.12);
+}
+.dn-btn:hover::before { opacity: 1; }
+.dn-btn:active { transform: translateY(0) scale(0.97); }
+.dn-btn:focus-visible { outline: 2px solid #0b0b0d; outline-offset: 2px; }
+
+.dn-btn-orb {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #34363c 0%, #0b0b0d 70%);
+  box-shadow: 0 0 0 3px rgba(198, 244, 50, 0.28);
+}
+.dn-btn-orb .dn-heart-ico {
+  animation: dn-beat 1.6s ease-in-out infinite;
+  filter: drop-shadow(0 0 6px rgba(198, 244, 50, 0.65));
+}
+.dn-btn-orb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0 rgba(198, 244, 50, 0.55);
+  animation: dn-ring 1.6s ease-out infinite;
+}
+@keyframes dn-beat {
+  0%, 100% { transform: scale(1); }
+  14% { transform: scale(1.22); }
+  28% { transform: scale(0.96); }
+  42% { transform: scale(1.14); }
+  70% { transform: scale(1); }
+}
+@keyframes dn-ring {
+  0% { box-shadow: 0 0 0 0 rgba(198, 244, 50, 0.55); }
+  70%, 100% { box-shadow: 0 0 0 9px rgba(198, 244, 50, 0); }
+}
+
+/* tiny hearts drifting up from the orb on hover */
+.dn-btn-float {
+  position: absolute;
+  bottom: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  background: #c6f432;
+  opacity: 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.dn-btn-float::before,
+.dn-btn-float::after {
+  content: '';
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: inherit;
+}
+.dn-btn-float::before { left: -3.5px; }
+.dn-btn-float::after { top: -3.5px; }
+.dn-btn:hover .dn-btn-float { animation: dn-float 1.3s ease-out infinite; }
+.dn-btn:hover .dn-btn-float.b { animation-delay: 0.35s; background: #9be01a; }
+.dn-btn:hover .dn-btn-float.c { animation-delay: 0.7s; background: #e4ff7a; }
+@keyframes dn-float {
+  0% { opacity: 0; transform: translate(-50%, 0) rotate(45deg) scale(0.4); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 6px)), -30px) rotate(45deg) scale(0.9); }
+}
+.dn-btn-float.a { --dx: -9px; }
+.dn-btn-float.c { --dx: 10px; }
+
+.dn-btn-shine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -40%;
+  z-index: 1;
+  width: 30%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+  transform: skewX(-18deg);
+  animation: dn-shine 6s ease-in-out 2s infinite;
+  pointer-events: none;
+}
+@keyframes dn-shine {
+  0%, 82% { left: -40%; }
+  100% { left: 130%; }
+}
+
+.dn-btn.compact { width: 40px; padding: 0; justify-content: center; }
+.dn-btn.compact .dn-btn-orb { width: 30px; height: 30px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dn-btn-orb .dn-heart-ico,
+  .dn-btn-orb::after,
+  .dn-btn-shine,
+  .dn-btn:hover .dn-btn-float { animation: none; }
+}

@@ -1,7 +1,7 @@
 // Bildirişnomalar: the user's notices as a day-by-day timeline. System notices come as kind +
 // data and are worded in the interface language; announcements carry the team's own text.
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Bell, Checks, Check, Gift, Coins, ChatCircleText, Megaphone, ArrowRight, ArrowsClockwise, XCircle, UsersThree } from '@phosphor-icons/react'
+import { Bell, Checks, Check, Gift, Coins, ChatCircleText, Megaphone, ArrowRight, ArrowsClockwise, XCircle, UsersThree, Trophy, Heart } from '@phosphor-icons/react'
 import { listNotifications, markAllRead, markRead, onUnread } from '../notifications.js'
 import { onLive } from '../live.js'
 import { formatDate, formatNumber, t } from '../i18n/index.js'
@@ -22,6 +22,8 @@ const KIND = {
   'promo.friday': { icon: Gift, tone: 'teal' },
   'referral.reward': { icon: UsersThree, tone: 'violet' },
   'referral.welcome': { icon: Gift, tone: 'teal' },
+  'leaders.prize': { icon: Trophy, tone: 'amber' },
+  'donation.thanks': { icon: Heart, tone: 'teal' },
   announce: { icon: Megaphone, tone: 'blue' },
 }
 
@@ -75,8 +77,16 @@ function words(n, { onCreate, onOpenPricing }) {
         body: t(d.name ? 'nt.referral.reward.body' : 'nt.referral.reward.bodyNoName', { name: d.name ?? '', balance: d.balance }),
         action: { label: t('nt.referral.action'), run: openPromos },
       }
+    case 'leaders.prize':
+      return {
+        title: t('nt.leaders.prize.title', { coins: d.coins, place: d.place }),
+        body: t('nt.leaders.prize.body', { balance: d.balance }),
+        action: { label: t('nt.leaders.action'), run: openLeaders },
+      }
     case 'referral.welcome':
       return { title: t('nt.referral.welcome.title', { coins: d.coins }), body: t('nt.referral.welcome.body', { balance: d.balance }), action: { label: t('nt.welcome.action'), run: onCreate } }
+    case 'donation.thanks':
+      return { title: t('nt.donation.thanks.title'), body: t(d.public ? 'nt.donation.thanks.body' : 'nt.donation.thanks.bodyPrivate', { amount: formatNumber(d.amount ?? 0) }) }
     case 'support.done':
       return { title: t('nt.support.done.title'), body: t('nt.support.done.body', { topic: d.topic ? t(`chat.topic.${d.topic}`) : '' }) }
     case 'support.reply':
@@ -99,6 +109,12 @@ function words(n, { onCreate, onOpenPricing }) {
 function openPromos() {
   sessionStorage.setItem('qalamai.tab', 'promos')
   window.dispatchEvent(new CustomEvent('qalam:home-tab', { detail: 'promos' }))
+}
+
+/** Opens the «Reyting» tab of the home screen. */
+function openLeaders() {
+  sessionStorage.setItem('qalamai.tab', 'leaders')
+  window.dispatchEvent(new CustomEvent('qalam:home-tab', { detail: 'leaders' }))
 }
 
 function openLink(link) {

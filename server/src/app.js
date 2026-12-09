@@ -43,6 +43,7 @@ import { backfillCreations } from './modules/admin/content.js'
 import { createInvitePage, inviteApiRoutes, invitePublicApiRoutes } from './modules/invite/routes.js'
 import { sitePageRoutes } from './modules/site/page.js'
 import paymentRoutes from './modules/payments/routes.js'
+import donationRoutes from './modules/donations/routes.js'
 import { createNotifier } from './modules/notifications/service.js'
 import { createLiveHub, liveNotice } from './modules/notifications/live.js'
 import { createPush } from './modules/push/service.js'
@@ -168,7 +169,9 @@ export async function buildApp(config) {
   // designs and documents made before the creations log existed are counted too (admin panel)
   backfillCreations(db, app.log).catch((err) => app.log.warn({ err }, 'creations backfill failed'))
   // «Reyting»: points from AI works, creations and invited friends, cached per period
-  const leaders = createLeaders(db)
+  const leaders = createLeaders({ db, coins, notifier, promos, log: app.log })
+  // week / month prizes are paid by an hourly check (not in tests: they call settle themselves)
+  const stopLeaders = config.isTest ? () => {} : leaders.start()
   app.decorate('ctx', { config, db, storage, tokens, pool, files, jobs, auth, coins, promos, promoCodes, payReview, payCheck, originality, notifier, google, bot, telegram, botApi, qalamBot, backupBotApi, backupBot, live, push, driver, analytics, aiMeter, leaders })
 
   /* ── auth decorators ── */
@@ -234,6 +237,7 @@ export async function buildApp(config) {
       await api.register(leaderRoutes, { prefix: '/leaders' })
       await api.register(promoCodeRoutes, { prefix: '/promocodes' })
       await api.register(paymentRoutes, { prefix: '/payments' })
+      await api.register(donationRoutes, { prefix: '/donations' })
       await api.register(fileRoutes, { prefix: '/files' })
       await api.register(toolRoutes, { prefix: '/tools' })
       await api.register(localRunRoutes, { prefix: '/tools' })
@@ -268,6 +272,7 @@ export async function buildApp(config) {
   app.addHook('preClose', async () => live.closeAll())
   app.addHook('onClose', async () => {
     clearInterval(purgeTimer)
+    stopLeaders()
     originality.close()
     app.ctx.bot?.stopPolling()
     app.ctx.botApi?.stopPolling()

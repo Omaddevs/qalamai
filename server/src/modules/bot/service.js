@@ -46,6 +46,7 @@ const NOTICE_TEXT = {
   'referral.welcome': 'coinsIn',
   'coins.purchase': 'coinsIn',
   'coins.grant': 'coinsIn',
+  'leaders.prize': 'coinsIn',
   'payment.rejected': 'payRejected',
   'support.reply': 'supportReply',
 }

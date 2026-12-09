@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { AppModal } from './components/Modals.jsx'
 import { CoinShopHost } from './components/Coins.jsx'
+import { DonateHost } from './components/Donate.jsx'
 import { openCoinShop } from './coins.js'
 import { APPS } from './data.js'
 import { onSynced } from './changes.js'
@@ -344,6 +345,7 @@ function Pages() {
       )}
 
       <CoinShopHost notify={notify} />
+      <DonateHost />
 
       {toastEl}
     </>

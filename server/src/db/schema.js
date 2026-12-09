@@ -378,6 +378,36 @@ export const paymentOrders = pgTable(
 )
 
 /**
+ * Donations («Qöllab-quvvatlaş»): a gift to the project by card transfer, with a receipt. Nothing is
+ * bought; an approved one (checked by the team) shows on the supporters' wall when the donor allowed it.
+ */
+export const donations = pgTable(
+  'donations',
+  {
+    id: text('id').primaryKey(),
+    /** The account that sent it (a guest too); kept when the account is removed. */
+    userId: text('user_id').references(() => users.id, { onDelete: 'set null' }),
+    /** The name to show on the wall (the donor's own words). */
+    name: text('name'),
+    message: text('message'),
+    /** Shown on the supporters' wall once approved. */
+    public: boolean('public').notNull().default(true),
+    /** Söm the donor said they sent; an approver may correct it to what arrived. */
+    amount: integer('amount').notNull(),
+    method: text('method').notNull(),
+    receiptKey: text('receipt_key').notNull(),
+    receiptMime: text('receipt_mime').notNull(),
+    receiptSize: integer('receipt_size').notNull(),
+    receiptHash: text('receipt_hash'),
+    status: text('status', { enum: ['pending', 'approved', 'rejected'] }).notNull().default('pending'),
+    reason: text('reason'),
+    reviewedAt: ts('reviewed_at'),
+    createdAt: createdAt(),
+  },
+  (t) => [index('donations_status_idx').on(t.status, t.createdAt), index('donations_user_idx').on(t.userId), index('donations_hash_idx').on(t.receiptHash)],
+)
+
+/**
  * Promokodlar (shared/promoCodes.js): made in the admin panel, often for a partner who advertises
  * the site. A user picks one reward: `coins` at once or a `discount` % on coin purchases.
  * `commission` is the partner's percentage of the payments of the accounts that used the code.

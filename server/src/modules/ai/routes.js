@@ -29,7 +29,7 @@ export default async function aiRoutes(app) {
   // pictures the free libraries lack come from a web image search (serper.dev), kept on our disk
   const serper = config.originality?.search?.provider === 'serper' ? config.originality.search.key : null
   const web = serper ? createWebImages({ key: serper, storage: app.ctx.storage, log: app.log }) : null
-  const ai = app.ctx.ai ?? (config.ai ? createAi(config.ai, { log: app.log, web }) : null)
+  const ai = app.ctx.ai ?? (config.ai ? createAi(config.ai, { log: app.log, web, meter: app.ctx.aiMeter }) : null)
 
   app.addHook('preHandler', app.authenticate)
 

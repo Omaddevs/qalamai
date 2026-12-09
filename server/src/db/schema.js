@@ -676,3 +676,24 @@ export const originalityReports = pgTable(
     index('originality_expires_idx').on(t.expiresAt),
   ],
 )
+
+/**
+ * Every Claude API call the server made, with its tokens and what it cost us (micro-USD, from the
+ * price table in lib/aiMeter.js). The admin panel sums it for the live Anthropic balance.
+ */
+export const aiUsage = pgTable(
+  'ai_usage',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    at: ts('at').notNull().defaultNow(),
+    source: text('source').notNull(),
+    model: text('model').notNull(),
+    inputTokens: integer('input_tokens').notNull().default(0),
+    outputTokens: integer('output_tokens').notNull().default(0),
+    cacheReadTokens: integer('cache_read_tokens').notNull().default(0),
+    cacheWriteTokens: integer('cache_write_tokens').notNull().default(0),
+    costMicros: bigint('cost_micros', { mode: 'number' }).notNull().default(0),
+    ok: boolean('ok').notNull().default(true),
+  },
+  (t) => [index('ai_usage_at_idx').on(t.at)],
+)

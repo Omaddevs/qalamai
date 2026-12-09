@@ -109,6 +109,8 @@ const schema = z.object({
   R2_ENDPOINT: z.string().url().optional(),
   /** Claude API key (platform.claude.com → API keys). Without it the AI features answer AI_OFF. */
   ANTHROPIC_API_KEY: z.string().optional(),
+  // optional Admin API key (sk-ant-admin…): the admin panel then also shows Anthropic's own cost report
+  ANTHROPIC_ADMIN_KEY: z.string().optional(),
   /** Model for AI generation: the cheapest by default (Haiku 5.5, ~40× cheaper than Opus 5.5). */
   AI_MODEL: z.string().default('claude-haiku-5-5'),
   /** How hard the model thinks: low is fastest and cheapest, high writes the most careful text. */
@@ -226,7 +228,7 @@ function load() {
         ? { accountId: env.R2_ACCOUNT_ID, accessKeyId: env.R2_ACCESS_KEY_ID, secretAccessKey: env.R2_SECRET_ACCESS_KEY, bucket: env.R2_BUCKET, publicUrl: env.R2_PUBLIC_URL.replace(/\/+$/, ''), privateBucket: env.R2_PRIVATE_BUCKET || null, ...(env.R2_ENDPOINT ? { endpoint: env.R2_ENDPOINT } : {}) }
         : null,
     unsplash: env.UNSPLASH_ACCESS_KEY ? { key: env.UNSPLASH_ACCESS_KEY, apiUrl: env.UNSPLASH_API_URL.replace(/\/$/, '') } : null,
-    ai: env.ANTHROPIC_API_KEY ? { key: env.ANTHROPIC_API_KEY, model: env.AI_MODEL, effort: env.AI_EFFORT, judgeModel: env.AI_JUDGE_MODEL } : null,
+    ai: env.ANTHROPIC_API_KEY ? { key: env.ANTHROPIC_API_KEY, adminKey: env.ANTHROPIC_ADMIN_KEY ?? null, model: env.AI_MODEL, effort: env.AI_EFFORT, judgeModel: env.AI_JUDGE_MODEL } : null,
     originality: {
       concurrency: env.ORIGINALITY_CONCURRENCY,
       search: (() => {

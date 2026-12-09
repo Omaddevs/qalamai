@@ -85,6 +85,9 @@ export const admin = {
   savePromos: (settings) => request('PUT', '/promos', settings),
   originality: (days) => request('GET', `/originality?days=${days}`),
   saveOriginality: (settings) => request('PUT', '/originality/settings', settings),
+  aiBalance: () => request('GET', '/ai-balance'),
+  setAiBalance: (usd) => request('PUT', '/ai-balance', { usd }),
+  aiBalanceStreamUrl: () => `${BASE}/ai-balance/stream`,
   settings: () => request('GET', '/settings'),
   saveSettings: (patch) => request('PATCH', '/settings', patch),
 }

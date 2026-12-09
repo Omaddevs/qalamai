@@ -55,6 +55,7 @@ import originalityRoutes from './modules/originality/routes.js'
 import { createOriginalityService } from './modules/originality/service.js'
 import { adminRoutes, createAnalytics, trackRoutes, uiErrorRoutes, verificationRoutes } from './modules/admin/routes.js'
 import { COIN_COSTS, COIN_PACKS, SIGNUP_BONUS } from '../../shared/coins.js'
+import { createAiMeter } from './lib/aiMeter.js'
 
 const SEEN_EVERY_MS = 5 * 60_000
 
@@ -145,14 +146,16 @@ export async function buildApp(config) {
   }
   const analytics = createAnalytics({ db, config })
   // Originality suite: plagiarism / AI estimate / Humanizer runs in a background queue
-  const originality = createOriginalityService({ db, coins, config, log: app.log })
+  // every Claude API call is priced and saved (ai_usage) for the admin panel's live Anthropic balance
+  const aiMeter = createAiMeter({ db, log: app.log })
+  const originality = createOriginalityService({ db, coins, config, log: app.log, aiMeter })
   originality.recover().catch((err) => app.log.warn({ err }, 'originality recover failed'))
   originality.purge().catch(() => {})
   const purgeTimer = setInterval(() => originality.purge().catch((err) => app.log.warn({ err }, 'originality purge failed')), 3_600_000)
   purgeTimer.unref()
   // designs and documents made before the creations log existed are counted too (admin panel)
   backfillCreations(db, app.log).catch((err) => app.log.warn({ err }, 'creations backfill failed'))
-  app.decorate('ctx', { config, db, storage, tokens, pool, files, jobs, auth, coins, promos, promoCodes, payReview, originality, notifier, google, bot, telegram, botApi, qalamBot, backupBotApi, backupBot, live, push, driver, analytics })
+  app.decorate('ctx', { config, db, storage, tokens, pool, files, jobs, auth, coins, promos, promoCodes, payReview, originality, notifier, google, bot, telegram, botApi, qalamBot, backupBotApi, backupBot, live, push, driver, analytics, aiMeter })
 
   /* ── auth decorators ── */
   const loadUser = async (req) => {

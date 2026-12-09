@@ -99,12 +99,12 @@ export const summaryOf = (r) => ({
 })
 
 /**
- * @param {{ db, coins, config, log, deps?: { ai?, search?, fetchPage? } }} o
+ * @param {{ db, coins, config, log, aiMeter?, deps?: { ai?, search?, fetchPage? } }} o
  */
-export function createOriginalityService({ db, coins, config, log }) {
+export function createOriginalityService({ db, coins, config, log, aiMeter = null }) {
   const settings = createSettings(db)
   const deps = {
-    ai: config.ai ? createOriginalityAi(config.ai) : null,
+    ai: config.ai ? createOriginalityAi(config.ai, { meter: aiMeter }) : null,
     search: createSearch(config.originality?.search ?? null),
     fetchPage: fetchPageText,
   }

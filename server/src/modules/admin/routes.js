@@ -18,6 +18,7 @@ import { siteAdminRoutes } from '../site/admin.js'
 import { promoAdminRoutes } from '../promos/routes.js'
 import { promoCodeAdminRoutes } from '../promocodes/routes.js'
 import { originalityAdminRoutes } from '../originality/routes.js'
+import { aiBalanceAdminRoutes } from './aiBalance.js'
 import { createContentStats } from './content.js'
 import { CREATION_KINDS } from '../../../../shared/creations.js'
 import { SUPPORT_REPLY_MAX } from '../../../../shared/support.js'
@@ -155,6 +156,7 @@ export async function adminRoutes(app) {
     await promoAdminRoutes(admin, app.ctx.promos)
     await promoCodeAdminRoutes(admin, app.ctx.promoCodes)
     await originalityAdminRoutes(admin, app.ctx.originality)
+    await aiBalanceAdminRoutes(admin)
 
     /* ───────── statistics ───────── */
 

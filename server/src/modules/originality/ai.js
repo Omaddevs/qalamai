@@ -99,8 +99,9 @@ export function cleanRewrite(text) {
 /* ───────── client ───────── */
 
 /** @param {{ key: string, model: string, judgeModel: string }} cfg */
-export function createOriginalityAi(cfg) {
+export function createOriginalityAi(cfg, { meter = null } = {}) {
   const client = new Anthropic({ apiKey: cfg.key, maxRetries: 2, timeout: 10 * 60_000 })
+  meter?.client(client, 'originality')
 
   async function call({ model, system, user, maxTokens, effort }, signal) {
     const params = { model, max_tokens: maxTokens, system, output_config: { effort }, messages: [{ role: 'user', content: user }] }
@@ -113,7 +114,7 @@ export function createOriginalityAi(cfg) {
     return { text, model: final.model ?? model, usage: final.usage ?? {}, stop: final.stop_reason }
   }
 
-  return {
+  const api = {
     defaults: { detect: cfg.judgeModel, humanize: cfg.model },
 
     /** → { result: { paragraphs, summary, signals }, model, usage } */
@@ -132,4 +133,9 @@ export function createOriginalityAi(cfg) {
       return { text, model: res.model, usage: res.usage }
     },
   }
+  if (meter) {
+    api.detect = meter.tag('ai-detect', api.detect)
+    api.humanize = meter.tag('humanize', api.humanize)
+  }
+  return api
 }

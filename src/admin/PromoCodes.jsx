@@ -403,9 +403,13 @@ function Editor({ code, limits, onClose, onSaved }) {
   }
 
   const remove = async () => {
-    if (!confirm(`${code.code} promokodini öçirasizmi?`)) return
+    const used = code.stats.uses > 0
+    const ask = used
+      ? `${code.code} promokodidan ${code.stats.uses} kişi foydalangan.\n\nÖçirilsa: kod endi işlamaydi, uni işlatganlarning doimiy çegirmasi yöqoladi, hamkor tushumi va tölov yozuvlari ham öçadi. Berilgan coinlar va tölangan buyurtmalar qoladi.\n\nBaribir öçirasizmi?`
+      : `${code.code} promokodini öçirasizmi?`
+    if (!confirm(ask)) return
     try {
-      await admin.deletePromoCode(code.id)
+      await admin.deletePromoCode(code.id, used)
       onSaved(`${code.code} öçirildi`)
     } catch (err) {
       setError(err.message)
@@ -569,7 +573,7 @@ function Editor({ code, limits, onClose, onSaved }) {
 
         {error && <p className="apc-error">{error}</p>}
         <div className="apc-ed-foot">
-          {code && code.stats.uses === 0 && (
+          {code && (
             <button className="ad-btn ad-btn-danger" onClick={remove} title="Öçiriş">
               <Trash2 size={15} />
             </button>

@@ -137,6 +137,10 @@ test('promo codes: coins or discount, partner revenue and payouts', async () => 
   const coinsOnly = await a('POST', '/api/v1/admin/promocodes', { code: 'FAQATCOIN', partner: 'Test', coins: 15, discount: 0 })
   assert.equal(coinsOnly.status, 201)
   assert.equal((await u4.c.req('POST', '/api/v1/promocodes/redeem', { json: { code: 'FAQATCOIN', choice: 'discount' } })).body.error.code, 'PROMO_CHOICE')
+
+  // the admin can still delete a used code on purpose (force)
+  assert.equal((await a('DELETE', `/api/v1/admin/promocodes/${id}?force=true`)).status, 200)
+  assert.equal((await a('GET', `/api/v1/admin/promocodes/${id}`)).status, 404)
 })
 
 const pick = (c) => ({

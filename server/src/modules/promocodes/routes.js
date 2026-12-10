@@ -85,10 +85,15 @@ export async function promoCodeAdminRoutes(admin, promoCodes) {
       return { id: c.id, active: c.active }
     },
   )
-  admin.delete('/promocodes/:id', { schema: { hide: true, params: idParams } }, async (req) => {
-    await promoCodes.remove(req.params.id)
-    return { ok: true }
-  })
+  admin.delete(
+    '/promocodes/:id',
+    { schema: { hide: true, params: idParams, querystring: { type: 'object', properties: { force: { type: 'boolean' } } } } },
+    async (req) => {
+      await promoCodes.remove(req.params.id, { force: req.query.force === true })
+      req.log.info({ id: req.params.id, force: req.query.force === true }, 'admin: promo code deleted')
+      return { ok: true }
+    },
+  )
 
   admin.post(
     '/promocodes/:id/payouts',

@@ -88,7 +88,7 @@ export const admin = {
   createPromoCode: (body) => request('POST', '/promocodes', body),
   updatePromoCode: (id, body) => request('PUT', `/promocodes/${encodeURIComponent(id)}`, body),
   setPromoCodeActive: (id, active) => request('PATCH', `/promocodes/${encodeURIComponent(id)}`, { active }),
-  deletePromoCode: (id) => request('DELETE', `/promocodes/${encodeURIComponent(id)}`),
+  deletePromoCode: (id, force = false) => request('DELETE', `/promocodes/${encodeURIComponent(id)}${force ? '?force=true' : ''}`),
   addPromoPayout: (id, amount, note) => request('POST', `/promocodes/${encodeURIComponent(id)}/payouts`, { amount, note }),
   deletePromoPayout: (id, pid) => request('DELETE', `/promocodes/${encodeURIComponent(id)}/payouts/${encodeURIComponent(pid)}`),
   savePromos: (settings) => request('PUT', '/promos', settings),

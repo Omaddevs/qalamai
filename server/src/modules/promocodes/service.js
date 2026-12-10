@@ -295,9 +295,10 @@ export function createPromoCodeService({ db, coins, log }) {
       return c
     },
 
-    /** Only a code nobody has used can be deleted; a used one is switched off instead. */
-    async remove(id) {
-      if (await usesOf(id)) throw new AppError(409, 'PROMO_IN_USE', 'Bu promokoddan foydalanilgan — uni öçirib bölmaydi, faqat töxtatiş mumkin')
+    /** A used code is deleted only when the admin confirms it (force): its redemptions and payouts
+     *  go with it (FK cascade), orders keep their sums but lose the link, coins already given stay. */
+    async remove(id, { force = false } = {}) {
+      if (!force && (await usesOf(id))) throw new AppError(409, 'PROMO_IN_USE', 'Bu promokoddan foydalanilgan — uni öçirib bölmaydi, faqat töxtatiş mumkin')
       const [c] = await db.delete(promoCodes).where(eq(promoCodes.id, id)).returning({ id: promoCodes.id })
       if (!c) throw notFound('Promokod topilmadi')
     },

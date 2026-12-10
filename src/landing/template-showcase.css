@@ -390,3 +390,6 @@
   .tm-plane { transform: none; }
   .ts-aud-card::before { transition-duration: 0.01ms; }
 }
+
+/* before the wall comes near the screen its slides aren't drawn yet: a soft card keeps the place */
+.tm-slide:empty { background: linear-gradient(135deg, #f4f3ef, #e9e7e1); }

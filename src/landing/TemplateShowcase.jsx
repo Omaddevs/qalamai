@@ -9,10 +9,27 @@ import { t } from '../i18n/index.js'
 const catLabel = (id) => CATEGORIES.find((c) => c.id === id)?.label ?? ''
 const CATS = CATEGORIES.filter((c) => c.id !== 'all' && TEMPLATES.some((tpl) => tpl.cat === c.id))
 
+/**
+ * The wall shows a picked set, not the whole catalog: every tile is a live slide with its own fonts,
+ * and all 87 templates × 2 copies once made the landing page download ~3 MB of fonts and stall phones.
+ * Templates are taken in turns from each category (Pro/premium first), so the wall stays varied.
+ */
+const WALL_SIZE = 24
+function wallPick() {
+  const queues = CATS.map((c) => {
+    const xs = TEMPLATES.filter((tpl) => tpl.cat === c.id)
+    return [...xs.filter((x) => x.premium || x.pro), ...xs.filter((x) => !(x.premium || x.pro))]
+  })
+  const out = []
+  for (let i = 0; out.length < WALL_SIZE && queues.some((q) => i < q.length); i++)
+    for (const q of queues) if (q[i] && out.length < WALL_SIZE) out.push(q[i])
+  return out
+}
+
 const slideOf = (tpl) => ({ id: `lp-tpl-${tpl.id}`, type: 'title', title: tpl.sample.title, subtitle: tpl.sample.subtitle, elements: [] })
 
 /** One template tile. Copies used for the seamless loop are hidden from AT and tab order. */
-function Tile({ tpl, copy, onStart }) {
+function Tile({ tpl, copy, onStart, show }) {
   return (
     <button
       type="button"
@@ -23,7 +40,7 @@ function Tile({ tpl, copy, onStart }) {
       aria-label={t('tm.startWith', { name: tpl.name })}
     >
       <span className="tm-frame">
-        <span className="tm-slide"><Slide slide={slideOf(tpl)} theme={tpl.theme} preview /></span>
+        <span className="tm-slide">{show && <Slide slide={slideOf(tpl)} theme={tpl.theme} preview />}</span>
         {tpl.pro && <ProBadge size="sm" className="tm-pro" />}
         <span className="tm-cap">
           <span>
@@ -37,12 +54,12 @@ function Tile({ tpl, copy, onStart }) {
   )
 }
 
-function Row({ items, reverse, speed, onStart }) {
+function Row({ items, reverse, speed, onStart, show }) {
   return (
     <div className={`tm-row${reverse ? ' rev' : ''}`} style={{ '--speed': `${speed}s` }}>
       <div className="tm-track">
-        {items.map((tpl) => <Tile key={tpl.id} tpl={tpl} onStart={onStart} />)}
-        {items.map((tpl) => <Tile key={`c-${tpl.id}`} tpl={tpl} copy onStart={onStart} />)}
+        {items.map((tpl) => <Tile key={tpl.id} tpl={tpl} onStart={onStart} show={show} />)}
+        {items.map((tpl) => <Tile key={`c-${tpl.id}`} tpl={tpl} copy onStart={onStart} show={show} />)}
       </div>
     </div>
   )
@@ -52,18 +69,32 @@ function Row({ items, reverse, speed, onStart }) {
 export function TemplateShowcase({ onStart }) {
   const root = useRef(null)
   const [live, setLive] = useState(false)
+  // slides (and their fonts) are drawn only once the wall comes near the screen, then stay
+  const [near, setNear] = useState(false)
 
   // Only animate (and pay for 48 live slides moving) while the wall is on screen.
   useEffect(() => {
     const el = root.current
-    if (!el || !('IntersectionObserver' in window)) { setLive(true); return }
+    if (!el || !('IntersectionObserver' in window)) { setLive(true); setNear(true); return }
     const io = new IntersectionObserver(([e]) => setLive(e.isIntersecting), { rootMargin: '120px' })
+    const soon = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return
+      setNear(true)
+      soon.disconnect()
+    }, { rootMargin: '700px 0px' })
     io.observe(el)
-    return () => io.disconnect()
+    soon.observe(el)
+    return () => {
+      io.disconnect()
+      soon.disconnect()
+    }
   }, [])
 
   // Split the list between the rows so no template shows twice on screen.
-  const [a, b] = useMemo(() => [TEMPLATES.filter((_, i) => i % 2 === 0), TEMPLATES.filter((_, i) => i % 2 === 1)], [])
+  const [a, b] = useMemo(() => {
+    const picked = wallPick()
+    return [picked.filter((_, i) => i % 2 === 0), picked.filter((_, i) => i % 2 === 1)]
+  }, [])
 
   return (
     // `live` sits on the root as a data attribute: the landing's reveal observer adds `.in`
@@ -73,8 +104,8 @@ export function TemplateShowcase({ onStart }) {
         <span className="tm-glow g1" aria-hidden="true" />
         <span className="tm-glow g2" aria-hidden="true" />
         <div className="tm-plane">
-          <Row items={a} speed={70} onStart={onStart} />
-          <Row items={b} speed={84} reverse onStart={onStart} />
+          <Row items={a} speed={70} onStart={onStart} show={near} />
+          <Row items={b} speed={84} reverse onStart={onStart} show={near} />
         </div>
       </div>
 

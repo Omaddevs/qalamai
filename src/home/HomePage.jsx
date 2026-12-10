@@ -21,6 +21,7 @@ import { apiUrl, currentUser, onUser } from '../api.js'
 import { signOut } from '../account.js'
 import SyncBadge from '../components/SyncBadge.jsx'
 import { DonateButton } from '../components/Donate.jsx'
+import { getDonateInfo, openDonate } from '../donate.js'
 import { blankDoc, loadDocs, saveDocs } from '../docs.js'
 import { CREATE, CatTile, ART, TOOL_ART } from './create.jsx'
 import '../editor/editor.css'
@@ -198,6 +199,26 @@ export default function HomePage({
     if (myPromo === null && linkedPromo() && !giftPop && !sessionStorage.getItem('qalam.promoPop')) setPromoPop(true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [myPromo])
+  // «Qöllab-quvvatlaş» as an ad: once per session, a signed-in user resting on the home tab sees the
+  // donation dialog by itself (closes with ×); not over the Friday gift or a partner's promo popup.
+  useEffect(() => {
+    if (tab !== 'home' || !me || me.isGuest || giftPop || promoPop || sessionStorage.getItem('qalam.donatePop')) return
+    let live = true
+    const timer = setTimeout(() => {
+      getDonateInfo().then(
+        (info) => {
+          if (!live || !info?.enabled || sessionStorage.getItem('qalam.donatePop')) return
+          sessionStorage.setItem('qalam.donatePop', '1')
+          openDonate()
+        },
+        () => {},
+      )
+    }, 3000)
+    return () => {
+      live = false
+      clearTimeout(timer)
+    }
+  }, [tab, me, giftPop, promoPop])
   const [unread, setUnread] = useState(0)
   useEffect(() => onUnread(setUnread), [])
   const meId = me?.id

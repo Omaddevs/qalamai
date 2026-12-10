@@ -118,6 +118,7 @@ export function createBackupBot({ db, api, config, log }) {
         'Har kuni 03:15 da shifrlangan baza nusxasi shu bot qöşilgan barça guruh va kanallarga keladi.',
         '',
         'Guruh yoki kanal qöşiş uçun pastdagi tugmani bosing (yoki botni özingiz admin qilib qöşing) — u avtomatik eslab qolinadi.',
+        'Bot guruhda allaqaçon bölsa, şu guruhning özida /ulash deb yozing.',
         'Boşqa odam qöşsa, bot özi çiqib ketadi.',
       ].join('\n'),
       { reply_markup: { inline_keyboard: rows } },
@@ -182,6 +183,10 @@ export function createBackupBot({ db, api, config, log }) {
     // a channel never says "member": the bot is an administrator there or nothing
     if (!(await isOwner(u.from?.id))) {
       log.warn({ chat: chat.id, by: u.from?.id }, 'backup bot: added by a stranger, leaving')
+      // say why before going, so the owner who used a second account is not left guessing
+      if (chat.type !== 'channel') {
+        await api.sendMessage(chat.id, '⛔ Bu shaxsiy zaxira boti: uni faqat egasi qöşa oladi. Egasi bölsangiz, avval botga şaxsiy yozib admin panel parolini yuboring, keyin qayta qöşing.').catch(() => {})
+      }
       await api.call('leaveChat', { chat_id: chat.id }).catch(() => {})
       return
     }
@@ -189,6 +194,25 @@ export function createBackupBot({ db, api, config, log }) {
     await api.sendMessage(chat.id, '✅ QalamAI zaxiralari endi shu yerga keladi (har kuni, shifrlangan).').catch(() => {})
     const warn = chat.type === 'channel' || status === 'administrator' ? '' : '\n\nℹ️ Guruhda botni admin qilsangiz, xabar yuboriş huquqi yöqolmaydi.'
     await notifyOwners(`➕ <b>${esc(entry.title)}</b> (${entry.type}) qöşildi. Zaxiralar shu yerga ham keladi.${warn}`)
+  }
+
+  /**
+   * "/ulash" written in a group the bot is already in. Telegram sends no my_chat_member when the bot was a
+   * member before (e.g. an old group of the same bot), so such a group is never remembered without this.
+   */
+  async function onGroupCommand(msg) {
+    const text = String(msg.text ?? '').trim()
+    const m = /^\/(ulash|backup|start)(?:@(\w+))?(?:\s|$)/i.exec(text)
+    if (!m) return
+    if (m[2] && m[2].toLowerCase() !== String((await botName()) ?? '').toLowerCase()) return // meant for another bot
+    if (!(await isOwner(msg.from.id))) {
+      if (m[1].toLowerCase() === 'start') return
+      return api.sendMessage(msg.chat.id, '⛔ Bu buyruq faqat bot egasi uçun.').catch(() => {})
+    }
+    const known = (await state.get()).chats.some((c) => String(c.id) === String(msg.chat.id))
+    const entry = await addChat(msg.chat)
+    await api.sendMessage(msg.chat.id, known ? '✅ Bu guruh allaqaçon ulangan: zaxiralar shu yerga keladi.' : '✅ QalamAI zaxiralari endi shu yerga keladi (har kuni, shifrlangan).').catch(() => {})
+    if (!known) await notifyOwners(`➕ <b>${esc(entry.title)}</b> (${entry.type}) /ulash orqali qöşildi. Zaxiralar shu yerga ham keladi.`)
   }
 
   async function onPrivate(msg) {
@@ -253,6 +277,7 @@ export function createBackupBot({ db, api, config, log }) {
       if (u.callback_query) return onCallback(u.callback_query)
       const msg = u.message
       if (msg?.chat?.type === 'private' && msg.from && !msg.from.is_bot) return onPrivate(msg)
+      if ((msg?.chat?.type === 'group' || msg?.chat?.type === 'supergroup') && msg.from && !msg.from.is_bot) return onGroupCommand(msg)
     },
     async setup() {
       await api.call('setMyCommands', {
@@ -262,6 +287,10 @@ export function createBackupBot({ db, api, config, log }) {
           { command: 'test', description: 'Sinov xabari' },
         ],
         scope: { type: 'all_private_chats' },
+      })
+      await api.call('setMyCommands', {
+        commands: [{ command: 'ulash', description: 'Zaxiralarni shu guruhga yuboriş' }],
+        scope: { type: 'all_group_chats' },
       })
     },
   }

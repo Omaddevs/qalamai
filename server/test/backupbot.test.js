@@ -88,3 +88,30 @@ test('only the owner can press the remove button', async () => {
   await press(OWNER, 'bk:rm:-100123')
   assert.equal((await saved()).chats.length, 0)
 })
+
+test('a group the bot was already in is connected by the owner writing /ulash there; a stranger is refused', async () => {
+  const group = { id: -100777, type: 'supergroup', title: 'Eski zaxira guruhi' }
+  const inGroup = (from, text) => bot().handleUpdate({ update_id: seq++, message: { message_id: seq, chat: group, from, text, date: 0 } })
+
+  await inGroup(STRANGER, '/ulash')
+  assert.match(lastTo(group.id).text, /faqat bot egasi/)
+  assert.equal((await saved()).chats.length, 0)
+
+  await inGroup(OWNER, '/ulash@boshqa_bot') // addressed to another bot
+  assert.equal((await saved()).chats.length, 0)
+
+  await inGroup(OWNER, '/ulash@zaxira_test_bot')
+  assert.deepEqual((await saved()).chats, [{ id: '-100777', title: 'Eski zaxira guruhi', type: 'supergroup' }])
+  assert.match(lastTo(group.id).text, /endi shu yerga/)
+  assert.match(lastTo(OWNER.id).text, /\/ulash orqali qöşildi/)
+
+  await inGroup(OWNER, '/ulash')
+  assert.match(lastTo(group.id).text, /allaqaçon ulangan/)
+  assert.equal((await saved()).chats.length, 1)
+})
+
+test('a stranger who adds the bot to a group is told why before it leaves', async () => {
+  await added(STRANGER, { id: -100888, type: 'group', title: 'Yana begona' }, 'member')
+  assert.match(lastTo(-100888).text, /faqat egasi qöşa oladi/)
+  assert.ok(calls.some((c) => c.method === 'leaveChat' && c.chat_id === -100888))
+})

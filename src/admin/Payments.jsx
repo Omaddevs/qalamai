@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   AlertTriangle, Ban, Banknote, Bot, Check, CheckCircle2, ChevronLeft, ChevronRight, Clock, Coins, CreditCard, ExternalLink, FileText, Inbox, Pencil, RefreshCw, Search, Send,
-  ShieldCheck, Trash2, X, XCircle,
+  Trash2, X, XCircle,
 } from 'lucide-react'
 import { coinsForSom } from '../../shared/coins.js'
 import { admin, apiUrl } from './api.js'
@@ -597,90 +597,153 @@ function ReceiptViewer({ p, onClose, onDecide }) {
 
 /* ───────── the AI check and auto-approval ───────── */
 
+/** An on / off switch (role="switch"), big or small. */
+function Switch({ on, onChange, disabled, label, big = false }) {
+  return (
+    <button type="button" role="switch" aria-checked={Boolean(on)} aria-label={label} className={`ad-switch ${on ? 'on' : ''} ${big ? 'big' : ''}`} onClick={() => onChange(!on)} disabled={disabled}>
+      <span className="ad-switch-knob" />
+    </button>
+  )
+}
+
 function CheckPanel() {
   const { data, error, reload } = useLoad(() => admin.paymentCheck(), [])
-  const [form, setForm] = useState(null)
-  const [busy, setBusy] = useState(false)
+  const [form, setForm] = useState(null) // the limits being typed
+  const [live, setLive] = useState(null) // the switches as saved on the server
+  const [busy, setBusy] = useState(null) // the key being saved
   const [err, setErr] = useState(null)
-  const [saved, setSaved] = useState(false)
+  const [saved, setSaved] = useState(null)
+  const [asking, setAsking] = useState(false) // «turn auto-approval on?» shown
   useEffect(() => {
-    if (data) setForm({ ...data.settings })
+    if (!data) return
+    setLive(data.settings)
+    // typed limits are kept while the switches change
+    setForm((f) => f ?? { ...data.settings })
   }, [data])
-  const s = data?.settings
-  const dirty = form && s && ['autoMax', 'perUserDay', 'dayMax'].some((k) => Number(form[k]) !== s[k])
-  const save = async (patch) => {
-    setBusy(true)
+  const ai = Boolean(data?.ai)
+  const st = live ?? data?.settings
+  const autoOn = Boolean(ai && st?.ai && st?.auto)
+  const dirty = form && st && ['autoMax', 'perUserDay', 'dayMax'].some((k) => Number(form[k]) !== st[k])
+
+  const save = async (patch, what) => {
+    setBusy(what)
     setErr(null)
+    const before = live
+    setLive((x) => ({ ...x, ...patch })) // the switch moves at once; put back if the server refuses
     try {
-      await admin.savePaymentCheck(patch)
-      setSaved(true)
-      setTimeout(() => setSaved(false), 1600)
+      const res = await admin.savePaymentCheck(patch)
+      setLive(res.settings)
+      if (what === 'limits') setForm({ ...res.settings })
+      setSaved(what)
+      setTimeout(() => setSaved((x) => (x === what ? null : x)), 2200)
       reload()
+      return true
     } catch (e) {
+      setLive(before)
       setErr(e.message)
+      return false
     } finally {
-      setBusy(false)
+      setBusy(null)
     }
   }
-  // plain render helpers, not components: a component made inside a render would remount its input on every key
-  const toggle = ({ k, label, hint, disabled }) => (
-    <label key={k} className={`ad-paycheck-toggle ${disabled ? 'off' : ''}`}>
-      <input type="checkbox" checked={Boolean(form?.[k])} disabled={busy || !form || disabled} onChange={(e) => save({ [k]: e.target.checked })} />
+  const setAuto = (on) => {
+    if (on) return setAsking(true)
+    setAsking(false)
+    save({ auto: false }, 'auto')
+  }
+
+  const row = ({ k, label, hint, disabled }) => (
+    <div key={k} className={`ad-paycheck-toggle ${disabled ? 'off' : ''}`}>
       <span>
         <b>{label}</b>
         <small>{hint}</small>
       </span>
-    </label>
+      <Switch on={st?.[k]} label={label} disabled={Boolean(busy) || !st || disabled} onChange={(v) => save({ [k]: v }, k)} />
+    </div>
   )
+  // plain render helper, not a component: a component made inside a render would remount its input on every key
   const num = ({ k, label, unit }) => (
     <label key={k} className="ad-paycheck-num">
       <span>{label}</span>
       <span className="ad-pay-paid">
-        <input className="ad-input mono" inputMode="numeric" value={form ? fmt(form[k]) : ''} onChange={(e) => setForm((f) => ({ ...f, [k]: digitsOnly(e.target.value) }))} disabled={busy || !form} />
+        <input className="ad-input mono" inputMode="numeric" value={form ? fmt(form[k]) : ''} onChange={(e) => setForm((f) => ({ ...f, [k]: digitsOnly(e.target.value) }))} disabled={Boolean(busy) || !form} />
         <span>{unit}</span>
       </span>
     </label>
   )
+
   return (
-    <section className="ad-card ad-paycheck">
-      <div className="ad-card-head">
-        <div>
+    <section className={`ad-card ad-paycheck ${autoOn ? 'is-on' : 'is-off'}`}>
+      <div className="ad-paycheck-master">
+        <span className="ad-paycheck-master-ic">
+          <Bot size={22} />
+        </span>
+        <div className="ad-paycheck-master-text">
           <h2>
-            <ShieldCheck size={18} /> AI tekşiruvi va avto-tasdiq
+            Avto-tasdiq{' '}
+            <span className={`ad-paycheck-state ${autoOn ? 'on' : ''}`}>{!data ? '…' : autoOn ? 'YONIQ' : 'ÖÇIQ'}</span>
+            {saved === 'auto' && (
+              <span className="ad-paycheck-saved">
+                <Check size={14} /> Saqlandi
+              </span>
+            )}
           </h2>
           <p>
             {!data
               ? 'Yuklanmoqda…'
-              : !data.ai
-                ? 'AI ulanmagan (ANTHROPIC_API_KEY yöq) — çeklarni faqat siz tekşirasiz'
-                : `Bugun AI ${fmt(data.today.n)} ta tölovni avto-tasdiqladi · ${fmt(data.today.som)} söm${data.undone30 ? ` · 30 kunda ${fmt(data.undone30)} tasi bekor qilingan` : ''}`}
+              : !ai
+                ? 'AI ulanmagan (ANTHROPIC_API_KEY yöq) — çeklarni faqat siz tekşirasiz.'
+                : autoOn
+                  ? `AI töliq mos çekni özi tasdiqlaydi (${fmt(st.autoMax)} sömgaça, kuniga ${fmt(st.perUserDay)} ta / jami ${fmt(st.dayMax)} söm). Bugun: ${fmt(data.today.n)} ta · ${fmt(data.today.som)} söm${data.undone30 ? ` · 30 kunda ${fmt(data.undone30)} tasi bekor qilingan` : ''}.`
+                  : st?.ai
+                    ? 'Har bir çekni siz tasdiqlaysiz. AI baribir öqib, mos kelmagan joylarni qizil bilan belgilaydi.'
+                    : 'AI ham öçiq: çeklarni faqat siz tekşirasiz, hech narsa belgilanmaydi.'}
           </p>
         </div>
-        {saved && (
-          <span className="ad-paycheck-saved">
-            <Check size={14} /> Saqlandi
-          </span>
-        )}
+        <Switch big on={autoOn} label="Avto-tasdiq" disabled={!data || !ai || Boolean(busy)} onChange={setAuto} />
       </div>
+
+      {asking && !autoOn && (
+        <div className="ad-paycheck-ask" role="alertdialog" aria-label="Avto-tasdiqni yoqiş">
+          <p>
+            <b>Avto-tasdiq yoqilsinmi?</b> AI faqat hammasi yaşil bölgan çekni tasdiqlaydi: noyob summa aniq mos, bizning karta, yangi sana, holat muvaffaqiyatli, çek takror emas. Bitta tölov{' '}
+            <b>{fmt(st?.autoMax ?? 0)} söm</b>gaça, bir odamga kuniga <b>{fmt(st?.perUserDay ?? 0)} ta</b>, kuniga jami <b>{fmt(st?.dayMax ?? 0)} söm</b>gaça. Har biri botga «↩️ Bekor qiliş» tugmasi bilan keladi.
+          </p>
+          <div className="ad-pay-actions">
+            <button className="ad-btn" onClick={() => setAsking(false)} disabled={Boolean(busy)}>
+              Yöq
+            </button>
+            <button
+              className="ad-btn ad-btn-primary"
+              disabled={Boolean(busy)}
+              onClick={async () => {
+                if (await save({ ai: true, auto: true }, 'auto')) setAsking(false)
+              }}
+            >
+              <Check size={15} /> {busy === 'auto' ? 'Yoqilmoqda…' : 'Ha, yoqilsin'}
+            </button>
+          </div>
+        </div>
+      )}
+
       {error && !data ? (
         <ErrorBox error={error} onRetry={reload} />
       ) : (
         <div className="ad-paycheck-body">
           <div className="ad-paycheck-toggles">
-            {toggle({ k: 'ai', label: 'Çekni AI öqisin', hint: 'Summa, karta, ism, sana, holat, takroriy çek va tahrir belgilari tekşiriladi (bir çek ≈ 3–5 söm)', disabled: !data?.ai })}
-            {toggle({ k: 'auto', label: 'Töliq mos çekni avto-tasdiqlaş', hint: 'Faqat noyob summa (masalan 99 037), bizning karta, yangi sana va hammasi yaşil bölsa', disabled: !form?.ai || !data?.ai })}
-            {toggle({ k: 'partial', label: 'Kam tölovni ham avto-tasdiqlaş', hint: 'Tuşgan summaga yaraşa coin beriladi (35 000 söm → 301 coin), qolgani yaşil bölsa', disabled: !form?.ai || !form?.auto || !data?.ai })}
+            {row({ k: 'ai', label: 'Çekni AI öqisin', hint: 'Summa, karta, ism, sana, holat, takroriy çek va tahrir belgilari tekşiriladi (bir çek ≈ 5 söm). Öçirilsa, avto-tasdiq ham işlamaydi.', disabled: !ai })}
+            {row({ k: 'partial', label: 'Kam tölovni ham avto-tasdiqlaş', hint: 'Tuşgan summaga yaraşa coin beriladi (35 000 söm → 301 coin), qolgani yaşil bölsa. Öçiq bölsa, kam tölovni siz hal qilasiz.', disabled: !autoOn })}
           </div>
-          <div className='ad-paycheck-limits'>
+          <div className="ad-paycheck-limits">
             {num({ k: 'autoMax', label: 'Avto-tasdiq çegarasi (bitta tölov)', unit: 'söm' })}
             {num({ k: 'perUserDay', label: 'Bir foydalanuvçiga kuniga', unit: 'ta' })}
             {num({ k: 'dayMax', label: 'Kunlik jami avto-tasdiq', unit: 'söm' })}
-            <button className="ad-btn ad-btn-primary" disabled={!dirty || busy} onClick={() => save({ autoMax: Number(form.autoMax), perUserDay: Number(form.perUserDay), dayMax: Number(form.dayMax) })}>
-              {busy ? 'Saqlanmoqda…' : 'Saqlaş'}
+            <button className="ad-btn ad-btn-primary" disabled={!dirty || Boolean(busy)} onClick={() => save({ autoMax: Number(form.autoMax), perUserDay: Number(form.perUserDay), dayMax: Number(form.dayMax) }, 'limits')}>
+              {busy === 'limits' ? 'Saqlanmoqda…' : saved === 'limits' ? 'Saqlandi ✓' : 'Saqlaş'}
             </button>
           </div>
           <p className="ad-paycheck-note">
-            <AlertTriangle size={14} /> AI faqat rasmni öqiydi — pul haqiqatda tuşganini bilmaydi. Avto-tasdiqlangan har bir tölov botga «↩️ Bekor qiliş» tugmasi bilan keladi: kartangizda tuşum körinmasa, coinlar qaytarib olinadi. Rad etilgan tölovi bor foydalanuvçilar avto-tasdiqlanmaydi.
+            <AlertTriangle size={14} /> AI faqat rasmni öqiydi — pul haqiqatda tuşganini bilmaydi. Avto-tasdiqlangan tölov kartangizda körinmasa, botdagi «↩️ Bekor qiliş» yoki şu yerdagi «Öçiriş» coinlarni qaytarib oladi. Rad etilgan tölovi bor foydalanuvçilar avto-tasdiqlanmaydi. Özgarişlar darhol kuçga kiradi — AI öqiyotgan çekka ham.
           </p>
           {err && <p className="ad-pay-err">{err}</p>}
         </div>

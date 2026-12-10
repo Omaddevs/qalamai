@@ -359,3 +359,38 @@ test('settings: auto-approval off, AI off, limits; a refused account is not auto
   assert.equal(y.item.status, 'pending')
   assert.match(y.item.check.auto.why.join(), /rad etilgan/)
 })
+
+test('switched off while the AI is reading: the receipt waits for an admin; switched on again: auto works', async () => {
+  const s = await a('PUT', '/api/v1/admin/payment-check', { ai: true, auto: true, partial: true, autoMax: 50_000, perUserDay: 2, dayMax: 300_000 })
+  assert.equal(s.body.settings.auto, true)
+  const b = await buyer()
+  // the admin flips the switch during the few seconds the model reads
+  const { saveCheckSettings } = await import('../src/modules/payments/check.js')
+  srv.app.ctx.payCheck.useReader(async () => {
+    await saveCheckSettings(srv.app.ctx.db, { auto: false })
+    return { reading: cleanReading(good(priceFor(100) + b.tail)), model: 'test' }
+  })
+  const off = await pay(b, { pack: 'c100', method: 'humo' })
+  assert.equal(off.item.status, 'pending')
+  assert.match(off.item.check.auto.why.join(), /avto-tasdiq öçirilgan/)
+  assert.equal((await a('GET', '/api/v1/admin/payment-check')).body.settings.auto, false)
+
+  // on again → the next exact receipt is approved by itself
+  srv.app.ctx.payCheck.useReader(async () => ({ reading: cleanReading(good(priceFor(100) + b2.tail)), model: 'test' }))
+  assert.equal((await a('PUT', '/api/v1/admin/payment-check', { auto: true })).body.settings.auto, true)
+  const b2 = await buyer()
+  const on = await pay(b2, { pack: 'c100', method: 'humo' })
+  await until(async () => (await a('GET', `/api/v1/admin/payments?status=approved&q=${on.id}`)).body.items[0])
+
+  // the AI switched off → nothing is read and nothing auto-approved, even with auto on
+  await a('PUT', '/api/v1/admin/payment-check', { ai: false })
+  const b3 = await buyer()
+  const form = new FormData()
+  form.append('pack', 'c100')
+  form.append('method', 'humo')
+  form.append('receipt', new Blob([Buffer.concat([png, randomBytes(9)])], { type: 'image/png' }), 'chek.png')
+  const r = await b3.c.req('POST', '/api/v1/payments/orders', { form })
+  await new Promise((res) => setTimeout(res, 150))
+  assert.equal((await a('GET', `/api/v1/admin/payments?status=pending&q=${r.body.order.id}`)).body.items.length, 1)
+  await a('PUT', '/api/v1/admin/payment-check', { ai: true })
+})

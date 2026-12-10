@@ -3591,11 +3591,10 @@
 .ad-paycheck h2 { display: flex; align-items: center; gap: 8px; }
 .ad-paycheck-saved { display: inline-flex; align-items: center; gap: 5px; color: var(--ad-good); font-size: 13px; font-weight: 700; }
 .ad-paycheck-body { display: flex; flex-direction: column; gap: 14px; padding: 0 20px 20px; }
-.ad-paycheck-toggles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.ad-paycheck-toggle { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border: 1px solid var(--ad-line); border-radius: 14px; background: var(--ad-surface-2); cursor: pointer; }
-.ad-paycheck-toggle.off { opacity: 0.55; cursor: default; }
-.ad-paycheck-toggle input { margin-top: 3px; accent-color: var(--ad-accent); }
-.ad-paycheck-toggle span { display: flex; flex-direction: column; gap: 3px; }
+.ad-paycheck-toggles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ad-paycheck-toggle { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 14px; border: 1px solid var(--ad-line); border-radius: 14px; background: var(--ad-surface-2); }
+.ad-paycheck-toggle.off { opacity: 0.55; }
+.ad-paycheck-toggle > span { display: flex; flex-direction: column; gap: 3px; }
 .ad-paycheck-toggle b { color: var(--ad-ink); font-size: 13.5px; }
 .ad-paycheck-toggle small { color: var(--ad-muted); font-size: 12px; line-height: 1.4; }
 .ad-paycheck-limits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; align-items: end; gap: 10px; }
@@ -3606,4 +3605,34 @@
 @media (max-width: 900px) {
   .ad-paycheck-body { padding: 0 14px 14px; }
   .ad-paycheck-toggles, .ad-paycheck-limits { grid-template-columns: 1fr; }
+}
+
+/* the on / off switch and the big «Avto-tasdiq» row on top of Tölovlar */
+.ad-switch { position: relative; flex: none; width: 44px; height: 26px; padding: 0; border: 0; border-radius: 999px; background: var(--ad-track); box-shadow: inset 0 0 0 1px var(--ad-line); cursor: pointer; transition: background 0.18s; }
+.ad-switch.big { width: 64px; height: 36px; }
+.ad-switch-knob { position: absolute; top: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: transform 0.18s; }
+.ad-switch.big .ad-switch-knob { width: 30px; height: 30px; }
+.ad-switch.on { background: var(--ad-good); box-shadow: none; }
+.ad-switch.on .ad-switch-knob { transform: translateX(18px); }
+.ad-switch.big.on .ad-switch-knob { transform: translateX(28px); }
+[dir='rtl'] .ad-switch.on .ad-switch-knob { transform: translateX(-18px); }
+[dir='rtl'] .ad-switch.big.on .ad-switch-knob { transform: translateX(-28px); }
+.ad-switch:disabled { opacity: 0.5; cursor: default; }
+.ad-switch:focus-visible { outline: 2px solid var(--ad-accent); outline-offset: 2px; }
+.ad-paycheck-master { display: flex; align-items: center; gap: 14px; padding: 0 20px 18px; }
+.ad-paycheck-master-ic { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--ad-surface-2); color: var(--ad-muted); }
+.ad-paycheck.is-on .ad-paycheck-master-ic { background: var(--ad-good-bg); color: var(--ad-good); }
+.ad-paycheck.is-on { border-color: color-mix(in srgb, var(--ad-good) 40%, var(--ad-line)); }
+.ad-paycheck-master-text { flex: 1; min-width: 0; }
+.ad-paycheck-master-text h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 17px; }
+.ad-paycheck-master-text p { margin: 4px 0 0; color: var(--ad-muted); font-size: 13px; line-height: 1.45; }
+.ad-paycheck-state { padding: 3px 10px; border-radius: 999px; background: var(--ad-surface-2); color: var(--ad-muted); font-size: 12px; font-weight: 800; letter-spacing: 0.06em; box-shadow: inset 0 0 0 1px var(--ad-line); }
+.ad-paycheck-state.on { background: var(--ad-good); color: #fff; box-shadow: none; }
+.ad-paycheck-ask { display: flex; flex-direction: column; gap: 10px; margin: 0 20px 16px; padding: 14px; border-radius: 14px; background: var(--ad-gold-bg); color: var(--ad-ink); font-size: 13.5px; line-height: 1.5; }
+.ad-paycheck-ask p { margin: 0; }
+.ad-paycheck-ask .ad-pay-actions { justify-content: flex-end; }
+@media (max-width: 900px) {
+  .ad-paycheck-toggles { grid-template-columns: 1fr; }
+  .ad-paycheck-master { padding: 0 14px 14px; }
+  .ad-paycheck-ask { margin: 0 14px 14px; }
 }

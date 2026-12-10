@@ -292,6 +292,7 @@ export function evaluate({ o, reading: r, cards = [], dupes = {} }) {
 /** Why a checked payment may or may not be approved without an admin. */
 export function autoDecision({ settings: s, check, stats }) {
   const why = []
+  if (!s.ai) why.push('AI tekşiruvi öçirilgan')
   if (!s.auto) why.push('avto-tasdiq öçirilgan')
   const { verdict, paid, flags } = check
   if (verdict === 'partial') {
@@ -386,7 +387,8 @@ export function createPaymentCheck({ db, config, review, meter = null, log = nul
       result = { state: 'error', at: new Date().toISOString(), error: why }
     }
     if (result.state === 'done') {
-      const decision = autoDecision({ settings, check: result, stats: await stats(o) })
+      // the settings as they are NOW: the admin may have switched auto-approval off while the AI was reading
+      const decision = autoDecision({ settings: await readCheckSettings(db), check: result, stats: await stats(o) })
       result.auto = auto ? decision : { ok: false, why: ['qayta tekşiruv — avto-tasdiq faqat birinçi tekşiruvda'] }
     }
     const [row] = await db.update(po).set({ check: result }).where(eq(po.id, id)).returning()

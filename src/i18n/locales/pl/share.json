@@ -17,6 +17,8 @@
   "view.next": "Następna strona",
   "view.make": "Stwórz własną",
   "view.empty": "Ta prezentacja nie ma jeszcze stron",
+  "view.endTitle": "Ta prezentacja powstała z pomocą AI w QalamAI",
+  "view.endText": "Wpisz temat i odbierz gotową prezentację w minutę. Za rejestrację dostajesz monety w prezencie.",
   "view.pages": "Strony",
   "ed.preview.auto": "Ta strona nie ma animacji — odtworzono przykład. Zaznacz element i dodaj animację w sekcji „Animacja”.",
   "ed.preview.empty": "Strona jest pusta — nie ma czego odtworzyć"

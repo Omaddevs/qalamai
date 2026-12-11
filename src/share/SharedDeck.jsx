@@ -1,9 +1,10 @@
 // Public, view-only page of a shared presentation: /v/<shareId>. No account needed.
 // ← / → (or the arrows, or a swipe) move between pages; «Taqdimot qiliş» goes full screen.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, Presentation } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Presentation, Sparkles } from 'lucide-react'
 import { Wordmark } from '../components/ui.jsx'
-import { getSharedDesign } from '../api.js'
+import { currentUser, getSharedDesign } from '../api.js'
+import { referralLink } from '../../shared/promos.js'
 import { t } from '../i18n/index.js'
 import { applySeo, NOINDEX } from '../seo.js'
 import Slide from '../editor/Slide.jsx'
@@ -72,6 +73,11 @@ export default function SharedDeck({ shareId }) {
 
   const closePresent = useCallback(() => setPresenting(false), [])
 
+  // «Özingiz ham yarating»: a visitor signs up as the owner's friend (owner's invite code);
+  // someone already signed in just goes to their home page
+  const me = currentUser()
+  const makeHref = me && !me.isGuest ? '/' : design?.ref ? referralLink('', design.ref) : '/'
+
   if (state.step === 'loading') return <div className="page-loading" role="status" aria-busy="true" />
 
   if (state.step === 'error') {
@@ -107,7 +113,7 @@ export default function SharedDeck({ shareId }) {
           {design.name}
         </h1>
         <div className="sv-top-right">
-          <a className="btn sv-make" href="/">
+          <a className="btn sv-make" href={makeHref}>
             {t('view.make')}
           </a>
           {n > 0 && (
@@ -147,6 +153,19 @@ export default function SharedDeck({ shareId }) {
           <div className="sv-count" aria-live="polite">
             {at + 1} / {n}
           </div>
+
+          {at === n - 1 && (
+            <aside className="sv-end">
+              <Sparkles size={22} aria-hidden="true" />
+              <div className="sv-end-text">
+                <b>{t('view.endTitle')}</b>
+                <span>{t('view.endText')}</span>
+              </div>
+              <a className="btn primary" href={makeHref}>
+                {t('view.make')}
+              </a>
+            </aside>
+          )}
 
           <nav className="sv-strip" ref={strip} aria-label={t('view.pages')}>
             {slides.map((s, k) => (

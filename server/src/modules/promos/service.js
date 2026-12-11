@@ -82,6 +82,19 @@ export function createPromoService({ db, coins, notifier, log }) {
     settings,
     save,
 
+    /**
+     * The invite code to print on a user's work (download mark, shared page), or null when
+     * invites are off or the account is a guest. Made on first use, like the «Aksiyalar» page does.
+     */
+    async inviteCodeOf(userId) {
+      if (!userId) return null
+      const s = await settings()
+      if (!s.referral.enabled) return null
+      const [u] = await db.select({ isGuest: users.isGuest }).from(users).where(eq(users.id, userId)).limit(1)
+      if (!u || u.isGuest) return null
+      return codeFor(userId)
+    },
+
     /** Everything the user's «Aksiyalar» page shows. */
     async state(user) {
       const s = await settings()

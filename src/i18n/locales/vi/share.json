@@ -17,6 +17,8 @@
   "view.next": "Trang sau",
   "view.make": "Tạo bài của bạn",
   "view.empty": "Bài thuyết trình này chưa có trang nào",
+  "view.endTitle": "Bài thuyết trình này được tạo bằng AI trên QalamAI",
+  "view.endText": "Nhập chủ đề và nhận bài thuyết trình hoàn chỉnh trong một phút. Đăng ký để nhận xu quà tặng.",
   "view.pages": "Trang",
   "ed.preview.auto": "Trang này chưa có hiệu ứng — đã phát một mẫu thử. Hãy chọn một phần tử và thêm hiệu ứng trong mục “Hoạt ảnh”.",
   "ed.preview.empty": "Trang trống — không có gì để phát"

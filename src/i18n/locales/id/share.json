@@ -17,6 +17,8 @@
   "view.next": "Halaman berikutnya",
   "view.make": "Buat milik Anda",
   "view.empty": "Presentasi ini belum memiliki halaman",
+  "view.endTitle": "Presentasi ini dibuat dengan AI di QalamAI",
+  "view.endText": "Tulis topik dan dapatkan presentasi siap dalam satu menit. Dapatkan koin hadiah saat mendaftar.",
   "view.pages": "Halaman",
   "ed.preview.auto": "Halaman ini tidak memiliki animasi — contoh animasi diputar. Pilih elemen dan tambahkan animasi di bagian “Animasi”.",
   "ed.preview.empty": "Halaman kosong — tidak ada yang bisa diputar"

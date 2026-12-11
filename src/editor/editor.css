@@ -1522,6 +1522,8 @@
   .print-page { position: relative; width: 16in; height: 9in; overflow: hidden; break-after: page; page-break-after: always; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .print-page .slide { width: 16in; height: 9in; }
   .print-wm { position: absolute; right: 0.25in; bottom: 0.2in; padding: 0.04in 0.12in; border-radius: 999px; background: rgba(255, 255, 255, 0.8); color: #16181d; font: 700 0.16in Inter, sans-serif; }
+  .print-wm.has-qr { display: flex; flex-direction: column; align-items: center; gap: 0.05in; padding: 0.1in 0.1in 0.07in; border-radius: 0.16in; background: #fff; }
+  .print-wm.has-qr img { display: block; width: 1.2in; height: 1.2in; }
 }
 
 /* ═════════════ Download panel (DownloadPanel.jsx) ═════════════ */
@@ -1576,6 +1578,10 @@
 .export-page { position: relative; width: 1920px; height: 1080px; overflow: hidden; container-type: inline-size; }
 .export-page .slide { width: 1920px; height: 1080px; }
 .export-wm { position: absolute; right: 1.3cqw; bottom: 1.1cqw; padding: 0.25cqw 0.8cqw; border-radius: 999px; background: rgba(255, 255, 255, 0.82); color: #16181d; font: 700 1cqw/1.3 Inter, sans-serif; }
+/* last page of a free download: a QR card that opens qalamai.uz with the author's invite code */
+.export-wm.has-qr { display: flex; flex-direction: column; align-items: center; gap: 0.35cqw; padding: 0.6cqw 0.6cqw 0.45cqw; border-radius: 1cqw; background: #fff; box-shadow: 0 0.2cqw 1cqw rgba(0, 0, 0, 0.18); }
+.export-wm.has-qr img { display: block; width: 7.5cqw; height: 7.5cqw; }
+.export-wm.has-qr b { font: 700 0.95cqw/1.2 Inter, sans-serif; color: #16181d; }
 
 /* page background controls (nothing selected) */
 .ed-pagebg {

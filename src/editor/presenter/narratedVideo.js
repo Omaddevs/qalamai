@@ -11,6 +11,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { postForBlob } from '../../api.js'
+import { MARK_TEXT } from '../../brandMark.js'
 import { assetBlob, isAssetRef } from '../../assets.js'
 import { FPS, H, W, capture, encoderConfig, fontCss, mount } from '../exporter.jsx'
 import { collectAnchors, findAnchor } from './anchors.js'
@@ -68,7 +69,7 @@ function measure(svg, d) {
 /** Every page's picture and, for every cue in its script, the pen marks in video pixels. */
 async function preparePages({ slides, theme, narration, watermark, onStep, signal }) {
   const indexes = slides.map((_, i) => i)
-  const { pages, dispose } = await mount(slides, theme, indexes, watermark)
+  const { pages, dispose } = await mount(slides, theme, indexes, watermark, { qr: false })
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
   svg.setAttribute('style', 'position:fixed;left:-9999px;width:10px;height:10px')
   document.body.append(svg)
@@ -375,7 +376,7 @@ function drawHost(ctx, art, { t, level, waveSince, name, side }) {
 function drawWatermark(ctx) {
   ctx.save()
   ctx.font = '700 19px Inter, system-ui, sans-serif'
-  const label = 'qalam ai'
+  const label = MARK_TEXT
   const tw = ctx.measureText(label).width
   const pw = tw + W * 0.016
   const ph = 19 * 1.3 + W * 0.005

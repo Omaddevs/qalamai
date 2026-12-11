@@ -7,6 +7,8 @@ import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import Slide from './Slide.jsx'
 import { fontSheetsReady, fontsOfSlides, loadFonts } from './fonts.js'
+import { SITE, qrDataUrl, watermarkQr } from '../brandMark.js'
+import WatermarkMark from './WatermarkMark.jsx'
 
 export const W = 1920
 export const H = 1080
@@ -32,8 +34,13 @@ export const supports = {
 
 const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()))
 
-/** Mount pages off screen; → { pages: HTMLElement[], dispose } */
-export async function mount(slides, theme, indexes, watermark) {
+/**
+ * Mount pages off screen; → { pages: HTMLElement[], dispose }
+ * `opts.qr: false` keeps the last page to the small mark (the video draws its presenter in that corner).
+ */
+export async function mount(slides, theme, indexes, watermark, { qr: withQr = true } = {}) {
+  // the QR points at the author's invite link; without a network it still opens the site
+  const qr = watermark && withQr ? await watermarkQr().catch(() => qrDataUrl(SITE)) : null
   const host = document.createElement('div')
   host.className = 'export-root'
   host.setAttribute('aria-hidden', 'true')
@@ -41,10 +48,10 @@ export async function mount(slides, theme, indexes, watermark) {
   const root = createRoot(host)
   flushSync(() =>
     root.render(
-      indexes.map((i) => (
+      indexes.map((i, k) => (
         <div key={slides[i].id} className="export-page">
           <Slide slide={slides[i]} theme={theme} index={i} />
-          {watermark && <span className="export-wm">qalam ai</span>}
+          {watermark && <WatermarkMark last={k === indexes.length - 1} qr={qr} />}
         </div>
       )),
     ),

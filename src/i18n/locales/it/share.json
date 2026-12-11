@@ -17,6 +17,8 @@
   "view.next": "Pagina successiva",
   "view.make": "Crea la tua",
   "view.empty": "Questa presentazione non ha ancora pagine",
+  "view.endTitle": "Questa presentazione è stata creata con l’IA su QalamAI",
+  "view.endText": "Scrivi un argomento e ottieni una presentazione pronta in un minuto. Con la registrazione ricevi monete in regalo.",
   "view.pages": "Pagine",
   "ed.preview.auto": "Questa pagina non ha animazioni: è stato riprodotto un esempio. Seleziona un elemento e aggiungine una in “Animazione”.",
   "ed.preview.empty": "La pagina è vuota: non c’è niente da riprodurre"

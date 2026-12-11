@@ -17,6 +17,8 @@
   "view.next": "Sonraki sayfa",
   "view.make": "Kendi sunumunu yap",
   "view.empty": "Bu sunumda henüz sayfa yok",
+  "view.endTitle": "Bu sunum QalamAI’da yapay zekâ ile hazırlandı",
+  "view.endText": "Bir konu yazın, bir dakikada hazır sunumunuz olsun. Kayıt olana hediye jeton verilir.",
   "view.pages": "Sayfalar",
   "ed.preview.auto": "Bu sayfada animasyon yok — örnek bir animasyon oynatıldı. Bir öğe seçip “Animasyon” bölümünden ekleyin.",
   "ed.preview.empty": "Sayfa boş — oynatılacak bir şey yok"

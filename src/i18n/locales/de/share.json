@@ -17,6 +17,8 @@
   "view.next": "Nächste Folie",
   "view.make": "Eigene erstellen",
   "view.empty": "Diese Präsentation hat noch keine Folien",
+  "view.endTitle": "Diese Präsentation wurde mit KI auf QalamAI erstellt",
+  "view.endText": "Gib ein Thema ein und erhalte in einer Minute eine fertige Präsentation. Für die Registrierung gibt es Geschenk-Coins.",
   "view.pages": "Folien",
   "ed.preview.auto": "Diese Folie hat keine Animation – es wurde ein Beispiel abgespielt. Wähle ein Element aus und füge unter „Animation“ eine hinzu.",
   "ed.preview.empty": "Die Folie ist leer – nichts abzuspielen"

@@ -3,6 +3,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import Slide from './Slide.jsx'
+import WatermarkMark from './WatermarkMark.jsx'
+import { SITE, qrDataUrl, watermarkQr } from '../brandMark.js'
 import { TRANSITION_DUR, reducedMotion } from './motion.js'
 
 /**
@@ -87,11 +89,19 @@ export function Present({ slides, theme, start = 0, transition = 'fade', motion 
 
 /** Every page, one per sheet, for the browser's "Save as PDF". Calls onDone after printing. */
 export function PrintDeck({ slides, theme, watermark, onDone }) {
+  const [qr, setQr] = useState(null)
   useEffect(() => {
     let alive = true
     const done = () => onDone()
     window.addEventListener('afterprint', done, { once: true })
     ;(async () => {
+      // the QR card on the last sheet (free account): wait for it, then let it paint
+      if (watermark) {
+        const src = await watermarkQr().catch(() => qrDataUrl(SITE))
+        if (!alive) return
+        setQr(src)
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+      }
       await document.fonts?.ready
       await Promise.all([...document.querySelectorAll('.print-root img')].map((im) => (im.complete ? null : new Promise((r) => { im.onload = im.onerror = r }))))
       await new Promise((r) => setTimeout(r, 120))
@@ -101,14 +111,14 @@ export function PrintDeck({ slides, theme, watermark, onDone }) {
       alive = false
       window.removeEventListener('afterprint', done)
     }
-  }, [onDone])
+  }, [onDone, watermark])
 
   return createPortal(
     <div className="print-root">
       {slides.map((s, i) => (
         <div key={s.id} className="print-page">
           <Slide slide={s} theme={theme} index={i} />
-          {watermark && <span className="print-wm">qalam ai</span>}
+          {watermark && <WatermarkMark className="print-wm" last={i === slides.length - 1} qr={qr} />}
         </div>
       ))}
     </div>,

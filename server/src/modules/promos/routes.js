@@ -1,6 +1,7 @@
 // /api/v1/promos — the user's «Aksiyalar»:
 //   GET  /promos                 Juma sovğasi + Döst taklifi state (code, link stats, friends)
 //   POST /promos/friday/claim    take this Friday's coins
+//   GET  /promos/code            the account's invite code alone (download mark QR), null when invites are off
 //   GET  /promos/invite/:code    public: who invites (sign-up page banner)
 // Admin side (inside the guarded admin scope): GET / PUT /admin/promos.
 import { PROMO_LIMITS, REF_CODE_RE, lastFridays } from '../../../../shared/promos.js'
@@ -23,6 +24,8 @@ export default async function promoRoutes(app) {
   app.register(async (me) => {
     me.addHook('preHandler', app.authenticate)
     me.get('/', { schema: { tags: ['promos'], summary: 'Aksiyalar: Juma sovğasi va döst taklifi' } }, async (req) => promos.state(req.user))
+    // just the invite code: the QR on the last page of a free download points at it
+    me.get('/code', { schema: { tags: ['promos'], summary: 'Taklif kodi (yuklab oliş belgisi uçun)' } }, async (req) => ({ code: await promos.inviteCodeOf(req.user.id) }))
     me.post(
       '/friday/claim',
       { config: { rateLimit: { max: 10, timeWindow: '1 minute' } }, schema: { tags: ['promos'], summary: 'Juma sovğasini oliş' } },

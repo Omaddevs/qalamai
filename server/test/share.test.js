@@ -30,6 +30,7 @@ test('share a design → public view-only link → follows edits → unshare', a
   assert.equal(body.deck.slides[0].title, 'Salom')
   assert.equal(body.deck.accent, '#ff0000')
   assert.equal(body.userId, undefined, 'owner is not exposed')
+  assert.equal(body.ref, null, 'a guest owner has no invite code')
 
   // a sync later keeps the link and shows the new content
   await owner.req('PUT', '/api/v1/designs/d-share-1', { json: { name: 'Yangi', data: { ...deck, slides: [{ ...deck.slides[0], title: 'Yangilandi' }] }, updatedAt: Date.now() + 1000 } })
@@ -49,4 +50,22 @@ test('share a design → public view-only link → follows edits → unshare', a
 
   assert.equal((await fetch(`${srv.base}/api/v1/shared/nope`)).status, 400)
   assert.equal((await fetch(`${srv.base}/api/v1/shared/aaaaaaaaaaaaaaaa`)).status, 404)
+})
+
+test('a registered owner\'s shared page carries their invite code; /promos/code gives the same', async () => {
+  const owner = client(srv.base)
+  const login = `s${Math.random().toString(36).slice(2, 10)}@test.uz`
+  const reg = await owner.req('POST', '/api/v1/auth/register', { json: { login, password: 'parol12345', name: 'Aziz Karimov' } })
+  assert.equal(reg.status, 200, JSON.stringify(reg.body))
+  await owner.req('PUT', '/api/v1/designs/d-share-ref', { json: { name: deck.name, data: deck, updatedAt: Date.now() } })
+  const s = await owner.req('POST', '/api/v1/designs/d-share-ref/share')
+  const pub = await (await fetch(`${srv.base}/api/v1/shared/${s.body.shareId}`)).json()
+  assert.match(pub.ref, /^[A-Z2-9]{6,10}$/)
+  const mine = await owner.req('GET', '/api/v1/promos/code')
+  assert.equal(mine.status, 200)
+  assert.equal(mine.body.code, pub.ref)
+  // guests get no code
+  const g = client(srv.base)
+  await g.req('POST', '/api/v1/auth/guest')
+  assert.equal((await g.req('GET', '/api/v1/promos/code')).body.code, null)
 })

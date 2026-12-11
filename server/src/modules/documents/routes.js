@@ -199,7 +199,7 @@ export async function sharedDesignRoutes(app) {
     },
     async (req, reply) => {
       const [row] = await db
-        .select({ name: designs.name, kind: designs.kind, templateId: designs.templateId, data: designs.data, updatedAt: designs.updatedAt })
+        .select({ userId: designs.userId, name: designs.name, kind: designs.kind, templateId: designs.templateId, data: designs.data, updatedAt: designs.updatedAt })
         .from(designs)
         .where(eq(designs.shareId, req.params.shareId))
         .limit(1)
@@ -207,7 +207,10 @@ export async function sharedDesignRoutes(app) {
       reply.header('cache-control', 'no-store')
       reply.header('x-robots-tag', 'noindex')
       const d = row.data ?? {}
+      // the owner's invite code: «Özingiz ham yarating» on the page signs viewers up as the owner's friends
+      const ref = await app.ctx.promos?.inviteCodeOf(row.userId).catch(() => null)
       return {
+        ref: ref ?? null,
         name: row.name,
         kind: row.kind,
         templateId: row.templateId ?? d.templateId ?? null,

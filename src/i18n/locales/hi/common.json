@@ -80,6 +80,7 @@
   "kind.dissertation": "शोध-प्रबंध",
   "kind.article": "लेख",
   "kind.manual": "शिक्षण पुस्तिका",
+  "kind.inviteSite": "निमंत्रण वेबसाइट",
   "kind.qrLogo": "QR कोड लोगो",
   "kind.handwriting": "हस्तलेख → Word"
 }

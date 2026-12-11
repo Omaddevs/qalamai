@@ -522,3 +522,17 @@
   border: 1px solid var(--line, #e5e5e5);
   border-radius: 12px;
 }
+
+/* the price of connecting the address, on the publish button */
+.iv-pub-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--brand, #c6f432);
+  color: #000;
+  font-size: 12px;
+  font-weight: 700;
+}

@@ -105,6 +105,7 @@
   "kind.dissertation": "Дисертація",
   "kind.article": "Стаття",
   "kind.manual": "Навчальний посібник",
+  "kind.inviteSite": "Сайт запрошення",
   "kind.qrLogo": "Логотип QR-коду",
   "kind.handwriting": "Рукопис → Word"
 }

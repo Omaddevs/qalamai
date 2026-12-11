@@ -602,7 +602,8 @@ export async function exportBioHtml(data) {
 /* ───────── taklifnoma (invitation websites at /<slug>) ───────── */
 
 export const checkInviteSlug = (slug) => api.get(`/invites/check/${encodeURIComponent(slug)}`)
-export const getInvitePage = (designId) => api.get(`/invites/design/${encodeURIComponent(designId)}`).then((r) => r.page)
+/** { page, paid }: the published page (or null) and whether its address was already paid for. */
+export const getInviteState = (designId) => api.get(`/invites/design/${encodeURIComponent(designId)}`)
 export const publishInvite = (slug, designId, data) => request('PUT', `/invites/${encodeURIComponent(slug)}`, { json: { designId, data } })
 export const unpublishInvite = (slug) => api.del(`/invites/${encodeURIComponent(slug)}`)
 export const inviteRsvps = (slug) => api.get(`/invites/${encodeURIComponent(slug)}/rsvps`).then((r) => r.rsvps)

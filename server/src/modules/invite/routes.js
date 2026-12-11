@@ -16,7 +16,9 @@ import { ID_PREFIX, newId } from '../../lib/ids.js'
 import { INVITE_R2_CSP, INVITE_R2_RE, checkInviteSlug, invitePreviewImage, inviteTitle, normalizeInvite, renderInvitePage } from '../../../../shared/invite.js'
 import { createR2 } from '../../lib/r2.js'
 
-const { invitePages, inviteRsvps } = schema
+const { invitePages, inviteRsvps, coinLedger } = schema
+const INVITE_SITE_ACTION = 'taklifnoma-sayt'
+const inviteRef = (designId) => `invite:${designId}`.slice(0, 80)
 
 const MEDIA_FILE = /^(img|aud)_[A-Za-z0-9]{16}\.(webp|mp3|m4a|ogg)$/
 const AUDIO_TYPES = { mp3: 'audio/mpeg', m4a: 'audio/mp4', ogg: 'audio/ogg' }
@@ -45,7 +47,7 @@ function audioKind(buf) {
 
 /** /api/v1/invites */
 export async function inviteApiRoutes(app) {
-  const { db, storage, config } = app.ctx
+  const { db, storage, config, coins } = app.ctx
   const r2 = config.r2 ? createR2(config.r2) : null
   app.addHook('preHandler', app.authenticate)
 
@@ -85,7 +87,9 @@ export async function inviteApiRoutes(app) {
       .from(invitePages)
       .where(and(eq(invitePages.userId, req.user.id), eq(invitePages.designId, req.params.designId)))
       .limit(1)
-    return { page: row ? await pageOut(row) : null }
+    // paid: this invitation's address was already bought (publishing it again after unpublishing is free)
+    const [paid] = row ? [true] : await db.select({ id: coinLedger.id }).from(coinLedger).where(and(eq(coinLedger.userId, req.user.id), eq(coinLedger.ref, inviteRef(req.params.designId)))).limit(1)
+    return { page: row ? await pageOut(row) : null, paid: Boolean(paid) }
   })
 
   app.put(
@@ -115,6 +119,13 @@ export async function inviteApiRoutes(app) {
         .from(invitePages)
         .where(and(eq(invitePages.userId, req.user.id), eq(invitePages.designId, req.body.designId)))
         .limit(1)
+      // a new address costs COIN_COSTS['taklifnoma-sayt'] once per invitation (ref = the design): editing in the
+      // studio is free, moving or updating a published page is free, and a retry after a taken name pays nothing
+      let balance
+      if (!existing) {
+        const paid = await coins.spend(req.user, INVITE_SITE_ACTION, { ref: inviteRef(req.body.designId), meta: { topic: c.slug } })
+        if (!paid.repeated) balance = paid.balance
+      }
       let row
       try {
         if (existing) {
@@ -126,7 +137,7 @@ export async function inviteApiRoutes(app) {
         if (String(err.code) === '23505' || /unique/i.test(err.message)) throw conflict('Bu manzil band — boşqasini tanlang')
         throw err
       }
-      return pageOut(row)
+      return { ...(await pageOut(row)), ...(balance != null ? { balance } : {}) }
     },
   )
 

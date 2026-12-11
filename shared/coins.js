@@ -37,6 +37,9 @@ export const COIN_COSTS = {
   // «Qöl yozuvi → Word»: Opus 5.5 reads the photo (~2.5k tokens a page in) and types it (~1.5k words
   // + thinking ≈ 3k out) ≈ $0,07 ≈ 900 söm a page → 15 coin
   qolyozma: { label: 'Qöl yozuvi → Word', cost: 15, per: '1 bet' }, // i18n-ignore (shown via kind.*)
+  // Taklifnoma sayti: studioda yaratiş va tahrirlaş bepul; qalamai.uz/<nom> manziliga ulaş (eʼlon qiliş)
+  // bir taklifnoma uçun bir marta — 20 000 söm: 155 coin × 129 söm = priceFor(155) = 20 000 söm
+  'taklifnoma-sayt': { label: 'Taklifnoma sayti', cost: 155, note: '1 manzil' }, // i18n-ignore (shown via kind.*)
   // QR kod generator: the QalamAI mark in the middle is free; removing it or putting your own logo costs this once per link
   'qr-logo': { label: 'QR kod logosi', cost: 10, note: '1 havola' },
 }

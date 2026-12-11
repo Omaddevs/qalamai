@@ -13,7 +13,7 @@ export { ACTION_BY_APP, ACTION_BY_TYPE, COIN_COSTS, COIN_PACKS, CUSTOM_COINS, RE
 const ACTION_KIND = {
   prezentatsiya: 'presentation', 'prezentatsiya-fayl': 'presentationFile', referat: 'essay', 'kurs-ishi': 'coursework', diplom: 'thesis', dissertatsiya: 'dissertation', maqola: 'article', 'mustaqil-ish': 'independent', 'dars-ishlanma': 'lessonPlan', 'oquv-qollanma': 'manual',
   'biznes-reja': 'businessPlan', hisobot: 'report', taklifnoma: 'invitation', portfolio: 'portfolio',
-  'qayta-yozish': 'rewrite', plagiat: 'plagiarism', tarjima: 'translation', 'pro-shablon': 'proTemplate', taqdimotchi: 'presenter', 'qr-logo': 'qrLogo', qolyozma: 'handwriting',
+  'qayta-yozish': 'rewrite', plagiat: 'plagiarism', tarjima: 'translation', 'pro-shablon': 'proTemplate', taqdimotchi: 'presenter', 'qr-logo': 'qrLogo', 'taklifnoma-sayt': 'inviteSite', qolyozma: 'handwriting',
 }
 const getter = (obj, key, get) => Object.defineProperty(obj, key, { get, enumerable: true, configurable: true })
 for (const [id, c] of Object.entries(COIN_COSTS)) {

@@ -80,6 +80,7 @@
   "kind.dissertation": "Tesi di dottorato",
   "kind.article": "Articolo",
   "kind.manual": "Manuale didattico",
+  "kind.inviteSite": "Sito di invito",
   "kind.qrLogo": "Logo del codice QR",
   "kind.handwriting": "Manoscritto → Word"
 }

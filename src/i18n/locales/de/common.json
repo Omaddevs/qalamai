@@ -80,6 +80,7 @@
   "kind.dissertation": "Dissertation",
   "kind.article": "Artikel",
   "kind.manual": "Lehrhandbuch",
+  "kind.inviteSite": "Einladungs-Website",
   "kind.qrLogo": "QR-Code-Logo",
   "kind.handwriting": "Handschrift → Word"
 }

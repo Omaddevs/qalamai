@@ -4,13 +4,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Heart, Envelope, ListBullets, Palette, MusicNotes, Globe, Eye, EyeSlash, ArrowUp, ArrowDown, Trash, Plus, CaretDown,
   UploadSimple, X, CircleNotch, CheckCircle, WarningCircle, Copy, ArrowSquareOut, TelegramLogo, Users, DownloadSimple,
-  ArrowCounterClockwise, ArrowClockwise, Image as ImageIcon, CopySimple, DeviceMobile,
+  ArrowCounterClockwise, ArrowClockwise, Image as ImageIcon, CopySimple, DeviceMobile, Coins,
 } from '@phosphor-icons/react'
 import {
   COLOR_KEYS, INVITE_FONTS, INVITE_LANGS, INVITE_LAYOUTS, INVITE_TEMPLATES, MANY_SECTIONS, SECTION_TYPES, autoDateText, checkInviteSlug,
   inviteFontsHref, inviteTitle, newSection, normalizeInvite, suggestInviteSlug,
 } from '../../shared/invite.js'
-import { checkInviteSlug as checkSlugApi, deleteInviteRsvp, getInvitePage, inviteRsvps, publishInvite, unpublishInvite } from '../api.js'
+import { ApiError, checkInviteSlug as checkSlugApi, deleteInviteRsvp, getInviteState, inviteRsvps, publishInvite, unpublishInvite, updateUser } from '../api.js'
+import { costOf, openCoinShop } from '../coins.js'
 import { uploadInviteFile } from './inviteMedia.js'
 import { t } from '../i18n/index.js'
 import { Area, Field, Input, Panel, Seg, Toggle } from './controls.jsx'
@@ -529,8 +530,11 @@ function Answers({ slug, notify }) {
   )
 }
 
+const siteCost = costOf('taklifnoma-sayt')
+
 function Publish({ design, data, notify }) {
   const [page, setPage] = useState(undefined) // undefined: loading · null: not published
+  const [paid, setPaid] = useState(false)
   const [slug, setSlug] = useState('')
   const [check, setCheck] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -538,9 +542,10 @@ function Publish({ design, data, notify }) {
   const timer = useRef(null)
 
   useEffect(() => {
-    getInvitePage(design.id)
-      .then((p) => {
+    getInviteState(design.id)
+      .then(({ page: p, paid: was }) => {
         setPage(p)
+        setPaid(Boolean(was || p))
         setSlug(p?.slug ?? suggestInviteSlug(data.names))
       })
       .catch(() => {
@@ -567,10 +572,16 @@ function Publish({ design, data, notify }) {
     setBusy(true)
     try {
       const p = await publishInvite(slug, design.id, normalizeInvite(data))
+      if (p.balance != null) updateUser({ coins: p.balance })
       setPage(p)
+      setPaid(true)
       notify(page ? t('iv.pub.updated') : t('iv.pub.done'))
     } catch (err) {
-      notify(err.message)
+      // a new address is paid (COIN_COSTS['taklifnoma-sayt']): no account or too few coins → the coin shop
+      if (err instanceof ApiError && ['NOT_ENOUGH_COINS', 'REGISTER_REQUIRED'].includes(err.code)) {
+        if (err.details?.balance != null) updateUser({ coins: err.details.balance })
+        openCoinShop({ code: err.code, need: err.details?.need ?? siteCost, action: 'taklifnoma-sayt' })
+      } else notify(err.message)
     } finally {
       setBusy(false)
     }
@@ -578,6 +589,8 @@ function Publish({ design, data, notify }) {
 
   const host = page?.url ? new URL(page.url).host : window.location.host
   const ok = check?.available
+  // the first publish of this invitation pays once; updates, moves and publishing again after unpublishing are free
+  const paidBefore = paid || Boolean(page)
   const changedSlug = page && page.slug !== slug
   const share = page && `https://t.me/share/url?url=${encodeURIComponent(page.url)}&text=${encodeURIComponent(inviteTitle(data))}`
   return (
@@ -592,7 +605,13 @@ function Publish({ design, data, notify }) {
       </Field>
       <button className="cs-btn dark block lg" disabled={!ok || busy} onClick={publish}>
         {busy ? <CircleNotch size={16} className="spin" /> : <Globe size={16} weight="bold" />} {page ? (changedSlug ? t('iv.pub.move') : t('iv.pub.update')) : t('iv.pub.publish')}
+        {!paidBefore && page === null && (
+          <span className="iv-pub-cost">
+            <Coins size={13} weight="fill" /> {siteCost}
+          </span>
+        )}
       </button>
+      {page === null && !paidBefore && <small className="cs-hint">{t('iv.pub.price', { n: siteCost })}</small>}
       {page && <small className="cs-hint">{t('iv.pub.note')}</small>}
 
       {page && (

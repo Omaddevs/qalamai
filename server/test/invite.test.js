@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { after, before, test } from 'node:test'
 import { client, samplePng, startServer } from './helpers.js'
+import { costOf } from '../../shared/coins.js'
 import { INVITE_RESERVED, INVITE_TEMPLATES, checkInviteSlug, normalizeInvite, renderInvitePage } from '../../shared/invite.js'
 
 let srv
@@ -45,9 +46,51 @@ test('renderer escapes text and drops foreign addresses', () => {
   assert.doesNotMatch(renderInvitePage(d, { static: true }), /<script/)
 })
 
-test('publish → page at /<slug> → guests answer → owner sees answers', async () => {
+async function member(coins = 0) {
   const c = client(srv.base)
   await c.req('POST', '/api/v1/auth/guest')
+  const login = `u${Math.random().toString(36).slice(2, 10)}@test.uz`
+  const r = await c.req('POST', '/api/v1/auth/register', { json: { login, password: 'parol12345', name: 'Test' } })
+  assert.equal(r.status, 200, JSON.stringify(r.body))
+  if (coins) await srv.app.ctx.coins.credit(r.body.user.id, coins, { item: 'test', ref: `top-${r.body.user.id}` })
+  const me = (await c.req('GET', '/api/v1/me')).body
+  return { c, coins: me.user?.coins ?? me.coins }
+}
+
+test('a new address costs 155 coins (20 000 söm) once per invitation; guests cannot publish', async () => {
+  const cost = costOf('taklifnoma-sayt')
+  assert.equal(cost, 155)
+  const g = client(srv.base)
+  await g.req('POST', '/api/v1/auth/guest')
+  const asGuest = await g.req('PUT', '/api/v1/invites/mehmon-toy', { json: { designId: 'g-1', data: data() } })
+  assert.equal(asGuest.status, 403)
+  assert.equal(asGuest.body.error?.code ?? asGuest.body.code, 'REGISTER_REQUIRED')
+
+  const poor = await member(0)
+  const no = await poor.c.req('PUT', '/api/v1/invites/kambag-toy', { json: { designId: 'p-1', data: data() } })
+  assert.equal(no.status, 402)
+  assert.equal((await fetch(`${srv.base}/kambag-toy`)).status, 404)
+
+  const rich = await member(200)
+  const pub = await rich.c.req('PUT', '/api/v1/invites/boy-toy', { json: { designId: 'r-1', data: data() } })
+  assert.equal(pub.status, 200, JSON.stringify(pub.body))
+  assert.equal(pub.body.balance, rich.coins - cost)
+  // updating, moving to another name, unpublishing and publishing again: all free
+  const upd = await rich.c.req('PUT', '/api/v1/invites/boy-toy-2', { json: { designId: 'r-1', data: data() } })
+  assert.equal(upd.status, 200)
+  assert.equal(upd.body.balance, undefined)
+  assert.equal((await rich.c.req('DELETE', '/api/v1/invites/boy-toy-2')).status, 200)
+  assert.deepEqual((await rich.c.req('GET', '/api/v1/invites/design/r-1')).body, { page: null, paid: true })
+  assert.equal((await rich.c.req('GET', '/api/v1/invites/design/r-2')).body.paid, false)
+  assert.equal((await rich.c.req('PUT', '/api/v1/invites/boy-toy', { json: { designId: 'r-1', data: data() } })).status, 200)
+  const me = (await rich.c.req('GET', '/api/v1/me')).body
+  assert.equal(me.user?.coins ?? me.coins, rich.coins - cost)
+  // a second invitation pays again
+  assert.equal((await rich.c.req('PUT', '/api/v1/invites/boy-toy-3', { json: { designId: 'r-2', data: data() } })).status, 402)
+})
+
+test('publish → page at /<slug> → guests answer → owner sees answers', async () => {
+  const { c } = await member(200)
 
   assert.equal((await c.req('GET', '/api/v1/invites/check/narxlar')).body.available, false)
   assert.equal((await c.req('GET', '/api/v1/invites/check/jasur-madina')).body.available, true)
@@ -106,8 +149,7 @@ test('publish → page at /<slug> → guests answer → owner sees answers', asy
   assert.equal(page.views, 1)
 
   // the address belongs to its owner
-  const other = client(srv.base)
-  await other.req('POST', '/api/v1/auth/guest')
+  const { c: other } = await member(200)
   assert.equal((await other.req('PUT', '/api/v1/invites/jasur-madina', { json: { designId: 'x', data: d } })).status, 409)
   assert.equal((await other.req('GET', '/api/v1/invites/jasur-madina/rsvps')).status, 404)
 

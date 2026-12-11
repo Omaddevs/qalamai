@@ -105,16 +105,20 @@
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 22px 14px 18px;
+  overflow: hidden;
+  overscroll-behavior: contain;
   background: var(--ad-surface);
   border-right: 1px solid var(--ad-line);
   z-index: var(--z-sticky);
 }
 
 .ad-brand {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -141,9 +145,61 @@
 }
 
 .ad-nav {
+  --fade-up: 0px;
+  --fade-down: 0px;
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 4px;
+  min-height: 0;
+  margin: 0 -6px;
+  padding: 2px 6px 8px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade-up), #000 calc(100% - var(--fade-down)), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade-up), #000 calc(100% - var(--fade-down)), transparent 100%);
+  transition: --fade-up 0.3s ease, --fade-down 0.3s ease;
+}
+.ad-nav > * {
+  flex-shrink: 0;
+}
+.ad-nav.can-up {
+  --fade-up: 28px;
+}
+.ad-nav.can-down {
+  --fade-down: 40px;
+}
+.ad-nav:hover {
+  scrollbar-color: var(--ad-line) transparent;
+}
+.ad-nav::-webkit-scrollbar {
+  width: 6px;
+}
+.ad-nav::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  background: transparent;
+}
+.ad-nav:hover::-webkit-scrollbar-thumb {
+  background: var(--ad-line);
+}
+@property --fade-up {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-down {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ad-nav {
+    scroll-behavior: auto;
+  }
 }
 
 .ad-nav-item {
@@ -180,6 +236,7 @@
 }
 
 .ad-side-foot {
+  flex-shrink: 0;
   margin-top: auto;
   display: flex;
   flex-direction: column;

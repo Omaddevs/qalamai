@@ -79,7 +79,7 @@ function RailScroll({ tab, children }) {
   // bring the active item into view when the tab changes
   useEffect(() => {
     const on = ref.current?.querySelector('.ed-rail-item.on')
-    on?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    on?.scrollIntoView({ block: 'center', behavior: 'smooth' })
   }, [tab])
   return (
     <div ref={ref} className={`hm-rail-scroll${edges}`} onScroll={measure}>

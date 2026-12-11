@@ -1,6 +1,6 @@
 // QalamAI admin panel — /admin. Its own small app: a password gate, then Statistika,
 // Foydalanuvçilar and Sozlamalar. Pages are picked by the hash (#users, #settings).
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, BarChart3, Wallet, Bell, CreditCard, Gift, Heart, Layers, LogOut, Menu, MessageSquare, Moon, Newspaper, PanelLeftClose, PanelLeftOpen, Settings, ShieldCheck, Sun, TicketPercent, Users, X } from 'lucide-react'
 import { Wordmark } from '../components/ui.jsx'
 import { admin, onSignedOut } from './api.js'
@@ -96,6 +96,28 @@ function Shell({ theme, toggleTheme, onOut }) {
     return () => window.removeEventListener('hashchange', on)
   }, [])
 
+  // the menu scrolls on short screens; brand above and the foot below stay put
+  const navRef = useRef(null)
+  const [navEdges, setNavEdges] = useState('')
+  const measureNav = useCallback(() => {
+    const el = navRef.current
+    if (!el) return
+    const up = el.scrollTop > 2
+    const down = el.scrollTop + el.clientHeight < el.scrollHeight - 2
+    setNavEdges(`${up ? ' can-up' : ''}${down ? ' can-down' : ''}`)
+  }, [])
+  useEffect(() => {
+    const el = navRef.current
+    if (!el) return undefined
+    measureNav()
+    const ro = new ResizeObserver(measureNav)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [measureNav, folded])
+  useEffect(() => {
+    navRef.current?.querySelector('.ad-nav-item.on')?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }, [page])
+
   const go = (id) => {
     window.location.hash = id === 'stats' ? '' : id
     setPage(id)
@@ -120,7 +142,7 @@ function Shell({ theme, toggleTheme, onOut }) {
             <X size={18} />
           </button>
         </div>
-        <nav className="ad-nav">
+        <nav className={`ad-nav${navEdges}`} ref={navRef} onScroll={measureNav}>
           {NAV.map(({ id, label, icon: Icon }) => (
             <button key={id} className={`ad-nav-item ${page === id ? 'on' : ''}`} onClick={() => go(id)} title={folded ? label : undefined}>
               <Icon size={18} strokeWidth={1.9} />

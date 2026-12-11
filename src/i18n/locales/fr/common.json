@@ -100,5 +100,6 @@
   "kind.dissertation": "Thèse",
   "kind.article": "Article",
   "kind.manual": "Manuel pédagogique",
-  "kind.qrLogo": "Logo du QR code"
+  "kind.qrLogo": "Logo du QR code",
+  "kind.handwriting": "Manuscrit → Word"
 }

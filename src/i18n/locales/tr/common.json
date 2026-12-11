@@ -80,5 +80,6 @@
   "kind.dissertation": "Doktora tezi",
   "kind.article": "Makale",
   "kind.manual": "Ders kılavuzu",
-  "kind.qrLogo": "QR kod logosu"
+  "kind.qrLogo": "QR kod logosu",
+  "kind.handwriting": "El yazısı → Word"
 }

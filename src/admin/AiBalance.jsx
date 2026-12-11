@@ -15,6 +15,7 @@ const SOURCE = {
   doc: 'Hujjat (referat, kurs işi …)',
   cards: 'Hisobot / portfolio / taklifnoma',
   narrate: 'AI taqdimotçi',
+  handwriting: 'Qöl yozuvi → Word',
   'ai-detect': 'AI detektor',
   humanize: 'Humanizer',
   originality: 'Originallik',

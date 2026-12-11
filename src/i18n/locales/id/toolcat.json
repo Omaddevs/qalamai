@@ -40,5 +40,6 @@
   "err.code.ENGINE_MISSING": "Alat ini belum terpasang di server.",
   "err.code.SHUTDOWN": "Server sedang dimulai ulang. Silakan coba lagi dalam satu menit.",
   "err.code.CANCELED": "Dibatalkan.",
+  "fs.tool.handwriting": "Tulisan tangan → Word|Foto buku catatan Anda — AI membacanya tanpa salah dan membuat dokumen Word siap pakai.",
   "fs.tool.qr-code": "Pembuat kode QR|Tempel tautan — kode QR dalam 16 desain cantik: dengan logo, PNG, SVG, dan PDF tajam."
 }

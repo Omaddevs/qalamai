@@ -80,5 +80,6 @@
   "kind.dissertation": "Rozprawa doktorska",
   "kind.article": "Artykuł",
   "kind.manual": "Podręcznik dydaktyczny",
-  "kind.qrLogo": "Logo kodu QR"
+  "kind.qrLogo": "Logo kodu QR",
+  "kind.handwriting": "Pismo odręczne → Word"
 }

@@ -1,0 +1,545 @@
+/* «Qöl yozuvi → Word» (src/handwriting/HandwritingStudio.jsx) — sits in the tool workspace overlay (.tw-overlay / .tw). */
+.tw.hw {
+  max-width: 1320px;
+}
+.hw-body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 340px minmax(0, 1fr);
+  min-height: 0;
+}
+.hw h4 {
+  margin: 0;
+  color: #80868f;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ── left column ── */
+.hw-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 20px;
+  overflow: auto;
+  border-inline-end: 1px solid #ece9e2;
+  background: #fff;
+  transition: background 0.15s;
+}
+.hw-side.drag {
+  background: var(--brand-soft);
+  outline: 2px dashed var(--brand-strong);
+  outline-offset: -8px;
+}
+.hw-side h4:not(:first-child) {
+  margin-top: 8px;
+}
+.hw-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 26px 16px;
+  border: 1.5px dashed #d6d1c6;
+  border-radius: 16px;
+  background: #fbfaf7;
+  color: #50555c;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.hw-drop:hover {
+  border-color: var(--brand-strong);
+  background: var(--brand-soft);
+}
+.hw-drop svg {
+  color: var(--brand-fg);
+}
+.hw-drop b {
+  color: var(--text);
+  font-size: 14px;
+}
+.hw-drop span {
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.hw-photos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hw-photos li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.hw-thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border: 1px solid #ece9e2;
+  border-radius: 10px;
+  background: #f4f2ed;
+}
+.hw-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hw-thumb b {
+  position: absolute;
+  inset-block-start: 5px;
+  inset-inline-start: 5px;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--ink, #0b0b0d);
+  color: #fff;
+  font-size: 11px;
+}
+.hw-spin {
+  width: 20px;
+  height: 20px;
+  border: 2px solid #d6d1c6;
+  border-top-color: var(--ink, #0b0b0d);
+  border-radius: 50%;
+  animation: fs-spin 0.8s linear infinite;
+}
+.hw-acts {
+  display: flex;
+  justify-content: space-between;
+}
+.hw-acts button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #6b7079;
+  cursor: pointer;
+}
+.hw-acts button:hover:not(:disabled) {
+  background: #f1efea;
+  color: var(--text);
+}
+.hw-acts button.del:hover {
+  color: #dc2626;
+}
+.hw-acts button:disabled {
+  opacity: 0.3;
+}
+.hw-add {
+  display: flex;
+  gap: 6px;
+}
+.hw-add .fs-btn {
+  flex: 1;
+  border: 1px solid var(--line-2);
+}
+.hw-modes {
+  display: grid;
+  gap: 8px;
+}
+.hw-modes button {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid #ece9e2;
+  border-radius: 12px;
+  background: #fbfaf7;
+  color: #50555c;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.hw-modes button b {
+  color: var(--text);
+  font-size: 13.5px;
+}
+.hw-modes button span {
+  font-size: 12px;
+  line-height: 1.4;
+}
+.hw-modes button.on {
+  border-color: var(--brand-strong);
+  background: var(--brand-soft);
+  box-shadow: 0 0 0 1px var(--brand-strong);
+}
+.hw-go {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+.hw-go .fs-btn {
+  width: 100%;
+  height: 46px;
+  font-size: 14.5px;
+}
+.hw-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-inline-start: 4px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: var(--brand);
+  color: var(--brand-ink);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.hw-stop {
+  border: 1px solid var(--line-2) !important;
+}
+.hw-price {
+  margin: 0;
+  color: #80868f;
+  font-size: 12px;
+  text-align: center;
+}
+.hw-tips {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff8e6;
+  color: #7a5a00;
+}
+.hw-tips svg {
+  flex: none;
+  margin-top: 2px;
+}
+.hw-tips p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* ── right column: the document ── */
+.hw-main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: #f1efea;
+}
+.hw-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 20px;
+}
+.hw-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+.hw-status.ok {
+  color: #3f7a10;
+}
+.hw-status.warn {
+  background: #fff3c4;
+  color: #7a5a00;
+}
+.hw-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--brand-strong);
+  animation: hw-pulse 1s ease-in-out infinite;
+}
+@keyframes hw-pulse {
+  50% {
+    opacity: 0.3;
+    transform: scale(0.7);
+  }
+}
+.hw-scripts button {
+  height: 30px;
+  font-size: 12.5px;
+}
+.hw-paper {
+  flex: 1;
+  min-height: 0;
+  padding: 4px 20px 24px;
+  overflow: auto;
+  scroll-behavior: smooth;
+}
+/* an A4 sheet in the university standard the Word file follows (Times New Roman, 1.5 lines, justified) */
+.hw-sheet {
+  max-width: 794px;
+  min-height: 600px;
+  margin: 0 auto;
+  padding: 64px 60px 64px 90px;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 12px 34px -18px rgba(0, 0, 0, 0.35);
+  color: #111;
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 17px;
+  line-height: 1.5;
+  text-align: justify;
+  overflow-wrap: anywhere;
+}
+.hw-sheet h1,
+.hw-sheet h2,
+.hw-sheet h3 {
+  margin: 0.6em 0 0.4em;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+}
+.hw-sheet h1 {
+  font-size: 1.3em;
+  text-transform: none;
+}
+.hw-sheet h2 {
+  font-size: 1.15em;
+}
+.hw-sheet h3 {
+  font-size: 1.05em;
+  text-align: start;
+}
+.hw-sheet p {
+  margin: 0;
+  text-indent: 1.25cm;
+}
+.hw-sheet p[style] {
+  text-indent: 0;
+}
+.hw-sheet ul,
+.hw-sheet ol {
+  margin: 0.2em 0;
+  padding-inline-start: 1.6cm;
+}
+.hw-sheet blockquote {
+  margin: 0.5em 0;
+  padding: 0.3em 0.9em;
+  border-inline-start: 3px solid #c9c4b8;
+  background: #faf9f5;
+}
+.hw-sheet blockquote p {
+  text-indent: 0;
+}
+.hw-sheet table {
+  width: 100%;
+  margin: 0.5em 0;
+  border-collapse: collapse;
+  font-size: 0.92em;
+  text-align: start;
+}
+.hw-sheet th,
+.hw-sheet td {
+  padding: 4px 8px;
+  border: 1px solid #333;
+  vertical-align: top;
+}
+.hw-sheet th {
+  background: #f4f2ed;
+}
+.hw-sheet > *:first-child {
+  margin-top: 0;
+}
+.hw-unsure {
+  padding: 0 2px;
+  border-radius: 3px;
+  background: #ffe58a;
+  color: inherit;
+  box-shadow: inset 0 -2px 0 #e0a800;
+}
+.hw-pagemark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+  color: #a19c90;
+  font-family: system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.hw-pagemark::before,
+.hw-pagemark::after {
+  content: '';
+  flex: 1;
+  border-top: 1px dashed #d6d1c6;
+}
+.hw-caret {
+  width: 120px;
+  height: 6px;
+  margin: 12px auto 0;
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent, var(--brand-strong), transparent);
+  background-size: 200% 100%;
+  animation: hw-sweep 1.1s linear infinite;
+}
+@keyframes hw-sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+.hw-out {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 20px;
+  border-top: 1px solid #e4e0d7;
+  background: #fff;
+}
+.hw-out .fs-btn:first-child {
+  height: 42px;
+  padding: 0 20px;
+}
+.hw-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 20px;
+  background: #fdecec;
+  color: #b42318;
+  font-size: 13px;
+}
+
+/* the empty state: a notebook page turning into a Word page */
+.hw-empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 30px;
+  text-align: center;
+}
+.hw-empty h3 {
+  max-width: 440px;
+  margin: 6px 0 0;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+.hw-empty ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: start;
+}
+.hw-empty li {
+  display: flex;
+  gap: 8px;
+  color: #50555c;
+  font-size: 13.5px;
+}
+.hw-empty li svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--brand-strong);
+}
+.hw-demo {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.hw-note-page,
+.hw-doc-page {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  width: 120px;
+  height: 156px;
+  padding: 18px 14px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.35);
+}
+.hw-note-page {
+  background: repeating-linear-gradient(#fff 0 17px, #dfe8f5 17px 18px);
+  transform: rotate(-5deg);
+}
+.hw-note-page i {
+  height: 3px;
+  border-radius: 3px;
+  background: #3557a8;
+  opacity: 0.75;
+  transform: skewX(-20deg) rotate(-1deg);
+}
+.hw-doc-page {
+  transform: rotate(4deg);
+}
+.hw-doc-page svg {
+  color: #185abd;
+}
+.hw-doc-page i {
+  height: 5px;
+  border-radius: 3px;
+  background: #d9dce1;
+}
+.hw-note-page i.s,
+.hw-doc-page i.s {
+  width: 60%;
+}
+.hw-doc-page i.h {
+  width: 70%;
+  height: 7px;
+  margin: 0 auto 4px;
+  background: #0b0b0d;
+}
+.hw-spark {
+  color: var(--brand-strong);
+}
+
+@media (max-width: 900px) {
+  .hw-body {
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+  }
+  .hw-side {
+    flex: none;
+    overflow: visible;
+    border-inline-end: 0;
+    border-bottom: 1px solid #ece9e2;
+  }
+  .hw-main {
+    flex: none;
+    min-height: 70vh;
+  }
+  .hw-paper {
+    overflow: visible;
+    padding: 4px 10px 16px;
+  }
+  .hw-sheet {
+    padding: 28px 20px;
+    font-size: 15px;
+  }
+  .hw-out .fs-btn {
+    flex: 1 1 45%;
+  }
+}

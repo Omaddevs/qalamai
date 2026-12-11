@@ -80,5 +80,6 @@
   "kind.dissertation": "学位論文",
   "kind.article": "論文記事",
   "kind.manual": "教材・指導書",
-  "kind.qrLogo": "QRコードのロゴ"
+  "kind.qrLogo": "QRコードのロゴ",
+  "kind.handwriting": "手書き → Word"
 }

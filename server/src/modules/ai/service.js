@@ -5,6 +5,7 @@ import { BRIEF_SYSTEM, SYSTEM, briefPrompt, cleanBrief, cleanCheck, cleanSlide, 
 import { pickImage } from './images.js'
 import { FILL_SYSTEM, cardsPrompt, cleanCard, cleanPiece, docPrompt } from './fill.js'
 import { cleanNarration, narratePrompt, narrateSystem } from './narrate.js'
+import { HW_SYSTEM, cleanBlock, hwContent, unsureCount } from './handwriting.js'
 import { cleanDesign, encodeDesign } from '../../../../shared/aiDesign.js'
 
 // models that can hand a declined request to another model inside the same call
@@ -350,5 +351,47 @@ export function createAi(cfg, { log, web = null, meter = null } = {}) {
     return { slides: done.size }
   }
 
-  return { deck: tag('deck', deck), brief: tag('brief', brief), doc: tag('doc', doc), cards: tag('cards', cards), narrate: tag('narrate', narrate), model: cfg.model }
+  /**
+   * «Qöl yozuvi → Word»: reads photos of handwritten pages. Emits { type: 'block', block } per
+   * document block as it is read, and resolves with the title and language the model found.
+   * Always the strongest vision model (cfg.ocrModel), whatever the decks are written with.
+   */
+  async function handwriting({ images, mode, note }, { emit, signal }) {
+    let blocks = 0
+    let unsure = 0
+    let end = null
+    const reader = jsonLineReader((json) => {
+      const block = cleanBlock(json)
+      if (!block) return
+      if (block.t === 'end') return void (end ??= block)
+      if (block.t !== 'page') {
+        blocks++
+        unsure += unsureCount(block)
+      }
+      emit({ type: 'block', block })
+    })
+    const model = cfg.ocrModel || cfg.model
+    // ~1.5k words a notebook page at most ≈ 4k tokens, plus room for thinking
+    const params = {
+      model,
+      max_tokens: Math.min(64_000, 8000 + images.length * 6000),
+      system: HW_SYSTEM,
+      output_config: { effort: cfg.ocrEffort || cfg.effort },
+      messages: [{ role: 'user', content: hwContent({ images, mode, note }) }],
+    }
+    const stream = FALLBACK_MODELS.test(model)
+      ? client.beta.messages.stream({ ...params, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' }, { signal })
+      : client.messages.stream(params, { signal })
+    for await (const event of stream) {
+      if (event.type === 'content_block_delta' && event.delta?.type === 'text_delta') reader.push(event.delta.text)
+    }
+    reader.end()
+    const final = await stream.finalMessage()
+    if (final.stop_reason === 'refusal') throw new AiError('AI_REFUSED', 'Bu rasmlarni öqib bölmadi.')
+    if (!blocks) throw new AiError('AI_EMPTY', 'Rasmda öqiladigan qöl yozuvi topilmadi — sahifani yaqinroqdan, yorug joyda suratga oling.')
+    log?.info({ model: final.model, pages: images.length, blocks, unsure, stop: final.stop_reason, usage: final.usage }, 'ai handwriting done')
+    return { blocks, unsure, title: end?.title ?? '', lang: end?.lang ?? '' }
+  }
+
+  return { deck: tag('deck', deck), brief: tag('brief', brief), doc: tag('doc', doc), cards: tag('cards', cards), narrate: tag('narrate', narrate), handwriting: tag('handwriting', handwriting), model: cfg.model }
 }

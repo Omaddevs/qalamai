@@ -40,5 +40,6 @@
   "err.code.ENGINE_MISSING": "Bu araç henüz sunucuya kurulmadı.",
   "err.code.SHUTDOWN": "Sunucu yeniden başlatılıyor. Lütfen bir dakika sonra tekrar deneyin.",
   "err.code.CANCELED": "İptal edildi.",
+  "fs.tool.handwriting": "El yazısı → Word|Defterinin fotoğrafını çek — yapay zekâ hatasız okur ve hazır bir Word belgesi yapar.",
   "fs.tool.qr-code": "QR kod oluşturucu|Bağlantıyı yapıştırın — 16 güzel tasarımda QR kod: logolu, net PNG, SVG ve PDF."
 }

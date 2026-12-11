@@ -2,13 +2,14 @@
 // labels for option values (in the interface language), and which options depend on others.
 import {
   FileDoc, FileImage, FileTxt, FileXls, FilePpt, NotePencil, ArrowsMerge, Scissors, ArrowClockwise, ArrowsInSimple,
-  Stamp, ListNumbers, MagicWand, ArrowsLeftRight, ArrowsIn, CornersOut, FilePdf, FileText, UserFocus, DeviceMobileCamera, QrCode,
+  Stamp, ListNumbers, MagicWand, ArrowsLeftRight, ArrowsIn, CornersOut, FilePdf, FileText, UserFocus, DeviceMobileCamera, QrCode, Notebook,
 } from '@phosphor-icons/react'
 import { has, t } from '../i18n/index.js'
 
 export const CATEGORIES = ['all', 'pdf', 'edit', 'image', 'document'].map((id) => ({ id, get label() { return t(`fs.cat.${id}`) } }))
 
 export const TOOL_UI = {
+  handwriting: { icon: Notebook, color: 'sky', from: 'JPG', to: 'DOCX', tag: 'AI', hero: true },
   'image-portrait': { icon: UserFocus, color: 'blue', from: 'JPG', to: '3×4', hero: true },
   'image-remove-bg': { icon: MagicWand, color: 'purple', from: 'JPG', to: 'PNG', tag: 'AI', hero: true },
   'pdf-edit': { icon: NotePencil, color: 'indigo', from: 'PDF', to: 'PDF', get tag() { return t('fs.tagNew') }, hero: true },
@@ -56,6 +57,15 @@ export function qrTool() {
   return { id: 'qr-code', category: 'image', title, description, accepts: [], local: true, available: true, options: {} }
 }
 
+/**
+ * «Qöl yozuvi → Word»: photos of handwritten pages read by the AI (src/handwriting/), so it is not in
+ * the server's tool catalog either: the file studio adds the card itself.
+ */
+export function handwritingTool() {
+  const [title, description] = t('fs.tool.handwriting').split('|')
+  return { id: 'handwriting', category: 'document', title, description, accepts: ['image'], minFiles: 1, maxFiles: 10, local: true, available: true, options: {} }
+}
+
 /** Display order in the grid. */
 export const TOOL_ORDER = Object.keys(TOOL_UI)
 
@@ -70,7 +80,7 @@ export function suggest(tools, files) {
       ? ['pdf-merge', 'pdf-compress']
       : ['pdf-to-docx', 'pdf-edit', 'pdf-compress', 'pdf-to-images', 'pdf-to-xlsx', 'pdf-to-pptx', 'pdf-split', 'pdf-watermark', 'pdf-page-numbers', 'pdf-rotate', 'pdf-to-text']
     : kinds.has('image')
-      ? ['heic-to-jpg', 'webp-to-jpg', 'webp-to-png', 'png-to-jpg', 'jpg-to-png', 'images-to-pdf', 'image-remove-bg', 'image-convert', 'image-compress', 'image-resize', 'pdf-merge']
+      ? ['heic-to-jpg', 'webp-to-jpg', 'webp-to-png', 'png-to-jpg', 'jpg-to-png', 'images-to-pdf', 'handwriting', 'image-remove-bg', 'image-convert', 'image-compress', 'image-resize', 'pdf-merge']
       : kinds.has('spreadsheet') || exts.has('csv')
         ? ['xlsx-to-pdf', 'doc-to-pdf']
         : kinds.has('presentation')

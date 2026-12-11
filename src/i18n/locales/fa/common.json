@@ -80,5 +80,6 @@
   "kind.dissertation": "رساله دکتری",
   "kind.article": "مقاله",
   "kind.manual": "راهنمای آموزشی",
-  "kind.qrLogo": "لوگوی کد QR"
+  "kind.qrLogo": "لوگوی کد QR",
+  "kind.handwriting": "دست‌نوشته → Word"
 }

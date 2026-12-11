@@ -96,4 +96,5 @@ export default {
   'kind.article': { uz: 'Maqola', ru: 'Статья', en: 'Article', kk: 'Мақала', ky: 'Макала', tg: 'Мақола' },
   'kind.manual': { uz: 'Öquv qöllanma', ru: 'Учебное пособие', en: 'Teaching manual', kk: 'Оқу құралы', ky: 'Окуу куралы', tg: 'Дастури таълимӣ' },
   "kind.qrLogo": { uz: "QR kod logosi", ru: "Логотип QR-кода", en: "QR code logo", kk: "QR код логотипі", ky: "QR код логотиби", tg: "Логотипи рамзи QR" },
+  "kind.handwriting": { uz: "Qöl yozuvi → Word", ru: "Рукопись → Word", en: "Handwriting → Word", kk: "Қолжазба → Word", ky: "Кол жазма → Word", tg: "Дастнавис → Word" },
 }

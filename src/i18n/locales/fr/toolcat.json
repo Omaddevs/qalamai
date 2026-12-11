@@ -40,5 +40,6 @@
   "err.code.ENGINE_MISSING": "Cet outil n’est pas encore installé sur le serveur.",
   "err.code.SHUTDOWN": "Le serveur redémarre. Réessayez dans une minute.",
   "err.code.CANCELED": "Annulé.",
+  "fs.tool.handwriting": "Manuscrit → Word|Photographiez votre cahier : l'IA le lit sans erreur et en fait un document Word prêt.",
   "fs.tool.qr-code": "Générateur de QR code|Collez un lien — un QR code en 16 beaux designs : avec logo, PNG, SVG et PDF nets."
 }

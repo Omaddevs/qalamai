@@ -40,5 +40,6 @@
   "err.code.ENGINE_MISSING": "Dieses Tool ist auf dem Server noch nicht installiert.",
   "err.code.SHUTDOWN": "Der Server wird neu gestartet. Bitte versuche es in einer Minute erneut.",
   "err.code.CANCELED": "Abgebrochen.",
+  "fs.tool.handwriting": "Handschrift → Word|Fotografiere dein Heft – die KI liest es fehlerfrei und macht daraus ein fertiges Word-Dokument.",
   "fs.tool.qr-code": "QR-Code-Generator|Link einfügen – ein QR-Code in 16 schönen Designs: mit Logo, gestochen scharf als PNG, SVG und PDF."
 }

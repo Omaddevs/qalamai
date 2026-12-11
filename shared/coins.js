@@ -34,6 +34,9 @@ export const COIN_COSTS = {
   'pro-shablon': { label: 'Pro şablon', cost: 30, note: '1 dizayn' },
   // «AI taqdimotçi»: the spoken script with pen cues and the voice for it (TTS ≈ $16 / 1M characters)
   taqdimotchi: { label: 'AI taqdimotçi', cost: 20, per: '10 slayd' },
+  // «Qöl yozuvi → Word»: Opus 5.5 reads the photo (~2.5k tokens a page in) and types it (~1.5k words
+  // + thinking ≈ 3k out) ≈ $0,07 ≈ 900 söm a page → 15 coin
+  qolyozma: { label: 'Qöl yozuvi → Word', cost: 15, per: '1 bet' }, // i18n-ignore (shown via kind.*)
   // QR kod generator: the QalamAI mark in the middle is free; removing it or putting your own logo costs this once per link
   'qr-logo': { label: 'QR kod logosi', cost: 10, note: '1 havola' },
 }

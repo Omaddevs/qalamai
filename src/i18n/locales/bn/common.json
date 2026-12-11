@@ -80,5 +80,6 @@
   "kind.dissertation": "গবেষণাপত্র",
   "kind.article": "নিবন্ধ",
   "kind.manual": "শিক্ষণ নির্দেশিকা",
-  "kind.qrLogo": "QR কোডের লোগো"
+  "kind.qrLogo": "QR কোডের লোগো",
+  "kind.handwriting": "হাতের লেখা → Word"
 }

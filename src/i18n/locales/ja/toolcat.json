@@ -40,5 +40,6 @@
   "err.code.ENGINE_MISSING": "このツールはまだサーバーにインストールされていません。",
   "err.code.SHUTDOWN": "サーバーを再起動しています。1 分ほどしてから再度お試しください。",
   "err.code.CANCELED": "キャンセルしました。",
+  "fs.tool.handwriting": "手書き → Word|ノートを撮影するだけ — AI が正確に読み取り、完成した Word 文書にします。",
   "fs.tool.qr-code": "QRコードジェネレーター|リンクを貼るだけ — 16種類の美しいデザインのQRコード：ロゴ入り、高精細なPNG・SVG・PDF。"
 }

@@ -80,5 +80,6 @@
   "kind.dissertation": "Disertasi",
   "kind.article": "Artikel",
   "kind.manual": "Buku ajar",
-  "kind.qrLogo": "Logo kode QR"
+  "kind.qrLogo": "Logo kode QR",
+  "kind.handwriting": "Tulisan tangan → Word"
 }

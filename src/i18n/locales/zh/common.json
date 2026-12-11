@@ -80,5 +80,6 @@
   "kind.dissertation": "学位论文",
   "kind.article": "文章",
   "kind.manual": "教学指导书",
-  "kind.qrLogo": "二维码标志"
+  "kind.qrLogo": "二维码标志",
+  "kind.handwriting": "手写 → Word"
 }

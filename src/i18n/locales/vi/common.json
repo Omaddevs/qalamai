@@ -90,5 +90,6 @@
   "kind.dissertation": "Luận án",
   "kind.article": "Bài báo",
   "kind.manual": "Giáo trình hướng dẫn",
-  "kind.qrLogo": "Logo mã QR"
+  "kind.qrLogo": "Logo mã QR",
+  "kind.handwriting": "Chữ viết tay → Word"
 }

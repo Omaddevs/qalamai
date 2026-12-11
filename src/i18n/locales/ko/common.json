@@ -80,5 +80,6 @@
   "kind.dissertation": "학위 논문",
   "kind.article": "논문",
   "kind.manual": "교수 지침서",
-  "kind.qrLogo": "QR 코드 로고"
+  "kind.qrLogo": "QR 코드 로고",
+  "kind.handwriting": "손글씨 → Word"
 }

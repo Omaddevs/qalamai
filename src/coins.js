@@ -13,7 +13,7 @@ export { ACTION_BY_APP, ACTION_BY_TYPE, COIN_COSTS, COIN_PACKS, CUSTOM_COINS, RE
 const ACTION_KIND = {
   prezentatsiya: 'presentation', 'prezentatsiya-fayl': 'presentationFile', referat: 'essay', 'kurs-ishi': 'coursework', diplom: 'thesis', dissertatsiya: 'dissertation', maqola: 'article', 'mustaqil-ish': 'independent', 'dars-ishlanma': 'lessonPlan', 'oquv-qollanma': 'manual',
   'biznes-reja': 'businessPlan', hisobot: 'report', taklifnoma: 'invitation', portfolio: 'portfolio',
-  'qayta-yozish': 'rewrite', plagiat: 'plagiarism', tarjima: 'translation', 'pro-shablon': 'proTemplate', taqdimotchi: 'presenter', 'qr-logo': 'qrLogo',
+  'qayta-yozish': 'rewrite', plagiat: 'plagiarism', tarjima: 'translation', 'pro-shablon': 'proTemplate', taqdimotchi: 'presenter', 'qr-logo': 'qrLogo', qolyozma: 'handwriting',
 }
 const getter = (obj, key, get) => Object.defineProperty(obj, key, { get, enumerable: true, configurable: true })
 for (const [id, c] of Object.entries(COIN_COSTS)) {
@@ -129,6 +129,14 @@ export const analyzeBrief = (text, lang, { docs = null, ...opts } = {}) => api.p
  */
 export function aiFill(body, opts = {}) {
   return aiStream('/ai/fill', { ...body, topic: body.topic.slice(0, 300) }, ACTION_BY_TYPE[body.kind], opts)
+}
+
+/**
+ * «Qöl yozuvi → Word»: photos of handwritten pages ({ images: [{ media, data }], mode, note? }),
+ * paid per page. Events: start · block ({ block }) · done ({ title, lang, unsure }) · error.
+ */
+export function aiHandwriting(body, opts = {}) {
+  return aiStream('/ai/handwriting', body, 'qolyozma', { ...opts, qty: body.images.length })
 }
 
 /**

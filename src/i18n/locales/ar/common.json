@@ -80,5 +80,6 @@
   "kind.dissertation": "أطروحة",
   "kind.article": "مقال",
   "kind.manual": "دليل تعليمي",
-  "kind.qrLogo": "شعار رمز QR"
+  "kind.qrLogo": "شعار رمز QR",
+  "kind.handwriting": "الكتابة اليدوية → Word"
 }

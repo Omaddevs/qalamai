@@ -40,5 +40,6 @@
   "err.code.ENGINE_MISSING": "Công cụ này chưa được cài đặt trên máy chủ.",
   "err.code.SHUTDOWN": "Máy chủ đang khởi động lại. Vui lòng thử lại sau một phút.",
   "err.code.CANCELED": "Đã hủy.",
+  "fs.tool.handwriting": "Chữ viết tay → Word|Chụp ảnh vở của bạn — AI đọc chính xác và tạo tài liệu Word hoàn chỉnh.",
   "fs.tool.qr-code": "Trình tạo mã QR|Dán liên kết — mã QR với 16 thiết kế đẹp: có logo, PNG, SVG và PDF sắc nét."
 }

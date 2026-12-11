@@ -8,6 +8,7 @@
 //   POST /ai/brief — reads a brief / proposal before the deck (plain JSON, no coins)
 //   POST /ai/fill — the missing pieces of a document type (referat, kurs ishi …) or a small slide document
 //   POST /ai/narrate — «AI taqdimotchi»: the spoken script of a deck, with pen cues
+//   POST /ai/handwriting — «Qöl yozuvi → Word»: photos of handwritten pages → document blocks
 import { PassThrough } from 'node:stream'
 import { AppError } from '../../lib/errors.js'
 import { ACTION_BY_TYPE } from '../../../../shared/coins.js'
@@ -16,6 +17,7 @@ import { createWebImages } from './webImages.js'
 import { BRIEF_MAX, DECK_LANGS, DECK_TYPES, NEEDS_MAX, PLAN_FIXED, PLAN_MAX, SOURCE_MAX, SOURCE_ROLES, SOURCES_MAX } from './deck.js'
 import { KIND_NAMES } from './fill.js'
 import { ANCHORS_MAX, LENGTHS, NARRATE_MAX_SLIDES, TONES } from './narrate.js'
+import { HW_IMAGE_MAX, HW_MAX_PAGES, HW_MEDIA, HW_MODES } from './handwriting.js'
 import { SCRIPTS, SCRIPT_IDS } from '../../../../shared/deckScripts.js'
 
 const off = () => new AppError(503, 'AI_OFF', 'AI hozirça ulanmagan')
@@ -330,6 +332,51 @@ export default async function aiRoutes(app) {
       // priced per 10 slides (shared/coins.js 'taqdimotchi')
       const qty = Math.ceil(slides.length / 10)
       return streamJob(req, reply, { action: 'taqdimotchi', ref, topic: title, qty }, (send, signal) => ai.narrate({ lang, title, tone, length, slides }, { emit: send, signal }))
+    },
+  )
+
+  // the photos come as base64 and go only to the model: nothing is written to disk
+  app.post(
+    '/handwriting',
+    {
+      bodyLimit: HW_MAX_PAGES * HW_IMAGE_MAX + 65_536,
+      config: { rateLimit: { max: 6, timeWindow: '1 minute' } },
+      schema: {
+        tags: ['ai'],
+        summary: 'Qöl yozuvi → Word: daftar sahifalari rasmidan matn (JSON Lines)', // i18n-ignore (API docs)
+        body: {
+          type: 'object',
+          required: ['images', 'ref'],
+          additionalProperties: false,
+          properties: {
+            ref: REF,
+            mode: { type: 'string', enum: HW_MODES },
+            note: { type: 'string', maxLength: 300 },
+            images: {
+              type: 'array',
+              minItems: 1,
+              maxItems: HW_MAX_PAGES,
+              items: {
+                type: 'object',
+                required: ['media', 'data'],
+                additionalProperties: false,
+                properties: {
+                  media: { type: 'string', enum: HW_MEDIA },
+                  data: { type: 'string', minLength: 100, maxLength: HW_IMAGE_MAX, pattern: '^[A-Za-z0-9+/=]+$' },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    async (req, reply) => {
+      const { ref, images, mode = 'pro' } = req.body
+      const note = (req.body.note ?? '').trim()
+      // priced per photographed page (shared/coins.js 'qolyozma')
+      return streamJob(req, reply, { action: 'qolyozma', ref, topic: note || `${images.length} p.`, qty: images.length }, (send, signal) =>
+        ai.handwriting({ images, mode, note }, { emit: send, signal }),
+      )
     },
   )
 }

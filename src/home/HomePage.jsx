@@ -54,6 +54,39 @@ const TabLoading = () => <div className="page-loading" role="status" aria-busy="
 
 const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform)
 const RAIL_KEY = 'qalamai.rail.open'
+
+/* The rail's middle: scrolls on short screens with soft edge fades, while the
+   logo above and the bell + profile below stay put. */
+function RailScroll({ tab, children }) {
+  const ref = useRef(null)
+  const [edges, setEdges] = useState('')
+  const measure = useCallback(() => {
+    const el = ref.current
+    if (!el) return
+    const up = el.scrollTop > 2
+    const down = el.scrollTop + el.clientHeight < el.scrollHeight - 2
+    setEdges(`${up ? ' can-up' : ''}${down ? ' can-down' : ''}`)
+  }, [])
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return undefined
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    for (const c of el.children) ro.observe(c)
+    return () => ro.disconnect()
+  }, [measure])
+  // bring the active item into view when the tab changes
+  useEffect(() => {
+    const on = ref.current?.querySelector('.ed-rail-item.on')
+    on?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [tab])
+  return (
+    <div ref={ref} className={`hm-rail-scroll${edges}`} onScroll={measure}>
+      {children}
+    </div>
+  )
+}
 const TAB_KEY = 'qalamai.tab'
 const readRailOpen = () => {
   if (window.innerWidth <= 640) return false // on phones the open rail covers the page
@@ -415,6 +448,7 @@ export default function HomePage({
           )}
         </div>
 
+        <RailScroll tab={tab}>
         <button className={`hm-new ${creating ? 'on' : ''}`} onClick={viaRail(() => setCreating(true))} title={railOpen ? undefined : `${t('cs.new')} · ${IS_MAC ? '⌘K' : 'Ctrl+K'}`}>
           <span className="hm-new-icon">
             <Plus size={22} weight="bold" />
@@ -438,6 +472,7 @@ export default function HomePage({
             </button>
           )
         })}
+        </RailScroll>
 
         <div className="hm-rail-bottom">
           <button

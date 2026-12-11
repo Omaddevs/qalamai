@@ -38,6 +38,7 @@
 /* Brand: nib when collapsed, full wordmark when open */
 .hm-brand {
   display: flex;
+  flex-shrink: 0;
   flex-direction: column;
   align-items: center;
   gap: 8px;
@@ -236,11 +237,109 @@
 }
 
 .hm-rail-bottom {
+  position: relative;
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
   align-items: center;
   gap: 12px;
   margin-top: auto;
+  padding-top: 10px;
+}
+
+/* hairline above bell + profile, only while more menu hides below */
+.hm-rail-bottom::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline: 14px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #e4e1da 20%, #e4e1da 80%, transparent);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.hm-rail-scroll.can-down + .hm-rail-bottom::before {
+  opacity: 1;
+}
+
+/* Scrolling middle of the rail: logo stays above, bell + profile below */
+.hm-rail-scroll {
+  --fade-up: 0px;
+  --fade-down: 0px;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 0;
+  padding: 2px 0 8px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  -webkit-overflow-scrolling: touch;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade-up), #000 calc(100% - var(--fade-down)), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade-up), #000 calc(100% - var(--fade-down)), transparent 100%);
+  transition: --fade-up 0.3s ease, --fade-down 0.3s ease, scrollbar-color 0.3s ease;
+}
+
+@property --fade-up {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-down {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+.hm-rail-scroll.can-up {
+  --fade-up: 28px;
+}
+
+.hm-rail-scroll.can-down {
+  --fade-down: 36px;
+}
+
+.hm-rail-scroll > * {
+  flex-shrink: 0;
+}
+
+.hm-rail-scroll:hover {
+  scrollbar-color: rgba(15, 17, 21, 0.18) transparent;
+}
+
+.hm-rail-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.hm-rail-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.hm-rail-scroll::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  background: transparent;
+}
+
+.hm-rail-scroll:hover::-webkit-scrollbar-thumb {
+  background: rgba(15, 17, 21, 0.18);
+}
+
+.hm-rail-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(15, 17, 21, 0.32);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-rail-scroll {
+    scroll-behavior: auto;
+  }
 }
 
 .hm-bell {

@@ -14,6 +14,10 @@ import { BioPage } from '../creators/BioPhone.jsx'
 import CvPage from '../creators/CvPage.jsx'
 import { InviteStill } from '../creators/InviteFrame.jsx'
 import { KIT_TEMPLATES, KIT_TYPES, templateData } from '../creators/kits.js'
+import { BLUEPRINTS } from '../blueprints.js'
+import { DOC_STYLES, isDocType, samplePage } from '../docStyles.js'
+import { loadDocProfile } from '../profile.js'
+import { kindLabel } from '../i18n/kinds.js'
 // shared page header, chips and empty state (pj-*) — see AlifboView
 import './projects.css'
 import './templates.css'
@@ -60,14 +64,40 @@ function Wall() {
   )
 }
 
-/* ───────────── Category tile ───────────── */
-function CategoryCard({ c, i, onCreate }) {
-  const own = useMemo(() => templatesFor(c.id), [c.id])
-  // the two newest-looking picks: the type's main and alternative template first
-  const tpls = useMemo(() => [c.templateId, c.alt].filter(Boolean).map(getTemplate).concat(own).filter((x, k, a) => a.indexOf(x) === k).slice(0, 2), [c.templateId, c.alt, own])
-  const soon = own.length === 0
+/* ───────────── An A4 page of a document type in one of its designs ───────────── */
+/** The type's first page (title page / lesson card) in design `style`, drawn like the composer's preview. */
+function DocSheet({ type, style }) {
+  const html = useMemo(() => {
+    try {
+      return samplePage(type, style, BLUEPRINTS[type].examples[0] ?? kindLabel(type), loadDocProfile())
+    } catch {
+      return ''
+    }
+  }, [type, style])
   return (
-    <button className={`tv-cat ${soon ? 'soon' : ''}`} style={{ '--i': i }} onClick={soon ? undefined : () => onCreate({ templateId: c.templateId, kind: c.kind, blank: true })} disabled={soon}>
+    <span className="tv-doc-sheet">
+      <span className="mp" dangerouslySetInnerHTML={{ __html: html }} />
+    </span>
+  )
+}
+
+/* ───────────── Category tile ───────────── */
+// cards of these A4 designs stand on a document type's tile
+const DOC_PICKS = ['frame', 'modern']
+
+function CategoryCard({ c, i, onCreate, onOpen }) {
+  const doc = isDocType(c.id)
+  const own = useMemo(() => (doc ? DOC_STYLES : templatesFor(c.id)), [c.id, doc])
+  // the two newest-looking picks: the type's main and alternative template first
+  const tpls = useMemo(
+    () => (doc ? [] : [c.templateId, c.alt].filter(Boolean).map(getTemplate).concat(own).filter((x, k, a) => a.indexOf(x) === k).slice(0, 2)),
+    [c.templateId, c.alt, own, doc],
+  )
+  const soon = own.length === 0
+  // presentations start a blank deck; every other type opens its own templates below
+  const open = c.id === 'Prezentatsiya' ? () => onCreate({ templateId: c.templateId, kind: c.kind, blank: true }) : () => onOpen(`type:${c.id}`)
+  return (
+    <button className={`tv-cat ${soon ? 'soon' : ''} ${doc ? 'doc' : ''}`} style={{ '--i': i }} onClick={soon ? undefined : open} disabled={soon}>
       <span className="tv-cat-text">
         <CatTile icon={c.icon} color={c.color} img={c.img} />
         <b>{c.label}</b>
@@ -82,13 +112,49 @@ function CategoryCard({ c, i, onCreate }) {
         </span>
       </span>
       <span className="tv-cat-art">
-        {tpls.map((tpl, k) => (
-          <span key={tpl.id} className={`tv-cat-thumb k${k}`}>
-            <Slide slide={sampleDeck(tpl)[0]} theme={tpl.theme} preview />
-          </span>
-        ))}
+        {doc
+          ? DOC_PICKS.map((style, k) => (
+              <span key={style} className={`tv-cat-thumb k${k}`}>
+                <DocSheet type={c.id} style={style} />
+              </span>
+            ))
+          : tpls.map((tpl, k) => (
+              <span key={tpl.id} className={`tv-cat-thumb k${k}`}>
+                <Slide slide={sampleDeck(tpl)[0]} theme={tpl.theme} preview />
+              </span>
+            ))}
       </span>
     </button>
+  )
+}
+
+/** Gallery card of one A4 design of a document type. */
+function DocTile({ type, style, i, onUse }) {
+  const [ref, seen] = useSeen()
+  const use = () => onUse(type, style.id)
+  return (
+    <div ref={ref} className="tg-card" style={{ '--i': Math.min(i, 12) }} title={style.desc}>
+      <button className="tg-thumb doc" onClick={use} aria-label={t('tv.create', { name: style.label })}>
+        {seen && <DocSheet type={type} style={style.id} />}
+        <span className="tg-badges">
+          <span className="tg-badge">A4</span>
+        </span>
+        <span className="tg-hover">
+          <span className="tg-hover-btn">
+            <Sparkle size={14} weight="fill" /> {t('tv.startWith')}
+          </span>
+        </span>
+      </button>
+      <div className="tg-meta">
+        <div>
+          <b>{style.label}</b>
+          <span className="tg-doc-desc">{style.desc}</span>
+        </div>
+        <button className="tg-use" onClick={use}>
+          {t('tv.use')} <ArrowRight size={13} weight="bold" />
+        </button>
+      </div>
+    </div>
   )
 }
 
@@ -339,7 +405,7 @@ function KitTile({ tpl, i, onUse }) {
 }
 
 /* ───────────── Page ───────────── */
-export default function TemplatesView({ onTab, onCreate, onCreateKit }) {
+export default function TemplatesView({ onTab, onCreate, onCreateKit, onUseTypeTemplate }) {
   const [q, setQ] = useState('')
   const [cat, setCat] = useState('all')
   const [pro, setPro] = useState(false)
@@ -350,6 +416,14 @@ export default function TemplatesView({ onTab, onCreate, onCreateKit }) {
   const recentRow = useRef(null)
 
   const kitCat = KIT_CAT[cat]
+  // 'type:Referat' — one create type's own templates (opened from its "Nima yaratamiz?" tile)
+  const typeCat = cat.startsWith('type:') ? cat.slice(5) : null
+  const docType = typeCat && isDocType(typeCat) ? typeCat : null
+  const docList = useMemo(() => {
+    if (!docType) return []
+    const needle = q.trim().toLowerCase()
+    return DOC_STYLES.filter((x) => !needle || `${x.label} ${x.desc} ${kindLabel(docType)}`.toLowerCase().includes(needle))
+  }, [docType, q])
   const kitList = useMemo(() => {
     if (pro || anim) return []
     const needle = q.trim().toLowerCase()
@@ -359,16 +433,16 @@ export default function TemplatesView({ onTab, onCreate, onCreateKit }) {
   }, [q, cat, kitCat, pro, anim])
 
   const list = useMemo(() => {
-    if (kitCat) return []
+    if (kitCat || docType) return []
     const needle = q.trim().toLowerCase()
     return TEMPLATES.filter(
       (x) =>
-        (cat === 'all' || x.cat === cat) &&
+        (cat === 'all' || x.cat === cat || (typeCat && x.types?.includes(typeCat))) &&
         (!pro || x.pro) &&
         (!anim || x.video) &&
         (!needle || `${x.name} ${x.sample.title} ${x.sample.subtitle} ${catLabel(x.cat)}`.toLowerCase().includes(needle)),
     )
-  }, [q, cat, pro, anim, kitCat])
+  }, [q, cat, pro, anim, kitCat, docType, typeCat])
 
   const open = (id) => {
     setPreviewId(id)
@@ -384,7 +458,12 @@ export default function TemplatesView({ onTab, onCreate, onCreateKit }) {
   }
   const use = (id) => {
     setPreviewId(null)
-    onCreate({ templateId: id })
+    // from a type's own templates (report, portfolio): a deck of that type, and the composer's pick
+    const type = typeCat && CREATE.find((c) => c.id === typeCat)
+    if (type) {
+      onUseTypeTemplate?.(type.id, id, { silent: true })
+      onCreate({ templateId: id, kind: type.kind })
+    } else onCreate({ templateId: id })
   }
   const nav = (dir) => {
     const ids = (list.length ? list : TEMPLATES).map((x) => x.id)
@@ -465,7 +544,7 @@ export default function TemplatesView({ onTab, onCreate, onCreateKit }) {
           </div>
           <div className="tv-cats">
             {CREATE.map((c, i) =>
-              c.id === 'Taklifnoma' ? <KitCategoryCard key={c.id} type="invite" i={i} onOpen={pickCat} /> : <CategoryCard key={c.id} c={c} i={i} onCreate={onCreate} />,
+              c.id === 'Taklifnoma' ? <KitCategoryCard key={c.id} type="invite" i={i} onOpen={pickCat} /> : <CategoryCard key={c.id} c={c} i={i} onCreate={onCreate} onOpen={pickCat} />,
             )}
             {Object.keys(KIT_TILES).filter((type) => !KIT_TILES[type].inline).map((type, i) => (
               <KitCategoryCard key={type} type={type} i={CREATE.length + i} onOpen={pickCat} />
@@ -504,7 +583,15 @@ export default function TemplatesView({ onTab, onCreate, onCreateKit }) {
       {/* ───── Gallery ───── */}
       <section className="tv-section" ref={gallery}>
         <div className="tv-section-head">
-          <h2>{q ? t('tv.results', { q, n: list.length + kitList.length }) : kitCat ? t('tv.kitTemplates', { name: KIT_TYPES[kitCat].label }) : t('tv.all')}</h2>
+          <h2>
+            {q
+              ? t('tv.results', { q, n: list.length + kitList.length + docList.length })
+              : kitCat
+                ? t('tv.kitTemplates', { name: KIT_TYPES[kitCat].label })
+                : typeCat
+                  ? t('tv.kitTemplates', { name: kindLabel(typeCat) })
+                  : t('tv.all')}
+          </h2>
         </div>
         <div className="tv-filters">
           {CATEGORIES.map((c) => (
@@ -530,8 +617,11 @@ export default function TemplatesView({ onTab, onCreate, onCreateKit }) {
           </button>
         </div>
 
-        {list.length || kitList.length ? (
-          <div className="tg-grid">
+        {list.length || kitList.length || docList.length ? (
+          <div className={`tg-grid ${docType ? 'docs' : ''}`}>
+            {docList.map((style, i) => (
+              <DocTile key={style.id} type={docType} style={style} i={i} onUse={onUseTypeTemplate} />
+            ))}
             {list.map((tpl, i) => (
               <TemplateTile key={tpl.id} tpl={tpl} i={i} onPreview={open} onUse={use} />
             ))}

@@ -324,5 +324,9 @@
   "bp.mq.name": "{topic} — artículo",
   "bp.mq.goal": "El objetivo de este artículo es",
   "bp.th.struct": "El trabajo consta de una introducción, {n} capítulos, conclusiones y recomendaciones, bibliografía y anexos. Extensión total: {count} páginas.",
-  "bp.th.conclText": "La investigación sobre {T} realizada en este trabajo ha llevado a las siguientes conclusiones:"
+  "bp.th.conclText": "La investigación sobre {T} realizada en este trabajo ha llevado a las siguientes conclusiones:",
+  "bp.ds.grade": "Calificación:|Firma:",
+  "bp.ds.defense": "Admitido a defensa|Jefe de departamento",
+  "bp.ds.schoolRole": "Jefe de estudios",
+  "bp.ds.bizRole": "Director|Sello"
 }

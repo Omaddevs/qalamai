@@ -65,5 +65,17 @@
   "kit.bio.bio-neon": "主播 · PUBG · Dota 2|直播|Discord 服务器|打赏",
   "kit.bio.bio-paper": "诗歌与小说|我的新书|Telegram 频道|读者见面会",
   "kit.bio.bio-ocean": "旅游 · 签证 · 机票|特价尾单|签证协助|联系顾问",
-  "kit.bioName.bio-mint": "跟 Nodira 学英语"
+  "kit.bioName.bio-mint": "跟 Nodira 学英语",
+  "ds.classic": "经典",
+  "ds.frame": "边框",
+  "ds.lines": "学术",
+  "ds.official": "正式",
+  "ds.modern": "现代",
+  "ds.classic.d": "高校标准：居中封面，Times New Roman 14 号，1.5 倍行距",
+  "ds.frame.d": "封面带双线边框，与院系打印的样式一致",
+  "ds.lines.d": "学术风格：用双线和细线分隔各部分",
+  "ds.official.d": "正式边框，含答辩许可或审批栏、成绩与签名栏",
+  "ds.modern.d": "左对齐标题配粗竖线，现代风格",
+  "ds.picked": "已选择“{name}”模板——请输入主题",
+  "ds.label": "模板"
 }

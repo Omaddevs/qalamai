@@ -65,5 +65,17 @@
   "kit.bio.bio-neon": "Yayıncı · PUBG · Dota 2|Canlı yayın|Discord sunucusu|Bağış yap",
   "kit.bio.bio-paper": "Şiirler ve öyküler|Yeni kitabım|Telegram kanalı|Buluşmalar",
   "kit.bio.bio-ocean": "Turlar · Vizeler · Uçak biletleri|Son dakika turları|Vize desteği|Temsilciyle konuş",
-  "kit.bioName.bio-mint": "Nodira ile İngilizce"
+  "kit.bioName.bio-mint": "Nodira ile İngilizce",
+  "ds.classic": "Klasik",
+  "ds.frame": "Çerçeveli",
+  "ds.lines": "Akademik",
+  "ds.official": "Resmî",
+  "ds.modern": "Modern",
+  "ds.classic.d": "Üniversite standardı: ortalanmış kapak, Times New Roman 14, 1,5 satır aralığı",
+  "ds.frame.d": "Bölümlerin bastığı gibi çift çerçeveli kapak sayfası",
+  "ds.lines.d": "Akademik stil: bloklar çift ve ince çizgilerle ayrılır",
+  "ds.official.d": "Resmî çerçeve, savunma izni veya onay, not ve imza satırları",
+  "ds.modern.d": "Sola hizalı başlık ve kalın dikey çizgi, modern görünüm",
+  "ds.picked": "“{name}” şablonu seçildi — şimdi konuyu yazın",
+  "ds.label": "Şablon"
 }

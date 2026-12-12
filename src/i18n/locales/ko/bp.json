@@ -318,5 +318,9 @@
   "bp.mq.name": "{topic} — 논문",
   "bp.mq.goal": "이 논문의 목적은",
   "bp.th.struct": "본 논문은 서론, {n}개 장, 결론 및 제언, 참고문헌 목록, 부록으로 구성된다. 전체 분량: {count}페이지.",
-  "bp.th.conclText": "본 논문에서 수행한 {T}에 대한 연구를 통해 다음과 같은 결론을 얻었다:"
+  "bp.th.conclText": "본 논문에서 수행한 {T}에 대한 연구를 통해 다음과 같은 결론을 얻었다:",
+  "bp.ds.grade": "평가:|서명:",
+  "bp.ds.defense": "심사 승인|학과장",
+  "bp.ds.schoolRole": "교무부장",
+  "bp.ds.bizRole": "대표|직인"
 }

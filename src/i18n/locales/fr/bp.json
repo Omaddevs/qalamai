@@ -324,5 +324,9 @@
   "bp.mq.name": "{topic} — article",
   "bp.mq.goal": "L’objectif de cet article est de",
   "bp.th.struct": "Le travail comprend une introduction, {n} chapitres, des conclusions et recommandations, une bibliographie et des annexes. Volume total : {count} pages.",
-  "bp.th.conclText": "La recherche sur « {T} » menée dans ce travail a permis de tirer les conclusions suivantes :"
+  "bp.th.conclText": "La recherche sur « {T} » menée dans ce travail a permis de tirer les conclusions suivantes :",
+  "bp.ds.grade": "Note :|Signature :",
+  "bp.ds.defense": "Admis à la soutenance|Chef de département",
+  "bp.ds.schoolRole": "Directeur adjoint chargé des études",
+  "bp.ds.bizRole": "Directeur|Cachet"
 }

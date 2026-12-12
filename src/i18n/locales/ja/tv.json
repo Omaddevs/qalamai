@@ -65,5 +65,17 @@
   "kit.bio.bio-neon": "配信者 · PUBG · Dota 2|ライブ配信|Discord サーバー|投げ銭",
   "kit.bio.bio-paper": "詩と物語|新刊|Telegram チャンネル|交流会",
   "kit.bio.bio-ocean": "ツアー · ビザ · 航空券|直前割ツアー|ビザ申請サポート|担当者に相談",
-  "kit.bioName.bio-mint": "ノディラの英語教室"
+  "kit.bioName.bio-mint": "ノディラの英語教室",
+  "ds.classic": "クラシック",
+  "ds.frame": "枠付き",
+  "ds.lines": "アカデミック",
+  "ds.official": "公式",
+  "ds.modern": "モダン",
+  "ds.classic.d": "大学標準：中央揃えの表紙、Times New Roman 14pt、行間 1.5",
+  "ds.frame.d": "学科で印刷される形式の二重枠の表紙",
+  "ds.lines.d": "アカデミック：二重線と細線で各ブロックを区切るスタイル",
+  "ds.official.d": "公式枠、審査承認または決裁欄、評価・署名欄付き",
+  "ds.modern.d": "左揃えの見出しと太い縦線のモダンなデザイン",
+  "ds.picked": "「{name}」テンプレートを選びました。テーマを入力してください",
+  "ds.label": "テンプレート"
 }

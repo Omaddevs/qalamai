@@ -65,5 +65,17 @@
   "kit.bio.bio-neon": "Streamer · PUBG · Dota 2|Ao vivo|Servidor no Discord|Doações",
   "kit.bio.bio-paper": "Poemas e contos|Meu novo livro|Canal no Telegram|Encontros",
   "kit.bio.bio-ocean": "Pacotes · Vistos · Passagens|Pacotes de última hora|Ajuda com visto|Fale com um agente",
-  "kit.bioName.bio-mint": "Inglês com a Nodira"
+  "kit.bioName.bio-mint": "Inglês com a Nodira",
+  "ds.classic": "Clássico",
+  "ds.frame": "Com moldura",
+  "ds.lines": "Acadêmico",
+  "ds.official": "Oficial",
+  "ds.modern": "Moderno",
+  "ds.classic.d": "Padrão universitário: capa centralizada, Times New Roman 14, espaçamento 1,5",
+  "ds.frame.d": "Capa em moldura dupla, como os departamentos a imprimem",
+  "ds.lines.d": "Estilo acadêmico: blocos separados por linhas duplas e finas",
+  "ds.official.d": "Moldura oficial, aprovação para defesa ou visto, linhas de nota e assinatura",
+  "ds.modern.d": "Título alinhado à esquerda com uma linha vertical grossa, visual moderno",
+  "ds.picked": "Modelo “{name}” escolhido — agora escreva o tema",
+  "ds.label": "Modelo"
 }

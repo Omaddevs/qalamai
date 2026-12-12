@@ -318,5 +318,9 @@
   "bp.mq.name": "{topic} — artikel",
   "bp.mq.goal": "Tujuan artikel ini adalah",
   "bp.th.struct": "Karya ini terdiri atas pendahuluan, {n} bab, kesimpulan dan saran, daftar pustaka, serta lampiran. Total panjang: {count} halaman.",
-  "bp.th.conclText": "Penelitian tentang {T} yang dilakukan dalam karya ini menghasilkan kesimpulan berikut:"
+  "bp.th.conclText": "Penelitian tentang {T} yang dilakukan dalam karya ini menghasilkan kesimpulan berikut:",
+  "bp.ds.grade": "Nilai:|Tanda tangan:",
+  "bp.ds.defense": "Disetujui untuk sidang|Ketua Jurusan",
+  "bp.ds.schoolRole": "Wakil Kepala Sekolah Bidang Kurikulum",
+  "bp.ds.bizRole": "Direktur|Cap"
 }

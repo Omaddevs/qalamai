@@ -1,6 +1,7 @@
 import { markChanged } from './changes.js'
 import { t } from './i18n/index.js'
 import { saveBlob } from './lib/saveFile.js'
+import { docStyleCss } from './docStylesCss.js'
 // Text documents for the file editor (Fayl muharriri). HTML bodies are small enough for localStorage.
 const KEY = 'qalamai.docs.v1'
 
@@ -186,7 +187,7 @@ ol.tests li{margin-bottom:4pt}p.answers{text-indent:0;margin-top:4pt}
 h1.ql-lesson{font-size:14pt;margin:12pt 0 4pt}p.ql-topic{text-align:center;text-indent:0;margin-bottom:4pt}
 h2.sec,h2.ql-center{text-align:center}h2.sec{text-transform:uppercase;margin-top:14pt}
 ul.dash{list-style:none;padding-left:0}ul.dash li{padding-left:1.25cm;text-indent:-0.6cm;text-align:justify}ul.dash li::before{content:"– "}
-`
+${docStyleCss()}`
 
 // Word ignores flexbox, so its title page gets fixed spacing instead.
 const WORD_CSS = '.t-mid{margin-top:150pt}.t-who{margin-top:90pt}.t-city{margin-top:60pt}.t-ok{margin-left:230pt}.ql .t-mid{margin-top:70pt}table.codes{margin-left:60pt}'

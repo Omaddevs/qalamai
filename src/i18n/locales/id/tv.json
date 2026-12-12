@@ -65,5 +65,17 @@
   "kit.bio.bio-neon": "Streamer · PUBG · Dota 2|Siaran langsung|Server Discord|Donasi",
   "kit.bio.bio-paper": "Puisi dan cerita|Buku terbaru saya|Kanal Telegram|Temu pembaca",
   "kit.bio.bio-ocean": "Tur · Visa · Tiket pesawat|Tur last minute|Bantuan visa|Bicara dengan agen",
-  "kit.bioName.bio-mint": "Bahasa Inggris bersama Nodira"
+  "kit.bioName.bio-mint": "Bahasa Inggris bersama Nodira",
+  "ds.classic": "Klasik",
+  "ds.frame": "Berbingkai",
+  "ds.lines": "Akademik",
+  "ds.official": "Resmi",
+  "ds.modern": "Modern",
+  "ds.classic.d": "Standar universitas: halaman judul di tengah, Times New Roman 14, spasi 1,5",
+  "ds.frame.d": "Halaman judul dalam bingkai ganda, seperti dicetak jurusan",
+  "ds.lines.d": "Gaya akademik: blok dipisahkan garis ganda dan tipis",
+  "ds.official.d": "Bingkai resmi, persetujuan sidang atau pengesahan, baris nilai dan tanda tangan",
+  "ds.modern.d": "Judul rata kiri dengan garis vertikal tebal, tampilan modern",
+  "ds.picked": "Templat “{name}” dipilih — sekarang tulis topiknya",
+  "ds.label": "Templat"
 }

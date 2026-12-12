@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import { Buildings, Student, MapPin, X, Check, IdentificationCard, Stamp, ListNumbers } from '@phosphor-icons/react'
 import { UNIVERSITIES, loadDocProfile, saveProfile, uniOf } from '../profile.js'
 import { QL, titulPage } from '../blueprints.js'
+import { docStyleFor, stylePages } from '../docStyles.js'
 import { t } from '../i18n/index.js'
 import { buildIn } from './DeckLang.jsx'
 import './titulsheet.css'
@@ -60,7 +61,7 @@ export default function TitulSheet({ kindId, topic, lang, langName, onClose, onS
   // the title page, in the document's language, redrawn on every keystroke
   useEffect(() => {
     let live = true
-    buildIn(lang, () => titulPage(kindId, topic || t('ts.noTopic'), p)).then((h) => live && setHtml(h))
+    buildIn(lang, () => stylePages([titulPage(kindId, topic || t('ts.noTopic'), p)], kindId, docStyleFor(kindId))[0]).then((h) => live && setHtml(h))
     return () => {
       live = false
     }

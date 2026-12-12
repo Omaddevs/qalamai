@@ -21,6 +21,12 @@ const ALIGN = { left: AlignmentType.LEFT, center: AlignmentType.CENTER, right: A
 const NONE = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }
 const LINE_BORDER = { style: BorderStyle.SINGLE, size: 4, color: '000000' }
 const has = (el, cls) => el.classList?.contains(cls)
+/** Document design of an element (src/docStyles.js: ds-frame, ds-lines …), or null. */
+const dsOf = (el) => /\bds-(classic|frame|lines|official|modern)\b/.exec(el?.getAttribute?.('class') ?? '')?.[1] ?? null
+const rule = (style, size) => ({ style, size, color: '000000', space: 6 })
+const THICK = rule(BorderStyle.DOUBLE, 12)
+const THIN = rule(BorderStyle.SINGLE, 6)
+const BAR = { style: BorderStyle.SINGLE, size: 36, color: '000000', space: 10 }
 
 /** Picture of an <img> (data: address) → PNG bytes and its size, or null when it cannot be read. */
 async function readImage(src) {
@@ -129,13 +135,16 @@ export async function htmlToDocx(html, { title = '' } = {}) {
       o.f.size = ctx.small ? 24 : SIZE
     }
     if (ctx.titul) {
-      o.alignment = ALIGN.center
+      o.alignment = ctx.ds === 'modern' ? ALIGN.left : ALIGN.center
       o.indent = undefined
       if (ctx.top) {
         o.f.bold = true
         o.f.upper = true
       }
-      if (ctx.ok) o.indent = { left: CM(8) }
+      if (ctx.ok) {
+        o.indent = { left: CM(8) }
+        if (!ctx.manual) o.alignment = ALIGN.left
+      }
       if (ctx.who) {
         o.alignment = ALIGN.left
         o.indent = { left: CM(8) }
@@ -149,7 +158,8 @@ export async function htmlToDocx(html, { title = '' } = {}) {
       if (has(el, 't-type')) {
         o.f.bold = true
         o.f.size = ctx.manual ? 32 : 56
-        if (!ctx.manual) o.spacing.before = 3000
+        // an approval block above it already takes part of the room
+        if (!ctx.manual) o.spacing.before = ctx.hasOk ? 1200 : 3000
       }
       if (has(el, 't-subj')) {
         if (ctx.manual) {
@@ -165,6 +175,21 @@ export async function htmlToDocx(html, { title = '' } = {}) {
         o.f.bold = true
         o.spacing.before = ctx.manual ? 2400 : 1600
       }
+      // designs: rules between the blocks (Akademik), a bold bar beside the title (Zamonaviy)
+      if (ctx.ds === 'lines') {
+        if (ctx.top && !el.nextElementSibling) o.border = { bottom: THICK }
+        if (ctx.mid && !el.previousElementSibling) o.border = { ...o.border, top: THIN }
+        if (ctx.mid && !el.nextElementSibling) o.border = { ...o.border, bottom: THIN }
+        if (has(el, 't-city')) o.border = { top: THICK }
+      }
+      if (ctx.ds === 'modern' && ctx.mid) {
+        o.border = { left: BAR }
+        o.indent = { left: CM(0.5) }
+      }
+    } else if (ctx.ok) {
+      // a lesson plan's «TASDIQLAYMAN» block, on the right half of the page
+      o.alignment = ALIGN.left
+      o.indent = { left: CM(9) }
     }
     if (has(el, 'hint')) {
       o.indent = undefined
@@ -213,6 +238,11 @@ export async function htmlToDocx(html, { title = '' } = {}) {
     // a section heading in capitals inside a text (teaching manuals) or a centred sub-heading
     const centred = has(el, 'sec') || has(el, 'ql-center')
     const base = { keepNext: true, keepLines: true, ...brk(ctx), children: runs(el, { bold: true, upper: level === 1 || has(el, 'sec'), italics: level >= 3 }) }
+    // a lesson plan's heading in a design (src/docStyles.js)
+    const ds = level === 1 ? dsOf(el) : null
+    if (ds === 'frame') base.border = { top: THICK, bottom: THICK, left: THICK, right: THICK }
+    if (ds === 'lines') base.border = { top: THICK, bottom: THIN }
+    if (ds === 'modern') return new Paragraph({ ...base, heading: HeadingLevel.HEADING_1, alignment: ALIGN.left, border: { left: BAR }, indent: { left: CM(0.4) }, spacing: { line: LINE, before: 0, after: 120 } })
     if (level === 1 || centred) return new Paragraph({ ...base, heading: level === 1 ? HeadingLevel.HEADING_1 : HeadingLevel.HEADING_2, alignment: ALIGN.center, spacing: { line: LINE, before: level === 1 && !has(el, 'ql-lesson') ? 0 : 200, after: 120 } })
     return new Paragraph({ ...base, heading: level === 2 ? HeadingLevel.HEADING_2 : HeadingLevel.HEADING_3, alignment: ALIGN.justify, indent: { firstLine: INDENT }, spacing: { line: LINE, before: 200, after: 80 } })
   }
@@ -316,8 +346,12 @@ export async function htmlToDocx(html, { title = '' } = {}) {
       if (has(el, 'titul')) {
         next.titul = true
         next.manual = has(el, 'ql')
+        next.ds = dsOf(el)
+        next.hasOk = Boolean(el.querySelector(':scope > .t-ok'))
       }
       if (has(el, 't-top')) next.top = true
+      if (has(el, 't-mid')) next.mid = true
+      if (has(el, 'ds-approve')) next.ok = true
       if (has(el, 't-ok')) next.ok = true
       if (has(el, 't-who')) next.who = true
       // a teaching manual's title page: room above «TASDIQLAYMAN» and above the subject line
@@ -348,9 +382,12 @@ export async function htmlToDocx(html, { title = '' } = {}) {
   }
 
   container(root, {}, out)
-  // a teaching manual's title page sits in a double frame, as the departments print it
-  const frame = { style: BorderStyle.DOUBLE, size: 12, color: '000000', space: 24 }
-  const borders = root.querySelector('.titul.ql')
+  // a framed title page (the teaching manual's own, or the Ramkali / Rasmiy designs): a border on the first page
+  const titul = root.querySelector('.titul')
+  const ds = dsOf(titul)
+  const framed = titul && (ds === 'frame' || ds === 'official' || (has(titul, 'ql') && ds !== 'lines' && ds !== 'modern'))
+  const frame = ds === 'official' ? { style: BorderStyle.THICK_THIN_SMALL_GAP, size: 24, color: '000000', space: 24 } : { style: BorderStyle.DOUBLE, size: 12, color: '000000', space: 24 }
+  const borders = framed
     ? { pageBorders: { display: PageBorderDisplay.FIRST_PAGE, offsetFrom: PageBorderOffsetFrom.PAGE }, pageBorderTop: frame, pageBorderBottom: frame, pageBorderLeft: frame, pageBorderRight: frame }
     : undefined
 

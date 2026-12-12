@@ -318,5 +318,9 @@
   "bp.mq.name": "{topic} — bài báo",
   "bp.mq.goal": "Mục đích của bài báo này là",
   "bp.th.struct": "Công trình gồm phần mở đầu, {n} chương, kết luận và kiến nghị, danh mục tài liệu tham khảo và phụ lục. Tổng dung lượng: {count} trang.",
-  "bp.th.conclText": "Quá trình nghiên cứu {T} trong công trình này cho phép rút ra các kết luận sau:"
+  "bp.th.conclText": "Quá trình nghiên cứu {T} trong công trình này cho phép rút ra các kết luận sau:",
+  "bp.ds.grade": "Điểm:|Chữ ký:",
+  "bp.ds.defense": "Được phép bảo vệ|Trưởng khoa",
+  "bp.ds.schoolRole": "Phó hiệu trưởng phụ trách chuyên môn",
+  "bp.ds.bizRole": "Giám đốc|Đóng dấu"
 }

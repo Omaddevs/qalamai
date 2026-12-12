@@ -312,5 +312,9 @@
   "bp.mq.name": "{topic} — Artikel",
   "bp.mq.goal": "Ziel dieses Artikels ist es,",
   "bp.th.struct": "Die Arbeit besteht aus einer Einleitung, {n} Kapiteln, Fazit und Empfehlungen, einem Literaturverzeichnis und einem Anhang. Gesamtumfang: {count} Seiten.",
-  "bp.th.conclText": "Die im Rahmen dieser Arbeit durchgeführte Untersuchung von {T} führte zu folgenden Schlussfolgerungen:"
+  "bp.th.conclText": "Die im Rahmen dieser Arbeit durchgeführte Untersuchung von {T} führte zu folgenden Schlussfolgerungen:",
+  "bp.ds.grade": "Note:|Unterschrift:",
+  "bp.ds.defense": "Zur Verteidigung zugelassen|Lehrstuhlleitung",
+  "bp.ds.schoolRole": "Stellvertretende Schulleitung (Unterricht)",
+  "bp.ds.bizRole": "Geschäftsführung|Stempel"
 }

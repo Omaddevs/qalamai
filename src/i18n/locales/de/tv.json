@@ -65,5 +65,17 @@
   "kit.bio.bio-neon": "Streamer · PUBG · Dota 2|Livestream|Discord-Server|Spenden",
   "kit.bio.bio-paper": "Gedichte und Geschichten|Mein neues Buch|Telegram-Kanal|Lesungen",
   "kit.bio.bio-ocean": "Reisen · Visa · Flüge|Last-Minute-Reisen|Visahilfe|Mit Berater sprechen",
-  "kit.bioName.bio-mint": "Englisch mit Nodira"
+  "kit.bioName.bio-mint": "Englisch mit Nodira",
+  "ds.classic": "Klassisch",
+  "ds.frame": "Gerahmt",
+  "ds.lines": "Akademisch",
+  "ds.official": "Offiziell",
+  "ds.modern": "Modern",
+  "ds.classic.d": "Hochschulstandard: zentriertes Titelblatt, Times New Roman 14, Zeilenabstand 1,5",
+  "ds.frame.d": "Titelblatt im Doppelrahmen, wie es Lehrstühle drucken",
+  "ds.lines.d": "Akademischer Stil: Blöcke durch Doppel- und feine Linien getrennt",
+  "ds.official.d": "Offizieller Rahmen, Zulassung zur Verteidigung oder Freigabe, Zeilen für Note und Unterschrift",
+  "ds.modern.d": "Linksbündiger Titel mit kräftiger senkrechter Linie, moderner Look",
+  "ds.picked": "Vorlage „{name}“ gewählt – jetzt das Thema eingeben",
+  "ds.label": "Vorlage"
 }

@@ -312,5 +312,9 @@
   "bp.mq.name": "{topic} — articolo",
   "bp.mq.goal": "L’obiettivo di questo articolo è",
   "bp.th.struct": "Il lavoro si compone di un’introduzione, {n} capitoli, conclusioni e raccomandazioni, una bibliografia e appendici. Lunghezza totale: {count} pagine.",
-  "bp.th.conclText": "La ricerca su {T} svolta in questo lavoro ha portato alle seguenti conclusioni:"
+  "bp.th.conclText": "La ricerca su {T} svolta in questo lavoro ha portato alle seguenti conclusioni:",
+  "bp.ds.grade": "Voto:|Firma:",
+  "bp.ds.defense": "Ammesso alla discussione|Direttore del dipartimento",
+  "bp.ds.schoolRole": "Vicepreside",
+  "bp.ds.bizRole": "Direttore|Timbro"
 }

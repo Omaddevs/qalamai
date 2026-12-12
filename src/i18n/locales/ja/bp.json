@@ -312,5 +312,9 @@
   "bp.mq.name": "{topic} — 論文記事",
   "bp.mq.goal": "本稿の目的は",
   "bp.th.struct": "本論文は、序論、{n} つの章、結論と提言、参考文献一覧、付録から構成される。総ページ数：{count} ページ。",
-  "bp.th.conclText": "本論文における{T}の研究から、以下の結論が得られた："
+  "bp.th.conclText": "本論文における{T}の研究から、以下の結論が得られた：",
+  "bp.ds.grade": "評価：|署名：",
+  "bp.ds.defense": "審査を承認|学科長",
+  "bp.ds.schoolRole": "教務主任",
+  "bp.ds.bizRole": "代表者|印"
 }

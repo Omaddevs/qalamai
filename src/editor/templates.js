@@ -819,6 +819,22 @@ const LEGACY = {
   chalk: 'quiz',
 }
 
+/*
+ * Slide types beyond presentations get the designs made for their kind of content: reports need
+ * KPI, chart and comparison pages; a portfolio needs big pictures, quotes and a team page.
+ * (The document types — referat, kurs işi … — have their A4 designs in src/docStyles.js.)
+ */
+const TYPE_PICKS = {
+  Hisobot: ['executive', 'borealis', 'neon', 'monolith', 'blueprint'],
+  Portfolio: ['editorial', 'noir', 'gallery', 'terra', 'legalfolio'],
+}
+for (const [type, ids] of Object.entries(TYPE_PICKS)) {
+  for (const id of ids) {
+    const tpl = TEMPLATES.find((x) => x.id === id)
+    if (tpl && !tpl.types.includes(type)) tpl.types = [...tpl.types, type]
+  }
+}
+
 // Names and sample texts follow the interface language (src/i18n/msg/templates.js).
 for (const tpl of TEMPLATES) {
   Object.defineProperties(tpl, {

@@ -29,8 +29,8 @@ export const ART = { taklifnoma: artTaklifnoma, koproq: artKoproq }
 // the same set for the tool tiles, by app id
 export const TOOL_ART = { alifbo: artAlifbo, pdf: artPdf, tarjima: artTarjima, plagiat: artOriginallik }
 
-// templateId/alt: the type's own slide templates. Only presentations have them so far; the other
-// types get theirs later (until then AI results use DEFAULT_TEMPLATE, and no template is listed).
+// templateId/alt: the type's own slide templates (presentation, report, portfolio). The A4 types
+// (referat, kurs işi …) have their document designs in src/docStyles.js instead.
 export const CREATE = [
   { id: 'Prezentatsiya', img: artPrezentatsiya, icon: PresentationChart, color: 'purple', templateId: 'pitch', alt: 'brand', kind: 'Taqdimot' },
   { id: 'Referat', img: artReferat, icon: FileText, color: 'sky', templateId: null, alt: null, kind: 'Referat' },
@@ -42,9 +42,9 @@ export const CREATE = [
   { id: 'Dars işlanma', img: artDars, icon: ChalkboardTeacher, color: 'emerald', templateId: null, alt: null, kind: 'Dars' },
   { id: 'Öquv qöllanma', img: artQollanma, icon: Books, color: 'teal', templateId: null, alt: null, kind: 'Öquv qöllanma' }, // i18n-ignore (type id)
   { id: 'Biznes reja', img: artBiznes, icon: Briefcase, color: 'teal', templateId: null, alt: null, kind: 'Biznes reja' },
-  { id: 'Hisobot', img: artHisobot, icon: ChartLineUp, color: 'orange', templateId: null, alt: null, kind: 'Hisobot' },
+  { id: 'Hisobot', img: artHisobot, icon: ChartLineUp, color: 'orange', templateId: 'executive', alt: 'borealis', kind: 'Hisobot' },
   { id: 'Taklifnoma', img: artTaklifnoma, icon: Confetti, color: 'pink', templateId: null, alt: null, kind: 'Taklifnoma' },
-  { id: 'Portfolio', img: artPortfolio, icon: Palette, color: 'red', templateId: null, alt: null, kind: 'Portfolio' },
+  { id: 'Portfolio', img: artPortfolio, icon: Palette, color: 'red', templateId: 'editorial', alt: 'noir', kind: 'Portfolio' },
   // `id` is the stable type id (ACTION_BY_TYPE, blueprints); `label` follows the interface language.
 ].map((c) => ({ ...c, get label() { return kindLabel(c.id) } }))
 
@@ -77,7 +77,7 @@ export function CreateMenu({ onCreate, close }) {
     <>
       <div className="pop-label">{t('design.newDesign')}</div>
       {CREATE.map((c) => (
-        <button key={c.id} className="menu-item hm-create-item" onClick={() => { close(); onCreate({ templateId: c.templateId, kind: c.kind, blank: true }) }}>
+        <button key={c.id} className="menu-item hm-create-item" onClick={() => { close(); onCreate({ templateId: c.templateId, kind: c.kind, blank: true, type: c.id }) }}>
           <span className="hm-create-row">
             <CatTile icon={c.icon} color={c.color} img={c.img} />
             {c.label}

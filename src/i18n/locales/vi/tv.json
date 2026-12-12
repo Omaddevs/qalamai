@@ -67,5 +67,17 @@
   "kit.bio.bio-neon": "Streamer · PUBG · Dota 2|Phát trực tiếp|Máy chủ Discord|Ủng hộ",
   "kit.bio.bio-paper": "Thơ và truyện ngắn|Cuốn sách mới của tôi|Kênh Telegram|Buổi gặp gỡ",
   "kit.bio.bio-ocean": "Tour · Visa · Vé máy bay|Tour giờ chót|Hỗ trợ visa|Trò chuyện với tư vấn viên",
-  "kit.bioName.bio-mint": "Tiếng Anh cùng Nodira"
+  "kit.bioName.bio-mint": "Tiếng Anh cùng Nodira",
+  "ds.classic": "Cổ điển",
+  "ds.frame": "Có khung",
+  "ds.lines": "Học thuật",
+  "ds.official": "Trang trọng",
+  "ds.modern": "Hiện đại",
+  "ds.classic.d": "Chuẩn đại học: trang bìa căn giữa, Times New Roman 14, giãn dòng 1,5",
+  "ds.frame.d": "Trang bìa khung đôi, đúng như các khoa thường in",
+  "ds.lines.d": "Phong cách học thuật: các khối ngăn bằng đường kẻ đôi và mảnh",
+  "ds.official.d": "Khung trang trọng, mục duyệt bảo vệ hoặc phê duyệt, dòng điểm và chữ ký",
+  "ds.modern.d": "Tiêu đề căn trái với đường kẻ dọc đậm, vẻ hiện đại",
+  "ds.picked": "Đã chọn mẫu “{name}” — giờ hãy nhập chủ đề",
+  "ds.label": "Mẫu"
 }

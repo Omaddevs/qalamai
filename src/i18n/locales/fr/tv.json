@@ -69,5 +69,17 @@
   "kit.bio.bio-neon": "Streamer · PUBG · Dota 2|Live|Serveur Discord|Faire un don",
   "kit.bio.bio-paper": "Poèmes et nouvelles|Mon nouveau livre|Chaîne Telegram|Rencontres",
   "kit.bio.bio-ocean": "Circuits · Visas · Vols|Circuits de dernière minute|Aide pour le visa|Parler à un conseiller",
-  "kit.bioName.bio-mint": "L’anglais avec Nodira"
+  "kit.bioName.bio-mint": "L’anglais avec Nodira",
+  "ds.classic": "Classique",
+  "ds.frame": "Encadré",
+  "ds.lines": "Académique",
+  "ds.official": "Officiel",
+  "ds.modern": "Moderne",
+  "ds.classic.d": "Norme universitaire : page de titre centrée, Times New Roman 14, interligne 1,5",
+  "ds.frame.d": "Page de titre dans un double cadre, comme l’impriment les départements",
+  "ds.lines.d": "Style académique : blocs séparés par des filets doubles et fins",
+  "ds.official.d": "Cadre officiel, visa pour la soutenance ou approbation, lignes de note et de signature",
+  "ds.modern.d": "Titre aligné à gauche avec un filet vertical épais, style moderne",
+  "ds.picked": "Modèle « {name} » choisi — saisissez maintenant le sujet",
+  "ds.label": "Modèle"
 }

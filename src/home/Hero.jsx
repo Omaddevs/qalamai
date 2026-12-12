@@ -5,10 +5,11 @@ import {
 } from '@phosphor-icons/react'
 import { Dropdown, QalamNib } from '../components/ui.jsx'
 import Slide from '../editor/Slide.jsx'
-import { getTemplate, DEFAULT_TEMPLATE } from '../editor/templates.js'
+import { getTemplate, templatesFor, DEFAULT_TEMPLATE } from '../editor/templates.js'
 import { COLORS } from '../data.js'
 import { loadDocProfile } from '../profile.js'
 import { blueprintOf, docHtml, fileDeck } from '../blueprints.js'
+import { DOC_STYLE_IDS, docStyleFor, docStyleOf, setTypeTemplate, typeTemplate, withDocStyle } from '../docStyles.js'
 import { CREATE, CatTile } from './create.jsx'
 import { CoinIcon } from '../components/Coins.jsx'
 import { ACTION_BY_TYPE, COIN_COSTS, refundCoins, spendCoins } from '../coins.js'
@@ -179,6 +180,39 @@ function PagesPicker({ c, value, onChange }) {
   )
 }
 
+/** The A4 type's design (src/docStyles.js): "Şablon: Ramkali" pill with the five designs. */
+function DocStylePicker({ value, onChange }) {
+  return (
+    <Dropdown
+      className="hx-choice-pop"
+      button={({ toggle, open }) => (
+        <button type="button" className={`hx-pill hx-choice ${open ? 'open' : ''}`} onClick={toggle} title={docStyleOf(value).desc}>
+          {t('ds.label')}: {docStyleOf(value).label}
+          <CaretDown size={11} weight="bold" className="hx-pill-caret" />
+        </button>
+      )}
+    >
+      {(close) =>
+        DOC_STYLE_IDS.map((id) => (
+          <button
+            key={id}
+            type="button"
+            className={`menu-item ${id === value ? 'on' : ''}`}
+            title={docStyleOf(id).desc}
+            onClick={() => {
+              onChange(id)
+              close()
+            }}
+          >
+            {docStyleOf(id).label}
+            {id === value && <Check size={14} weight="bold" className="hx-check" />}
+          </button>
+        ))
+      }
+    </Dropdown>
+  )
+}
+
 /** Compact pill with a menu: sinf, daqiqa, bob, davr, tadbir… */
 function Choice({ c, value, onChange }) {
   const grid = c.options.length > 6
@@ -283,8 +317,23 @@ export default function Hero({ mode, onMode, q, onQ, inputRef, typeLabel, onType
   const examples = useMemo(() => bp.examples, [bp])
   const typed = useTypewriter(examples, mode === 'ai' && !q && !focused)
 
+  // the template picked for this type on the Templates page (or here): a design for A4 types,
+  // a slide template for the slide types
+  const [, setPicked] = useState(0)
+  useEffect(() => {
+    const on = () => setPicked((n) => n + 1)
+    window.addEventListener('qalam:type-template', on)
+    return () => window.removeEventListener('qalam:type-template', on)
+  }, [])
+  const docStyle = bp.format === 'doc' ? docStyleFor(type.id) : null
+  const ownTpl = typeTemplate(type.id)
+  const picked = ownTpl && templatesFor(type.id).some((x) => x.id === ownTpl) ? ownTpl : null
+  /** The blueprint's output in the chosen document design (slides pass through). */
+  const buildOut = (tp, o, pr) => withDocStyle(bp.build(tp, o, pr), type.id, docStyle ?? undefined)
+
   const topic = q.trim()
-  const templateId = (useAlt && type.alt) || type.templateId || DEFAULT_TEMPLATE
+  const main = picked ?? type.templateId
+  const templateId = (useAlt && (main === type.alt ? type.templateId : type.alt)) || main || DEFAULT_TEMPLATE
   const tpl = getTemplate(templateId)
 
   // a document to build the presentation from (read in the browser; only its text is kept, in memory)
@@ -299,8 +348,9 @@ export default function Hero({ mode, onMode, q, onQ, inputRef, typeLabel, onType
   const built = useMemo(() => {
     if (mode !== 'ai') return null
     if (fromFile) return fileDeck(doc, { slides: opts.count, topic }, docProfile)
-    return topic ? bp.build(topic, opts, docProfile) : null
-  }, [topic, mode, bp, opts, docProfile, fromFile, doc])
+    return topic ? buildOut(topic, opts, docProfile) : null
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [topic, mode, bp, opts, docProfile, fromFile, doc, docStyle])
 
   const ideas = useMemo(() => {
     const all = ideasList()
@@ -396,7 +446,7 @@ export default function Hero({ mode, onMode, q, onQ, inputRef, typeLabel, onType
       // every other type: the app builds the structure, the AI writes its text (server charges)
       setPaying(true)
       try {
-        const make = () => bp.build(topic, opts, loadDocProfile())
+        const make = () => buildOut(topic, opts, loadDocProfile())
         const out = await (bp.lang ? buildIn(deckLang, make) : make())
         const handled = await aiDoc.run({
           kind: type.id,
@@ -429,7 +479,7 @@ export default function Hero({ mode, onMode, q, onQ, inputRef, typeLabel, onType
       setPaying(false)
     }
     try {
-      const build = fromFile ? () => fileDeck(doc, { slides: opts.count, topic }, loadDocProfile()) : () => bp.build(topic, opts, loadDocProfile())
+      const build = fromFile ? () => fileDeck(doc, { slides: opts.count, topic }, loadDocProfile()) : () => buildOut(topic, opts, loadDocProfile())
       const out = await (bp.lang ? buildIn(deckLang, build) : build())
       setGen({ out, paid, topic: topic || out.slides[0]?.title || doc?.name, type, bp, templateId, lang: bp.lang ? deckLang : null, fromFile })
       setDoc(null) // the document's text is no longer needed: drop it
@@ -643,6 +693,7 @@ export default function Hero({ mode, onMode, q, onQ, inputRef, typeLabel, onType
                   )}
 
                   {bp.lang && <DeckLangPicker langs={langs} value={deckLang} onChange={setDeckLang} variant="pill" />}
+                  {docStyle && <DocStylePicker value={docStyle} onChange={(id) => setTypeTemplate(type.id, id)} />}
                   {bp.titul && <TitulPill profile={docProfile} kindId={type.id} onClick={() => setTitulOpen(true)} />}
 
                   <button className="hx-go" disabled={(!topic && !fromFile) || paying}>
@@ -713,7 +764,7 @@ export default function Hero({ mode, onMode, q, onQ, inputRef, typeLabel, onType
                   </button>
                 )}
               </div>
-              <div className={`hx-preview-slides ${bp.format}`} key={`${type.id}-${templateId}`}>
+              <div className={`hx-preview-slides ${bp.format}`} key={`${type.id}-${templateId}-${docStyle}`}>
                 {isDoc
                   ? shown.map((html, i) => <DocPage key={i} html={html} i={i} />)
                   : shown.map((s, i) => (

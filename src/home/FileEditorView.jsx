@@ -3,13 +3,14 @@ import {
   FilePlus, FolderOpen, FileText, Trash, MagnifyingGlass, DownloadSimple, CaretDown, CheckCircle,
   TextB, TextItalic, TextUnderline, TextStrikethrough, ListBullets, ListNumbers, TextAlignLeft,
   TextAlignCenter, TextAlignRight, TextAlignJustify, ArrowCounterClockwise, ArrowClockwise, Eraser,
-  Table, Quotes, TextAa, FilePdf, FileDoc, FileHtml, FileTxt, FileMd, MicrosoftWordLogo, CloudArrowUp, Printer, Keyboard, Check,
+  Table, Quotes, TextAa, Layout, FilePdf, FileDoc, FileHtml, FileTxt, FileMd, MicrosoftWordLogo, CloudArrowUp, Printer, Keyboard, Check,
 } from '@phosphor-icons/react'
 import { Dropdown } from '../components/ui.jsx'
 import { SCRIPTS, convert, detectScript } from '../lib/alifbo.js'
 import { TYPE_KEY, TYPE_MODES, typeKey } from '../../shared/alifboTyping.js'
 import { onSynced } from '../changes.js'
 import { IMPORT_ACCEPT, blankDoc, exportDoc, importFile, loadDocs, sanitize, saveDocs } from '../docs.js'
+import { DOC_STYLE_IDS, docStyleOf, isDocType, styleDoc, styleOfHtml } from '../docStyles.js'
 // the drop area (md-drop) is Media's — see AlifboView
 import './media.css'
 import './fileeditor.css'
@@ -255,6 +256,15 @@ export default function FileEditorView({ notify }) {
     notify(t('fe.converted', { script: SCRIPTS.find((s) => s.id === to).label }))
   }
 
+  // a generated document (referat, kurs işi …) can switch to another of its type's designs
+  const styleable = Boolean(active) && (isDocType(active.kind) || /class="titul/.test(active.html))
+  const setStyle = (id) => {
+    const el = editor.current
+    if (!el || !active) return
+    el.innerHTML = styleDoc(el.innerHTML, active.kind, id)
+    onInput()
+  }
+
   const setTyping = (mode) => {
     setTypingState(mode)
     try {
@@ -449,6 +459,28 @@ export default function FileEditorView({ notify }) {
                 <CheckCircle size={14} weight="fill" /> {saved ? t('fe.saved') : t('fe.saving')}
               </span>
               <div className="fe-top-right">
+                {styleable && (
+                  <Dropdown
+                    align="right"
+                    button={({ toggle }) => (
+                      <button className="fe-btn" onClick={toggle} title={docStyleOf(styleOfHtml(active.html)).desc}>
+                        <Layout size={16} /> {t('ds.label')}: {docStyleOf(styleOfHtml(active.html)).label} <CaretDown size={12} />
+                      </button>
+                    )}
+                  >
+                    {(close) => (
+                      <>
+                        <div className="pop-label">{t('ds.label')}</div>
+                        {DOC_STYLE_IDS.map((id) => (
+                          <button key={id} className="menu-item fe-menu" title={docStyleOf(id).desc} onClick={() => { close(); setStyle(id) }}>
+                            <span>{docStyleOf(id).label}</span>
+                            {styleOfHtml(active.html) === id && <Check size={14} weight="bold" />}
+                          </button>
+                        ))}
+                      </>
+                    )}
+                  </Dropdown>
+                )}
                 <Dropdown
                   align="right"
                   button={({ toggle }) => (

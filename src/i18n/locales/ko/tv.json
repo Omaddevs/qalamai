@@ -65,5 +65,17 @@
   "kit.bio.bio-neon": "스트리머 · PUBG · Dota 2|라이브 방송|Discord 서버|후원하기",
   "kit.bio.bio-paper": "시와 이야기|새 책|Telegram 채널|만남 행사",
   "kit.bio.bio-ocean": "투어 · 비자 · 항공권|땡처리 투어|비자 지원|상담원과 대화",
-  "kit.bioName.bio-mint": "노디라와 함께하는 영어"
+  "kit.bioName.bio-mint": "노디라와 함께하는 영어",
+  "ds.classic": "클래식",
+  "ds.frame": "테두리",
+  "ds.lines": "아카데믹",
+  "ds.official": "공식",
+  "ds.modern": "모던",
+  "ds.classic.d": "대학 표준: 가운데 정렬 표지, Times New Roman 14, 줄 간격 1.5",
+  "ds.frame.d": "학과에서 인쇄하는 이중 테두리 표지",
+  "ds.lines.d": "아카데믹 스타일: 이중선과 가는 선으로 구역을 나눔",
+  "ds.official.d": "공식 테두리, 심사 승인 또는 결재란, 평가·서명란 포함",
+  "ds.modern.d": "왼쪽 정렬 제목과 굵은 세로선의 모던한 디자인",
+  "ds.picked": "“{name}” 템플릿을 선택했습니다. 이제 주제를 입력하세요",
+  "ds.label": "템플릿"
 }

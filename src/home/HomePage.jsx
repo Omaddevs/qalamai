@@ -11,7 +11,8 @@ import { som } from '../coins.js'
 import { APPS, COLORS } from '../data.js'
 import { Dropdown, QalamNib, Wordmark } from '../components/ui.jsx'
 import { TemplateCard } from '../editor/panels.jsx'
-import { TEMPLATES } from '../editor/templates.js'
+import { TEMPLATES, getTemplate } from '../editor/templates.js'
+import { docStyleOf, isDocType, setTypeTemplate } from '../docStyles.js'
 import Hero from './Hero.jsx'
 import MobileHome, { TabBar, useIsPhone } from './MobileHome.jsx'
 import DesignCard from './DesignCard.jsx'
@@ -365,6 +366,20 @@ export default function HomePage({
     window.scrollTo({ top: 0 })
     notify(t(ai ? 'hm.docAiReady' : 'hm.docReady', { kind }))
   }
+  // a type's template picked on the Templates page: remembered for that type, and the composer opens
+  // on it so the next document (or report / portfolio) is built in that design
+  const useTypeTemplate = (type, id, { silent = false } = {}) => {
+    setTypeTemplate(type, id)
+    if (silent) return
+    setTab('home')
+    pickType(type)
+    notify(t('ds.picked', { name: isDocType(type) ? docStyleOf(id).label : getTemplate(id).name }))
+  }
+  // "+ Yangi" menus send every type here: the A4 ones open in the file editor, not as slides
+  const createAny = (o) => {
+    if (o?.type && isDocType(o.type)) createDoc({ name: kindLabel(o.type), kind: kindLabel(o.type), type: o.type })
+    else onCreate(o)
+  }
   const input = useRef(null)
 
   const query = mode === 'search' ? q.trim().toLowerCase() : ''
@@ -587,7 +602,7 @@ export default function HomePage({
           <ProjectsView
             designs={designs}
             onTab={(next) => { setTab(next); setQ('') }}
-            onCreate={onCreate}
+            onCreate={createAny}
             onOpen={onOpenDesign}
             onDuplicate={onDuplicateDesign}
             onDelete={onDeleteDesign}
@@ -600,7 +615,7 @@ export default function HomePage({
           </Suspense>
         ) : tab === 'templates' ? (
           <Suspense fallback={<TabLoading />}>
-          <TemplatesView onTab={(next) => { setTab(next); setQ('') }} onCreate={onCreate} onCreateKit={onCreateKit} />
+          <TemplatesView onTab={(next) => { setTab(next); setQ('') }} onCreate={onCreate} onCreateKit={onCreateKit} onUseTypeTemplate={useTypeTemplate} />
           </Suspense>
         ) : tab === 'files' ? (
           <Suspense fallback={<TabLoading />}>

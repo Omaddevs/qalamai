@@ -324,5 +324,9 @@
   "bp.mq.name": "{topic} — artigo",
   "bp.mq.goal": "O objetivo deste artigo é",
   "bp.th.struct": "O trabalho é composto de introdução, {n} capítulos, conclusão e recomendações, referências bibliográficas e apêndices. Extensão total: {count} páginas.",
-  "bp.th.conclText": "A pesquisa sobre {T} realizada neste trabalho levou às seguintes conclusões:"
+  "bp.th.conclText": "A pesquisa sobre {T} realizada neste trabalho levou às seguintes conclusões:",
+  "bp.ds.grade": "Nota:|Assinatura:",
+  "bp.ds.defense": "Aprovado para defesa|Chefe de departamento",
+  "bp.ds.schoolRole": "Coordenador pedagógico",
+  "bp.ds.bizRole": "Diretor|Carimbo"
 }

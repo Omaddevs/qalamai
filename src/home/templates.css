@@ -866,3 +866,72 @@
 /* a design's palette under its name */
 .tg-meta .tg-swatches { display: flex; gap: 4px; margin-top: 6px; }
 .tg-meta .tg-swatches i { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
+
+/* ───── A4 designs of the document types (src/docStyles.js) ───── */
+.tv-doc-sheet {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  background: #fff;
+  container-type: inline-size;
+  pointer-events: none;
+}
+
+.tv-doc-sheet .mp {
+  display: block;
+}
+
+/* the card's own title rule (.tv-cat b) must not reach the page's bold words */
+.tv-doc-sheet b {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+}
+
+.tv-cat.doc .tv-cat-thumb {
+  width: 80px;
+  height: 113px;
+  border-radius: 3px;
+  background: #fff;
+}
+
+.tv-cat.doc .tv-cat-thumb.k0 {
+  inset-inline-end: 44px;
+  bottom: -40px;
+}
+
+.tv-cat.doc .tv-cat-thumb.k1 {
+  inset-inline-end: -24px;
+  bottom: -18px;
+}
+
+/* the whole page stands in a taller card: a title page is judged as a whole */
+.tg-thumb.doc {
+  aspect-ratio: 1 / 1;
+  background: linear-gradient(160deg, #f6f4ef, #ebe7de);
+}
+
+.tg-thumb.doc .tv-doc-sheet {
+  inset: 50% auto auto 50%;
+  width: 61%;
+  height: auto;
+  aspect-ratio: 210 / 297;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(15, 17, 21, 0.06), 0 18px 30px -18px rgba(15, 17, 21, 0.5);
+  transform: translate(-50%, -50%);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.tg-card:hover .tg-thumb.doc .tv-doc-sheet {
+  transform: translate(-50%, calc(-50% - 4px)) scale(1.03);
+}
+
+.tg-meta .tg-doc-desc {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.4;
+}

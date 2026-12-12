@@ -312,5 +312,9 @@
   "bp.mq.name": "{topic} — 文章",
   "bp.mq.goal": "本文的目的是",
   "bp.th.struct": "本文由引言、{n} 章、结论与建议、参考文献和附录组成，共 {count} 页。",
-  "bp.th.conclText": "本文对{T}的研究得出以下结论："
+  "bp.th.conclText": "本文对{T}的研究得出以下结论：",
+  "bp.ds.grade": "成绩：|签名：",
+  "bp.ds.defense": "准予答辩|系主任",
+  "bp.ds.schoolRole": "分管教学副校长",
+  "bp.ds.bizRole": "负责人|盖章处"
 }

@@ -321,5 +321,9 @@
   "bp.mq.name": "{topic} — makale",
   "bp.mq.goal": "Bu makalenin amacı",
   "bp.th.struct": "Çalışma; giriş, {n} bölüm, sonuç ve öneriler, kaynakça ve eklerden oluşur. Toplam uzunluk: {count} sayfa.",
-  "bp.th.conclText": "Bu çalışmada {T} konusunda yapılan araştırma şu sonuçlara ulaştırmıştır:"
+  "bp.th.conclText": "Bu çalışmada {T} konusunda yapılan araştırma şu sonuçlara ulaştırmıştır:",
+  "bp.ds.grade": "Not:|İmza:",
+  "bp.ds.defense": "Savunmaya kabul edildi|Bölüm Başkanı",
+  "bp.ds.schoolRole": "Müdür Yardımcısı (Eğitim-Öğretim)",
+  "bp.ds.bizRole": "Yönetici|Mühür"
 }

@@ -312,5 +312,9 @@
   "bp.mq.name": "{topic} — artykuł",
   "bp.mq.goal": "Celem artykułu jest",
   "bp.th.struct": "Praca składa się ze wstępu, {n} rozdziałów, zakończenia i rekomendacji, bibliografii oraz załączników. Łączna objętość: {count} str.",
-  "bp.th.conclText": "Badanie tematu „{T}” przeprowadzone w niniejszej pracy pozwoliło sformułować następujące wnioski:"
+  "bp.th.conclText": "Badanie tematu „{T}” przeprowadzone w niniejszej pracy pozwoliło sformułować następujące wnioski:",
+  "bp.ds.grade": "Ocena:|Podpis:",
+  "bp.ds.defense": "Dopuszczono do obrony|Kierownik katedry",
+  "bp.ds.schoolRole": "Wicedyrektor ds. dydaktycznych",
+  "bp.ds.bizRole": "Dyrektor|Pieczęć"
 }

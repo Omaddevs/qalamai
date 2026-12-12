@@ -65,5 +65,17 @@
   "kit.bio.bio-neon": "Streamer · PUBG · Dota 2|Transmisja na żywo|Serwer Discord|Wesprzyj",
   "kit.bio.bio-paper": "Wiersze i opowiadania|Moja nowa książka|Kanał na Telegramie|Spotkania",
   "kit.bio.bio-ocean": "Wycieczki · Wizy · Bilety lotnicze|Oferty last minute|Pomoc wizowa|Porozmawiaj z agentem",
-  "kit.bioName.bio-mint": "Angielski z Nodirą"
+  "kit.bioName.bio-mint": "Angielski z Nodirą",
+  "ds.classic": "Klasyczny",
+  "ds.frame": "W ramce",
+  "ds.lines": "Akademicki",
+  "ds.official": "Oficjalny",
+  "ds.modern": "Nowoczesny",
+  "ds.classic.d": "Standard uczelniany: wyśrodkowana strona tytułowa, Times New Roman 14, interlinia 1,5",
+  "ds.frame.d": "Strona tytułowa w podwójnej ramce, tak jak drukują ją katedry",
+  "ds.lines.d": "Styl akademicki: bloki oddzielone liniami podwójnymi i cienkimi",
+  "ds.official.d": "Oficjalna ramka, dopuszczenie do obrony lub zatwierdzenie, linie na ocenę i podpis",
+  "ds.modern.d": "Tytuł wyrównany do lewej z grubą pionową linią, nowoczesny wygląd",
+  "ds.picked": "Wybrano szablon „{name}” — teraz wpisz temat",
+  "ds.label": "Szablon"
 }

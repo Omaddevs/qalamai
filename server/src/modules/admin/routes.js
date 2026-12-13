@@ -151,6 +151,21 @@ export async function adminRoutes(app) {
       },
     )
 
+    // spoken alerts in the panel (a new receipt or donation): one short Uzbek sentence → audio
+    admin.post(
+      '/voice',
+      {
+        config: { rateLimit: { max: 60, timeWindow: '1 minute' } },
+        schema: { hide: true, body: { type: 'object', required: ['text'], additionalProperties: false, properties: { text: { type: 'string', minLength: 1, maxLength: 300 } } } },
+      },
+      async (req, reply) => {
+        const speech = app.ctx?.speech
+        if (!speech?.say) throw new AppError(503, 'VOICE_OFF', 'Ovoz xizmati ulanmagan')
+        const { audio, type } = await speech.say(req.body.text)
+        return reply.header('content-type', type).header('cache-control', 'private, max-age=86400').send(audio)
+      },
+    )
+
     /* ───────── card payments (receipts to check, the cards buyers pay to) ───────── */
     await paymentAdminRoutes(admin)
     await donationAdminRoutes(admin)

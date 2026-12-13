@@ -204,6 +204,11 @@ export default async function voiceRoutes(app) {
       const parts = speechParts(spokenUz(notice))
       for (const text of parts) audioFor(null, { lang: 'uz', gender: 'm', rate: 1, text }).catch(() => {})
     },
+    /** The admin panel's spoken alerts (new receipt, new donation): the same Uzbek man's voice, not counted. */
+    async say(text) {
+      const hit = await audioFor(null, { lang: 'uz', gender: 'm', rate: 1, text })
+      return { audio: hit.audio, type: TYPES[hit.ext] }
+    },
   }
 
   app.addHook('preHandler', app.authenticate)

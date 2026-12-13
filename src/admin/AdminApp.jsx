@@ -2,10 +2,11 @@
 // Foydalanuvçilar and Sozlamalar. Pages are picked by the hash (#users, #settings).
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy.js'
-import { ArrowUpRight, BarChart3, Wallet, Bell, CreditCard, Gift, Heart, Layers, LogOut, Menu, MessageSquare, Moon, Newspaper, PanelLeftClose, PanelLeftOpen, Settings, ShieldCheck, Sun, TicketPercent, Users, X } from 'lucide-react'
+import { ArrowUpRight, BarChart3, Wallet, Bell, CreditCard, Gift, Heart, Layers, LogOut, Menu, MessageSquare, Moon, Newspaper, PanelLeftClose, PanelLeftOpen, Settings, ShieldCheck, Sun, TicketPercent, Users, Volume2, VolumeX, X } from 'lucide-react'
 import { Wordmark } from '../components/ui.jsx'
 import { admin, onSignedOut } from './api.js'
 import Login from './Login.jsx'
+import { AlertCards, NEW_PAYMENT, useAdminAlerts, useSoundSetting } from './alerts.jsx'
 import './admin.css'
 
 const Dashboard = lazy(() => import('./Dashboard.jsx'))
@@ -90,6 +91,8 @@ function Shell({ theme, toggleTheme, onOut }) {
     })
   const unread = useUnreadChat()
   const waiting = useWaitingPayments()
+  const [soundOn, toggleSound] = useSoundSetting()
+  const alerts = useAdminAlerts(soundOn)
 
   useEffect(() => {
     const on = () => setPage(pageFromHash())
@@ -150,10 +153,15 @@ function Shell({ theme, toggleTheme, onOut }) {
               <span className="ad-nav-label">{label}</span>
               {id === 'chat' && unread > 0 && <span className="ad-nav-count">{unread > 99 ? '99+' : unread}</span>}
               {id === 'payments' && waiting > 0 && <span className="ad-nav-count">{waiting > 99 ? '99+' : waiting}</span>}
+              {id === 'donations' && alerts.donationsWaiting > 0 && <span className="ad-nav-count">{alerts.donationsWaiting > 99 ? '99+' : alerts.donationsWaiting}</span>}
             </button>
           ))}
         </nav>
         <div className="ad-side-foot">
+          <button className={`ad-nav-item ad-sound ${soundOn ? 'on' : ''}`} onClick={toggleSound} title={soundOn ? 'Ovozli ogohlantiriş yoqiq — öçiriş' : 'Ovozli ogohlantiriş öçiq — yoqiş'}>
+            {soundOn ? <Volume2 size={18} strokeWidth={1.9} /> : <VolumeX size={18} strokeWidth={1.9} />}
+            <span className="ad-nav-label">{soundOn ? 'Ovozli ogohlantiriş' : 'Ovoz öçiq'}</span>
+          </button>
           <button className="ad-nav-item" onClick={toggleTheme} title={folded ? (theme === 'dark' ? 'Yoruğ rejim' : 'Qoronği rejim') : undefined}>
             {theme === 'dark' ? <Sun size={18} strokeWidth={1.9} /> : <Moon size={18} strokeWidth={1.9} />}
             <span className="ad-nav-label">{theme === 'dark' ? 'Yoruğ rejim' : 'Qoronği rejim'}</span>
@@ -169,6 +177,7 @@ function Shell({ theme, toggleTheme, onOut }) {
         </div>
       </aside>
       <div className="ad-scrim" onClick={() => setMenu(false)} />
+      <AlertCards cards={alerts.cards} dismiss={alerts.dismiss} go={go} needTap={alerts.needTap} soundOn={soundOn} />
       <main className="ad-main">
         <div className="ad-topbar">
           <button className="ad-icon" onClick={() => setMenu(true)} aria-label="Menyu">
@@ -224,10 +233,12 @@ function useWaitingPayments() {
     load()
     const id = setInterval(load, 30_000)
     window.addEventListener(PAYMENTS_CHANGED, load)
+    window.addEventListener(NEW_PAYMENT, load)
     return () => {
       live = false
       clearInterval(id)
       window.removeEventListener(PAYMENTS_CHANGED, load)
+      window.removeEventListener(NEW_PAYMENT, load)
     }
   }, [])
   return n

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { coinsForSom } from '../../shared/coins.js'
 import { admin, apiUrl } from './api.js'
+import { NEW_PAYMENT } from './alerts.jsx'
 import { ago, dateOnly, fmt, timeOnly } from './format.js'
 import { Avatar, ErrorBox, Kpi, PageHead, RefreshButton, Segmented, useLoad } from './parts.jsx'
 import UserDrawer from './UserDrawer.jsx'
@@ -47,6 +48,11 @@ export default function PaymentsPage() {
   }, [q])
   const params = useMemo(() => ({ status, q: query, page, limit: LIMIT }), [status, query, page])
   const { data, error, busy, reload } = useLoad(() => admin.payments(params), [params])
+  // a new receipt / donation announced by the panel shows up here without a tap
+  useEffect(() => {
+    window.addEventListener(NEW_PAYMENT, reload)
+    return () => window.removeEventListener(NEW_PAYMENT, reload)
+  })
   useEffect(() => setLocal({}), [data])
   const pages = data ? Math.max(1, Math.ceil(data.total / LIMIT)) : 1
   const decided = Object.keys(local).length

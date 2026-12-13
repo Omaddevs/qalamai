@@ -1,9 +1,10 @@
 // Donatlar: gifts sent with «Qöllab-quvvatlaş». Each comes with a receipt; the team checks that the money
 // arrived, then approves (the donor is thanked and, if they allowed it, shown on the wall) or rejects.
 // Here too: switch donations on/off and set this month's goal shown in the dialog.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Check, Eye, EyeOff, Heart, MailCheck, Send, Target, Users, X } from 'lucide-react'
 import { admin, apiUrl } from './api.js'
+import { NEW_DONATION } from './alerts.jsx'
 import { Card, ErrorBox, Kpi, PageHead, RefreshButton, Segmented, useLoad } from './parts.jsx'
 import { ago, dateTime, fmt } from './format.js'
 import './donations.css'
@@ -248,6 +249,11 @@ function Row({ d, onDone }) {
 export default function DonationsPage() {
   const [status, setStatus] = useState('pending')
   const { data, error, busy, reload } = useLoad(() => admin.donations({ status }), [status])
+  // a new receipt / donation announced by the panel shows up here without a tap
+  useEffect(() => {
+    window.addEventListener(NEW_DONATION, reload)
+    return () => window.removeEventListener(NEW_DONATION, reload)
+  })
   return (
     <div className="ad-page ad-donations">
       <PageHead title="Donatlar" sub="«Qöllab-quvvatlaş» orqali kelgan yordamlar — çekni körib, pul tuşganini tekşirib tasdiqlang">

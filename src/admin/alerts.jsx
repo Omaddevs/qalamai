@@ -81,15 +81,20 @@ function play(bytes) {
 
 // alerts that arrive together are read one after another
 let queue = Promise.resolve()
+/** Chime, then the words. Resolves to true when the voice was heard. */
 function announce(kind, text) {
   const sound = voice(text).catch(() => null) // fetched at once, played after the chime
   const job = async () => {
+    if (ctx?.state === 'suspended') await ctx.resume().catch(() => {})
     chime(kind)
     await new Promise((r) => setTimeout(r, 700))
     const bytes = await sound
-    if (bytes) await play(bytes).catch(() => {})
+    if (!bytes) return false
+    return play(bytes).then(() => true, () => false)
   }
-  queue = queue.then(job, job)
+  const run = queue.then(job, job)
+  queue = run.catch(() => {})
+  return run
 }
 
 /** Each row is announced by one tab only. */
@@ -141,18 +146,49 @@ function donationAlert(d) {
   }
 }
 
+/**
+ * The on/off switch. Turning it on (a tap, so the browser lets sound play) says a test sentence at once,
+ * so the admin hears the voice works; the result is shown as `test`: 'ok' | 'fail' | null.
+ */
 export function useSoundSetting() {
   const [on, setOn] = useState(() => localStorage.getItem(SOUND_KEY) !== 'off')
-  const toggle = () =>
-    setOn((v) => {
-      localStorage.setItem(SOUND_KEY, v ? 'off' : 'on')
-      if (!v) {
-        unlock()
-        if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {})
-      }
-      return !v
+  const [test, setTest] = useState(null)
+  const toggle = () => {
+    const next = !on
+    localStorage.setItem(SOUND_KEY, next ? 'on' : 'off')
+    setOn(next)
+    setTest(null)
+    if (!next) return
+    unlock()
+    if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {})
+    announce('payment', 'Ovozli ogohlantiriş yoqildi. Yangi tölov çeki yoki donat kelsa, sizga darhol aytaman.').then((ok) => {
+      setTest(ok ? 'ok' : 'fail')
+      setTimeout(() => setTest(null), 8000)
     })
-  return [on, toggle]
+  }
+  return [on, toggle, test]
+}
+
+/** The panel was opened before the last deploy: offers to load the new version (never reloads by itself). */
+export function useNewVersion() {
+  const [stale, setStale] = useState(false)
+  useEffect(() => {
+    const mine = [...document.scripts].map((x) => x.getAttribute('src')).find((x) => x && /\/assets\/.+\.js$/.test(x))
+    if (!mine) return undefined
+    const check = () =>
+      fetch('/admin', { cache: 'no-store' })
+        .then((r) => r.text())
+        .then((html) => !html.includes(mine) && /\/assets\/[^"']+\.js/.test(html) && setStale(true))
+        .catch(() => {})
+    const id = setInterval(check, 5 * 60_000)
+    const onVisible = () => document.visibilityState === 'visible' && check()
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      clearInterval(id)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [])
+  return stale
 }
 
 /**
@@ -249,10 +285,40 @@ export function useAdminAlerts(soundOn) {
 }
 
 /** Cards in the top-right corner: tap to open the page. */
-export function AlertCards({ cards, dismiss, go, needTap, soundOn }) {
-  if (!cards.length && !(needTap && soundOn)) return null
+export function AlertCards({ cards, dismiss, go, needTap, soundOn, test, stale }) {
+  if (!cards.length && !(needTap && soundOn) && !test && !stale) return null
   return (
     <div className="ad-alerts" aria-live="polite">
+      {stale && (
+        <div className="ad-alert hint">
+          <button className="ad-alert-main" onClick={() => window.location.reload()}>
+            <span className="ad-alert-text">
+              <b>Panelning yangi versiyasi bor</b>
+              <span>Yangilaş uçun şu yerga bosing</span>
+            </span>
+          </button>
+        </div>
+      )}
+      {test === 'ok' && (
+        <div className="ad-alert payment">
+          <span className="ad-alert-main">
+            <span className="ad-alert-text">
+              <b>🔊 Ovozli ogohlantiriş yoqildi</b>
+              <span>Yangi çek yoki donat kelsa, ovoz bilan aytiladi</span>
+            </span>
+          </span>
+        </div>
+      )}
+      {test === 'fail' && (
+        <div className="ad-alert hint">
+          <span className="ad-alert-main">
+            <span className="ad-alert-text">
+              <b>Ovoz eşitilmadi</b>
+              <span>Signal çalinadi, lekin ovoz xizmati javob bermadi. Kompyuter ovozini tekşiring yoki birozdan keyin qayta yoqing.</span>
+            </span>
+          </span>
+        </div>
+      )}
       {needTap && soundOn && (
         <div className="ad-alert hint">
           <span>🔊 Ovozli ogohlantiriş uçun sahifaning istalgan joyini bir marta bosing</span>

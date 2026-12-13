@@ -1540,6 +1540,35 @@ const DONATION_REPLY = {
 }
 for (const [lang, head] of Object.entries(DONATION_REPLY)) BY_LANG[lang].donationReply = `💚 <b>${head}</b>\n\n{reply}`
 
+/** Page choice for documents priced by their pages (shared/coins.js docCost): the question, a button, «n pages». */
+const PAGE_TEXTS = {
+  "uz": ["{type}\n📝 Mavzu: <b>{topic}</b>\n💰 Balansingiz: {balance} QalamCoin\n\n📄 Necha bet bölsin? Narxi bet soniga qarab:", "{n} bet · {cost} 🪙", "{n} bet"],
+  "ru": ["{type}\n📝 Тема: <b>{topic}</b>\n💰 Ваш баланс: {balance} QalamCoin\n\n📄 Сколько страниц? Цена зависит от объёма:", "{n} стр. · {cost} монет", "{n} стр."],
+  "en": ["{type}\n📝 Topic: <b>{topic}</b>\n💰 Your balance: {balance} QalamCoin\n\n📄 How many pages? The price depends on the length:", "{n} pages · {cost} coins", "{n} pages"],
+  "kk": ["{type}\n📝 Тақырып: <b>{topic}</b>\n💰 Балансыңыз: {balance} QalamCoin\n\n📄 Неше бет болсын? Бағасы бет санына қарай:", "{n} бет · {cost} коин", "{n} бет"],
+  "ky": ["{type}\n📝 Тема: <b>{topic}</b>\n💰 Балансыңыз: {balance} QalamCoin\n\n📄 Канча бет болсун? Баасы бет санына жараша:", "{n} бет · {cost} коин", "{n} бет"],
+  "tg": ["{type}\n📝 Мавзӯъ: <b>{topic}</b>\n💰 Тавозуни шумо: {balance} QalamCoin\n\n📄 Чанд саҳифа бошад? Нарх аз шумораи саҳифаҳо вобаста аст:", "{n} саҳ. · {cost} танга", "{n} саҳифа"],
+  "zh": ["{type}\n📝 主题：<b>{topic}</b>\n💰 您的余额：{balance} QalamCoin\n\n📄 需要多少页？价格按页数计算：", "{n} 页 · {cost} 币", "{n} 页"],
+  "hi": ["{type}\n📝 विषय: <b>{topic}</b>\n💰 आपका बैलेंस: {balance} QalamCoin\n\n📄 कितने पृष्ठ? कीमत पृष्ठों की संख्या पर निर्भर है:", "{n} पृष्ठ · {cost} कॉइन", "{n} पृष्ठ"],
+  "es": ["{type}\n📝 Tema: <b>{topic}</b>\n💰 Tu saldo: {balance} QalamCoin\n\n📄 ¿Cuántas páginas? El precio depende de la extensión:", "{n} págs. · {cost} monedas", "{n} páginas"],
+  "fr": ["{type}\n📝 Sujet : <b>{topic}</b>\n💰 Votre solde : {balance} QalamCoin\n\n📄 Combien de pages ? Le prix dépend de la longueur :", "{n} pages · {cost} pièces", "{n} pages"],
+  "ar": ["{type}\n📝 الموضوع: <b>{topic}</b>\n💰 رصيدك: {balance} QalamCoin\n\n📄 كم صفحة؟ السعر حسب عدد الصفحات:", "{n} صفحة · {cost} عملة", "{n} صفحة"],
+  "bn": ["{type}\n📝 বিষয়: <b>{topic}</b>\n💰 আপনার ব্যালেন্স: {balance} QalamCoin\n\n📄 কত পৃষ্ঠা? দাম পৃষ্ঠা সংখ্যার উপর নির্ভর করে:", "{n} পৃষ্ঠা · {cost} কয়েন", "{n} পৃষ্ঠা"],
+  "pt": ["{type}\n📝 Tema: <b>{topic}</b>\n💰 Seu saldo: {balance} QalamCoin\n\n📄 Quantas páginas? O preço depende da extensão:", "{n} págs. · {cost} moedas", "{n} páginas"],
+  "ur": ["{type}\n📝 موضوع: <b>{topic}</b>\n💰 آپ کا بیلنس: {balance} QalamCoin\n\n📄 کتنے صفحات؟ قیمت صفحات کی تعداد پر منحصر ہے:", "{n} صفحات · {cost} سکے", "{n} صفحات"],
+  "id": ["{type}\n📝 Topik: <b>{topic}</b>\n💰 Saldo Anda: {balance} QalamCoin\n\n📄 Berapa halaman? Harga tergantung jumlah halaman:", "{n} hlm · {cost} koin", "{n} halaman"],
+  "de": ["{type}\n📝 Thema: <b>{topic}</b>\n💰 Ihr Guthaben: {balance} QalamCoin\n\n📄 Wie viele Seiten? Der Preis richtet sich nach dem Umfang:", "{n} S. · {cost} Coins", "{n} Seiten"],
+  "ja": ["{type}\n📝 テーマ：<b>{topic}</b>\n💰 残高：{balance} QalamCoin\n\n📄 何ページにしますか？料金はページ数で決まります：", "{n}ページ · {cost}コイン", "{n}ページ"],
+  "tr": ["{type}\n📝 Konu: <b>{topic}</b>\n💰 Bakiyeniz: {balance} QalamCoin\n\n📄 Kaç sayfa olsun? Fiyat sayfa sayısına göre:", "{n} sayfa · {cost} coin", "{n} sayfa"],
+  "ko": ["{type}\n📝 주제: <b>{topic}</b>\n💰 잔액: {balance} QalamCoin\n\n📄 몇 쪽으로 할까요? 가격은 쪽수에 따라 달라집니다:", "{n}쪽 · {cost}코인", "{n}쪽"],
+  "vi": ["{type}\n📝 Chủ đề: <b>{topic}</b>\n💰 Số dư của bạn: {balance} QalamCoin\n\n📄 Bao nhiêu trang? Giá tùy theo số trang:", "{n} trang · {cost} xu", "{n} trang"],
+  "it": ["{type}\n📝 Argomento: <b>{topic}</b>\n💰 Il tuo saldo: {balance} QalamCoin\n\n📄 Quante pagine? Il prezzo dipende dalla lunghezza:", "{n} pag. · {cost} monete", "{n} pagine"],
+  "fa": ["{type}\n📝 موضوع: <b>{topic}</b>\n💰 موجودی شما: {balance} QalamCoin\n\n📄 چند صفحه باشد؟ قیمت بسته به تعداد صفحات است:", "{n} صفحه · {cost} سکه", "{n} صفحه"],
+  "pl": ["{type}\n📝 Temat: <b>{topic}</b>\n💰 Twoje saldo: {balance} QalamCoin\n\n📄 Ile stron? Cena zależy od objętości:", "{n} str. · {cost} monet", "{n} stron"],
+  "uk": ["{type}\n📝 Тема: <b>{topic}</b>\n💰 Ваш баланс: {balance} QalamCoin\n\n📄 Скільки сторінок? Ціна залежить від обсягу:", "{n} стор. · {cost} монет", "{n} стор."],
+}
+for (const [lang, [pickPages, pagesBtn, pagesOf]] of Object.entries(PAGE_TEXTS)) Object.assign(BY_LANG[lang], { pickPages, pagesBtn, pagesOf })
+
 /** Before a language is chosen: the same line for everyone, in the three main languages. */
 const PICK_FIRST = '🌐 Tilni tanlang · Выберите язык · Choose your language'
 

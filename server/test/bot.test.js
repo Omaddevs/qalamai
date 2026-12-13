@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict'
 import { after, before, mock, test } from 'node:test'
 import { startServer } from './helpers.js'
-import { SIGNUP_BONUS } from '../../shared/coins.js'
+import { COIN_COSTS, SIGNUP_BONUS, docCost } from '../../shared/coins.js'
 import { signInitData, verifyInitData } from '../src/modules/bot/webapp.js'
 import { buttonOf, plain } from '../src/modules/bot/texts.js'
 
@@ -105,13 +105,26 @@ test('a type button asks for the topic and answers with a Mini App button for th
   await say(me, { text: '📄 Реферат' })
   assert.match(lastTo(7001).text, /тему/)
   await say(me, { text: 'Amir Temur davlati' })
+  // the pages come first, each button with its exact price
+  const ask = lastTo(7001)
+  assert.match(ask.text, /Amir Temur davlati/)
+  const buttons = ask.reply_markup.inline_keyboard.flat()
+  assert.deepEqual(buttons.map((b) => b.callback_data), COIN_COSTS.referat.steps.map((n) => `pg:${n}`))
+  assert.equal(buttons.find((b) => b.callback_data === 'pg:20').text, plain('ru', 'pagesBtn', { n: 20, cost: docCost('referat', 20) }))
+  await press(me, 'pg:20', 55)
   const ready = lastTo(7001)
+  assert.match(ready.text, new RegExp(`${docCost('referat', 20)} QalamCoin`))
   assert.match(ready.text, /Amir Temur davlati/)
+  assert.ok(calls.some((c) => c.method === 'editMessageReplyMarkup' && c.message_id === 55), 'the page buttons go away')
   const url = new URL(ready.reply_markup.inline_keyboard[0][0].web_app.url)
   assert.equal(url.origin, 'https://qalamai.test')
   assert.equal(url.searchParams.get('type'), 'Referat')
   assert.equal(url.searchParams.get('topic'), 'Amir Temur davlati')
+  assert.equal(url.searchParams.get('pages'), '20')
   assert.equal(url.searchParams.get('lang'), 'ru')
+  // a stale page button (no topic waiting) just shows the menu
+  await press(me, 'pg:20')
+  assert.ok(lastTo(7001).reply_markup?.keyboard, 'menu')
 })
 
 test('menu: every document type the site writes plus the files, PNG and alphabet tools, which work', async () => {
@@ -148,9 +161,15 @@ test('menu: every document type the site writes plus the files, PNG and alphabet
   await press(me, 'ab:new')
   assert.equal(lastTo(7001).text, 'Özbekiston — şarq')
 
+  // a presentation has one price: no page question
+  await say(me, { text: plain('ru', 'type.prezentatsiya') })
+  await say(me, { text: 'Quyoş tizimi' })
+  assert.match(lastTo(7001).text, new RegExp(`${COIN_COSTS.prezentatsiya.cost} QalamCoin`))
+
   // Diplom işi → the Mini App on that type, at its price
   await say(me, { text: plain('ru', 'type.diplom') })
   await say(me, { text: 'Raqamli iqtisodiyot' })
+  await press(me, 'pg:70')
   const ready = lastTo(7001)
   assert.match(ready.text, /400 QalamCoin/)
   assert.equal(new URL(ready.reply_markup.inline_keyboard[0][0].web_app.url).searchParams.get('type'), 'Diplom işi')

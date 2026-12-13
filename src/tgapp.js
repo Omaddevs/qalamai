@@ -1,5 +1,5 @@
 // QalamAI as the Telegram bot's Mini App («Ilova», and the «✨ Ilovada yaratiş» buttons).
-// The bot opens https://qalamai.uz/?tgapp=1&lang=…[&type=…&topic=… | &open=coins|files|alifbo]; Telegram adds
+// The bot opens https://qalamai.uz/?tgapp=1&lang=…[&type=…&topic=…[&pages=…] | &open=coins|files|alifbo]; Telegram adds
 // #tgWebAppData=… to it. Telegram's script turns that into a signed `initData`, which the API
 // exchanges for a session — so the app opens signed in, in the bot's language (?lang= is read by
 // src/i18n), on the screen the bot asked for.
@@ -56,7 +56,9 @@ export async function startTelegramApp() {
     sessionStorage.setItem('qalamai.deckTopic', topic)
   } else if (type) {
     sessionStorage.setItem('qalamai.tab', 'home')
-    sessionStorage.setItem('qalamai.aiType', JSON.stringify({ type, topic }))
+    // the pages chosen in the bot (its price was shown there) come preset
+    const pages = Number(q.get('pages')) || null
+    sessionStorage.setItem('qalamai.aiType', JSON.stringify({ type, topic, ...(pages ? { pages } : {}) }))
   } else if (q.get('open') === 'files' || q.get('open') === 'alifbo') {
     sessionStorage.setItem('qalamai.tab', q.get('open'))
   } else if (q.get('open') === 'coins') {

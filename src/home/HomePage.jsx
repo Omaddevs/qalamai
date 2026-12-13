@@ -298,11 +298,17 @@ export default function HomePage({
   }, [])
   // the Referat / Kurs işi apps (App.jsx): the composer with that type and topic
   useEffect(() => {
-    const go = ({ type, topic }) => {
+    const go = ({ type, topic, pages }) => {
       sessionStorage.removeItem('qalamai.aiType')
       setTab('home')
       pickType(type)
       setQ(topic ?? '')
+      // pages chosen in the Telegram bot: the composer opens with them (Hero reads this)
+      if (pages) {
+        const preset = { type, opts: { count: Number(pages) } }
+        sessionStorage.setItem('qalamai.aiOpts', JSON.stringify(preset))
+        window.dispatchEvent(new CustomEvent('qalam:ai-opts', { detail: preset }))
+      }
       window.scrollTo({ top: 0 })
     }
     const saved = sessionStorage.getItem('qalamai.aiType')

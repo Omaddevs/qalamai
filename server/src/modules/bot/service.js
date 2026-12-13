@@ -17,7 +17,7 @@ import { and, eq, isNull, sql } from 'drizzle-orm'
 import { writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { schema } from '../../db/index.js'
-import { COIN_COSTS, SIGNUP_BONUS } from '../../../../shared/coins.js'
+import { COIN_COSTS, SIGNUP_BONUS, docCost, docPages } from '../../../../shared/coins.js'
 import { REF_CODE_RE, fridayWindow } from '../../../../shared/promos.js'
 import { LANGS, isLang } from '../../../../shared/i18n.js'
 import { convert as convertScript, detectScript } from '../../../../shared/alifbo.js'
@@ -231,15 +231,43 @@ export function createQalamBot({ db, api, auth, promos, config, storage, log, pa
     const t = botType(typeId)
     const topic = text.replace(/\s+/g, ' ').trim().slice(0, 200)
     if ((topic.match(/\p{L}/gu) ?? []).length < 3) return send(chatId, tx(lang, 'topicShort'))
-    setState(bu.telegramId, null)
-    const cost = COIN_COSTS[t.action]?.cost ?? 0
+    const steps = COIN_COSTS[t.action]?.steps
+    if (!steps) {
+      setState(bu.telegramId, null)
+      return sendReady(chatId, account, lang, t, topic, null)
+    }
+    // a document priced by its pages: the user picks the pages here, each button with its exact price
+    setState(bu.telegramId, { pages: t.id, topic })
+    const buttons = steps.map((n) => ({ text: plain(lang, 'pagesBtn', { n, cost: docCost(t.action, n) }), callback_data: `pg:${n}` }))
+    const rows = []
+    for (let i = 0; i < buttons.length; i += 2) rows.push(buttons.slice(i, i + 2))
+    return send(chatId, tx(lang, 'pickPages', { type: plain(lang, `type.${t.id}`), topic, balance: account.coins ?? 0 }), { reply_markup: { inline_keyboard: rows } })
+  }
+
+  /** The exact price of what was chosen and the button that opens the app with it (type, topic, pages). */
+  function sendReady(chatId, account, lang, t, topic, pages) {
+    const cost = pages ? docCost(t.action, pages) : (COIN_COSTS[t.action]?.cost ?? 0)
     const balance = account.coins ?? 0
     const low = balance < cost
-    const rows = [[appButton(plain(lang, 'openBtn'), lang, { type: t.type, topic })]]
+    const type = pages ? `${plain(lang, `type.${t.id}`)} · ${plain(lang, 'pagesOf', { n: pages })}` : plain(lang, `type.${t.id}`)
+    const rows = [[appButton(plain(lang, 'openBtn'), lang, { type: t.type, topic, ...(pages ? { pages: String(pages) } : {}) })]]
     if (low) rows.push([appButton(plain(lang, 'buyBtn'), lang, { open: 'coins' })])
-    return send(chatId, `${tx(lang, 'ready', { type: plain(lang, `type.${t.id}`), topic, cost, balance })}${low ? `\n\n${tx(lang, 'lowBalance')}` : ''}`, {
+    return send(chatId, `${tx(lang, 'ready', { type, topic, cost, balance })}${low ? `\n\n${tx(lang, 'lowBalance')}` : ''}`, {
       reply_markup: { inline_keyboard: rows },
     })
+  }
+
+  /** A page button: the price message for those pages; the question's buttons go away. */
+  async function onPages(q, chatId, bu, account, lang, data) {
+    const st = getState(bu.telegramId)
+    const t = st?.pages ? botType(st.pages) : null
+    const n = Number(data.slice(3))
+    await answer(q)
+    // the choice is remembered in memory only: after a restart the user writes the topic again
+    if (!t || !st.topic || !COIN_COSTS[t.action]?.steps?.includes(n)) return showMenu(chatId, lang)
+    setState(bu.telegramId, null)
+    if (q.message) await api.call('editMessageReplyMarkup', { chat_id: chatId, message_id: q.message.message_id, reply_markup: { inline_keyboard: [] } }).catch(() => {})
+    return sendReady(chatId, account, lang, t, st.topic, docPages(t.action, n))
   }
 
   /* ───────── free tools ───────── */
@@ -404,6 +432,7 @@ export function createQalamBot({ db, api, auth, promos, config, storage, log, pa
       await answer(q)
       return showInvite(chatId, account, lang)
     }
+    if (data.startsWith('pg:')) return onPages(q, chatId, bu, account, lang, data)
     return answer(q)
   }
 

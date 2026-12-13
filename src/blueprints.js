@@ -11,6 +11,7 @@
 // There is no AI backend yet: documents carry the full structure, topic-aware opening lines and
 // grey "✎" hints telling the author what to write where.
 import { authorLine, uniOf } from './profile.js'
+import { COIN_COSTS } from '../shared/coins.js'
 import { getLang, localeOf, t } from './i18n/index.js'
 
 /* ───────────── helpers ───────────── */
@@ -655,6 +656,11 @@ function qollanma(topic, { lesson, count, tests }, pr) {
 
 const stepper = (key, options, unitKey) => ({ key, kind: 'stepper', options, get unit() { return L(`unit.${unitKey}`) } })
 const choice = (key, options, format = (v) => v) => ({ key, kind: 'choice', options, format })
+/** The page stepper of a document priced by its pages: options and range from shared/coins.js (the bot shows the same). */
+const pagesStepper = (action) => {
+  const { steps, pages } = COIN_COSTS[action]
+  return Object.assign(stepper('count', steps, 'page'), { kind: 'pages', low: pages[1], high: pages[2] })
+}
 /** Adds label / placeholder / examples getters (spreading would freeze them in one language). */
 const withTexts = (bp, prefix, label = 'topicLabel') =>
   Object.defineProperties(bp, {
@@ -682,7 +688,7 @@ export const BLUEPRINTS = {
     {
       format: 'doc',
       // presets plus any number the user types (3–60 pages)
-      controls: [Object.assign(stepper('count', [5, 10, 15, 20, 25, 30], 'page'), { kind: 'pages', low: 3, high: 60 })],
+      controls: [pagesStepper('referat')],
       defaults: { count: 10 },
       lang: true,
       titul: true,
@@ -695,7 +701,7 @@ export const BLUEPRINTS = {
   'Kurs işi': withTexts(
     {
       format: 'doc',
-      controls: [Object.assign(stepper('count', [20, 25, 30, 35, 40, 50], 'page'), { kind: 'pages', low: 10, high: 100 }), choice('chapters', [2, 3], (v) => L('ui.kurs.chapters', { n: v }))],
+      controls: [pagesStepper('kurs-ishi'), choice('chapters', [2, 3], (v) => L('ui.kurs.chapters', { n: v }))],
       defaults: { count: 30, chapters: 2 },
       lang: true,
       titul: true,
@@ -708,7 +714,7 @@ export const BLUEPRINTS = {
   'Mustaqil iş': withTexts( // i18n-ignore (type id)
     {
       format: 'doc',
-      controls: [Object.assign(stepper('count', [5, 10, 15, 20, 25, 30], 'page'), { kind: 'pages', low: 5, high: 30 })],
+      controls: [pagesStepper('mustaqil-ish')],
       defaults: { count: 10 },
       lang: true,
       titul: true,
@@ -721,7 +727,7 @@ export const BLUEPRINTS = {
   'Diplom işi': withTexts( // i18n-ignore (type id)
     {
       format: 'doc',
-      controls: [Object.assign(stepper('count', [50, 60, 70, 80, 90, 100], 'page'), { kind: 'pages', low: 40, high: 120 }), choice('chapters', [2, 3], (v) => L('ui.kurs.chapters', { n: v }))],
+      controls: [pagesStepper('diplom'), choice('chapters', [2, 3], (v) => L('ui.kurs.chapters', { n: v }))],
       defaults: { count: 70, chapters: 3 },
       lang: true,
       titul: true,
@@ -734,7 +740,7 @@ export const BLUEPRINTS = {
   Dissertatsiya: withTexts(
     {
       format: 'doc',
-      controls: [Object.assign(stepper('count', [80, 90, 100, 110, 120], 'page'), { kind: 'pages', low: 60, high: 120 }), choice('chapters', [2, 3], (v) => L('ui.kurs.chapters', { n: v }))],
+      controls: [pagesStepper('dissertatsiya'), choice('chapters', [2, 3], (v) => L('ui.kurs.chapters', { n: v }))],
       defaults: { count: 100, chapters: 3 },
       lang: true,
       titul: true,
@@ -747,7 +753,7 @@ export const BLUEPRINTS = {
   Maqola: withTexts(
     {
       format: 'doc',
-      controls: [Object.assign(stepper('count', [3, 5, 8, 10, 15], 'page'), { kind: 'pages', low: 3, high: 20 })],
+      controls: [pagesStepper('maqola')],
       defaults: { count: 5 },
       lang: true,
       titul: true,
@@ -776,7 +782,7 @@ export const BLUEPRINTS = {
       format: 'doc',
       controls: [
         choice('lesson', LESSONS, lessonLabel),
-        Object.assign(stepper('count', [10, 15, 20, 25, 30, 40], 'page'), { kind: 'pages', low: 8, high: 60 }),
+        pagesStepper('oquv-qollanma'),
         choice('tests', [5, 10, 15, 20, 30], (v) => Q('testsN', { n: v })),
       ],
       defaults: { lesson: 'amaliy', count: 15, tests: 10 },

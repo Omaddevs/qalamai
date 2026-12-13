@@ -292,6 +292,23 @@ export default function Hero({ mode, onMode, q, onQ, inputRef, typeLabel, onType
   const [ink, setInk] = useState(0)
   const [paying, setPaying] = useState(false)
 
+  // options handed over from outside (the Telegram bot's page choice, via HomePage): taken once
+  useEffect(() => {
+    const take = (preset) => {
+      if (!preset?.type || !preset.opts) return
+      sessionStorage.removeItem('qalamai.aiOpts')
+      setOptsByType((o) => ({ ...o, [preset.type]: { ...o[preset.type], ...preset.opts } }))
+    }
+    try {
+      take(JSON.parse(sessionStorage.getItem('qalamai.aiOpts') ?? 'null'))
+    } catch {
+      sessionStorage.removeItem('qalamai.aiOpts')
+    }
+    const on = (e) => take(e.detail)
+    window.addEventListener('qalam:ai-opts', on)
+    return () => window.removeEventListener('qalam:ai-opts', on)
+  }, [])
+
   const type = typeOf(typeLabel)
   const bp = blueprintOf(type.id)
   const opts = useMemo(() => ({ ...bp.defaults, ...optsByType[type.id] }), [bp, optsByType, type.id])

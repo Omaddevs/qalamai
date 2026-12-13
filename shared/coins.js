@@ -12,21 +12,22 @@ export const SIGNUP_BONUS = 40
 
 /**
  * AI amallari. `per` bölsa, narx şu birlik uçun (masalan, 1 bet yoki 1 000 söz).
+ * `steps`: tez tanlaş uçun bet variantlari (sayt va bot bir xil körsatadi).
  * `pages: [standart, eñ kam, eñ köp]` bölsa, hujjat narxi bet soniga bog'liq: `cost` standart hajm
  * uçun, boşqa hajm proporsional (docCost). Oraliq bosh sahifadagi bet tanlaş bilan bir xil (src/blueprints.js).
  */
 export const COIN_COSTS = {
   prezentatsiya: { label: 'Prezentatsiya', cost: 35, note: '10–30 slayd' },
   'prezentatsiya-fayl': { label: 'Prezentatsiya fayldan', cost: 60, note: 'PDF · Word · PowerPoint' },
-  referat: { label: 'Referat', cost: 80, pages: [10, 3, 60], note: '10 bet' },
-  'kurs-ishi': { label: 'Kurs işi', cost: 190, pages: [30, 10, 100], note: '30 bet' },
-  diplom: { label: 'Diplom işi', cost: 400, pages: [70, 40, 120], note: '70 bet' },
-  dissertatsiya: { label: 'Dissertatsiya', cost: 600, pages: [100, 60, 120], note: '100 bet' },
-  maqola: { label: 'Maqola', cost: 40, pages: [5, 3, 20], note: '5 bet' },
-  'mustaqil-ish': { label: 'Mustaqil iş', cost: 50, pages: [10, 5, 30], note: '10 bet' },
+  referat: { label: 'Referat', cost: 80, pages: [10, 3, 60], steps: [5, 10, 15, 20, 25, 30], note: '10 bet' },
+  'kurs-ishi': { label: 'Kurs işi', cost: 190, pages: [30, 10, 100], steps: [20, 25, 30, 35, 40, 50], note: '30 bet' },
+  diplom: { label: 'Diplom işi', cost: 400, pages: [70, 40, 120], steps: [50, 60, 70, 80, 90, 100], note: '70 bet' },
+  dissertatsiya: { label: 'Dissertatsiya', cost: 600, pages: [100, 60, 120], steps: [80, 90, 100, 110, 120], note: '100 bet' },
+  maqola: { label: 'Maqola', cost: 40, pages: [5, 3, 20], steps: [3, 5, 8, 10, 15], note: '5 bet' },
+  'mustaqil-ish': { label: 'Mustaqil iş', cost: 50, pages: [10, 5, 30], steps: [5, 10, 15, 20, 25, 30], note: '10 bet' },
   'dars-ishlanma': { label: 'Dars işlanma', cost: 35, note: '1 dars' },
   // OTM öquv-uslubiy qöllanma: ~15 bet matn + testlar ≈ 14k çiqiş token (Opus 5.5) ≈ $0,33 → 90 coin
-  'oquv-qollanma': { label: 'Öquv qöllanma', cost: 90, pages: [15, 8, 60], note: '15 bet' }, // i18n-ignore (shown via coin.note.*)
+  'oquv-qollanma': { label: 'Öquv qöllanma', cost: 90, pages: [15, 8, 60], steps: [10, 15, 20, 25, 30, 40], note: '15 bet' }, // i18n-ignore (shown via coin.note.*)
   'biznes-reja': { label: 'Biznes reja', cost: 80, note: '10–15 bet' },
   hisobot: { label: 'Hisobot', cost: 35, note: 'slaydlar' },
   taklifnoma: { label: 'Taklifnoma', cost: 10, note: '1 karta' },

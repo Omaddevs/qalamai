@@ -1,4 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { lazy } from './lib/lazy.js'
 import { AppModal } from './components/Modals.jsx'
 import { CoinShopHost } from './components/Coins.jsx'
 import { DonateHost } from './components/Donate.jsx'
@@ -52,7 +53,14 @@ function prefetchAfter(page) {
 
 const PENDING_KEY = 'qalam.pendingDeck'
 
-const PageLoading = () => <div className="page-loading" role="status" aria-busy="true" />
+// While a page's code downloads: the same splash index.html shows before the app starts (styled there),
+// so a slow network never looks like a blank page — and index.html's watchdog knows the page isn't up yet.
+const PageLoading = () => (
+  <div className="boot-splash" role="status" aria-busy="true" aria-label="QalamAI">
+    <img src="/favicon.svg" alt="" width="64" height="64" />
+    <i />
+  </div>
+)
 
 // Routes. The app lives behind "#/": "#/" → home, "#/d/<id>" → editor for that design,
 // "#/auth" / "#/auth/login" → sign-up / sign-in (still used by in-app links).

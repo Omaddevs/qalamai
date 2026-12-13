@@ -1,6 +1,7 @@
 // «Qöllab-quvvatlaş»: the heart button in the header and the host that opens the donation dialog
 // (DonateDialog.jsx, loaded on first open).
-import { Suspense, lazy, useEffect, useId, useState } from 'react'
+import { Suspense, useEffect, useId, useState } from 'react'
+import { lazy } from '../lib/lazy.js'
 import { onDonate, openDonate } from '../donate.js'
 import { t } from '../i18n/index.js'
 import './donate-btn.css'

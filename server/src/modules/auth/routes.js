@@ -1,4 +1,4 @@
-import { timingSafeEqual } from 'node:crypto'
+import { createHash, timingSafeEqual } from 'node:crypto'
 import { limitsFor } from '../plans/plans.js'
 import { randomToken } from '../../lib/crypto.js'
 import { ensureAvatar } from '../../lib/avatars.js'
@@ -91,6 +91,10 @@ export default async function authRoutes(app) {
     }
   }
   const tokenFrom = (req) => req.cookies?.[COOKIE] || req.body?.refreshToken
+  const refreshKey = (req) => {
+    const token = req.cookies?.[COOKIE]
+    return token ? `rt:${createHash('sha256').update(token).digest('base64url').slice(0, 24)}` : `ip:${req.ip}`
+  }
   const strict = { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }
 
   app.post('/guest', { ...strict, schema: { tags: ['auth'], summary: 'Mehmon sessiyasi (röyxatdan ötmasdan) — faqat ALLOW_GUESTS yoqilganda', response: { 200: sessionReply } } }, async (req, reply) => {
@@ -121,7 +125,8 @@ export default async function authRoutes(app) {
   app.post(
     '/refresh',
     {
-      config: { rateLimit: { max: 60, timeWindow: '1 minute' } },
+      // counted per refresh cookie (one browser), not per IP: a shared mobile IP must not sign people out
+      config: { rateLimit: { max: 30, timeWindow: '1 minute', keyGenerator: (req) => refreshKey(req) } },
       schema: {
         tags: ['auth'],
         summary: 'Access tokenni yangilaş (refresh token aylantiriladi)',

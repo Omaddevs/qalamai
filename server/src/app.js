@@ -213,7 +213,25 @@ export async function buildApp(config) {
     maxAge: 600,
   })
   await app.register(cookie)
-  await app.register(rateLimit, { global: true, max: 300, timeWindow: '1 minute', allowList: config.isTest ? () => true : undefined })
+  // Rate limits count per account, not per IP: Uzbek mobile operators put many subscribers behind one
+  // address (CGNAT), so an IP-wide limit refused whole crowds of strangers at once. A request with a
+  // valid access token counts for its account; anonymous requests (sign-in, the landing) per IP, with
+  // more room, since that IP is shared.
+  const rateKey = async (req) => {
+    const header = req.headers.authorization
+    if (header?.startsWith('Bearer ')) {
+      const payload = await tokens.verifyAccess(header.slice(7))
+      if (payload?.sub) return `u:${payload.sub}`
+    }
+    return `ip:${req.ip}`
+  }
+  await app.register(rateLimit, {
+    global: true,
+    max: (req, key) => (key.startsWith('u:') ? 300 : 600),
+    timeWindow: '1 minute',
+    keyGenerator: rateKey,
+    allowList: config.isTest ? () => true : undefined,
+  })
   await app.register(multipart, { limits: { fieldSize: 1024, fields: 10, headerPairs: 200 } })
   await app.register(swagger, {
     openapi: {

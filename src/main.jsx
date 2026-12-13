@@ -1,3 +1,5 @@
+// first: older phones' browsers lack a few functions the app's modules call while loading
+import './polyfills.js'
 import React, { useEffect } from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
@@ -17,7 +19,10 @@ import LiveNotices from './components/LiveNotices.jsx'
 import SavedToast from './components/SavedToast.jsx'
 import PushPrompt from './components/PushPrompt.jsx'
 
-// a tab opened before a deploy reloads itself when it asks for a chunk that is gone
+// index.html's watchdog reports how far start-up got when a page never opens
+window.__qalamStage = 'main'
+
+// a missing stylesheet of a page is fetched again; a tab opened before a deploy reloads when it must
 watchNewVersion()
 
 // iOS Safari ignores user-scalable=no for pinches; its own gesture events are the only way to stop
@@ -100,10 +105,14 @@ if (isAdmin) {
       </React.StrictMode>,
     )
   })
-} else Promise.all([textsReady(), atMost(startTelegramApp().catch(() => false), 15_000, false)]).then(() =>
-  ReactDOM.createRoot(document.getElementById('root')).render(
-    <React.StrictMode>
-      <Root />
-    </React.StrictMode>,
-  ),
-)
+} else {
+  window.__qalamStage = 'texts'
+  Promise.all([textsReady(), atMost(startTelegramApp().catch(() => false), 15_000, false)]).then(() => {
+    window.__qalamStage = 'render'
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      <React.StrictMode>
+        <Root />
+      </React.StrictMode>,
+    )
+  })
+}

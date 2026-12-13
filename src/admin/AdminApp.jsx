@@ -1,6 +1,7 @@
 // QalamAI admin panel — /admin. Its own small app: a password gate, then Statistika,
 // Foydalanuvçilar and Sozlamalar. Pages are picked by the hash (#users, #settings).
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { lazy } from '../lib/lazy.js'
 import { ArrowUpRight, BarChart3, Wallet, Bell, CreditCard, Gift, Heart, Layers, LogOut, Menu, MessageSquare, Moon, Newspaper, PanelLeftClose, PanelLeftOpen, Settings, ShieldCheck, Sun, TicketPercent, Users, X } from 'lucide-react'
 import { Wordmark } from '../components/ui.jsx'
 import { admin, onSignedOut } from './api.js'

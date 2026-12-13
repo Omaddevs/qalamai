@@ -37,8 +37,22 @@ export function reloadForNewVersion() {
 
 /** Listens for chunk load failures that happen outside React (preloads, background imports). */
 export function watchNewVersion() {
+  // Vite asks here before failing an import(). preventDefault() makes that import RESOLVE — with the
+  // module when only a stylesheet was missing, but with `undefined` when the script itself failed,
+  // which React.lazy turns into "Cannot read properties of undefined (reading 'default')". So: a
+  // missing stylesheet is let through (and asked for once more), a missing script stays an error
+  // for src/lib/lazy.js, which tries again and reloads only as the last resort.
   window.addEventListener('vite:preloadError', (e) => {
-    if (reloadForNewVersion()) e.preventDefault()
+    const msg = String(e?.payload?.message ?? '')
+    const css = msg.match(/Unable to preload CSS for (\S+)/)?.[1]
+    if (!css) return
+    e.preventDefault()
+    setTimeout(() => {
+      const link = document.createElement('link')
+      link.rel = 'stylesheet'
+      link.href = `${css}${css.includes('?') ? '&' : '?'}r=1`
+      document.head.appendChild(link)
+    }, 1500)
   })
   window.addEventListener('unhandledrejection', (e) => {
     if (isChunkError(e.reason)) reloadForNewVersion()

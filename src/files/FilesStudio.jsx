@@ -1,4 +1,5 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy } from '../lib/lazy.js'
 import {
   CloudArrowUp, X, ArrowRight, Sparkle, DownloadSimple, Trash, NotePencil, ShieldCheck, Lightning, FolderOpen, CheckCircle, CircleNotch,
 } from '@phosphor-icons/react'

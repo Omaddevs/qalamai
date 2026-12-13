@@ -98,7 +98,9 @@ async function startSession() {
       const r = await fetch(`${BASE}/auth/refresh`, { method: 'POST', credentials: 'include', headers: H() })
       if (r.ok) return setSession(await r.json())
       // Server errors / no network: keep whatever the user had, try again later.
-      if (r.status >= 500) throw offline()
+      // A refused-for-now answer (429 too many requests, 408) is not a lost session either: many people
+      // share one mobile IP here, and signing them out for it would be wrong.
+      if (r.status >= 500 || r.status === 429 || r.status === 408) throw offline()
       // blocked in the admin panel: signed out, and told why (not "session expired")
       const e = r.status === 403 ? (await r.json().catch(() => null))?.error : null
       if (e?.code === 'ACCOUNT_BLOCKED') {

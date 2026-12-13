@@ -213,7 +213,15 @@ export default defineConfig(({ mode }) => {
     // The file tools run in the browser with the server's own code (server/src/converters/core):
     // its imports must resolve to this app's copies, not to server/node_modules.
     resolve: { dedupe: ['pdf-lib', '@pdf-lib/fontkit', 'fflate', 'zod', 'docx', 'exceljs', 'pptxgenjs', 'node-html-parser', 'pdfjs-dist', 'mammoth'] },
+    // BigInt literals can't be lowered; only the background-removal worker (onnxruntime) has them and
+    // it needs a modern browser anyway, so they are left as they are
+    esbuild: { supported: { bigint: true } },
     build: {
+      // Older phones still visit (iOS 12–14, Android webviews / Chrome 70–90 in Instagram and Telegram):
+      // syntax they can't parse (?., ??, ??=, class fields) stops the whole app before it draws, so the
+      // code is lowered to what they read. Missing functions are added by src/polyfills.js.
+      target: ['es2019', 'chrome70', 'safari12', 'firefox68', 'edge79'],
+      cssTarget: ['chrome70', 'safari12', 'firefox68', 'edge79'],
       rollupOptions: {
         output: { entryFileNames: `assets/[name]-[hash]-${BUILD_ID}.js`, chunkFileNames: `assets/[name]-[hash]-${BUILD_ID}.js` },
       },

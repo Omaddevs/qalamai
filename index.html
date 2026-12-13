@@ -82,44 +82,85 @@
   </head>
   <body>
     <!-- What search engines and link previews read before the app starts; React replaces it.
-         vite.config.js writes each page's own heading, text and links (in its language). -->
-    <div id="root"><div class="seo-static" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">
+         vite.config.js writes each page's own heading, text and links (in its language).
+         .boot-splash is what a visitor sees meanwhile (never a bare white page); App.jsx shows the same
+         splash while a page's code downloads, and index.html's watchdog below waits for it to go away. -->
+    <style>
+      .boot-splash{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#fff;animation:boot-in .25s ease-out .35s both}
+      .boot-splash img{width:64px;height:64px;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.08);animation:boot-pulse 1.4s ease-in-out infinite}
+      .boot-splash i{position:absolute;left:50%;top:calc(50% + 52px);width:72px;height:3px;margin-left:-36px;border-radius:3px;background:#eee;overflow:hidden}
+      .boot-splash i:after{content:"";position:absolute;top:0;bottom:0;width:40%;border-radius:3px;background:#C6F432;animation:boot-bar 1.1s ease-in-out infinite}
+      @keyframes boot-in{from{opacity:0}to{opacity:1}}
+      @keyframes boot-pulse{50%{transform:scale(.92)}}
+      @keyframes boot-bar{from{left:-40%}to{left:100%}}
+      @media (prefers-reduced-motion:reduce){.boot-splash img,.boot-splash i:after{animation:none}}
+    </style>
+    <div id="root"><div class="boot-splash" role="status" aria-label="QalamAI"><img src="/favicon.svg" alt="" width="64" height="64" /><i></i></div><div class="seo-static" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">
       <!-- %STATIC% -->
     </div></div>
-    <!-- Boot watchdog: if the app has not drawn itself in 15 s (a failed script, an old browser, a bad
-         network), a card says so with a button that fetches the files afresh — never an endless white
-         page. Errors before the app starts are sent to the server log (POST /api/v1/t/err). -->
+    <!-- Boot watchdog. The page counts as open only when the app has drawn a real screen (not the
+         splash). If that hasn't happened in 15 s — a script that never arrived, an old browser, a
+         stalled connection — a card says so, with a button that fetches the files afresh; if the app
+         shows up after all, the card goes away by itself. Errors before the app starts are sent to the
+         server log (POST /api/v1/t/err) with the stage the start-up got stuck at. -->
     <script>
       (function () {
-        var shown = false
+        var card = null
+        var t0 = Date.now()
+        var stage = function () { return window.__qalamBooted ? 'chunk' : window.__qalamStage || 'script' }
+        var ready = function () { return !!window.__qalamBooted && !document.querySelector('#root .boot-splash') }
         function report(m, st) {
           try {
-            if (window.__qalamBooted) return
-            fetch('/api/v1/t/err', { method: 'POST', headers: { 'content-type': 'application/json' }, keepalive: true, body: JSON.stringify({ m: String(m).slice(0, 500), st: String(st || '').slice(0, 3000), cs: 'boot ' + navigator.userAgent.slice(0, 300), p: (location.pathname + location.hash).slice(0, 300), b: 'boot' }) })
+            if (ready()) return
+            var x = new XMLHttpRequest()
+            x.open('POST', '/api/v1/t/err', true)
+            x.setRequestHeader('content-type', 'application/json')
+            x.send(JSON.stringify({ m: String(m).slice(0, 500), st: String(st || '').slice(0, 3000), cs: 'boot ' + stage() + ' ' + navigator.userAgent.slice(0, 300), p: (location.pathname + location.hash).slice(0, 300), b: 'boot' }))
           } catch (e) {}
         }
-        window.addEventListener('error', function (e) { if (e && (e.error || e.message)) report(e.message || e.error, e.error && e.error.stack) })
+        window.__qalamReport = report
+        window.addEventListener('error', function (e) {
+          // a script of ours that failed to download (no message): worth knowing which
+          var t = e && e.target
+          if (t && t !== window && (t.tagName === 'SCRIPT' || t.tagName === 'LINK')) {
+            var u = t.src || t.href || ''
+            return u.indexOf(location.origin + '/assets/') === 0 ? report('resource failed', u) : undefined
+          }
+          if (e && (e.error || e.message)) report(e.message || e.error, e.error && e.error.stack)
+        }, true)
         window.addEventListener('unhandledrejection', function (e) { var r = e && e.reason; report(r && r.message ? r.message : r, r && r.stack) })
         window.__qalamFresh = function () {
           // asks the server again for every script this page loaded (the browser cache keeps the answer), then reloads
           var list = []
           try { list = performance.getEntriesByType('resource').map(function (x) { return x.name }).filter(function (u) { return /\/assets\/.+\.(js|css)$/.test(u) }) } catch (e) {}
-          var all = list.map(function (u) { return fetch(u, { cache: 'reload' }).catch(function () {}) })
           var done = function () { location.reload() }
-          Promise.all(all).then(done, done)
+          try {
+            var all = list.map(function (u) { return fetch(u, { cache: 'reload' }).catch(function () {}) })
+            Promise.all(all).then(done, done)
+          } catch (e) { done() }
           setTimeout(done, 8000)
         }
-        setTimeout(function () {
-          if (window.__qalamBooted || shown) return
-          shown = true
-          report('boot timeout', '')
-          var uz = !/^(ru|en)/.test((new URLSearchParams(location.search).get('lang') || ''))
-          var d = document.createElement('div')
-          d.setAttribute('style', 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;background:#fff;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111;text-align:center')
-          d.innerHTML = '<div style="max-width:360px"><div style="font-size:40px">⏳</div><h2 style="margin:8px 0;font-size:20px">' + (uz ? 'Sahifa oçilmadi' : 'Страница не открылась') + '</h2><p style="margin:0 0 18px;color:#555">' + (uz ? 'Internet aloqasini tekşiring va qayta urinib köring. Brauzer eski bölsa, Chrome yoki Safari\'ni yangilang.' : 'Проверьте интернет и попробуйте снова. Если браузер устарел, обновите Chrome или Safari.') + '</p><button style="padding:12px 22px;border:0;border-radius:12px;background:#C6F432;color:#000;font-weight:700;font-size:15px">' + (uz ? 'Qayta yuklaş' : 'Перезагрузить') + '</button></div>'
-          d.querySelector('button').onclick = function () { this.disabled = true; this.textContent = '…'; window.__qalamFresh() }
-          document.body.appendChild(d)
-        }, 15000)
+        function show() {
+          var lang = (new URLSearchParams(location.search).get('lang') || document.documentElement.lang || '').toLowerCase()
+          var ru = /^ru/.test(lang), en = /^en/.test(lang)
+          var T = ru ? ['Страница не открылась', 'Связь слабая или прервалась. Нажмите «Перезагрузить». Если не помогает — откройте qalamai.uz в Chrome или Safari.', 'Перезагрузить']
+            : en ? ['The page did not open', 'The connection is weak or dropped. Tap Reload. If that does not help, open qalamai.uz in Chrome or Safari.', 'Reload']
+            : ['Sahifa oçilmadi', 'Internet sust yoki uzilib qoldi. «Qayta yuklaş»ni bosing. Yordam bermasa — qalamai.uz\'ni Chrome yoki Safari\'da oçing.', 'Qayta yuklaş']
+          card = document.createElement('div')
+          card.setAttribute('style', 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;background:#fff;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111;text-align:center')
+          card.innerHTML = '<div style="max-width:360px"><div style="font-size:40px">⏳</div><h2 style="margin:8px 0;font-size:20px">' + T[0] + '</h2><p style="margin:0 0 18px;color:#555">' + T[1] + '</p><button type="button" style="padding:12px 22px;border:0;border-radius:12px;background:#C6F432;color:#000;font-weight:700;font-size:15px">' + T[2] + '</button></div>'
+          card.querySelector('button').onclick = function () { this.disabled = true; this.textContent = '…'; window.__qalamFresh() }
+          document.body.appendChild(card)
+        }
+        var timer = setInterval(function () {
+          if (ready()) {
+            clearInterval(timer)
+            if (card) { card.parentNode && card.parentNode.removeChild(card); card = null }
+            return
+          }
+          if (!card && Date.now() - t0 >= 15000) { report('boot timeout', stage()); show() }
+          if (Date.now() - t0 > 180000) clearInterval(timer)
+        }, 1000)
       })()
     </script>
     <script type="module" src="/src/main.jsx"></script>

@@ -20,6 +20,7 @@ let pollTimer = null
 let lastData = 0
 let connected = false
 let failures = 0
+let openedAt = 0
 /** Notice ids already shown (or there before this tab started) — never announced twice. */
 let known = new Set()
 let baselined = false
@@ -81,10 +82,11 @@ function catchUp() {
 
 function handle(ev) {
   lastData = Date.now()
+  // a stream counts as healthy once it has stayed up a while (pings come every 20 s; see connect)
+  if (connected && failures && lastData - openedAt > 15_000) failures = 0
   if (ev.type === 'ping') return
   if (ev.type === 'hello') {
     connected = true
-    failures = 0
     stopPolling()
     catchUp() // anything that happened while there was no stream
     return
@@ -118,16 +120,20 @@ function connect() {
   const mine = new AbortController()
   ctrl = mine
   lastData = Date.now()
+  openedAt = Date.now()
   openEvents('/notifications/stream', { onEvent: handle, signal: mine.signal })
     .catch((err) => err)
     .then((err) => {
       if (ctrl !== mine || mine.signal.aborted) return
       const hadStream = connected
       connected = false
-      if (!hadStream || err instanceof Error) failures++
+      // a stream some proxy closes right after it opened is a failure too: reconnecting at once would
+      // loop many times a minute and the server's rate limit (429) would then refuse this account
+      const brief = Date.now() - openedAt < 15_000
+      if (!hadStream || err instanceof Error || brief) failures++
       // the stream can't be held here: keep the page fresh by polling meanwhile
       if (failures >= 2) startPolling()
-      const wait = hadStream && !(err instanceof Error) ? 500 : Math.min(60_000, 1000 * 2 ** Math.min(failures, 6)) * (0.75 + Math.random() / 2)
+      const wait = hadStream && !(err instanceof Error) && !brief ? 500 : Math.min(60_000, 1000 * 2 ** Math.min(failures, 6)) * (0.75 + Math.random() / 2)
       retryTimer = setTimeout(connect, wait)
     })
 }

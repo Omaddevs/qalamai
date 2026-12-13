@@ -1,4 +1,5 @@
-import { Suspense, lazy, useEffect, useId, useState } from 'react'
+import { Suspense, useEffect, useId, useState } from 'react'
+import { lazy } from '../lib/lazy.js'
 import { onCoinShop, som, takePurchase, useWallet } from '../coins.js'
 import { t } from '../i18n/index.js'
 import './pricing.css'

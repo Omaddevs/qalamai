@@ -28,5 +28,6 @@
   "pm.template": "テンプレート",
   "pm.transition": "トランジション",
   "pm.size": "サイズ",
-  "pm.slides": "スライド"
+  "pm.slides": "スライド",
+  "pm.tabletAlt": "タブレットで表示した QalamAI：「今日は何を作りますか？」のホーム画面（テーマ入力欄とドキュメントの種類）"
 }

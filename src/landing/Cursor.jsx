@@ -2,6 +2,7 @@
 // cursors without pulling ProductMock — and with it the slide renderer — into the landing's first chunk.
 import { ListBullets } from '@phosphor-icons/react'
 import { t } from '../i18n/index.js'
+import './cursor.css'
 
 export function Cursor({ who, name, c }) {
   if (!c.show || c.x == null) return null

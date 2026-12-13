@@ -25,10 +25,10 @@ import Facts from './Facts.jsx'
 import Pricing from './Pricing.jsx'
 import LiveStats from './LiveStats.jsx'
 import AudienceCards from './AudienceCards.jsx'
-// The product mock and the template wall draw real slides, so they need the slide renderer and the
-// whole template catalog (~600 KB). They load on their own after the page is up, which keeps the
-// landing's first download small; the placeholders hold their place so nothing jumps.
-const ProductMock = lazy(() => import('./ProductMock.jsx'))
+import TabletShowcase from './TabletShowcase.jsx'
+// The template wall draws real slides, so it needs the slide renderer and the whole template catalog
+// (~600 KB). It loads on its own after the page is up, which keeps the landing's first download small;
+// the placeholder holds its place so nothing jumps. The hero shows the app on a tablet (TabletShowcase).
 const TemplateShowcase = lazy(() => import('./TemplateShowcase.jsx').then((m) => ({ default: m.TemplateShowcase })))
 import './landing.css'
 
@@ -312,9 +312,7 @@ function Hero({ onStart }) {
         </button>
       </div>
       <div className="lp-reveal lp-reveal-up">
-        <Suspense fallback={<div className="lp-mock-ph" aria-hidden="true" />}>
-          <ProductMock />
-        </Suspense>
+        <TabletShowcase />
       </div>
     </section>
   )

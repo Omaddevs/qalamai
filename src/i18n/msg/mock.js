@@ -30,4 +30,5 @@ export default {
   'pm.transition': { uz: 'Ötiş effekti', ru: 'Эффект перехода', en: 'Transition', kk: 'Өту әсері', ky: 'Өтүү эффекти', tg: 'Таъсири гузариш' },
   'pm.size': { uz: 'Hajm', ru: 'Объём', en: 'Size', kk: 'Көлемі', ky: 'Көлөмү', tg: 'Ҳаҷм' },
   'pm.slides': { uz: 'Slaydlar', ru: 'Слайды', en: 'Slides', kk: 'Слайдтар', ky: 'Слайддар', tg: 'Слайдҳо' },
+  'pm.tabletAlt': { uz: 'QalamAI planşetda: «Bugun nima yaratamiz?» bosh ekrani — mavzu maydoni va hujjat turlari', ru: 'QalamAI на планшете: главный экран «Что создадим сегодня?» с полем темы и типами документов', en: 'QalamAI on a tablet: the “What shall we create today?” home screen with the topic field and document types', kk: 'Планшеттегі QalamAI: тақырып өрісі мен құжат түрлері бар «Бүгін не жасаймыз?» басты экраны', ky: 'Планшеттеги QalamAI: тема талаасы жана документ түрлөрү менен «Бүгүн эмне түзөбүз?» башкы экраны', tg: 'QalamAI дар планшет: экрани асосии «Имрӯз чӣ месозем?» бо майдони мавзӯъ ва навъҳои ҳуҷҷат' },
 }

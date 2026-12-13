@@ -28,5 +28,6 @@
   "pm.template": "模板",
   "pm.transition": "切换效果",
   "pm.size": "篇幅",
-  "pm.slides": "幻灯片"
+  "pm.slides": "幻灯片",
+  "pm.tabletAlt": "平板上的 QalamAI：“今天创作什么？”主屏幕，带主题输入框和文档类型"
 }

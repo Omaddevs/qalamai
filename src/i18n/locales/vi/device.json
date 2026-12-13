@@ -13,5 +13,8 @@
   "push.body": "Khi thanh toán được duyệt hoặc đội ngũ trả lời, điện thoại sẽ báo bằng âm thanh — kể cả khi trang đã đóng.",
   "push.on": "Bật",
   "push.later": "Để sau",
-  "push.ios": "Để nhận thông báo trên iPhone, trong Safari chạm Chia sẻ ⬆ → “Thêm vào MH chính” rồi mở QalamAI từ biểu tượng đó."
+  "push.ios": "Để nhận thông báo trên iPhone, trong Safari chạm Chia sẻ ⬆ → “Thêm vào MH chính” rồi mở QalamAI từ biểu tượng đó.",
+  "push.ask": "Cho phép thông báo?",
+  "push.yes": "Có",
+  "push.notnow": "Để sau"
 }

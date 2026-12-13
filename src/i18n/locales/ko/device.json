@@ -13,5 +13,8 @@
   "push.body": "결제가 승인되거나 팀이 답장하면 사이트를 닫아 두어도 휴대폰이 소리로 알려 줍니다.",
   "push.on": "켜기",
   "push.later": "나중에",
-  "push.ios": "iPhone에서 알림을 받으려면 Safari에서 공유 ⬆ → “홈 화면에 추가”를 탭하고 그 아이콘으로 QalamAI를 여세요."
+  "push.ios": "iPhone에서 알림을 받으려면 Safari에서 공유 ⬆ → “홈 화면에 추가”를 탭하고 그 아이콘으로 QalamAI를 여세요.",
+  "push.ask": "알림을 허용할까요?",
+  "push.yes": "예",
+  "push.notnow": "나중에"
 }

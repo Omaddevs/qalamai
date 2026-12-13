@@ -13,5 +13,8 @@
   "push.body": "भुगतान स्वीकृत होने या टीम के जवाब देने पर, साइट बंद होने पर भी आपका फ़ोन आवाज़ के साथ बताएगा।",
   "push.on": "चालू करें",
   "push.later": "बाद में",
-  "push.ios": "iPhone पर सूचनाएँ पाने के लिए Safari में Share ⬆ → “Add to Home Screen” पर टैप करें और QalamAI को उसी आइकन से खोलें।"
+  "push.ios": "iPhone पर सूचनाएँ पाने के लिए Safari में Share ⬆ → “Add to Home Screen” पर टैप करें और QalamAI को उसी आइकन से खोलें।",
+  "push.ask": "सूचनाओं की अनुमति दें?",
+  "push.yes": "हाँ",
+  "push.notnow": "अभी नहीं"
 }

@@ -43,6 +43,9 @@ export default {
   },
   'push.on': { uz: 'Yoqiş', ru: 'Включить', en: 'Turn on', kk: 'Қосу', ky: 'Күйгүзүү', tg: 'Фаъол кардан' },
   'push.later': { uz: 'Keyinroq', ru: 'Позже', en: 'Later', kk: 'Кейінірек', ky: 'Кийинчерээк', tg: 'Баъдтар' },
+  'push.ask': { uz: 'Bildirişnomalarga ruxsat berasizmi?', ru: 'Разрешить уведомления?', en: 'Allow notifications?', kk: 'Хабарландыруларға рұқсат бересіз бе?', ky: 'Билдирүүлөргө уруксат бересизби?', tg: 'Ба огоҳиномаҳо иҷозат медиҳед?' },
+  'push.yes': { uz: 'Ha', ru: 'Да', en: 'Yes', kk: 'Иә', ky: 'Ооба', tg: 'Ҳа' },
+  'push.notnow': { uz: 'Hozir emas', ru: 'Не сейчас', en: 'Not now', kk: 'Қазір емес', ky: 'Азыр эмес', tg: 'Ҳоло не' },
   'push.ios': {
     uz: "iPhone'da bildirişnoma olish uçun Safari'da «Ulaşiş» ⬆ → «Boş ekranga qöşiş» ni bosing va QalamAI'ni öşa belgidan oçing.",
     ru: 'Чтобы получать уведомления на iPhone, нажмите в Safari «Поделиться» ⬆ → «На экран Домой» и открывайте QalamAI с этого значка.',

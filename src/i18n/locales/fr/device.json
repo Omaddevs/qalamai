@@ -13,5 +13,8 @@
   "push.body": "Quand un paiement est validé ou que l’équipe répond, votre téléphone vous prévient avec un son — même site fermé.",
   "push.on": "Activer",
   "push.later": "Plus tard",
-  "push.ios": "Pour recevoir les notifications sur iPhone, touchez Partager ⬆ → « Sur l’écran d’accueil » dans Safari et ouvrez QalamAI depuis cette icône."
+  "push.ios": "Pour recevoir les notifications sur iPhone, touchez Partager ⬆ → « Sur l’écran d’accueil » dans Safari et ouvrez QalamAI depuis cette icône.",
+  "push.ask": "Autoriser les notifications ?",
+  "push.yes": "Oui",
+  "push.notnow": "Pas maintenant"
 }

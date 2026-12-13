@@ -13,5 +13,8 @@
   "push.body": "পেমেন্ট অনুমোদিত হলে বা টিম উত্তর দিলে, সাইট বন্ধ থাকলেও ফোন শব্দ করে জানাবে।",
   "push.on": "চালু করুন",
   "push.later": "পরে",
-  "push.ios": "iPhone-এ নোটিফিকেশন পেতে Safari-তে Share ⬆ → “Add to Home Screen” ট্যাপ করুন এবং ওই আইকন থেকে QalamAI খুলুন।"
+  "push.ios": "iPhone-এ নোটিফিকেশন পেতে Safari-তে Share ⬆ → “Add to Home Screen” ট্যাপ করুন এবং ওই আইকন থেকে QalamAI খুলুন।",
+  "push.ask": "বিজ্ঞপ্তির অনুমতি দেবেন?",
+  "push.yes": "হ্যাঁ",
+  "push.notnow": "এখন নয়"
 }

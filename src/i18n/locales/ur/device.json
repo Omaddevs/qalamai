@@ -13,5 +13,8 @@
   "push.body": "ادائیگی منظور ہونے یا ٹیم کے جواب دینے پر، سائٹ بند ہو تب بھی آپ کا فون آواز کے ساتھ بتائے گا۔",
   "push.on": "آن کریں",
   "push.later": "بعد میں",
-  "push.ios": "iPhone پر اطلاعات کے لیے Safari میں Share ⬆ ← “Add to Home Screen” پر ٹیپ کریں اور QalamAI اسی آئیکن سے کھولیں۔"
+  "push.ios": "iPhone پر اطلاعات کے لیے Safari میں Share ⬆ ← “Add to Home Screen” پر ٹیپ کریں اور QalamAI اسی آئیکن سے کھولیں۔",
+  "push.ask": "کیا اطلاعات کی اجازت دیں؟",
+  "push.yes": "ہاں",
+  "push.notnow": "ابھی نہیں"
 }

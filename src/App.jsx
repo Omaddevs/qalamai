@@ -39,7 +39,21 @@ const QalamChat = lazy(() => import('./components/QalamChat.jsx'))
 const toAuth = (id) => () => go(pathOf(id))
 const toSignup = toAuth('signup')
 const toLogin = toAuth('login')
-const chat = <Suspense fallback={null}><QalamChat onSignup={toSignup} onLogin={toLogin} /></Suspense>
+// Phones (≤640px) get no chat bubble: it covered the hero, and the menu already has every way to reach us.
+const PHONE = '(max-width: 640px)'
+function LandingChat() {
+  const [phone, setPhone] = useState(() => window.matchMedia?.(PHONE).matches ?? false)
+  useEffect(() => {
+    const mq = window.matchMedia?.(PHONE)
+    if (!mq) return
+    const on = () => setPhone(mq.matches)
+    mq.addEventListener?.('change', on)
+    return () => mq.removeEventListener?.('change', on)
+  }, [])
+  if (phone) return null
+  return <Suspense fallback={null}><QalamChat onSignup={toSignup} onLogin={toLogin} /></Suspense>
+}
+const chat = <LandingChat />
 
 // Once the first page is up and the browser is idle, fetch the pages a click away,
 // so moving between them never waits on the network.

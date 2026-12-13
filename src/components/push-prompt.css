@@ -6,12 +6,13 @@
 .psp-txt b { display: block; font-size: 14.5px; }
 .psp-txt p { margin: 3px 0 0; font-size: 13px; line-height: 1.45; color: #475467; }
 .psp-acts { display: flex; gap: 8px; margin-top: 10px; }
-.psp-on { padding: 8px 16px; border: 0; border-radius: 10px; background: #111; color: #fff; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
-.psp-later { padding: 8px 12px; border: 0; border-radius: 10px; background: transparent; color: #475467; font: inherit; font-size: 13.5px; cursor: pointer; }
+.psp-on { min-width: 72px; padding: 8px 18px; border: 0; border-radius: 10px; background: #111; color: #fff; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.psp-later { padding: 8px 14px; border: 1px solid rgba(16, 24, 40, 0.12); border-radius: 10px; background: transparent; color: #344054; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
 .psp-x { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: #98a2b3; cursor: pointer; }
 @media (max-width: 640px) {
   .psp { left: 50%; right: auto; transform: translateX(-50%); bottom: calc(84px + env(safe-area-inset-bottom, 0px)); animation: none; }
 }
 :root[data-theme='dark'] .psp { background: #17181c; color: #f2f4f7; border-color: rgba(255, 255, 255, 0.08); }
 :root[data-theme='dark'] .psp-txt p { color: #98a2b3; }
+:root[data-theme='dark'] .psp-later { color: #d0d5dd; border-color: rgba(255, 255, 255, 0.14); }
 :root[data-theme='dark'] .psp-on { background: var(--brand, #c6f432); color: #000; }

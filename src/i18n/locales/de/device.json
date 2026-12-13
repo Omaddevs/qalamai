@@ -13,5 +13,8 @@
   "push.body": "Wenn eine Zahlung bestätigt wird oder das Team antwortet, meldet sich dein Handy mit Ton – auch bei geschlossener Seite.",
   "push.on": "Einschalten",
   "push.later": "Später",
-  "push.ios": "Für Benachrichtigungen auf dem iPhone tippe in Safari auf Teilen ⬆ → „Zum Home-Bildschirm“ und öffne QalamAI über dieses Symbol."
+  "push.ios": "Für Benachrichtigungen auf dem iPhone tippe in Safari auf Teilen ⬆ → „Zum Home-Bildschirm“ und öffne QalamAI über dieses Symbol.",
+  "push.ask": "Benachrichtigungen erlauben?",
+  "push.yes": "Ja",
+  "push.notnow": "Nicht jetzt"
 }

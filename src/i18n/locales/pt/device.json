@@ -13,5 +13,8 @@
   "push.body": "Quando um pagamento for aprovado ou a equipe responder, seu celular avisa com som — mesmo com o site fechado.",
   "push.on": "Ativar",
   "push.later": "Depois",
-  "push.ios": "Para receber notificações no iPhone, toque em Compartilhar ⬆ → “Adicionar à Tela de Início” no Safari e abra o QalamAI por esse ícone."
+  "push.ios": "Para receber notificações no iPhone, toque em Compartilhar ⬆ → “Adicionar à Tela de Início” no Safari e abra o QalamAI por esse ícone.",
+  "push.ask": "Permitir notificações?",
+  "push.yes": "Sim",
+  "push.notnow": "Agora não"
 }

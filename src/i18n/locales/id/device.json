@@ -13,5 +13,8 @@
   "push.body": "Saat pembayaran disetujui atau tim membalas, ponsel Anda memberi tahu dengan suara — meski situs ditutup.",
   "push.on": "Aktifkan",
   "push.later": "Nanti",
-  "push.ios": "Untuk menerima notifikasi di iPhone, ketuk Bagikan ⬆ → “Tambah ke Layar Utama” di Safari lalu buka QalamAI dari ikon itu."
+  "push.ios": "Untuk menerima notifikasi di iPhone, ketuk Bagikan ⬆ → “Tambah ke Layar Utama” di Safari lalu buka QalamAI dari ikon itu.",
+  "push.ask": "Izinkan notifikasi?",
+  "push.yes": "Ya",
+  "push.notnow": "Nanti saja"
 }

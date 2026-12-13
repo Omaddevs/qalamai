@@ -13,5 +13,8 @@
   "push.body": "付款确认或团队回复时，即使网站已关闭，手机也会响铃提醒你。",
   "push.on": "开启",
   "push.later": "稍后",
-  "push.ios": "要在 iPhone 上接收通知，请在 Safari 中点按“分享” ⬆ →“添加到主屏幕”，然后从该图标打开 QalamAI。"
+  "push.ios": "要在 iPhone 上接收通知，请在 Safari 中点按“分享” ⬆ →“添加到主屏幕”，然后从该图标打开 QalamAI。",
+  "push.ask": "允许通知吗？",
+  "push.yes": "是",
+  "push.notnow": "暂不"
 }

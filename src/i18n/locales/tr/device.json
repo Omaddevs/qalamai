@@ -13,5 +13,8 @@
   "push.body": "Ödeme onaylandığında veya ekip yanıt verdiğinde, site kapalı olsa bile telefonunuz sesle haber verir.",
   "push.on": "Aç",
   "push.later": "Sonra",
-  "push.ios": "iPhone’da bildirim almak için Safari’de Paylaş ⬆ → “Ana Ekrana Ekle”ye dokunun ve QalamAI’yi o simgeden açın."
+  "push.ios": "iPhone’da bildirim almak için Safari’de Paylaş ⬆ → “Ana Ekrana Ekle”ye dokunun ve QalamAI’yi o simgeden açın.",
+  "push.ask": "Bildirimlere izin verilsin mi?",
+  "push.yes": "Evet",
+  "push.notnow": "Şimdi değil"
 }

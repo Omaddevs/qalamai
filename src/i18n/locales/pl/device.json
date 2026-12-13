@@ -13,5 +13,8 @@
   "push.body": "Gdy płatność zostanie zatwierdzona lub zespół odpowie, telefon da znać dźwiękiem — nawet przy zamkniętej stronie.",
   "push.on": "Włącz",
   "push.later": "Później",
-  "push.ios": "Aby dostawać powiadomienia na iPhonie, w Safari stuknij Udostępnij ⬆ → „Do ekranu początkowego” i otwieraj QalamAI z tej ikony."
+  "push.ios": "Aby dostawać powiadomienia na iPhonie, w Safari stuknij Udostępnij ⬆ → „Do ekranu początkowego” i otwieraj QalamAI z tej ikony.",
+  "push.ask": "Zezwolić na powiadomienia?",
+  "push.yes": "Tak",
+  "push.notnow": "Nie teraz"
 }

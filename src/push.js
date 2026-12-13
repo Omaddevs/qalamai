@@ -85,7 +85,8 @@ export async function enablePush() {
       changed()
       return pushState()
     }
-    await subscribe()
+    // a guest only gives the permission now; the subscription is made when they sign in (startPush → sync)
+    if (registered()) await subscribe()
   } catch (err) {
     console.warn('push subscribe failed', err)
   }

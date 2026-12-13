@@ -359,7 +359,7 @@ function KitCategoryCard({ type, i, onOpen }) {
   return (
     <button className={`tv-cat kit kit-${type}`} style={{ '--i': i }} onClick={() => onOpen(type)}>
       <span className="tv-cat-text">
-        <CatTile icon={KIT_ICON[type]} color={meta.color} img={type === 'invite' ? ART.taklifnoma : undefined} />
+        <CatTile icon={KIT_ICON[type]} color={meta.color} img={type === 'invite' ? ART.taklifnoma : ART[type]} />
         <b>{KIT_TYPES[type].label}</b>
         <span className="tv-cat-count">
           {t('tv.count', { n: tpls.length })} <ArrowRight size={12} weight="bold" />

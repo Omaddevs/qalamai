@@ -23,9 +23,12 @@ import artAlifbo from '../assets/kinds/alifbo.png'
 import artPdf from '../assets/kinds/pdf.png'
 import artTarjima from '../assets/kinds/tarjima.png'
 import artOriginallik from '../assets/kinds/originallik.png'
+import artLogo from '../assets/kinds/logo.png'
+import artBio from '../assets/kinds/bio.png'
+import artCv from '../assets/kinds/cv.png'
 
 // The illustrated 3D icons of the create types (lime · lavender · ink, like the brand).
-export const ART = { taklifnoma: artTaklifnoma, koproq: artKoproq }
+export const ART = { taklifnoma: artTaklifnoma, koproq: artKoproq, logo: artLogo, bio: artBio, cv: artCv }
 // the same set for the tool tiles, by app id
 export const TOOL_ART = { alifbo: artAlifbo, pdf: artPdf, tarjima: artTarjima, plagiat: artOriginallik }
 

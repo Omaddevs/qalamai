@@ -18,9 +18,9 @@ import './create-sheet.css'
 const byId = (id) => CREATE.find((c) => c.id === id)
 
 const KITS = [
-  { type: 'logo', icon: PenNib, color: 'amber' },
-  { type: 'bio', icon: LinkSimple, color: 'green' },
-  { type: 'cv', icon: IdentificationCard, color: 'blue' },
+  { type: 'logo', icon: PenNib, img: ART.logo, color: 'amber' },
+  { type: 'bio', icon: LinkSimple, img: ART.bio, color: 'green' },
+  { type: 'cv', icon: IdentificationCard, img: ART.cv, color: 'blue' },
 ]
 // the invitation website studio stands where the "Taklifnoma" type used to
 const INVITE_KIT = { type: 'invite', icon: Confetti, color: 'pink', img: ART.taklifnoma }

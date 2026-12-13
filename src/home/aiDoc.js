@@ -192,3 +192,41 @@ export const cleanPages = (pages) => pages.map((html) => html.replace(/\sdata-ai
 /** The headings of the document, for the progress screen. */
 export const docHeadings = (pages) =>
   pages.flatMap((html) => [...html.matchAll(/<h[12][^>]*>([\s\S]*?)<\/h[12]>/g)].map((m) => m[1].replace(/<[^>]+>/g, '').trim())).filter(Boolean)
+
+/** Words on one A4 page (Times New Roman 14, 1.5 spacing) — the same measure the AI's budget uses. */
+const WORDS_PAGE = 260
+const words = (s) => (s.match(/[\p{L}\p{N}]+/gu) ?? []).length
+const key = (s) => s.replace(/\s+/g, ' ').trim().toLocaleLowerCase()
+
+/**
+ * The contents' page numbers counted from the text that was really written: each page of the
+ * structure starts a new sheet, and a heading is on the sheet its preceding words reach. The numbers
+ * the structure was built with are only a plan; the AI's text moves them. Returns the new pages array.
+ */
+export function numberToc(pages) {
+  if (!pages.some((html) => html.includes('class="toc"'))) return pages
+  const at = new Map()
+  let sheet = 1
+  for (const html of pages) {
+    const root = parse(html)
+    let n = 0
+    for (const el of root.children) {
+      if (/^H[1-3]$/.test(el.tagName)) {
+        const k = key(text(el))
+        if (k && !at.has(k)) at.set(k, sheet + Math.floor(n / WORDS_PAGE))
+        n += 15 // a heading takes about two lines
+      } else n += Math.max(words(text(el)), el.tagName === 'TABLE' ? el.querySelectorAll('tr').length * 8 : 0)
+    }
+    sheet += Math.max(1, Math.ceil(n / WORDS_PAGE))
+  }
+  return pages.map((html) => {
+    if (!html.includes('class="toc"')) return html
+    const root = parse(html)
+    for (const tr of root.querySelectorAll('table.toc tr')) {
+      const pg = tr.querySelector('td.pg')
+      const page = at.get(key(text(tr.firstElementChild)))
+      if (pg && page) pg.textContent = String(page)
+    }
+    return root.innerHTML
+  })
+}

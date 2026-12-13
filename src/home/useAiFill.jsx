@@ -12,7 +12,7 @@ import { aiFill } from '../coins.js'
 import { docHtml } from '../blueprints.js'
 import { t } from '../i18n/index.js'
 import GenerateOverlay from './GenerateOverlay.jsx'
-import { appendPiece, cleanPages, docHeadings, fillPiece, prepareDoc } from './aiDoc.js'
+import { appendPiece, cleanPages, docHeadings, fillPiece, numberToc, prepareDoc } from './aiDoc.js'
 
 export function useAiFill(notify) {
   const [gen, setGen] = useState(null)
@@ -70,13 +70,14 @@ export function useAiFill(notify) {
             patch((g) => {
               const done = g.done + 1
               // the pages are all there from the start; the bar shows how much of the text is written
-              return { ...g, pages: fillPiece(g.pages, task, ev), done, live: { ...g.live, written: g.pages.length, progress: done / total } }
+              // pieces take the bar to 90 %; continuations of short sections (below) bring it further
+              return { ...g, pages: fillPiece(g.pages, task, ev), done, live: { ...g.live, written: g.pages.length, progress: Math.max(g.live.progress, (0.9 * done) / total) } }
             })
           } else if (ev.type === 'more' && isDoc) {
-            // a section that came out short gets more text at its end (the bar is already full)
+            // a section that came out short gets more text at its end
             const task = tasks[ev.id]
             if (!task) return
-            patch((g) => ({ ...g, pages: appendPiece(g.pages, task, ev) }))
+            patch((g) => ({ ...g, pages: appendPiece(g.pages, task, ev), live: { ...g.live, progress: Math.min(0.99, g.live.progress + (1 - g.live.progress) * 0.25) } }))
           } else if (ev.type === 'card' && !isDoc) {
             patch((g) => {
               const list = [...g.slides]
@@ -134,7 +135,7 @@ export function useAiFill(notify) {
         }
         templateName={isDoc ? 'A4' : tpl.name}
         onDone={() => {
-          if (isDoc) onCreateDoc({ name: o.out.name, html: docHtml(cleanPages(gen.pages)), kind: o.label, type: o.kind, ai: true })
+          if (isDoc) onCreateDoc({ name: o.out.name, html: docHtml(numberToc(cleanPages(gen.pages))), kind: o.label, type: o.kind, ai: true })
           else onCreate({ topic: o.topic, templateId: o.templateId, kind: o.deckKind, slides: gen.slides, ai: true, lang: o.lang })
           setGen(null)
           onClose?.()

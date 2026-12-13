@@ -99,13 +99,16 @@
       <!-- %STATIC% -->
     </div></div>
     <!-- Boot watchdog. The page counts as open only when the app has drawn a real screen (not the
-         splash). If that hasn't happened in 15 s — a script that never arrived, an old browser, a
-         stalled connection — a card says so, with a button that fetches the files afresh; if the app
-         shows up after all, the card goes away by itself. Errors before the app starts are sent to the
+         splash). After 15 s a small line under the splash says the connection is slow and the page is
+         still loading (a phone at ~10 KB/s needs ~20 s, and a «did not open» card there made people
+         reload — which downloads everything again). Only after 45 s — a script that never arrived, an
+         old browser, a stalled connection — a card says so, with a button that fetches the files
+         afresh; if the app shows up after all, the line and the card go away by themselves. Errors before the app starts are sent to the
          server log (POST /api/v1/t/err) with the stage the start-up got stuck at. -->
     <script>
       (function () {
         var card = null
+        var note = null
         var t0 = Date.now()
         var stage = function () { return window.__qalamBooted ? 'chunk' : window.__qalamStage || 'script' }
         var ready = function () { return !!window.__qalamBooted && !document.querySelector('#root .boot-splash') }
@@ -140,9 +143,19 @@
           } catch (e) { done() }
           setTimeout(done, 8000)
         }
+        function lang() {
+          var l = (new URLSearchParams(location.search).get('lang') || document.documentElement.lang || '').toLowerCase()
+          return /^ru/.test(l) ? 'ru' : /^en/.test(l) ? 'en' : 'uz'
+        }
+        function slow() {
+          var l = lang()
+          note = document.createElement('div')
+          note.setAttribute('style', 'position:fixed;left:0;right:0;bottom:calc(32px + env(safe-area-inset-bottom,0px));z-index:2147483646;text-align:center;font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#666;padding:0 24px')
+          note.textContent = l === 'ru' ? 'Интернет медленный — страница ещё загружается…' : l === 'en' ? 'Slow connection — the page is still loading…' : 'Internet sekin — sahifa yuklanmoqda…'
+          document.body.appendChild(note)
+        }
         function show() {
-          var lang = (new URLSearchParams(location.search).get('lang') || document.documentElement.lang || '').toLowerCase()
-          var ru = /^ru/.test(lang), en = /^en/.test(lang)
+          var ru = lang() === 'ru', en = lang() === 'en'
           var T = ru ? ['Страница не открылась', 'Связь слабая или прервалась. Нажмите «Перезагрузить». Если не помогает — откройте qalamai.uz в Chrome или Safari.', 'Перезагрузить']
             : en ? ['The page did not open', 'The connection is weak or dropped. Tap Reload. If that does not help, open qalamai.uz in Chrome or Safari.', 'Reload']
             : ['Sahifa oçilmadi', 'Internet sust yoki uzilib qoldi. «Qayta yuklaş»ni bosing. Yordam bermasa — qalamai.uz\'ni Chrome yoki Safari\'da oçing.', 'Qayta yuklaş']
@@ -156,9 +169,16 @@
           if (ready()) {
             clearInterval(timer)
             if (card) { card.parentNode && card.parentNode.removeChild(card); card = null }
+            if (note) { note.parentNode && note.parentNode.removeChild(note); note = null }
             return
           }
-          if (!card && Date.now() - t0 >= 15000) { report('boot timeout', stage()); show() }
+          var dt = Date.now() - t0
+          if (!note && !card && dt >= 15000) { report('boot slow', stage()); slow() }
+          if (!card && dt >= 45000) {
+            report('boot timeout', stage())
+            if (note) { note.parentNode && note.parentNode.removeChild(note); note = null }
+            show()
+          }
           if (Date.now() - t0 > 180000) clearInterval(timer)
         }, 1000)
       })()

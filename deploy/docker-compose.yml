@@ -46,6 +46,13 @@ services:
       interval: 30s
       retries: 3
     mem_limit: 2g
+    # Logs go to the host's journal, so they outlive the container: every deploy recreates it, and
+    # with Docker's default (a file inside the container) the browser crash reports («ui error») and
+    # request history of the day were gone. Read: journalctl -t qalamai-api-1 --since "3 hours ago"
+    logging: &journal
+      driver: journald
+      options:
+        tag: "{{.Name}}" # the container name: qalamai-api-1, qalamai-web-1
 
   # «AI taqdimotçi» Uzbek voice: tiny-voca on the CPU (tts/server.py). Only the api reaches it.
   tts:
@@ -67,6 +74,7 @@ services:
       - api
     ports: ['172.18.0.1:8094:80']
     mem_limit: 128m
+    logging: *journal
 
 volumes:
   db-data:

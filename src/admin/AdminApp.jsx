@@ -2,7 +2,7 @@
 // Foydalanuvçilar and Sozlamalar. Pages are picked by the hash (#users, #settings).
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy.js'
-import { ArrowUpRight, BarChart3, Wallet, Bell, CreditCard, Gift, Heart, Layers, LogOut, Menu, MessageSquare, Moon, Newspaper, PanelLeftClose, PanelLeftOpen, Settings, ShieldCheck, Sun, TicketPercent, Users, Volume2, VolumeX, X } from 'lucide-react'
+import { ArrowUpRight, BarChart3, Wallet, Bell, CreditCard, Gift, Heart, Instagram, Layers, LogOut, Menu, MessageSquare, Moon, Newspaper, PanelLeftClose, PanelLeftOpen, Settings, ShieldCheck, Sun, TicketPercent, Users, Volume2, VolumeX, X } from 'lucide-react'
 import { Wordmark } from '../components/ui.jsx'
 import { admin, onSignedOut } from './api.js'
 import Login from './Login.jsx'
@@ -22,6 +22,7 @@ const PromosPage = lazy(() => import('./Promos.jsx'))
 const PromoCodesPage = lazy(() => import('./PromoCodes.jsx'))
 const OriginalityPage = lazy(() => import('./Originality.jsx'))
 const AiBalancePage = lazy(() => import('./AiBalance.jsx'))
+const IntegrationsPage = lazy(() => import('./Integrations.jsx'))
 // same event name as Chat.jsx (kept here so the sidebar does not load that chunk)
 const CHAT_CHANGED = 'qalam-admin-chat'
 const PAYMENTS_CHANGED = 'qalam-admin-payments' // same as Payments.jsx
@@ -36,6 +37,7 @@ const NAV = [
   { id: 'promocodes', label: 'Promokodlar', icon: TicketPercent },
   { id: 'originality', label: 'Originallik', icon: ShieldCheck },
   { id: 'aibalance', label: 'AI balans', icon: Wallet },
+  { id: 'integrations', label: 'Integratsiya', icon: Instagram },
   { id: 'chat', label: 'ChatBot', icon: MessageSquare },
   { id: 'notifications', label: 'Bildirişnomalar', icon: Bell },
   { id: 'site', label: 'Sayt', icon: Newspaper },
@@ -200,6 +202,7 @@ function Shell({ theme, toggleTheme, onOut }) {
           {page === 'promocodes' && <PromoCodesPage />}
           {page === 'originality' && <OriginalityPage />}
           {page === 'aibalance' && <AiBalancePage />}
+          {page === 'integrations' && <IntegrationsPage />}
           {page === 'site' && <SitePage />}
           {page === 'settings' && <SettingsPage onOut={onOut} />}
         </Suspense>

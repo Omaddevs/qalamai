@@ -33,4 +33,7 @@ export const ID_PREFIX = {
   promoCode: 'pcd',
   promoPayout: 'pco',
   originality: 'orr',
+  igRule: 'igr',
+  igRun: 'igx',
+  igMedia: 'igm',
 }

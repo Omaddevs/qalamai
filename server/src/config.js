@@ -63,6 +63,11 @@ const schema = z.object({
   // are the prerendered /yangiliklar shell with each post's own title, meta and text put in.
   WEB_INTERNAL_URL: z.string().url().default('http://web'),
   /** "Google bilan kiriş" — OAuth client from Google Cloud Console (Web application). */
+  /** Instagram auto-replies: API hosts (tests point them at a fake). The app id / secret are set in the admin panel. */
+  IG_GRAPH_URL: z.string().url().default('https://graph.instagram.com'),
+  IG_OAUTH_URL: z.string().url().default('https://api.instagram.com'),
+  IG_AUTHORIZE_URL: z.string().url().default('https://www.instagram.com/oauth/authorize'),
+  IG_API_VERSION: z.string().regex(/^v\d+\.\d+$/).default('v24.0'),
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
   /** "Telegram orqali kiriş" — bot token from @BotFather. The bot confirms the user's own phone number. */
@@ -199,6 +204,12 @@ function load() {
     gotenbergUrl: env.GOTENBERG_URL ?? null,
     appUrl: env.APP_URL.replace(/\/$/, ''),
     webInternalUrl: env.WEB_INTERNAL_URL.replace(/\/$/, ''),
+    instagram: {
+      graphUrl: env.IG_GRAPH_URL.replace(/\/$/, ''),
+      oauthUrl: env.IG_OAUTH_URL.replace(/\/$/, ''),
+      authorizeUrl: env.IG_AUTHORIZE_URL,
+      version: env.IG_API_VERSION,
+    },
     google:
       env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
         ? { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET }

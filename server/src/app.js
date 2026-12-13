@@ -59,6 +59,8 @@ import { adminRoutes, createAnalytics, trackRoutes, uiErrorRoutes, verificationR
 import { COIN_COSTS, COIN_PACKS, SIGNUP_BONUS } from '../../shared/coins.js'
 import { createAiMeter } from './lib/aiMeter.js'
 import leaderRoutes from './modules/leaders/routes.js'
+import { createInstagram } from './modules/instagram/service.js'
+import { instagramPublicRoutes } from './modules/instagram/routes.js'
 import { createLeaders } from './modules/leaders/service.js'
 
 const SEEN_EVERY_MS = 5 * 60_000
@@ -172,7 +174,10 @@ export async function buildApp(config) {
   const leaders = createLeaders({ db, coins, notifier, promos, log: app.log })
   // week / month prizes are paid by an hourly check (not in tests: they call settle themselves)
   const stopLeaders = config.isTest ? () => {} : leaders.start()
-  app.decorate('ctx', { config, db, storage, tokens, pool, files, jobs, auth, coins, promos, promoCodes, payReview, payCheck, originality, notifier, google, bot, telegram, botApi, qalamBot, backupBotApi, backupBot, live, push, driver, analytics, aiMeter, leaders })
+  // Instagram auto-replies (admin «Integratsiya»): reminders + token refresh run every minute (tests call tick)
+  const instagram = createInstagram({ db, config, log: app.log })
+  const stopInstagram = config.isTest ? () => {} : instagram.start()
+  app.decorate('ctx', { config, db, storage, tokens, pool, files, jobs, auth, coins, promos, promoCodes, payReview, payCheck, originality, notifier, google, bot, telegram, botApi, qalamBot, backupBotApi, backupBot, live, push, driver, analytics, aiMeter, leaders, instagram })
 
   /* ── auth decorators ── */
   const loadUser = async (req) => {
@@ -278,6 +283,7 @@ export async function buildApp(config) {
       await api.register(siteRoutes, { prefix: '/site' })
       await api.register(inviteApiRoutes, { prefix: '/invites' })
       await api.register(invitePublicApiRoutes, { prefix: '/i' })
+      await api.register(instagramPublicRoutes, { prefix: '/ig' })
     },
     { prefix: '/api/v1' },
   )
@@ -291,6 +297,7 @@ export async function buildApp(config) {
   app.addHook('onClose', async () => {
     clearInterval(purgeTimer)
     stopLeaders()
+    stopInstagram()
     originality.close()
     app.ctx.bot?.stopPolling()
     app.ctx.botApi?.stopPolling()

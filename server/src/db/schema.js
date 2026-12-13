@@ -745,3 +745,86 @@ export const aiUsage = pgTable(
   },
   (t) => [index('ai_usage_at_idx').on(t.at)],
 )
+
+/**
+ * Instagram auto-replies («Integratsiya» in the admin panel): our own Instagram professional accounts,
+ * connected through Instagram Login (OAuth). The id is the account's Instagram user id — the one
+ * webhooks name in entry.id. The access token is kept encrypted (AES-GCM, key from JWT_SECRET).
+ */
+export const igAccounts = pgTable('ig_accounts', {
+  id: text('id').primaryKey(),
+  username: text('username').notNull(),
+  name: text('name'),
+  pictureUrl: text('picture_url'),
+  accountType: text('account_type'),
+  tokenEnc: text('token_enc').notNull(),
+  tokenExpiresAt: ts('token_expires_at'),
+  /** Webhooks for comments / messages are switched on for this account. */
+  subscribed: boolean('subscribed').notNull().default(false),
+  lastEventAt: ts('last_event_at'),
+  connectedAt: createdAt(),
+  refreshedAt: ts('refreshed_at'),
+})
+
+/** One keyword chat-bot: what starts it (comment / DM / shared post), the words, and the messages it sends. */
+export const igRules = pgTable(
+  'ig_rules',
+  {
+    id: text('id').primaryKey(),
+    accountId: text('account_id').notNull().references(() => igAccounts.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    active: boolean('active').notNull().default(true),
+    /** { comment, dm, share } */
+    triggers: jsonb('triggers').notNull(),
+    /** 'any' | 'keywords' */
+    match: text('match').notNull().default('keywords'),
+    keywords: jsonb('keywords').notNull().default(sql`'[]'::jsonb`),
+    exact: boolean('exact').notNull().default(false),
+    /** 'all' | 'selected' posts */
+    mediaScope: text('media_scope').notNull().default('all'),
+    mediaIds: jsonb('media_ids').notNull().default(sql`'[]'::jsonb`),
+    followCheck: boolean('follow_check').notNull().default(false),
+    /** { greeting: {text, button}, notFollowing: {text, button}, final: {text, button, url, image} } */
+    steps: jsonb('steps').notNull(),
+    /** { enabled, texts[] } — public answers under the comment, one picked at random */
+    commentReplies: jsonb('comment_replies').notNull(),
+    /** { enabled, minutes, text } — sent once when the link was not opened */
+    reminder: jsonb('reminder').notNull(),
+    createdAt: createdAt(),
+    updatedAt: ts('updated_at').notNull().defaultNow(),
+  },
+  (t) => [index('ig_rules_account_idx').on(t.accountId)],
+)
+
+/** One person going through a rule: greeted → (waiting for a follow) → link sent → clicked / reminded. */
+export const igRuns = pgTable(
+  'ig_runs',
+  {
+    id: text('id').primaryKey(),
+    ruleId: text('rule_id').notNull().references(() => igRules.id, { onDelete: 'cascade' }),
+    accountId: text('account_id').notNull(),
+    igUserId: text('ig_user_id').notNull(),
+    username: text('username'),
+    /** 'comment' | 'dm' | 'share' */
+    source: text('source').notNull(),
+    commentId: text('comment_id'),
+    mediaId: text('media_id'),
+    text: text('text'),
+    /** 'greeted' | 'waiting' (not following yet) | 'sent' | 'failed' */
+    stage: text('stage').notNull(),
+    error: text('error'),
+    createdAt: createdAt(),
+    openedAt: ts('opened_at'),
+    sentAt: ts('sent_at'),
+    clickedAt: ts('clicked_at'),
+    remindedAt: ts('reminded_at'),
+    /** The person's last message / button tap: Instagram lets us write for 24 hours after it. */
+    lastUserAt: ts('last_user_at'),
+  },
+  (t) => [
+    uniqueIndex('ig_runs_comment_uq').on(t.commentId),
+    index('ig_runs_rule_idx').on(t.ruleId, t.createdAt),
+    index('ig_runs_user_idx').on(t.accountId, t.igUserId, t.createdAt),
+    index('ig_runs_remind_idx').on(t.stage, t.sentAt),
+  ],
+)

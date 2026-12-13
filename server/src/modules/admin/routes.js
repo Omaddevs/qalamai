@@ -20,6 +20,7 @@ import { promoAdminRoutes } from '../promos/routes.js'
 import { promoCodeAdminRoutes } from '../promocodes/routes.js'
 import { originalityAdminRoutes } from '../originality/routes.js'
 import { aiBalanceAdminRoutes } from './aiBalance.js'
+import { instagramAdminRoutes } from '../instagram/routes.js'
 import { createContentStats } from './content.js'
 import { CREATION_KINDS } from '../../../../shared/creations.js'
 import { SUPPORT_REPLY_MAX } from '../../../../shared/support.js'
@@ -169,6 +170,7 @@ export async function adminRoutes(app) {
     /* ───────── card payments (receipts to check, the cards buyers pay to) ───────── */
     await paymentAdminRoutes(admin)
     await donationAdminRoutes(admin)
+    await instagramAdminRoutes(admin)
     await siteAdminRoutes(admin)
     await promoAdminRoutes(admin, app.ctx.promos)
     await promoCodeAdminRoutes(admin, app.ctx.promoCodes)

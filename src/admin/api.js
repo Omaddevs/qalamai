@@ -69,6 +69,7 @@ export const admin = {
   approveDonation: (id, amount) => request('POST', `/donations/${encodeURIComponent(id)}/approve`, amount ? { amount } : undefined),
   rejectDonation: (id, reason) => request('POST', `/donations/${encodeURIComponent(id)}/reject`, { reason }),
   setDonationPublic: (id, isPublic) => request('POST', `/donations/${encodeURIComponent(id)}/hide`, { public: isPublic }),
+  replyDonation: (id, text) => request('POST', `/donations/${encodeURIComponent(id)}/reply`, { text }),
   saveDonationSettings: (patch) => request('PUT', '/donation-settings', patch),
   paymentCards: () => request('GET', '/payment-cards'),
   savePaymentCards: (cards) => request('PUT', '/payment-cards', cards),

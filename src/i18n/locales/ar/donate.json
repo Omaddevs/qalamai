@@ -58,5 +58,6 @@
   "err.code.DONATE_RANGE": "يجب أن يكون المبلغ بين {min} و{max} UZS",
   "err.code.DONATE_PENDING": "لديك بالفعل {max} مساهمات قيد المراجعة — يُرجى الانتظار",
   "err.code.DONATE_OFF": "التبرعات متوقفة مؤقتًا",
-  "err.code.RECEIPT_USED": "تم إرسال هذا الإيصال من قبل"
+  "err.code.RECEIPT_USED": "تم إرسال هذا الإيصال من قبل",
+  "nt.donation.reply.title": "رسالة شكر من فريق QalamAI 💚"
 }

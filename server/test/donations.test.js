@@ -86,6 +86,17 @@ test('donations: info, receipt, approve → wall + thanks, reject, settings', as
   const notes = await c.req('GET', '/api/v1/notifications')
   assert.ok(notes.body.items.some((n) => n.kind === 'donation.thanks' && n.data.amount === 20000), JSON.stringify(notes.body))
 
+  // a thank-you note from the team reaches the donor as a notice, and the admin list keeps it
+  const note = 'Hurmatli Ali! 20 000 söm yordamingiz uçun rahmat 💚'
+  const rp = await a('POST', `/api/v1/admin/donations/${id}/reply`, { text: `  ${note}  ` })
+  assert.equal(rp.status, 200, JSON.stringify(rp.body))
+  assert.equal(rp.body.reply, note)
+  const notes2 = await c.req('GET', '/api/v1/notifications')
+  assert.ok(notes2.body.items.some((n) => n.kind === 'donation.reply' && n.data.reply === note), JSON.stringify(notes2.body))
+  const listed = await a('GET', '/api/v1/admin/donations?status=approved')
+  assert.equal(listed.body.items.find((x) => x.id === id).reply, note)
+  assert.equal((await a('POST', `/api/v1/admin/donations/${id}/reply`, { text: '' })).status, 400)
+
   // hidden from the wall, still counted
   assert.equal((await a('POST', `/api/v1/admin/donations/${id}/hide`, { public: false })).status, 200)
   const info2 = await fetch(`${srv.base}/api/v1/donations`).then((r) => r.json())
@@ -98,6 +109,7 @@ test('donations: info, receipt, approve → wall + thanks, reject, settings', as
   assert.equal(second.status, 201)
   const rj = await a('POST', `/api/v1/admin/donations/${second.body.donation.id}/reject`, { reason: 'Pul tuşmadi' })
   assert.equal(rj.body.status, 'rejected')
+  assert.equal((await a('POST', `/api/v1/admin/donations/${second.body.donation.id}/reply`, { text: 'Rahmat!' })).status, 409)
 
   const png3 = { data: Buffer.concat([await samplePng(), Buffer.from([1])]), type: 'image/png', name: 'chek3.png' }
   const third = await donate(c, { amount: 7000, method: 'humo' }, png3)

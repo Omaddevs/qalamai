@@ -58,5 +58,6 @@
   "err.code.DONATE_RANGE": "Le montant doit être compris entre {min} et {max} UZS",
   "err.code.DONATE_PENDING": "Vous avez déjà {max} dons en vérification — merci de patienter",
   "err.code.DONATE_OFF": "Les dons sont suspendus",
-  "err.code.RECEIPT_USED": "Ce reçu a déjà été envoyé"
+  "err.code.RECEIPT_USED": "Ce reçu a déjà été envoyé",
+  "nt.donation.reply.title": "Un mot de remerciement de l’équipe QalamAI 💚"
 }

@@ -49,6 +49,7 @@ const NOTICE_TEXT = {
   'leaders.prize': 'coinsIn',
   'payment.rejected': 'payRejected',
   'support.reply': 'supportReply',
+  'donation.reply': 'donationReply',
 }
 
 export function createQalamBot({ db, api, auth, promos, config, storage, log, payReview }) {

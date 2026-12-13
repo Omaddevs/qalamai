@@ -58,5 +58,6 @@
   "err.code.DONATE_RANGE": "Jumlah harus antara {min} dan {max} UZS",
   "err.code.DONATE_PENDING": "Kamu sudah punya {max} donasi yang sedang diperiksa — mohon tunggu",
   "err.code.DONATE_OFF": "Donasi sedang dijeda",
-  "err.code.RECEIPT_USED": "Bukti ini sudah pernah dikirim"
+  "err.code.RECEIPT_USED": "Bukti ini sudah pernah dikirim",
+  "nt.donation.reply.title": "Ucapan terima kasih dari tim QalamAI 💚"
 }

@@ -58,5 +58,6 @@
   "err.code.DONATE_RANGE": "금액은 {min}~{max} UZS 사이여야 해요",
   "err.code.DONATE_PENDING": "확인 중인 후원이 이미 {max}건 있어요 — 잠시만 기다려 주세요",
   "err.code.DONATE_OFF": "후원이 잠시 중단되었어요",
-  "err.code.RECEIPT_USED": "이미 보낸 영수증이에요"
+  "err.code.RECEIPT_USED": "이미 보낸 영수증이에요",
+  "nt.donation.reply.title": "QalamAI 팀의 감사 편지 💚"
 }

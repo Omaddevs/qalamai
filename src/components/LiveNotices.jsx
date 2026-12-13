@@ -64,6 +64,8 @@ function wordsOf(notice) {
       return null // shown on the sign-up screen itself
     case 'announce':
       return { tone: 'info', title: notice.title || t('lv.new'), body: notice.body ?? '' }
+    case 'donation.reply':
+      return { tone: 'gift', title: t('nt.donation.reply.title'), body: d.reply ?? '' }
     case 'support.reply':
       return { tone: 'info', title: t('nt.support.reply.title'), body: d.reply ?? '', action: { label: t('nt.support.reply.action'), run: openQalamChat } }
     default:

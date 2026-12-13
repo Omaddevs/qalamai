@@ -402,6 +402,9 @@ export const donations = pgTable(
     status: text('status', { enum: ['pending', 'approved', 'rejected'] }).notNull().default('pending'),
     reason: text('reason'),
     reviewedAt: ts('reviewed_at'),
+    /** The team's thank-you note to the donor (sent to them as a notice), and when it went. */
+    reply: text('reply'),
+    repliedAt: ts('replied_at'),
     createdAt: createdAt(),
   },
   (t) => [index('donations_status_idx').on(t.status, t.createdAt), index('donations_user_idx').on(t.userId), index('donations_hash_idx').on(t.receiptHash)],

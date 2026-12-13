@@ -2,7 +2,7 @@
 // arrived, then approves (the donor is thanked and, if they allowed it, shown on the wall) or rejects.
 // Here too: switch donations on/off and set this month's goal shown in the dialog.
 import { useState } from 'react'
-import { Check, Eye, EyeOff, Heart, Target, Users, X } from 'lucide-react'
+import { Check, Eye, EyeOff, Heart, MailCheck, Send, Target, Users, X } from 'lucide-react'
 import { admin, apiUrl } from './api.js'
 import { Card, ErrorBox, Kpi, PageHead, RefreshButton, Segmented, useLoad } from './parts.jsx'
 import { ago, dateTime, fmt } from './format.js'
@@ -14,6 +14,102 @@ const STATUSES = [
   { value: 'rejected', label: 'Rad etilgan' },
   { value: 'all', label: 'Hammasi' },
 ]
+// Ready thank-you notes: a click puts the text in the box (the donor's name and sum filled in), then it can be edited
+const THANKS = [
+  {
+    label: 'Samimiy rahmat',
+    text: (n, s) =>
+      `Hurmatli ${n}! ${s} söm yordamingiz uçun çin dildan rahmat. Sizning qöllab-quvvatlaşingiz QalamAI'ni har kuni yanada yaxşiroq qilişimizga kuç beradi. Biz buni heç qaçon unutmaymiz! 💚\n\nHurmat bilan, QalamAI jamoasi`,
+  },
+  {
+    label: 'Jamoa nomidan',
+    text: (n, s) =>
+      `Assalomu alaykum, ${n}! Bizga işonganingiz va ${s} söm hadyangiz uçun butun jamoamiz nomidan katta rahmat. Sizning hissangiz bilan yangi imkoniyatlar ustida işlayapmiz — tez orada ularni birinçilardan bölib körasiz. 🚀\n\nQalamAI jamoasi`,
+  },
+  {
+    label: 'Ilhomli tilak',
+    text: (n, s) =>
+      `Aziz ${n}, siz kabi homiylar borligi — bizning eng katta ilhomimiz. ${s} söm hadyangiz minglab öquvçi va talabalarning ilm yölidagi qadamlariga xizmat qiladi. Sizga omad, baraka va doimo yaxşi kayfiyat tilaymiz! 🙏\n\nMinnatdorçilik bilan, QalamAI jamoasi`,
+  },
+]
+
+function Thanks({ d, onDone }) {
+  const [open, setOpen] = useState(false)
+  const [text, setText] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState(null)
+  const name = d.name || d.user?.name || 'döstimiz'
+  const send = async () => {
+    setBusy(true)
+    setErr(null)
+    try {
+      await admin.replyDonation(d.id, text.trim())
+      setOpen(false)
+      onDone()
+    } catch (e) {
+      setErr(e.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  if (!d.user)
+    return <p className="ad-don-muted">Hisobsiz donat — taşakkurnoma yetib bormaydi</p>
+  return (
+    <div className="ad-don-thanks">
+      {d.reply && !open && (
+        <div className="ad-don-sent">
+          <b>
+            <MailCheck size={14} /> Taşakkurnoma yuborilgan <span className="ad-don-muted">· {ago(d.repliedAt)}</span>
+          </b>
+          <p>{d.reply}</p>
+        </div>
+      )}
+      {open ? (
+        <div className="ad-don-compose">
+          <div className="ad-don-demos">
+            {THANKS.map((x) => (
+              <button key={x.label} type="button" className="ad-don-demo" onClick={() => setText(x.text(name, fmt(d.amount)))}>
+                {x.label}
+              </button>
+            ))}
+          </div>
+          <textarea
+            className="ad-input ad-don-text"
+            rows={5}
+            maxLength={1500}
+            autoFocus
+            value={text}
+            placeholder="Taşakkurnoma matni — yuqoridagi namunalardan birini bosing yoki özingiz yozing"
+            onChange={(e) => setText(e.target.value)}
+          />
+          {err && <p className="ad-don-reason">{err}</p>}
+          <div className="ad-don-acts">
+            <button className="ad-btn ad-btn-primary" disabled={busy || text.trim().length < 2} onClick={send}>
+              <Send size={14} /> Yuboriş
+            </button>
+            <button className="ad-btn" disabled={busy} onClick={() => setOpen(false)}>
+              Bekor
+            </button>
+            <span className="ad-don-muted">Foydalanuvçiga bildiriş (sayt, push va Telegram) bölib boradi</span>
+          </div>
+        </div>
+      ) : (
+        <div className="ad-don-acts">
+          <button
+            className="ad-btn ad-btn-sm"
+            onClick={() => {
+              setText(d.reply || '')
+              setOpen(true)
+            }}
+          >
+            <Heart size={14} /> {d.reply ? 'Yana taşakkurnoma yoziş' : 'Taşakkurnoma yoziş'}
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
 const receiptUrl = (id) => apiUrl(`/api/v1/admin/donations/${encodeURIComponent(id)}/receipt`)
 const digits = (s) => Number(String(s).replace(/\D/g, '')) || 0
 
@@ -143,6 +239,7 @@ function Row({ d, onDone }) {
             </button>
           </div>
         ) : null}
+        {d.status === 'approved' && <Thanks d={d} onDone={onDone} />}
       </div>
     </article>
   )

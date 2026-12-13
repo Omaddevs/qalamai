@@ -43,6 +43,9 @@ export function pushWords(row, lang) {
       return { title: tr('push.referral.reward.title', v), body: tr(d.name ? 'push.referral.reward.body' : 'push.referral.reward.bodyNoName', v) }
     case 'leaders.prize':
       return { title: tr('push.leaders.prize.title', { ...v, place: num(d.place) }), body: tr('push.leaders.prize.body', v) }
+    case 'donation.reply':
+      // the team's own thank-you words, as written in the admin panel
+      return { title: tr('push.donation.reply.title'), body: clip(d.reply) }
     case 'announce':
       return { title: clip(row.title, 120) || tr('push.new'), body: clip(row.body) }
     default:

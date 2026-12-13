@@ -24,6 +24,7 @@ const KIND = {
   'referral.welcome': { icon: Gift, tone: 'teal' },
   'leaders.prize': { icon: Trophy, tone: 'amber' },
   'donation.thanks': { icon: Heart, tone: 'teal' },
+  'donation.reply': { icon: Heart, tone: 'green' },
   announce: { icon: Megaphone, tone: 'blue' },
 }
 
@@ -89,6 +90,9 @@ function words(n, { onCreate, onOpenPricing }) {
       return { title: t('nt.donation.thanks.title'), body: t(d.public ? 'nt.donation.thanks.body' : 'nt.donation.thanks.bodyPrivate', { amount: formatNumber(d.amount ?? 0) }) }
     case 'support.done':
       return { title: t('nt.support.done.title'), body: t('nt.support.done.body', { topic: d.topic ? t(`chat.topic.${d.topic}`) : '' }) }
+    case 'donation.reply':
+      // the team's thank-you note, in their own words
+      return { title: t('nt.donation.reply.title'), body: d.reply ?? '' }
     case 'support.reply':
       // the team's own words, as written in the admin panel
       return { title: t('nt.support.reply.title'), body: d.reply ?? '', action: { label: t('nt.support.reply.action'), run: openQalamChat } }

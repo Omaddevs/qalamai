@@ -1511,6 +1511,35 @@ const SUPPORT_REPLY = {
 }
 for (const [lang, head] of Object.entries(SUPPORT_REPLY)) BY_LANG[lang].supportReply = `💬 <b>${head}</b>\n\n<i>«{question}»</i>\n\n{reply}`
 
+/** Heading of the team's thank-you note to a donor (admin «Donatlar» → Tashakkurnoma). */
+const DONATION_REPLY = {
+  uz: 'QalamAI jamoasidan taşakkurnoma',
+  ru: 'Благодарность от команды QalamAI',
+  en: 'A thank-you note from the QalamAI team',
+  kk: 'QalamAI командасынан алғыс хат',
+  ky: 'QalamAI командасынан ыраазычылык кат',
+  tg: 'Ташаккурнома аз дастаи QalamAI',
+  zh: 'QalamAI 团队的感谢信',
+  hi: 'QalamAI टीम का धन्यवाद पत्र',
+  es: 'Una nota de agradecimiento del equipo de QalamAI',
+  fr: 'Un mot de remerciement de l’équipe QalamAI',
+  ar: 'رسالة شكر من فريق QalamAI',
+  bn: 'QalamAI টিমের ধন্যবাদপত্র',
+  pt: 'Um agradecimento da equipe QalamAI',
+  ur: 'QalamAI ٹیم کی طرف سے شکریہ',
+  id: 'Ucapan terima kasih dari tim QalamAI',
+  de: 'Ein Dankesschreiben vom QalamAI-Team',
+  ja: 'QalamAI チームからの感謝状',
+  tr: 'QalamAI ekibinden teşekkür mektubu',
+  ko: 'QalamAI 팀의 감사 편지',
+  vi: 'Thư cảm ơn từ đội ngũ QalamAI',
+  it: 'Un ringraziamento dal team QalamAI',
+  fa: 'تقدیرنامه از تیم QalamAI',
+  pl: 'Podziękowanie od zespołu QalamAI',
+  uk: 'Подяка від команди QalamAI',
+}
+for (const [lang, head] of Object.entries(DONATION_REPLY)) BY_LANG[lang].donationReply = `💚 <b>${head}</b>\n\n{reply}`
+
 /** Before a language is chosen: the same line for everyone, in the three main languages. */
 const PICK_FIRST = '🌐 Tilni tanlang · Выберите язык · Choose your language'
 

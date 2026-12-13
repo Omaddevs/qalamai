@@ -58,5 +58,6 @@
   "err.code.DONATE_RANGE": "Tutar {min} ile {max} UZS arasında olmalı",
   "err.code.DONATE_PENDING": "Kontrol edilen {max} bağışın zaten var — lütfen bekle",
   "err.code.DONATE_OFF": "Bağışlar durduruldu",
-  "err.code.RECEIPT_USED": "Bu dekont daha önce gönderildi"
+  "err.code.RECEIPT_USED": "Bu dekont daha önce gönderildi",
+  "nt.donation.reply.title": "QalamAI ekibinden teşekkür mektubu 💚"
 }

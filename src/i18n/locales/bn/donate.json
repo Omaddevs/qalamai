@@ -58,5 +58,6 @@
   "err.code.DONATE_RANGE": "পরিমাণ {min} থেকে {max} UZS-এর মধ্যে হতে হবে",
   "err.code.DONATE_PENDING": "আপনার {max}টি অনুদান ইতিমধ্যে যাচাইয়ে আছে — অনুগ্রহ করে অপেক্ষা করুন",
   "err.code.DONATE_OFF": "অনুদান আপাতত বন্ধ",
-  "err.code.RECEIPT_USED": "এই রসিদ আগেই পাঠানো হয়েছে"
+  "err.code.RECEIPT_USED": "এই রসিদ আগেই পাঠানো হয়েছে",
+  "nt.donation.reply.title": "QalamAI টিমের ধন্যবাদপত্র 💚"
 }

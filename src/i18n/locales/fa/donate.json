@@ -58,5 +58,6 @@
   "err.code.DONATE_RANGE": "مبلغ باید بین {min} تا {max} UZS باشد",
   "err.code.DONATE_PENDING": "شما {max} کمک در حال بررسی دارید — لطفاً صبر کنید",
   "err.code.DONATE_OFF": "کمک‌ها فعلاً متوقف است",
-  "err.code.RECEIPT_USED": "این رسید قبلاً ارسال شده است"
+  "err.code.RECEIPT_USED": "این رسید قبلاً ارسال شده است",
+  "nt.donation.reply.title": "تقدیرنامه از تیم QalamAI 💚"
 }

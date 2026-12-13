@@ -58,5 +58,6 @@
   "err.code.DONATE_RANGE": "Сума має бути від {min} до {max} сум",
   "err.code.DONATE_PENDING": "У вас уже {max} пожертви на перевірці — зачекайте",
   "err.code.DONATE_OFF": "Пожертви призупинено",
-  "err.code.RECEIPT_USED": "Цей чек уже надсилали"
+  "err.code.RECEIPT_USED": "Цей чек уже надсилали",
+  "nt.donation.reply.title": "Подяка від команди QalamAI 💚"
 }

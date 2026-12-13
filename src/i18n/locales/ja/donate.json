@@ -58,5 +58,6 @@
   "err.code.DONATE_RANGE": "金額は {min}〜{max} UZS の範囲で入力してください",
   "err.code.DONATE_PENDING": "確認待ちの寄付がすでに {max} 件あります — しばらくお待ちください",
   "err.code.DONATE_OFF": "寄付は一時停止中です",
-  "err.code.RECEIPT_USED": "この明細はすでに送信されています"
+  "err.code.RECEIPT_USED": "この明細はすでに送信されています",
+  "nt.donation.reply.title": "QalamAI チームからの感謝状 💚"
 }

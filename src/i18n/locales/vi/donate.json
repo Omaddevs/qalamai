@@ -58,5 +58,6 @@
   "err.code.DONATE_RANGE": "Số tiền phải từ {min} đến {max} UZS",
   "err.code.DONATE_PENDING": "Bạn đã có {max} khoản ủng hộ đang chờ kiểm tra — vui lòng đợi",
   "err.code.DONATE_OFF": "Tạm dừng nhận ủng hộ",
-  "err.code.RECEIPT_USED": "Biên lai này đã được gửi trước đó"
+  "err.code.RECEIPT_USED": "Biên lai này đã được gửi trước đó",
+  "nt.donation.reply.title": "Thư cảm ơn từ đội ngũ QalamAI 💚"
 }

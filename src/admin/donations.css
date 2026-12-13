@@ -31,3 +31,12 @@
   .ad-donations .ad-kpis { grid-template-columns: 1fr; }
   .ad-don-receipt { width: 64px; height: 84px; }
 }
+.ad-don-thanks { display: grid; gap: 8px; margin-top: 4px; }
+.ad-don-sent { padding: 10px 12px; border-radius: 12px; background: #f4fbe4; border: 1px solid #d9f09c; }
+.ad-don-sent b { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: #3f6b00; }
+.ad-don-sent p { margin: 6px 0 0; white-space: pre-wrap; font-size: 13.5px; }
+.ad-don-compose { display: grid; gap: 8px; }
+.ad-don-demos { display: flex; flex-wrap: wrap; gap: 6px; }
+.ad-don-demo { padding: 6px 12px; border: 1px solid #c6f432; border-radius: 999px; background: #f7fde8; color: #111; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.ad-don-demo:hover { background: #c6f432; }
+.ad-don-text { width: 100%; min-height: 110px; resize: vertical; font: inherit; line-height: 1.45; }

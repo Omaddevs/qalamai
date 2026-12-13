@@ -25,6 +25,7 @@ const KEYS = [
   'nt.referral.reward.bodyNoName',
   'nt.leaders.prize.title',
   'nt.leaders.prize.body',
+  'nt.donation.reply.title',
   'lv.new',
 ]
 const root = new URL('..', import.meta.url).pathname

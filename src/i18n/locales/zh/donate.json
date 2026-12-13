@@ -58,5 +58,6 @@
   "err.code.DONATE_RANGE": "金额须在 {min} 至 {max} UZS 之间",
   "err.code.DONATE_PENDING": "您已有 {max} 笔捐助正在核对，请稍候",
   "err.code.DONATE_OFF": "捐助暂时关闭",
-  "err.code.RECEIPT_USED": "该收据已提交过"
+  "err.code.RECEIPT_USED": "该收据已提交过",
+  "nt.donation.reply.title": "QalamAI 团队的感谢信 💚"
 }

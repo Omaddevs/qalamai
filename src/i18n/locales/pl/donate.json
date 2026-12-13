@@ -58,5 +58,6 @@
   "err.code.DONATE_RANGE": "Kwota musi mieścić się między {min} a {max} UZS",
   "err.code.DONATE_PENDING": "Masz już {max} wpłaty w trakcie sprawdzania — poczekaj",
   "err.code.DONATE_OFF": "Wpłaty są wstrzymane",
-  "err.code.RECEIPT_USED": "To potwierdzenie zostało już wysłane"
+  "err.code.RECEIPT_USED": "To potwierdzenie zostało już wysłane",
+  "nt.donation.reply.title": "Podziękowanie od zespołu QalamAI 💚"
 }

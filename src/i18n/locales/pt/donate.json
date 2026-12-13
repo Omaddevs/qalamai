@@ -58,5 +58,6 @@
   "err.code.DONATE_RANGE": "O valor deve estar entre {min} e {max} UZS",
   "err.code.DONATE_PENDING": "Você já tem {max} doações em análise — aguarde",
   "err.code.DONATE_OFF": "As doações estão pausadas",
-  "err.code.RECEIPT_USED": "Este comprovante já foi enviado"
+  "err.code.RECEIPT_USED": "Este comprovante já foi enviado",
+  "nt.donation.reply.title": "Um agradecimento da equipe QalamAI 💚"
 }

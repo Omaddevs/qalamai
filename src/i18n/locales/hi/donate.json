@@ -58,5 +58,6 @@
   "err.code.DONATE_RANGE": "राशि {min} से {max} UZS के बीच होनी चाहिए",
   "err.code.DONATE_PENDING": "आपके {max} योगदान पहले से जाँच में हैं — कृपया प्रतीक्षा करें",
   "err.code.DONATE_OFF": "दान अभी रुका हुआ है",
-  "err.code.RECEIPT_USED": "यह रसीद पहले ही भेजी जा चुकी है"
+  "err.code.RECEIPT_USED": "यह रसीद पहले ही भेजी जा चुकी है",
+  "nt.donation.reply.title": "QalamAI टीम का धन्यवाद पत्र 💚"
 }

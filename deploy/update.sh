@@ -2,6 +2,13 @@
 # Pull the latest main from GitHub and rebuild QalamAI on the server: `bash /opt/qalamai/deploy/update.sh`
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# One deploy at a time: two runs at once (two sessions shipping together) raced on the same
+# containers and left api «Created» and web «Dead» — the site down until someone noticed.
+exec 9>/var/lock/qalamai-update.lock
+if ! flock -n 9; then
+  echo "another deploy is running — waiting for it to finish"
+  flock -w 1800 9 || { echo "gave up waiting for the other deploy"; exit 1; }
+fi
 git pull --ff-only origin main
 cd deploy
 # keep the hashed files of the live build (and older ones from the last 14 days) in the new image,
@@ -11,8 +18,11 @@ if docker compose cp web:/usr/share/nginx/html/assets/. prev-assets/ >/dev/null 
   find prev-assets -type f -mtime +14 -delete
 fi
 docker compose up -d --build
-# nginx resolves the api container's address once at start; a recreated api gets a new one
-docker compose restart web >/dev/null
+# nginx looks the api's address up again by itself (resolver in nginx.conf); an older web image
+# without that still needs the restart, so only then
+if ! docker compose exec -T web grep -q 'resolver 127.0.0.11' /etc/nginx/conf.d/default.conf 2>/dev/null; then
+  docker compose restart web >/dev/null
+fi
 docker image prune -f >/dev/null
 sleep 10
 docker compose ps --format '{{.Name}} {{.Status}}'

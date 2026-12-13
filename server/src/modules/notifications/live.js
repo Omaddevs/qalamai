@@ -25,7 +25,9 @@ export function createLiveHub({ log } = {}) {
     attach(userId, req, res) {
       res.writeHead(200, {
         'content-type': 'text/event-stream; charset=utf-8',
-        'cache-control': 'no-store',
+        // no-transform: Caddy must not compress a stream that stays open for 25 minutes — every open
+        // tab held a zstd compressor (megabytes) and Caddy was killed when its memory ran out
+        'cache-control': 'no-store, no-transform',
         connection: 'keep-alive',
         // nginx must pass every event on at once instead of buffering the response
         'x-accel-buffering': 'no',

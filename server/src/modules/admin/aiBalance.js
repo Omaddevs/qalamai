@@ -136,7 +136,9 @@ export async function aiBalanceAdminRoutes(admin) {
     const res = reply.raw
     res.writeHead(200, {
       'content-type': 'text/event-stream; charset=utf-8',
-      'cache-control': 'no-store',
+      // no-transform: the TLS proxy must not compress a stream that stays open (each one held a
+      // compressor's buffers until the proxy ran out of memory)
+      'cache-control': 'no-store, no-transform',
       connection: 'keep-alive',
       'x-accel-buffering': 'no',
     })

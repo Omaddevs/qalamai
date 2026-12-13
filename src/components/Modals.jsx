@@ -55,7 +55,7 @@ export function AppModal({ app, initialText = '', onClose, onCreate, onOpenPrici
 
       {cost ? (
         <div className="app-cost">
-          <span>{t('app.costEach')}{costInfo.per ? ` (${costInfo.per})` : ''}</span>
+          <span>{t('app.costEach')}{costInfo.per ? ` (${costInfo.per})` : costInfo.pages ? ` (${costInfo.note})` : ''}</span>
           <CoinPrice cost={cost} size={16} />
         </div>
       ) : app.soon ? null : (

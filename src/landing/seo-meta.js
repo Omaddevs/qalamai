@@ -4,7 +4,7 @@
 // moves between pages without a reload, so both always agree.
 import { LANGS, DEFAULT_LANG, formatNumber } from '../../shared/i18n.js'
 import { convert } from '../../shared/alifbo.js'
-import { COIN_COSTS, SIGNUP_BONUS, priceFor } from '../../shared/coins.js'
+import { COIN_COSTS, SIGNUP_BONUS, priceFor, docCost } from '../../shared/coins.js'
 import { PLAN_LIMITS } from '../../server/src/modules/plans/plans.js'
 
 export const SITE_NAME = 'QalamAI'
@@ -49,9 +49,12 @@ export const searchSpelling = (text, lang) =>
 
 /** Placeholders of a product page: its price in coins and in söm, the sign-up bonus, the file-deck price. */
 export const productVars = (page, lang) => {
-  const cost = COIN_COSTS[page.coins].cost
+  const c = COIN_COSTS[page.coins]
+  const cost = c.cost
   const fileCost = COIN_COSTS['prezentatsiya-fayl'].cost
-  return { cost, som: formatNumber(priceFor(Math.max(cost, 10)) ?? cost * 100, lang), bonus: SIGNUP_BONUS, fileCost }
+  // a document priced by its pages: the price is for its standard size, with the first and last page options
+  const byPages = c.steps ? { pages: c.pages[0], lowPages: c.steps[0], low: docCost(page.coins, c.steps[0]), highPages: c.steps.at(-1), high: docCost(page.coins, c.steps.at(-1)) } : {}
+  return { cost, som: formatNumber(priceFor(Math.max(cost, 10)) ?? cost * 100, lang), bonus: SIGNUP_BONUS, fileCost, ...byPages }
 }
 
 /** Everything a product page says, in one language: steps, what is included, its own FAQ. */
@@ -62,7 +65,7 @@ export function productContent(page, tr, lang) {
     steps: say('steps').split('|'),
     incl: say('incl').split('|'),
     faq: [1, 2, 3, 4].map((n) => [say(`q${n}`), say(`a${n}`, v)]),
-    price: searchSpelling(tr('pp.price', v), lang),
+    price: searchSpelling(tr(v.pages ? 'pp.pricePages' : 'pp.price', v), lang),
     label: (key) => searchSpelling(tr(`pp.${key}`), lang),
   }
 }

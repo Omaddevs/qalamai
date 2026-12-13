@@ -6,9 +6,12 @@ import { createServer } from 'node:http'
 import { client, startServer } from './helpers.js'
 import { docCost } from '../../shared/coins.js'
 
+const asked = []
 const fake = createServer((req, res) => {
-  req.resume()
+  let body = ''
+  req.on('data', (c) => (body += c))
   req.on('end', () => {
+    asked.push(JSON.parse(body))
     res.writeHead(200, { 'content-type': 'text/event-stream' })
     const ev = (type, data) => res.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`)
     const text = `${JSON.stringify({ id: 0, p: [Array(2000).fill('matn').join(' ')] })}\n`
@@ -61,4 +64,14 @@ test('not enough coins for many pages: refused before writing', async () => {
   const c = await member(150) // 40 bonus + 150 = 190: enough for 30 pages, not for 50
   const r = await fill(c, { kind: 'Kurs işi', topic: 'Soliq tizimi', lang: 'uz', pages: 50, ref: 'fill-pages-0002', tasks: [{ id: 0, t: 'p', hint: 'chapter' }] })
   assert.equal(r.error?.code, 'NOT_ENOUGH_COINS')
+})
+
+test('a one-price document is written to its own small size, whatever pages the request names', async () => {
+  const c = await member(200)
+  const before = await balance(c)
+  asked.length = 0
+  const events = await fill(c, { kind: 'Biznes reja', topic: 'Nonvoyxona', lang: 'uz', pages: 120, ref: 'fill-pages-0003', tasks: [{ id: 0, t: 'p', hint: 'summary' }] })
+  assert.ok(events.some((e) => e.type === 'done'))
+  assert.equal(await balance(c), before - docCost('biznes-reja'))
+  assert.match(asked.at(-1).messages[0].content, /about 15 A4 pages/)
 })

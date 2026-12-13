@@ -24,6 +24,8 @@ const off = () => new AppError(503, 'AI_OFF', 'AI hozirça ulanmagan')
 const REF = { type: 'string', minLength: 6, maxLength: 80, pattern: '^[A-Za-z0-9:_-]+$' }
 const DOC_KINDS = ['Referat', 'Kurs işi', 'Mustaqil iş', 'Diplom işi', 'Dissertatsiya', 'Maqola', 'Dars işlanma', 'Öquv qöllanma', 'Biznes reja'] // i18n-ignore (type ids)
 const CARD_KINDS = ['Hisobot', 'Portfolio', 'Taklifnoma']
+/** The most pages a one-price document (biznes reja ≈ 10–15, dars işlanma ≈ 2) is written to. */
+const FLAT_DOC_PAGES = 15
 
 /** @param {import('fastify').FastifyInstance} app */
 export default async function aiRoutes(app) {
@@ -275,8 +277,9 @@ export default async function aiRoutes(app) {
       if (!action || !KIND_NAMES[kind]) throw new AppError(400, 'BAD_KIND', 'Bunday hujjat turi yöq')
       if (DOC_KINDS.includes(kind)) {
         if (!req.body.tasks?.length) throw new AppError(400, 'BAD_REQUEST', 'Hujjat tuzilmasi kelmadi')
-        // a document priced by its pages pays for the pages it is written to (kept inside the type's range)
-        const pages = docPages(action, req.body.pages) ?? req.body.pages ?? 10
+        // a document priced by its pages pays for them (kept inside the type's range); one with a single
+        // price (biznes reja, dars işlanma) is written to its own small size whatever the request says
+        const pages = docPages(action, req.body.pages) ?? Math.min(FLAT_DOC_PAGES, req.body.pages ?? 10)
         // the app's structures have ~20 prose pieces at most: many more would make the budget meaningless
         if (req.body.tasks.filter((x) => x.t === 'p' || x.t === 'blocks').length > 60) throw new AppError(400, 'BAD_REQUEST', 'Hujjat tuzilmasi juda katta')
         return streamJob(req, reply, { action, ref, topic, price: docCost(action, pages), meta: { pages } }, (send, signal) => ai.doc({ kind, topic, lang, pages, tasks: req.body.tasks, extra }, { emit: send, signal }))

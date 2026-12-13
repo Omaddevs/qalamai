@@ -182,7 +182,8 @@ export function appendPiece(pages, task, piece) {
   if (!html?.includes(mark) || !(piece.blocks?.length || piece.p?.length)) return pages
   const add = piece.blocks ? blocksHtml(piece.blocks, task.ex || '') : (piece.p ?? []).map((x) => `<p>${esc(x)}</p>`).join('')
   const next = [...pages]
-  next[task.page] = html.replace(mark, add + mark)
+  // a function, not a string: «$&», «$'» or «$$» in the AI's text must stay text
+  next[task.page] = html.replace(mark, () => add + mark)
   return next
 }
 

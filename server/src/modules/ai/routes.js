@@ -11,7 +11,7 @@
 //   POST /ai/handwriting — «Qöl yozuvi → Word»: photos of handwritten pages → document blocks
 import { PassThrough } from 'node:stream'
 import { AppError } from '../../lib/errors.js'
-import { ACTION_BY_TYPE } from '../../../../shared/coins.js'
+import { ACTION_BY_TYPE, docCost, docPages } from '../../../../shared/coins.js'
 import { createAi } from './service.js'
 import { createWebImages } from './webImages.js'
 import { BRIEF_MAX, DECK_LANGS, DECK_TYPES, NEEDS_MAX, PLAN_FIXED, PLAN_MAX, SOURCE_MAX, SOURCE_ROLES, SOURCES_MAX } from './deck.js'
@@ -39,10 +39,10 @@ export default async function aiRoutes(app) {
    * Charges `action` once for `ref`, then streams what `work(send, signal)` emits. Refunds on failure
    * or when the browser goes away before the end.
    */
-  async function streamJob(req, reply, { action, ref, topic, qty = 1 }, work) {
+  async function streamJob(req, reply, { action, ref, topic, qty = 1, price = null, meta = {} }, work) {
     if (!ai) throw off()
     // one paid ref = one result: a ref that was seen before (used, or refunded) is not free again
-    const paid = await coins.spend(req.user, action, { qty, ref, meta: { topic: String(topic ?? '').slice(0, 300), ai: true } })
+    const paid = await coins.spend(req.user, action, { qty, ref, price, meta: { ...meta, topic: String(topic ?? '').slice(0, 300), ai: true } })
     if (paid.repeated) throw new AppError(409, 'REF_USED', 'Bu tölov allaqaçon işlatilgan')
 
     const out = new PassThrough()
@@ -275,8 +275,11 @@ export default async function aiRoutes(app) {
       if (!action || !KIND_NAMES[kind]) throw new AppError(400, 'BAD_KIND', 'Bunday hujjat turi yöq')
       if (DOC_KINDS.includes(kind)) {
         if (!req.body.tasks?.length) throw new AppError(400, 'BAD_REQUEST', 'Hujjat tuzilmasi kelmadi')
-        const pages = req.body.pages ?? 10
-        return streamJob(req, reply, { action, ref, topic }, (send, signal) => ai.doc({ kind, topic, lang, pages, tasks: req.body.tasks, extra }, { emit: send, signal }))
+        // a document priced by its pages pays for the pages it is written to (kept inside the type's range)
+        const pages = docPages(action, req.body.pages) ?? req.body.pages ?? 10
+        // the app's structures have ~20 prose pieces at most: many more would make the budget meaningless
+        if (req.body.tasks.filter((x) => x.t === 'p' || x.t === 'blocks').length > 60) throw new AppError(400, 'BAD_REQUEST', 'Hujjat tuzilmasi juda katta')
+        return streamJob(req, reply, { action, ref, topic, price: docCost(action, pages), meta: { pages } }, (send, signal) => ai.doc({ kind, topic, lang, pages, tasks: req.body.tasks, extra }, { emit: send, signal }))
       }
       if (!req.body.slides?.length) throw new AppError(400, 'BAD_REQUEST', 'Slaydlar kelmadi')
       return streamJob(req, reply, { action, ref, topic }, (send, signal) => ai.cards({ kind, topic, lang, slides: req.body.slides, extra }, { emit: send, signal }))

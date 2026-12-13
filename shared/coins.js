@@ -10,19 +10,23 @@
 /** Röyxatdan ötganda bir marta beriladi (bitta prezentatsiyaga yetadi). */
 export const SIGNUP_BONUS = 40
 
-/** AI amallari. `per` bölsa, narx şu birlik uçun (masalan, 1 bet yoki 1 000 söz). */
+/**
+ * AI amallari. `per` bölsa, narx şu birlik uçun (masalan, 1 bet yoki 1 000 söz).
+ * `pages: [standart, eñ kam, eñ köp]` bölsa, hujjat narxi bet soniga bog'liq: `cost` standart hajm
+ * uçun, boşqa hajm proporsional (docCost). Oraliq bosh sahifadagi bet tanlaş bilan bir xil (src/blueprints.js).
+ */
 export const COIN_COSTS = {
   prezentatsiya: { label: 'Prezentatsiya', cost: 35, note: '10–30 slayd' },
   'prezentatsiya-fayl': { label: 'Prezentatsiya fayldan', cost: 60, note: 'PDF · Word · PowerPoint' },
-  referat: { label: 'Referat', cost: 80, note: '5–30 bet' },
-  'kurs-ishi': { label: 'Kurs işi', cost: 190, note: '20–50 bet' },
-  diplom: { label: 'Diplom işi', cost: 400, note: '70–80 bet' },
-  dissertatsiya: { label: 'Dissertatsiya', cost: 600, note: '100–120 bet' },
-  maqola: { label: 'Maqola', cost: 40, note: '5–15 bet' },
-  'mustaqil-ish': { label: 'Mustaqil iş', cost: 50, note: '5–30 bet' },
+  referat: { label: 'Referat', cost: 80, pages: [10, 3, 60], note: '10 bet' },
+  'kurs-ishi': { label: 'Kurs işi', cost: 190, pages: [30, 10, 100], note: '30 bet' },
+  diplom: { label: 'Diplom işi', cost: 400, pages: [70, 40, 120], note: '70 bet' },
+  dissertatsiya: { label: 'Dissertatsiya', cost: 600, pages: [100, 60, 120], note: '100 bet' },
+  maqola: { label: 'Maqola', cost: 40, pages: [5, 3, 20], note: '5 bet' },
+  'mustaqil-ish': { label: 'Mustaqil iş', cost: 50, pages: [10, 5, 30], note: '10 bet' },
   'dars-ishlanma': { label: 'Dars işlanma', cost: 35, note: '1 dars' },
   // OTM öquv-uslubiy qöllanma: ~15 bet matn + testlar ≈ 14k çiqiş token (Opus 5.5) ≈ $0,33 → 90 coin
-  'oquv-qollanma': { label: 'Öquv qöllanma', cost: 90, note: '10–40 bet' }, // i18n-ignore (shown via coin.note.*)
+  'oquv-qollanma': { label: 'Öquv qöllanma', cost: 90, pages: [15, 8, 60], note: '15 bet' }, // i18n-ignore (shown via coin.note.*)
   'biznes-reja': { label: 'Biznes reja', cost: 80, note: '10–15 bet' },
   hisobot: { label: 'Hisobot', cost: 35, note: 'slaydlar' },
   taklifnoma: { label: 'Taklifnoma', cost: 10, note: '1 karta' },
@@ -153,6 +157,26 @@ export const FREE_FEATURES = ['Fayl studiyasi (PDF ↔ Word, siqiş, fon öçiri
 
 /** Bir marta coin sotib olganlarga doimiy oçiladi. */
 export const PREMIUM_PERKS = ['Watermarksiz yuklab oliş', 'Barça Pro şablonlar va Brend töplami', 'Katta fayllar (200 MB gaça)']
+
+/** The pages a document of this action may have: `pages` kept inside the type's range (its standard when not given). */
+export function docPages(action, pages) {
+  const range = COIN_COSTS[action]?.pages
+  if (!range) return null
+  const [std, low, high] = range
+  const n = Math.round(Number(pages))
+  return Number.isFinite(n) && n > 0 ? Math.min(high, Math.max(low, n)) : std
+}
+
+/**
+ * What a document costs: priced by its pages — the cost of the type's standard size, in proportion
+ * (Kurs işi 30 bet = 190, 50 bet = 317). Types without pages keep their one price.
+ */
+export function docCost(action, pages) {
+  const c = COIN_COSTS[action]
+  if (!c) return null
+  if (!c.pages) return c.cost
+  return Math.max(1, Math.round((c.cost * docPages(action, pages)) / c.pages[0]))
+}
 
 export const costOf = (action, qty = 1) => {
   const c = COIN_COSTS[action]

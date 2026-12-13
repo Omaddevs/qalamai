@@ -3,11 +3,11 @@
 import { useEffect, useState } from 'react'
 import { AI_PAGE_TYPES } from '../shared/slideIcons.js'
 import { ApiError, api, currentUser, ensureSession, onUser, request, streamLines, updateUser } from './api.js'
-import { ACTION_BY_APP, ACTION_BY_TYPE, COIN_COSTS, COIN_PACKS, CUSTOM_COINS, RECEIPT_MAX_MB, SIGNUP_BONUS, coinRate, costOf, priceFor } from '../shared/coins.js'
+import { ACTION_BY_APP, ACTION_BY_TYPE, COIN_COSTS, COIN_PACKS, CUSTOM_COINS, RECEIPT_MAX_MB, SIGNUP_BONUS, coinRate, costOf, docCost, docPages, priceFor } from '../shared/coins.js'
 import { FREE_FEATURES as FREE, PREMIUM_PERKS as PREMIUM } from '../shared/coins.js'
 import { formatNumber, t } from './i18n/index.js'
 
-export { ACTION_BY_APP, ACTION_BY_TYPE, COIN_COSTS, COIN_PACKS, CUSTOM_COINS, RECEIPT_MAX_MB, SIGNUP_BONUS, coinRate, costOf, priceFor }
+export { ACTION_BY_APP, ACTION_BY_TYPE, COIN_COSTS, COIN_PACKS, CUSTOM_COINS, RECEIPT_MAX_MB, SIGNUP_BONUS, coinRate, costOf, docCost, docPages, priceFor }
 
 // Display texts follow the interface language (src/i18n/msg/coins.js); ids and prices stay in shared/coins.js.
 const ACTION_KIND = {
@@ -19,6 +19,8 @@ const getter = (obj, key, get) => Object.defineProperty(obj, key, { get, enumera
 for (const [id, c] of Object.entries(COIN_COSTS)) {
   getter(c, 'label', () => t(`kind.${ACTION_KIND[id]}`))
   if (c.per) getter(c, 'per', () => t(id === 'tarjima' ? 'coin.per.words' : id === 'taqdimotchi' ? 'coin.per.slides' : 'coin.per.page'))
+  // a document priced by its pages: the price shown is for its standard size
+  else if (c.pages) getter(c, 'note', () => t('coin.note.pages', { n: c.pages[0] }))
   else getter(c, 'note', () => t(`coin.note.${id}`))
 }
 for (const p of COIN_PACKS) getter(p, 'label', () => t(`coin.pack.${p.id}`))
@@ -66,17 +68,18 @@ const newRef = () => `r-${crypto.randomUUID?.() ?? `${Date.now()}-${Math.random(
  * Pay for an AI action. Resolves to { ref, cost, balance } — or, when it can't be paid,
  * opens the coin shop with the reason and resolves to null.
  */
-export async function spendCoins(action, { qty = 1, topic, ref: fixedRef } = {}) {
+export async function spendCoins(action, { qty = 1, topic, pages, ref: fixedRef } = {}) {
   // a fixed ref makes the charge one-time: paying again with the same ref costs nothing
   const ref = fixedRef ?? newRef()
   try {
-    const r = await api.post('/coins/spend', { action, ref, ...(qty > 1 ? { qty } : {}), ...(topic ? { topic: topic.slice(0, 300) } : {}) })
+    const priced = Boolean(COIN_COSTS[action]?.pages)
+    const r = await api.post('/coins/spend', { action, ref, ...(qty > 1 ? { qty } : {}), ...(priced ? { pages: docPages(action, pages) } : {}), ...(topic ? { topic: topic.slice(0, 300) } : {}) })
     updateUser({ coins: r.balance })
     return { ref, cost: r.cost, balance: r.balance }
   } catch (err) {
     if (err instanceof ApiError && ['NOT_ENOUGH_COINS', 'REGISTER_REQUIRED'].includes(err.code)) {
       if (err.details?.balance != null) updateUser({ coins: err.details.balance })
-      openCoinShop({ code: err.code, need: err.details?.need ?? costOf(action, qty), action })
+      openCoinShop({ code: err.code, need: err.details?.need ?? (COIN_COSTS[action]?.pages ? docCost(action, pages) : costOf(action, qty)), action })
       return null
     }
     throw err
@@ -128,7 +131,9 @@ export const analyzeBrief = (text, lang, { docs = null, ...opts } = {}) => api.p
  * Events: start · fill (doc piece) · card (slide rewrite) · done · error. Same answers as aiDeck.
  */
 export function aiFill(body, opts = {}) {
-  return aiStream('/ai/fill', { ...body, topic: body.topic.slice(0, 300) }, ACTION_BY_TYPE[body.kind], opts)
+  const action = ACTION_BY_TYPE[body.kind]
+  // a document priced by its pages: the coin shop asks for what these pages cost
+  return aiStream('/ai/fill', { ...body, topic: body.topic.slice(0, 300) }, action, { ...opts, ...(COIN_COSTS[action]?.pages ? { need: docCost(action, body.pages) } : {}) })
 }
 
 /**
@@ -148,7 +153,7 @@ export function aiNarrate(body, opts = {}) {
 }
 
 /** Streams an AI endpoint; true when it ran, null when it couldn't be paid (the coin shop opens). */
-async function aiStream(path, body, action, { onEvent, signal, qty = 1 } = {}) {
+async function aiStream(path, body, action, { onEvent, signal, qty = 1, need = null } = {}) {
   try {
     await streamLines(path, { ...body, ref: newRef() }, {
       signal,
@@ -161,7 +166,7 @@ async function aiStream(path, body, action, { onEvent, signal, qty = 1 } = {}) {
   } catch (err) {
     if (err instanceof ApiError && ['NOT_ENOUGH_COINS', 'REGISTER_REQUIRED'].includes(err.code)) {
       if (err.details?.balance != null) updateUser({ coins: err.details.balance })
-      openCoinShop({ code: err.code, need: err.details?.need ?? costOf(action, qty), action })
+      openCoinShop({ code: err.code, need: err.details?.need ?? need ?? costOf(action, qty), action })
       return null
     }
     throw err

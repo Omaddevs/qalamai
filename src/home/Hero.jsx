@@ -12,7 +12,7 @@ import { blueprintOf, docHtml, fileDeck } from '../blueprints.js'
 import { DOC_STYLE_IDS, docStyleFor, docStyleOf, setTypeTemplate, typeTemplate, withDocStyle } from '../docStyles.js'
 import { CREATE, CatTile } from './create.jsx'
 import { CoinIcon } from '../components/Coins.jsx'
-import { ACTION_BY_TYPE, COIN_COSTS, refundCoins, spendCoins } from '../coins.js'
+import { ACTION_BY_TYPE, COIN_COSTS, docCost, refundCoins, spendCoins } from '../coins.js'
 import { useAiDeck } from './useAiDeck.jsx'
 import { useAiFill } from './useAiFill.jsx'
 import { DeckLangPicker, buildIn, deckLangs, defaultDeckLang, fallbackOf } from './DeckLang.jsx'
@@ -416,7 +416,8 @@ export default function Hero({ mode, onMode, q, onQ, inputRef, typeLabel, onType
   }
 
   const action = fromFile ? 'prezentatsiya-fayl' : ACTION_BY_TYPE[type.id]
-  const cost = COIN_COSTS[action]?.cost
+  // a document priced by its pages shows what the chosen pages cost
+  const cost = COIN_COSTS[action]?.pages ? docCost(action, opts.count) : COIN_COSTS[action]?.cost
 
   const submit = async (e) => {
     e.preventDefault()
@@ -470,7 +471,7 @@ export default function Hero({ mode, onMode, q, onQ, inputRef, typeLabel, onType
     setPaying(true)
     let paid = null
     try {
-      paid = action ? await spendCoins(action, { topic }) : {}
+      paid = action ? await spendCoins(action, { topic, pages: opts.count }) : {}
       if (!paid) return
     } catch (err) {
       notify?.(err.message)

@@ -1,7 +1,7 @@
 import { after, before, describe, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { client, startServer } from './helpers.js'
-import { COIN_COSTS, COIN_PACKS, SIGNUP_BONUS } from '../../shared/coins.js'
+import { COIN_COSTS, COIN_PACKS, SIGNUP_BONUS, docCost, docPages } from '../../shared/coins.js'
 import { schema } from '../src/db/index.js'
 import { ID_PREFIX, newId } from '../src/lib/ids.js'
 
@@ -68,6 +68,31 @@ describe('QalamCoin', () => {
     assert.equal(big.status, 402)
     assert.equal(big.body.error.code, 'NOT_ENOUGH_COINS')
     assert.equal(big.body.error.details.balance, a.body.balance)
+  })
+
+  test('documents are priced by their pages: the standard size keeps its price', () => {
+    assert.equal(docCost('kurs-ishi', 30), 190)
+    assert.equal(docCost('kurs-ishi', 50), 317)
+    assert.equal(docCost('referat', 5), 40)
+    assert.equal(docCost('oquv-qollanma', 20), 120)
+    assert.equal(docCost('diplom', 70), 400)
+    // outside the range: kept inside it; nothing given: the standard size
+    assert.equal(docPages('referat', 1), 3)
+    assert.equal(docPages('mustaqil-ish', 500), 30)
+    assert.equal(docCost('referat'), COIN_COSTS.referat.cost)
+    // types without pages keep one price
+    assert.equal(docCost('biznes-reja', 40), COIN_COSTS['biznes-reja'].cost)
+    assert.equal(docCost('prezentatsiya', 20), COIN_COSTS.prezentatsiya.cost)
+  })
+
+  test('spending for a document charges for its pages', async () => {
+    const { c } = await toppedUp()
+    const r = await c.req('POST', '/api/v1/coins/spend', { json: { action: 'referat', pages: 5, ref: 'pages-0001' } })
+    assert.equal(r.status, 200)
+    assert.equal(r.body.cost, 40)
+    // a too-small number does not make it cheaper than the type's smallest size
+    const tiny = await c.req('POST', '/api/v1/coins/spend', { json: { action: 'maqola', pages: 1, ref: 'pages-0002' } })
+    assert.equal(tiny.body.cost, docCost('maqola', 3))
   })
 
   test('parallel spends never overdraw', async () => {

@@ -13,6 +13,7 @@ export default {
   'coin.note.hisobot': { uz: 'slaydlar', ru: 'слайды', en: 'slides', kk: 'слайдтар', ky: 'слайддар', tg: 'слайдҳо' },
   'coin.note.taklifnoma': { uz: '1 karta', ru: '1 открытка', en: '1 card', kk: '1 карта', ky: '1 карта', tg: '1 корт' },
   'coin.note.portfolio': { uz: 'slaydlar', ru: 'слайды', en: 'slides', kk: 'слайдтар', ky: 'слайддар', tg: 'слайдҳо' },
+  'coin.note.pages': { uz: '{n} bet uçun · bet soniga qarab', ru: 'за {n} стр. · зависит от числа страниц', en: 'for {n} pages · by page count', kk: '{n} бет үшін · бет санына қарай', ky: '{n} бет үчүн · бет санына жараша', tg: 'барои {n} саҳифа · вобаста ба шумораи саҳифаҳо' },
   'coin.per.page': { uz: 'har 1 bet', ru: 'за 1 страницу', en: 'per page', kk: 'әр 1 бет', ky: 'ар 1 бет', tg: 'барои ҳар 1 саҳифа' },
   'coin.per.words': { uz: 'har 1 000 söz', ru: 'за 1 000 слов', en: 'per 1,000 words', kk: 'әр 1 000 сөз', ky: 'ар 1 000 сөз', tg: 'барои ҳар 1 000 калима' },
   'coin.per.slides': { uz: 'har 10 slayd', ru: 'за 10 слайдов', en: 'per 10 slides', kk: 'әр 10 слайд', ky: 'ар 10 слайд', tg: 'барои ҳар 10 слайд' },

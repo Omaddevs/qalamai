@@ -2,7 +2,7 @@ import { eq } from 'drizzle-orm'
 import { schema } from '../../db/index.js'
 import { AppError, forbidden, notFound } from '../../lib/errors.js'
 import { randomToken } from '../../lib/crypto.js'
-import { COIN_COSTS, COIN_PACKS, SIGNUP_BONUS } from '../../../../shared/coins.js'
+import { COIN_COSTS, COIN_PACKS, SIGNUP_BONUS, docCost, docPages } from '../../../../shared/coins.js'
 
 const ref = { type: 'string', minLength: 6, maxLength: 80, pattern: '^[A-Za-z0-9:_-]+$' }
 const entry = (e) => ({ id: e.id, delta: e.delta, balance: e.balance, reason: e.reason, item: e.item, createdAt: e.createdAt })
@@ -40,6 +40,8 @@ export default async function coinRoutes(app) {
             properties: {
               action: { type: 'string', enum: Object.keys(COIN_COSTS) },
               qty: { type: 'number', minimum: 1, maximum: 1000 },
+              // a document priced by its pages (shared/coins.js COIN_COSTS[action].pages)
+              pages: { type: 'integer', minimum: 1, maximum: 200 },
               ref,
               topic: { type: 'string', maxLength: 300 },
             },
@@ -48,7 +50,9 @@ export default async function coinRoutes(app) {
       },
       async (req) => {
         const { action, qty, ref: r, topic } = req.body
-        const res = await coins.spend(req.user, action, { qty, ref: r, meta: topic ? { topic } : {} })
+        const priced = COIN_COSTS[action].pages
+        const pages = priced ? docPages(action, req.body.pages) : null
+        const res = await coins.spend(req.user, action, { qty, ref: r, ...(priced ? { price: docCost(action, pages) } : {}), meta: { ...(topic ? { topic } : {}), ...(pages ? { pages } : {}) } })
         return { balance: res.balance, cost: res.cost, repeated: res.repeated, entry: entry(res.entry) }
       },
     )

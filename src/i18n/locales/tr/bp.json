@@ -161,6 +161,7 @@
   "bp.ki.structLead": "Dönem ödevinin yapısı.",
   "bp.ki.struct": "Dönem ödevi; giriş, {n} bölüm, sonuç ve öneriler, kaynakça ve eklerden oluşur. Toplam uzunluk: {count} sayfa.",
   "bp.ki.conclText": "Bu dönem ödevinde {T} konusunda yapılan araştırma şu sonuçlara ulaştırmıştır:",
+  "bp.ki.conclHint": "Araştırmanın tamamını özetleyin: her görevin nasıl çözüldüğü, temel sonuçlar ve bunların kuramsal ve uygulamalı önemi. Uzunluk: yaklaşık 2 sayfa.",
   "bp.ki.conclItem": "{r}. bölümden çıkan temel sonuç",
   "bp.ki.props": "Öneriler:",
   "bp.ki.propItems": "birinci öneri — ne, kim, ne zaman|ikinci öneri|üçüncü öneri",

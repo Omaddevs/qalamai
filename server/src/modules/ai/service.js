@@ -3,7 +3,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { BRIEF_SYSTEM, SYSTEM, briefPrompt, cleanBrief, cleanCheck, cleanSlide, deckPrompt, jsonLineReader, lineReader, localize, parseLine, parseObject, planSplit, PLAN_FIXED, scriptOwners } from './deck.js'
 import { pickImage } from './images.js'
-import { FILL_SYSTEM, cardsPrompt, cleanCard, cleanPiece, docPrompt } from './fill.js'
+import { FILL_SYSTEM, LENGTH_KINDS, SHORT, cardsPrompt, cleanCard, cleanPiece, docBudget, docPrompt, morePrompt, pieceWords, splitTasks } from './fill.js'
 import { cleanNarration, narratePrompt, narrateSystem } from './narrate.js'
 import { HW_SYSTEM, cleanBlock, hwContent, unsureCount } from './handwriting.js'
 import { cleanDesign, encodeDesign } from '../../../../shared/aiDesign.js'
@@ -277,9 +277,11 @@ export function createAi(cfg, { log, web = null, meter = null } = {}) {
   }
 
   /** One streamed call; every complete output line goes to onLine. Resolves with the final message. */
-  async function streamCall({ system, user, maxTokens }, onLine, signal) {
+  async function streamCall({ system, user, maxTokens, cache = false }, onLine, signal) {
     const reader = lineReader(onLine)
-    const params = { model: cfg.model, max_tokens: maxTokens, system, output_config: { effort: cfg.effort }, messages: [{ role: 'user', content: user }] }
+    // a system prompt shared by several calls at once (a document written in parts) is cached
+    const sys = cache ? [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }] : system
+    const params = { model: cfg.model, max_tokens: maxTokens, system: sys, output_config: { effort: cfg.effort }, messages: [{ role: 'user', content: user }] }
     const stream = FALLBACK_MODELS.test(cfg.model)
       ? client.beta.messages.stream({ ...params, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' }, { signal })
       : client.messages.stream(params, { signal })
@@ -293,26 +295,112 @@ export function createAi(cfg, { log, web = null, meter = null } = {}) {
   }
 
   /**
-   * Writes the missing pieces of a document. Emits { type: 'fill', id, p | items | text } per piece.
+   * Writes the missing pieces of a document. Emits { type: 'fill', id, p | items | text | blocks | tests }
+   * per piece, then { type: 'more', id, p | blocks } for text added to the end of a piece.
+   * A long document is written in parts at the same time (each part knows the whole outline); pieces
+   * that did not come are asked for again; sections shorter than their word budget are continued
+   * (up to two rounds), so the document has the pages the user chose.
    * @param {{ kind: string, topic: string, lang: string, pages: number, tasks: object[], extra?: string }} o
    */
-  async function doc(o, { emit, signal }) {
+  async function doc(o, { emit, signal: outer }) {
+    // one refusal or the user leaving stops every part
+    const stopAll = new AbortController()
+    const signal = stopAll.signal
+    if (outer?.aborted) stopAll.abort()
+    outer?.addEventListener('abort', () => stopAll.abort(), { once: true })
     const local = localize(o.lang)
     const tasks = new Map(o.tasks.map((x) => [x.id, x]))
-    const done = new Set()
-    // ~2.5 tokens per word for Uzbek/Russian, plus room for thinking
-    // tests and lists add text beyond the page budget
-    const extraTokens = o.tasks.reduce((a, x) => a + (x.t === 'tests' ? (x.n ?? 10) * 180 : x.t === 'list' ? 400 : 0), 0)
-    const maxTokens = Math.min(120_000, 8000 + Math.round(o.pages * 260 * 3.2) + extraTokens)
-    const final = await streamCall({ system: FILL_SYSTEM, user: docPrompt(o), maxTokens }, (line) => {
-      const piece = cleanPiece(parseLine(line), tasks)
-      if (!piece || done.has(piece.id)) return
-      done.add(piece.id)
-      emit({ type: 'fill', ...local(piece) })
-    }, signal)
-    if (done.size < Math.max(1, Math.ceil(tasks.size * 0.3))) throw new AiError('AI_EMPTY', 'AI javobi töliq kelmadi — qaytadan urinib köring.')
-    log?.info({ model: final.model, kind: o.kind, pieces: done.size, of: tasks.size, stop: final.stop_reason, usage: final.usage }, 'ai doc done')
-    return { filled: done.size }
+    const budget = docBudget(o)
+    const got = new Map() // id → the piece as written (continuations appended), for the next rounds
+    const outline = [...new Set(o.tasks.map((x) => x.h).filter(Boolean))].slice(0, 80)
+    const run = gate(3)
+    const usage = { calls: 0, output: 0 }
+    let lastError = null
+    let model = cfg.model
+
+    const call = async (prompt, maxTokens, onPiece) => {
+      try {
+        const final = await streamCall({ system: FILL_SYSTEM, user: prompt, maxTokens, cache: true }, (line) => {
+          const piece = cleanPiece(parseLine(line), tasks)
+          if (piece) onPiece(piece)
+        }, signal)
+        usage.calls++
+        usage.output += final.usage?.output_tokens ?? 0
+        model = final.model
+        if (final.stop_reason === 'max_tokens') log?.warn({ kind: o.kind }, 'ai doc part hit max_tokens')
+      } catch (err) {
+        // the user went away, or the model will not write on this topic: stop everything
+        if (signal.aborted || err?.code === 'AI_REFUSED') {
+          stopAll.abort()
+          throw err
+        }
+        lastError = err
+        log?.warn({ err: err?.message, kind: o.kind }, 'ai doc part failed')
+      }
+    }
+    // ~3 tokens a word for Uzbek/Russian (JSON and thinking included), tests and lists beyond the budget
+    const tokensFor = (part, words) =>
+      Math.min(64_000, 6000 + Math.round(words * 3.4) + part.reduce((a, x) => a + (x.t === 'tests' ? (x.n ?? 10) * 180 : x.t === 'list' ? 500 : x.t === 'cell' || x.t === 'inline' ? 120 : 0), 0))
+    const write = (list) => {
+      const parts = splitTasks(list, budget)
+      const many = parts.length > 1
+      return Promise.all(
+        parts.map((part) =>
+          run(() => {
+            const words = part.reduce((a, x) => a + (budget.get(x.id) ?? 0), 0)
+            const prompt = docPrompt({ ...o, tasks: part, budget, outline: many ? outline : null })
+            return call(prompt, tokensFor(part, words), (piece) => {
+              if (got.has(piece.id)) return
+              got.set(piece.id, piece)
+              emit({ type: 'fill', ...local(piece) })
+            })
+          }),
+        ),
+      )
+    }
+
+    await write(o.tasks)
+    // pieces that did not come (a part failed or a line was broken): asked for once more
+    const missing = o.tasks.filter((x) => !got.has(x.id))
+    if (missing.length && got.size) await write(missing)
+
+    // sections shorter than their budget are continued
+    if (LENGTH_KINDS.has(o.kind)) {
+      for (let round = 0; round < 2; round++) {
+        const short = o.tasks
+          .filter((x) => got.has(x.id) && budget.has(x.id))
+          .map((x) => ({ task: x, piece: got.get(x.id), add: budget.get(x.id) - pieceWords(got.get(x.id)) }))
+          .filter(({ task, add }) => add >= 120 && add > budget.get(task.id) * (1 - SHORT))
+        if (!short.length) break
+        const tables = Math.max(0, ...[...got.values()].flatMap((pc) => (pc.blocks ?? []).map((b) => Number(/^(\d+)/.exec(b.table?.title ?? '')?.[1] ?? 0))))
+        const groups = splitTasks(short.map((x) => ({ ...x.task, _s: x })), new Map(short.map((x) => [x.task.id, x.add])))
+        await Promise.all(
+          groups.map((g) =>
+            run(() => {
+              const items = g.map((x) => x._s)
+              const add = items.reduce((a, x) => a + x.add, 0)
+              return call(morePrompt({ ...o, items, tables }), Math.min(64_000, 5000 + Math.round(add * 3.4)), (piece) => {
+                const prev = got.get(piece.id)
+                if (!prev || !items.some((x) => x.task.id === piece.id)) return
+                const kind = prev.blocks ? 'blocks' : 'p'
+                if (!piece[kind]) return
+                got.set(piece.id, { ...prev, [kind]: [...prev[kind], ...piece[kind]] })
+                emit({ type: 'more', ...local({ id: piece.id, [kind]: piece[kind] }) })
+              })
+            }),
+          ),
+        )
+      }
+    }
+
+    if (got.size < Math.max(1, Math.ceil(tasks.size * 0.3))) {
+      if (lastError) throw lastError
+      throw new AiError('AI_EMPTY', 'AI javobi töliq kelmadi — qaytadan urinib köring.')
+    }
+    const words = [...budget.keys()].reduce((a, id) => a + (got.has(id) ? pieceWords(got.get(id)) : 0), 0)
+    const want = [...budget.values()].reduce((a, w) => a + w, 0)
+    log?.info({ model, kind: o.kind, pages: o.pages, pieces: got.size, of: tasks.size, words, want, calls: usage.calls, output: usage.output }, 'ai doc done')
+    return { filled: got.size, words, want }
   }
 
   /** Rewrites a small slide document for the topic. Emits { type: 'card', i, title?, subtitle?, bullets? }. */

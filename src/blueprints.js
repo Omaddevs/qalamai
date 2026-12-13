@@ -339,16 +339,17 @@ function referat(topic, { count }, pr, w = WORDS.Referat) {
     h1(L('H.plan')) + ol([L('intro'), ...sections.map(([s]) => s), L('conclusion'), L('refs')]),
     h1(L('H.intro')) +
       lead(L('relevance'), L('relevanceText', { T })) +
-      hint(L('ref.relHint')) +
+      phint(L('ref.relHint'), 1) +
       lead(L(own(w, 'ref', 'goal')), L('ref.goalText', { T })) +
       lead(L(own(w, 'ref', 'tasksLead'))) +
       ul(LL('ref.tasks')) +
       lead(L(own(w, 'ref', 'structLead')), L(own(w, 'ref', 'struct'), { n, nw: numWord(n) })),
-    sections.map(([s, first, tip], i) => h2(`${i + 1}. ${s}`) + p(first) + hint(`${tip} ${L('volume', { n: per })}`)).join(''),
+    // weights in quarter pages: each section gets its pages of the words, the short hints a quarter
+    sections.map(([s, first, tip], i) => h2(`${i + 1}. ${s}`) + p(first) + phint(`${tip} ${L('volume', { n: per })}`, per * 4)).join(''),
     h1(L('H.concl')) +
       p(L('ref.conclText', { T })) +
       ol(sections.map((_, i) => ihint(L('ref.conclItem', { i: i + 1 })))) +
-      hint(L('ref.conclHint')),
+      phint(L('ref.conclHint'), 1),
     h1(L('H.refs')) + hint(L('ref.refsHint')) + ol(refSamples('ref.normDoc')),
   ]
   return { name: L(w.name, { topic: cap(topic) }), pages, estPages: count }
@@ -400,7 +401,7 @@ function kursIshi(topic, { count, chapters }, pr, w = WORDS['Kurs işi']) { // i
     h1(L('H.toc')) + toc(rows),
     h1(L('H.intro')) +
       lead(L('relevance'), L('relevanceText', { T })) +
-      hint(L('ki.relHint')) +
+      phint(L('ki.relHint'), 3) +
       lead(L('ki.studied'), ihint(L('ki.studiedHint'))) +
       lead(L('ki.goal'), L('ki.goalText', { T })) +
       lead(L('ki.tasksLead')) +
@@ -413,19 +414,21 @@ function kursIshi(topic, { count, chapters }, pr, w = WORDS['Kurs işi']) { // i
     ...plan.map(
       ([s, paras], c) =>
         h1(chapterTitle(c, s)) +
-        paras.map(([pt, first, tip], i) => h2(`${c + 1}.${i + 1}. ${pt}`) + p(first) + hint(`${tip} ${L('volume', { n: Math.max(2, Math.round(perPara)) })}`)).join('') +
+        paras.map(([pt, first, tip], i) => h2(`${c + 1}.${i + 1}. ${pt}`) + p(first) + phint(`${tip} ${L('volume', { n: Math.max(2, Math.round(perPara)) })}`, Math.max(8, Math.round(perPara * 4)))).join('') +
         lead(L('ki.chapterSum', { r: ROMAN[c + 1] }), ihint(L('ki.chapterSumHint'))),
     ),
     h1(L('H.conclProp')) +
       p(L(own(w, 'ki', 'conclText'), { T })) +
       ol(plan.map((_, c) => ihint(L('ki.conclItem', { r: ROMAN[c + 1] })))) +
+      // the conclusion is ~2 pages (the page plan keeps 2 for it): a summing-up text of 8 quarter pages
+      phint(L('ki.conclHint'), 8) +
       lead(L('ki.props')) +
       ul(LL('ki.propItems').map(ihint)) +
       h1(L('H.refsList')) +
       hint(L('ki.refsHint')) +
       ol(refSamples('ki.normDoc')) +
       h1(L('H.appx')) +
-      hint(L('ki.appxHint')),
+      phint(L('ki.appxHint'), 1),
   ]
   return { name: L(w.name, { topic: cap(topic) }), pages, estPages: count }
 }

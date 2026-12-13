@@ -161,6 +161,7 @@
   "bp.ki.structLead": "Sistematika tugas kuliah.",
   "bp.ki.struct": "Tugas kuliah ini terdiri atas pendahuluan, {n} bab, kesimpulan dan saran, daftar pustaka, serta lampiran. Total panjang: {count} halaman.",
   "bp.ki.conclText": "Penelitian tentang {T} yang dilakukan dalam tugas kuliah ini menghasilkan kesimpulan berikut:",
+  "bp.ki.conclHint": "Rangkum seluruh penelitian: bagaimana setiap tugas diselesaikan, kesimpulan utama, serta nilai teoretis dan praktisnya. Panjang: sekitar 2 halaman.",
   "bp.ki.conclItem": "kesimpulan utama dari bab {r}",
   "bp.ki.props": "Saran:",
   "bp.ki.propItems": "saran pertama — apa, siapa, kapan|saran kedua|saran ketiga",

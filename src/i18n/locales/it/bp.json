@@ -161,6 +161,7 @@
   "bp.ki.structLead": "Struttura dell’elaborato.",
   "bp.ki.struct": "L’elaborato si compone di un’introduzione, {n} capitoli, conclusioni e raccomandazioni, una bibliografia e appendici. Lunghezza totale: {count} pagine.",
   "bp.ki.conclText": "La ricerca su {T} svolta in questo elaborato ha portato alle seguenti conclusioni:",
+  "bp.ki.conclHint": "Riassumi l’intero studio: come è stato risolto ogni compito, le conclusioni principali e il loro valore teorico e pratico. Lunghezza: circa 2 pagine.",
   "bp.ki.conclItem": "conclusione principale del capitolo {r}",
   "bp.ki.props": "Raccomandazioni:",
   "bp.ki.propItems": "prima raccomandazione: cosa, chi, quando|seconda raccomandazione|terza raccomandazione",

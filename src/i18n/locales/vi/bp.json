@@ -161,6 +161,7 @@
   "bp.ki.structLead": "Kết cấu của bài tập lớn.",
   "bp.ki.struct": "Bài tập lớn gồm phần mở đầu, {n} chương, kết luận và kiến nghị, danh mục tài liệu tham khảo và phụ lục. Tổng dung lượng: {count} trang.",
   "bp.ki.conclText": "Quá trình nghiên cứu {T} trong bài tập lớn này cho phép rút ra các kết luận sau:",
+  "bp.ki.conclHint": "Tóm tắt toàn bộ nghiên cứu: mỗi nhiệm vụ được giải quyết thế nào, các kết luận chính và giá trị lý luận, thực tiễn của chúng. Độ dài: khoảng 2 trang.",
   "bp.ki.conclItem": "kết luận chính của chương {r}",
   "bp.ki.props": "Kiến nghị:",
   "bp.ki.propItems": "kiến nghị thứ nhất — làm gì, ai thực hiện, khi nào|kiến nghị thứ hai|kiến nghị thứ ba",

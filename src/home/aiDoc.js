@@ -51,7 +51,9 @@ export function prepareDoc(pages) {
         const w = Number(el.getAttribute('data-w')) || 0
         const n = Number(el.getAttribute('data-n')) || 0
         if (k === 'p' || k === 'list' || k === 'blocks' || k === 'tests') {
-          add(el, page, { t: k, hint: hintText(el).slice(0, 600), ...(w ? { w: Math.min(400, w) } : {}), ...(n ? { n: Math.min(40, n) } : {}) })
+          // ex: the "Example" word of a section, kept for its continuation (browser only, not sent)
+          const ex = el.getAttribute('data-ex')
+          add(el, page, { t: k, hint: hintText(el).slice(0, 600), ...(w ? { w: Math.min(400, Math.round(w)) } : {}), ...(n ? { n: Math.min(40, n) } : {}), ...(ex ? { ex } : {}) })
           continue
         }
       }
@@ -139,13 +141,16 @@ export function testsHtml(tests, ansLabel = '') {
   return `<ol class="tests">${list}</ol><p class="answers"><i>${ansLabel ? `${esc(ansLabel)} ` : ''}${key}.</i></p>`
 }
 
+/** The mark left after a written piece: continuations of that piece go in before it. */
+const endMark = (id) => `<!--ai-end:${id}-->`
+
 /** Puts one AI piece ({ id, p | items | text | blocks | tests }) into the marked pages; returns the new pages array. */
 export function fillPiece(pages, task, piece) {
   const root = parse(pages[task.page])
   const el = root.querySelector(`[data-ai="${task.id}"]`)
   if (!el) return pages
   if (piece.blocks) {
-    el.outerHTML = blocksHtml(piece.blocks, el.getAttribute('data-ex') || '')
+    el.outerHTML = blocksHtml(piece.blocks, el.getAttribute('data-ex') || '') + endMark(task.id)
   } else if (piece.tests) {
     el.outerHTML = testsHtml(piece.tests, el.getAttribute('data-ans') || '')
   } else if (piece.items) {
@@ -157,7 +162,7 @@ export function fillPiece(pages, task, piece) {
       el.remove()
     } else el.outerHTML = `<${tag}>${piece.items.map((x) => `<li>${rich(x)}</li>`).join('')}</${tag}>`
   } else if (piece.p) {
-    el.outerHTML = piece.p.map((x) => `<p>${esc(x)}</p>`).join('')
+    el.outerHTML = piece.p.map((x) => `<p>${esc(x)}</p>`).join('') + endMark(task.id)
   } else if (piece.text != null) {
     if (el.tagName === 'TD') el.textContent = piece.text
     else el.replaceWith(root.ownerDocument.createTextNode(piece.text))
@@ -167,8 +172,22 @@ export function fillPiece(pages, task, piece) {
   return next
 }
 
+/**
+ * Adds a continuation of a written piece ({ id, p | blocks }) right after what it already holds, so a
+ * section that came out short reaches its length. Returns the new pages array.
+ */
+export function appendPiece(pages, task, piece) {
+  const html = pages[task.page]
+  const mark = endMark(task.id)
+  if (!html?.includes(mark) || !(piece.blocks?.length || piece.p?.length)) return pages
+  const add = piece.blocks ? blocksHtml(piece.blocks, task.ex || '') : (piece.p ?? []).map((x) => `<p>${esc(x)}</p>`).join('')
+  const next = [...pages]
+  next[task.page] = html.replace(mark, add + mark)
+  return next
+}
+
 /** The finished pages: marks removed (pieces the AI didn't write keep their grey hint). */
-export const cleanPages = (pages) => pages.map((html) => html.replace(/\sdata-ai(?:-list)?="\d+"/g, ''))
+export const cleanPages = (pages) => pages.map((html) => html.replace(/\sdata-ai(?:-list)?="\d+"/g, '').replace(/<!--ai-end:\d+-->/g, ''))
 
 /** The headings of the document, for the progress screen. */
 export const docHeadings = (pages) =>

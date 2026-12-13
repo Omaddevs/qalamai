@@ -161,6 +161,7 @@
   "bp.ki.structLead": "Structure du travail de semestre.",
   "bp.ki.struct": "Le travail de semestre comprend une introduction, {n} chapitres, des conclusions et recommandations, une bibliographie et des annexes. Volume total : {count} pages.",
   "bp.ki.conclText": "La recherche sur « {T} » menée dans ce travail de semestre a permis de tirer les conclusions suivantes :",
+  "bp.ki.conclHint": "Résumez l’ensemble de l’étude : comment chaque tâche a été résolue, les principales conclusions et leur portée théorique et pratique. Volume : environ 2 pages.",
   "bp.ki.conclItem": "conclusion principale du chapitre {r}",
   "bp.ki.props": "Recommandations :",
   "bp.ki.propItems": "première recommandation : quoi, qui, quand|deuxième recommandation|troisième recommandation",

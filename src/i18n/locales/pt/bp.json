@@ -161,6 +161,7 @@
   "bp.ki.structLead": "Estrutura do trabalho semestral.",
   "bp.ki.struct": "O trabalho semestral é composto de introdução, {n} capítulos, conclusão e recomendações, referências bibliográficas e apêndices. Extensão total: {count} páginas.",
   "bp.ki.conclText": "A pesquisa sobre {T} realizada neste trabalho semestral levou às seguintes conclusões:",
+  "bp.ki.conclHint": "Resuma todo o estudo: como cada tarefa foi resolvida, as principais conclusões e o seu valor teórico e prático. Extensão: cerca de 2 páginas.",
   "bp.ki.conclItem": "principal conclusão do capítulo {r}",
   "bp.ki.props": "Recomendações:",
   "bp.ki.propItems": "primeira recomendação — o quê, quem, quando|segunda recomendação|terceira recomendação",

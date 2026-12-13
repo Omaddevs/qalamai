@@ -161,6 +161,7 @@
   "bp.ki.structLead": "论文结构。",
   "bp.ki.struct": "本课程论文由引言、{n} 章、结论与建议、参考文献和附录组成，共 {count} 页。",
   "bp.ki.conclText": "本课程论文对{T}的研究得出以下结论：",
+  "bp.ki.conclHint": "概括整个研究：每项任务如何完成、主要结论及其理论与实践意义。篇幅：约2页。",
   "bp.ki.conclItem": "第 {r} 章的主要结论",
   "bp.ki.props": "建议：",
   "bp.ki.propItems": "建议一——做什么、由谁做、何时做|建议二|建议三",

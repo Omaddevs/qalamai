@@ -161,6 +161,7 @@
   "bp.ki.structLead": "Estructura del trabajo de curso.",
   "bp.ki.struct": "El trabajo de curso consta de una introducción, {n} capítulos, conclusiones y recomendaciones, bibliografía y anexos. Extensión total: {count} páginas.",
   "bp.ki.conclText": "La investigación sobre {T} realizada en este trabajo de curso ha llevado a las siguientes conclusiones:",
+  "bp.ki.conclHint": "Resume todo el estudio: cómo se resolvió cada tarea, las conclusiones principales y su valor teórico y práctico. Extensión: unas 2 páginas.",
   "bp.ki.conclItem": "conclusión principal del capítulo {r}",
   "bp.ki.props": "Recomendaciones:",
   "bp.ki.propItems": "primera recomendación: qué, quién y cuándo|segunda recomendación|tercera recomendación",

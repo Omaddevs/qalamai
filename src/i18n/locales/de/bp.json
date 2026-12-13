@@ -161,6 +161,7 @@
   "bp.ki.structLead": "Aufbau der Hausarbeit.",
   "bp.ki.struct": "Die Hausarbeit besteht aus einer Einleitung, {n} Kapiteln, Fazit und Empfehlungen, einem Literaturverzeichnis und einem Anhang. Gesamtumfang: {count} Seiten.",
   "bp.ki.conclText": "Die im Rahmen dieser Hausarbeit durchgeführte Untersuchung von {T} führte zu folgenden Schlussfolgerungen:",
+  "bp.ki.conclHint": "Fasse die gesamte Untersuchung zusammen: wie jede Aufgabe gelöst wurde, die wichtigsten Schlussfolgerungen und ihr theoretischer und praktischer Wert. Umfang: etwa 2 Seiten.",
   "bp.ki.conclItem": "wichtigste Schlussfolgerung aus Kapitel {r}",
   "bp.ki.props": "Empfehlungen:",
   "bp.ki.propItems": "erste Empfehlung – was, wer, wann|zweite Empfehlung|dritte Empfehlung",

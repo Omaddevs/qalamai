@@ -161,6 +161,7 @@
   "bp.ki.structLead": "Struktura pracy semestralnej.",
   "bp.ki.struct": "Praca semestralna składa się ze wstępu, {n} rozdziałów, zakończenia i rekomendacji, bibliografii oraz załączników. Łączna objętość: {count} str.",
   "bp.ki.conclText": "Badanie tematu „{T}” przeprowadzone w niniejszej pracy semestralnej pozwoliło sformułować następujące wnioski:",
+  "bp.ki.conclHint": "Podsumuj całe badanie: jak rozwiązano każde zadanie, główne wnioski oraz ich wartość teoretyczną i praktyczną. Objętość: około 2 stron.",
   "bp.ki.conclItem": "główny wniosek z rozdziału {r}",
   "bp.ki.props": "Rekomendacje:",
   "bp.ki.propItems": "pierwsza rekomendacja — co, kto, kiedy|druga rekomendacja|trzecia rekomendacja",

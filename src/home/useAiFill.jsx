@@ -12,7 +12,7 @@ import { aiFill } from '../coins.js'
 import { docHtml } from '../blueprints.js'
 import { t } from '../i18n/index.js'
 import GenerateOverlay from './GenerateOverlay.jsx'
-import { cleanPages, docHeadings, fillPiece, prepareDoc } from './aiDoc.js'
+import { appendPiece, cleanPages, docHeadings, fillPiece, prepareDoc } from './aiDoc.js'
 
 export function useAiFill(notify) {
   const [gen, setGen] = useState(null)
@@ -31,7 +31,7 @@ export function useAiFill(notify) {
     const slides = isDoc ? [] : o.out.slides.map((s) => ({ ...s, elements: s.elements ?? [] }))
     if (isDoc && !tasks.length) return false // nothing to write: keep the sample as it is
     const body = isDoc
-      ? { kind: o.kind, topic: o.topic, lang: o.lang, pages: Math.max(1, Math.min(120, Math.round(o.pages ?? o.out.estPages ?? 10))), tasks: tasks.map(({ page, ...x }) => x), ...(o.extra ? { extra: o.extra.slice(0, 300) } : {}) }
+      ? { kind: o.kind, topic: o.topic, lang: o.lang, pages: Math.max(1, Math.min(120, Math.round(o.pages ?? o.out.estPages ?? 10))), tasks: tasks.map(({ page, ex, ...x }) => x), ...(o.extra ? { extra: o.extra.slice(0, 300) } : {}) }
       : {
           kind: o.kind,
           topic: o.topic,
@@ -72,6 +72,11 @@ export function useAiFill(notify) {
               // the pages are all there from the start; the bar shows how much of the text is written
               return { ...g, pages: fillPiece(g.pages, task, ev), done, live: { ...g.live, written: g.pages.length, progress: done / total } }
             })
+          } else if (ev.type === 'more' && isDoc) {
+            // a section that came out short gets more text at its end (the bar is already full)
+            const task = tasks[ev.id]
+            if (!task) return
+            patch((g) => ({ ...g, pages: appendPiece(g.pages, task, ev) }))
           } else if (ev.type === 'card' && !isDoc) {
             patch((g) => {
               const list = [...g.slides]

@@ -76,6 +76,13 @@ test('donations: info, receipt, approve → wall + thanks, reject, settings', as
   assert.equal(ap.body.amount, 20000)
   assert.equal((await a('POST', `/api/v1/admin/donations/${id}/approve`)).status, 409)
 
+  // today / this week / this month count the approved söm
+  const per = (await a('GET', '/api/v1/admin/donations')).body.periods
+  for (const k of ['day', 'week', 'month']) assert.deepEqual(per[k], { n: 1, som: 20000 }, k)
+  assert.equal(per.prevDay.som, 0)
+  assert.equal(per.days.length, 14)
+  assert.equal(per.days[13], 20000)
+
   const info1 = await fetch(`${srv.base}/api/v1/donations`).then((r) => r.json())
   assert.equal(info1.goal.raised, 20000)
   assert.equal(info1.goal.supporters, 1)
@@ -124,4 +131,14 @@ test('donations: info, receipt, approve → wall + thanks, reject, settings', as
   assert.equal(info3.goal.amount, 5_000_000)
   const png4 = { data: Buffer.concat([await samplePng(), Buffer.from([2])]), type: 'image/png', name: 'chek4.png' }
   assert.equal((await donate(c, { amount: 5000, method: 'humo' }, png4)).body.error.code, 'DONATE_OFF')
+})
+
+test('Tashkent day and week starts', async () => {
+  const { tashkentDayStart, tashkentWeekStart } = await import('../src/modules/donations/routes.js')
+  // Wed 2026-12-16 02:00 Tashkent = Tue 21:00 UTC
+  const now = new Date('2026-12-15T21:00:00Z')
+  assert.equal(tashkentDayStart(now).toISOString(), '2026-12-15T19:00:00.000Z')
+  assert.equal(tashkentWeekStart(now).toISOString(), '2026-12-13T19:00:00.000Z') // Mon 14th 00:00 Tashkent
+  // a Monday morning is its own week start
+  assert.equal(tashkentWeekStart(new Date('2026-12-14T03:00:00Z')).toISOString(), '2026-12-13T19:00:00.000Z')
 })

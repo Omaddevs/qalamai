@@ -2,10 +2,10 @@
 // arrived, then approves (the donor is thanked and, if they allowed it, shown on the wall) or rejects.
 // Here too: switch donations on/off and set this month's goal shown in the dialog.
 import { useEffect, useState } from 'react'
-import { Check, Eye, EyeOff, Heart, MailCheck, Send, Target, Users, X } from 'lucide-react'
+import { CalendarDays, CalendarRange, Check, Eye, EyeOff, Heart, MailCheck, Send, Sun, Users, X } from 'lucide-react'
 import { admin, apiUrl } from './api.js'
 import { NEW_DONATION } from './alerts.jsx'
-import { Card, ErrorBox, Kpi, PageHead, RefreshButton, Segmented, useLoad } from './parts.jsx'
+import { Card, Delta, ErrorBox, Kpi, PageHead, RefreshButton, Segmented, useLoad } from './parts.jsx'
 import { ago, dateTime, fmt } from './format.js'
 import './donations.css'
 
@@ -113,6 +113,13 @@ function Thanks({ d, onDone }) {
 
 const receiptUrl = (id) => apiUrl(`/api/v1/admin/donations/${encodeURIComponent(id)}/receipt`)
 const digits = (s) => Number(String(s).replace(/\D/g, '')) || 0
+
+/** Approved söm by approval time (Tashkent): each card is compared with the same stretch before it. */
+const PERIODS = [
+  { key: 'day', prev: 'prevDay', label: 'Bugun', icon: Sun, was: 'kecha şu vaqtgaça' },
+  { key: 'week', prev: 'prevWeek', label: 'Şu hafta', icon: CalendarRange, was: 'ötgan hafta' },
+  { key: 'month', prev: 'prevMonth', label: 'Şu oy', icon: CalendarDays, was: 'ötgan oy' },
+]
 
 function Settings({ settings, month, onSaved }) {
   const [goal, setGoal] = useState(fmt(settings.goal))
@@ -262,8 +269,23 @@ export default function DonationsPage() {
       {error && <ErrorBox error={error} onRetry={reload} />}
       {data && (
         <>
-          <div className="ad-kpis">
-            <Kpi label="Shu oy" value={`${fmt(data.month.som)} söm`} icon={Target} foot={`${fmt(data.month.n)} ta donat`} accent />
+          {data.periods && (
+            <div className="ad-kpis ad-don-periods">
+              {PERIODS.map(({ key, prev, label, icon, was }) => (
+                <Kpi
+                  key={key}
+                  label={label}
+                  value={`${fmt(data.periods[key].som)} söm`}
+                  icon={icon}
+                  accent={key === 'day'}
+                  delta={<Delta now={data.periods[key].som} prev={data.periods[prev].som} />}
+                  spark={key === 'day' && data.periods.days?.some(Boolean) ? data.periods.days : undefined}
+                  foot={`${fmt(data.periods[key].n)} ta donat · ${was}: ${fmt(data.periods[prev].som)} söm`}
+                />
+              ))}
+            </div>
+          )}
+          <div className="ad-kpis ad-don-totals">
             <Kpi label="Jami tasdiqlangan" value={`${fmt(data.amounts.approved)} söm`} icon={Heart} foot={`${fmt(data.counts.approved)} ta`} />
             <Kpi label="Kutilmoqda" value={fmt(data.counts.pending)} icon={Users} foot={`${fmt(data.amounts.pending)} söm`} />
           </div>

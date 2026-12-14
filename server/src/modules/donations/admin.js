@@ -1,5 +1,5 @@
 // Admin side of donations (inside the admin panel's guarded scope):
-//   GET  /admin/donations                — gifts by status, with this month's totals
+//   GET  /admin/donations                — gifts by status, with today / this week / this month totals (+ the period before)
 //   GET  /admin/donations/:id/receipt    — the receipt (image / PDF, shown inline)
 //   POST /admin/donations/:id/approve    — body { amount? }: the söm that arrived; the donor is thanked
 //   POST /admin/donations/:id/reject     — body { reason }
@@ -13,7 +13,7 @@ import { schema } from '../../db/index.js'
 import { AppError, badRequest, notFound } from '../../lib/errors.js'
 import { R2_MARK, privateR2 } from '../../lib/r2.js'
 import { DONATE_MAX } from '../../../../shared/donate.js'
-import { DONATE_KEY, readDonateSettings, tashkentMonthStart } from './routes.js'
+import { DONATE_KEY, readDonateSettings, tashkentDayStart, tashkentMonthStart, tashkentWeekStart } from './routes.js'
 
 const { donations: dn, users, adminSettings } = schema
 const idParams = { type: 'object', properties: { id: { type: 'string', maxLength: 64 } } }
@@ -21,6 +21,50 @@ const idParams = { type: 'object', properties: { id: { type: 'string', maxLength
 export async function donationAdminRoutes(admin) {
   const { db, storage, config, notifier } = admin.ctx
   const vault = privateR2(config.r2)
+
+  const DAY = 86_400_000
+  /**
+   * Approved söm by when they were approved (Tashkent time): today, this week (from Monday),
+   * this month, each with the period before it up to the same moment, plus the last 14 days.
+   */
+  async function periodTotals(now = new Date()) {
+    const day = tashkentDayStart(now)
+    const week = tashkentWeekStart(now)
+    const month = tashkentMonthStart(now)
+    const prevMonth = tashkentMonthStart(new Date(month.getTime() - DAY))
+    const since = Math.min(prevMonth.getTime(), day.getTime() - 13 * DAY)
+    const span = now.getTime() - month.getTime()
+    const end = new Date(now.getTime() + 1)
+    const ranges = {
+      day: [day, end],
+      prevDay: [new Date(day.getTime() - DAY), new Date(now.getTime() - DAY)],
+      week: [week, end],
+      prevWeek: [new Date(week.getTime() - 7 * DAY), new Date(now.getTime() - 7 * DAY)],
+      month: [month, end],
+      // the same stretch of last month (capped at its end)
+      prevMonth: [prevMonth, new Date(Math.min(prevMonth.getTime() + span, month.getTime()))],
+    }
+    const rows = await db
+      .select({ at: dn.reviewedAt, som: dn.amount })
+      .from(dn)
+      .where(and(eq(dn.status, 'approved'), gte(dn.reviewedAt, new Date(since))))
+    const out = {}
+    for (const k of Object.keys(ranges)) out[k] = { n: 0, som: 0 }
+    const days = Array(14).fill(0)
+    for (const r of rows) {
+      const t = new Date(r.at).getTime()
+      const som = Number(r.som) || 0
+      for (const [k, [a, b]] of Object.entries(ranges)) {
+        if (t >= a.getTime() && t < b.getTime()) {
+          out[k].n += 1
+          out[k].som += som
+        }
+      }
+      const d = Math.floor((t - (day.getTime() - 13 * DAY)) / DAY)
+      if (d >= 0 && d < 14) days[d] += som
+    }
+    return { ...out, days }
+  }
 
   admin.get(
     '/donations',
@@ -40,7 +84,7 @@ export async function donationAdminRoutes(admin) {
     async (req) => {
       const { status, page, limit } = req.query
       const cond = status === 'all' ? undefined : eq(dn.status, status)
-      const [rows, [{ total }], byStatus, [month], settings] = await Promise.all([
+      const [rows, [{ total }], byStatus, periods, settings] = await Promise.all([
         db
           .select({ d: dn, u: { id: users.id, name: users.name, email: users.email, phone: users.phone, telegramUsername: users.telegramUsername } })
           .from(dn)
@@ -51,9 +95,10 @@ export async function donationAdminRoutes(admin) {
           .offset((page - 1) * limit),
         db.select({ total: count() }).from(dn).where(cond),
         db.select({ status: dn.status, n: count(), som: sum(dn.amount) }).from(dn).groupBy(dn.status),
-        db.select({ n: count(), som: sum(dn.amount) }).from(dn).where(and(eq(dn.status, 'approved'), gte(dn.reviewedAt, tashkentMonthStart()))),
+        periodTotals(),
         readDonateSettings(db),
       ])
+      const month = periods.month
       const counts = { pending: 0, approved: 0, rejected: 0 }
       const amounts = { pending: 0, approved: 0, rejected: 0 }
       for (const r of byStatus) {
@@ -80,7 +125,8 @@ export async function donationAdminRoutes(admin) {
         total: Number(total),
         counts,
         amounts,
-        month: { n: Number(month?.n ?? 0), som: Number(month?.som ?? 0) },
+        month,
+        periods,
         settings,
       }
     },

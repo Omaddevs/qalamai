@@ -30,6 +30,17 @@ export function tashkentMonthStart(now = new Date()) {
   return new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), 1) - 5 * HOUR)
 }
 
+/** The start of today (Tashkent) and of this week (Monday, Tashkent), as Dates. */
+export function tashkentDayStart(now = new Date()) {
+  const t = new Date(now.getTime() + 5 * HOUR)
+  return new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate()) - 5 * HOUR)
+}
+export function tashkentWeekStart(now = new Date()) {
+  const day = tashkentDayStart(now)
+  const dow = (new Date(day.getTime() + 5 * HOUR).getUTCDay() + 6) % 7 // Monday = 0
+  return new Date(day.getTime() - dow * 24 * HOUR)
+}
+
 /** The team's settings: { enabled, goal }. */
 export async function readDonateSettings(db) {
   const [row] = await db.select().from(adminSettings).where(eq(adminSettings.key, DONATE_KEY)).limit(1)

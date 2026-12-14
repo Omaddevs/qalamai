@@ -1,5 +1,6 @@
 /* Donatlar page (Donations.jsx) */
 .ad-donations .ad-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ad-donations .ad-kpis.ad-don-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ad-don-set { display: grid; gap: 12px; }
 .ad-don-toggle { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
 .ad-don-goal-row { display: flex; gap: 8px; }
@@ -28,7 +29,7 @@
 .ad-don-paid { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; color: var(--ad-muted, #6b7280); }
 .ad-don-paid .ad-input { width: 150px; }
 @media (max-width: 640px) {
-  .ad-donations .ad-kpis { grid-template-columns: 1fr; }
+  .ad-donations .ad-kpis, .ad-donations .ad-kpis.ad-don-totals { grid-template-columns: 1fr; }
   .ad-don-receipt { width: 64px; height: 84px; }
 }
 .ad-don-thanks { display: grid; gap: 8px; margin-top: 4px; }

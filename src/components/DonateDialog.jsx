@@ -12,7 +12,8 @@ import { DonateHeart } from './Donate.jsx'
 import './checkout.css'
 import './donate.css'
 
-const EMOJI = ['☕', '🥐', '🍲', '🖥️', '💎']
+/** 3D pictures for the ready amounts (public/donate/*.png, transparent). */
+const ICONS = ['tea', 'croissant', 'lunch', 'server', 'gem']
 const groups = (n) => n.replace(/(\d{4})(?=\d)/g, '$1 ')
 const som = (n) => formatNumber(Math.round(Number(n) || 0))
 
@@ -351,7 +352,11 @@ export default function DonateDialog({ onClose }) {
                     }}
                   >
                     {i === 2 && <span className="dn-amount-tag">{t('don.loved')}</span>}
-                    <span className="dn-amount-emoji" aria-hidden="true">{EMOJI[i] ?? '💚'}</span>
+                    {ICONS[i] ? (
+                      <img className="dn-amount-ic" src={`/donate/${ICONS[i]}.png`} alt="" width="44" height="44" loading="lazy" decoding="async" draggable="false" />
+                    ) : (
+                      <span className="dn-amount-emoji" aria-hidden="true">💚</span>
+                    )}
                     <b>
                       {som(v)} <small>{t('don.som')}</small>
                     </b>

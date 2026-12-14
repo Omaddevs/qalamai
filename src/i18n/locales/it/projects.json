@@ -82,5 +82,15 @@
   "av.doc.err.type": "Solo file .docx. Salva il vecchio file .doc come .docx in Word con «Salva con nome».",
   "av.doc.err.size": "Il file è troppo grande: massimo 50 MB.",
   "av.doc.err.read": "Impossibile leggere il file: potrebbe essere danneggiato o protetto da password.",
-  "av.doc.edit": "Modifica"
+  "av.doc.edit": "Modifica",
+  "av.doc.edited": "Modificato — il modello non è cambiato",
+  "av.ed.hint": "Modifica solo il testo — caratteri, dimensioni, tabelle, immagini e layout di pagina restano invariati",
+  "av.ed.save": "Salva",
+  "av.ed.close": "Chiudi",
+  "av.ed.discard": "Le modifiche non verranno salvate. Chiudere comunque?",
+  "av.ed.saveFail": "Impossibile salvare il file. Riprova.",
+  "av.ed.header": "Intestazione",
+  "av.ed.footer": "Piè di pagina",
+  "av.ed.footnotes": "Note a piè di pagina",
+  "av.ed.endnotes": "Note di chiusura"
 }

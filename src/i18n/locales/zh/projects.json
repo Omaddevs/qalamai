@@ -82,5 +82,15 @@
   "av.doc.err.type": "仅支持 .docx 文件。请在 Word 中用“另存为”将旧的 .doc 文件保存为 .docx。",
   "av.doc.err.size": "文件太大——最大 50 MB。",
   "av.doc.err.read": "无法读取文件：文件可能已损坏或受密码保护。",
-  "av.doc.edit": "编辑"
+  "av.doc.edit": "编辑",
+  "av.doc.edited": "已编辑 — 模板未改变",
+  "av.ed.hint": "只修改文字 — 字体、字号、表格、图片和页面版式保持不变",
+  "av.ed.save": "保存",
+  "av.ed.close": "关闭",
+  "av.ed.discard": "更改不会被保存。仍要关闭吗？",
+  "av.ed.saveFail": "无法保存文件，请重试。",
+  "av.ed.header": "页眉",
+  "av.ed.footer": "页脚",
+  "av.ed.footnotes": "脚注",
+  "av.ed.endnotes": "尾注"
 }

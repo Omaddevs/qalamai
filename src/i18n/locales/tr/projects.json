@@ -82,5 +82,15 @@
   "av.doc.err.type": "Yalnızca .docx dosyaları. Eski .doc dosyasını Word’de “Farklı Kaydet” ile .docx olarak kaydedin.",
   "av.doc.err.size": "Dosya çok büyük — en fazla 50 MB.",
   "av.doc.err.read": "Dosya okunamadı: bozuk ya da parolayla korunuyor olabilir.",
-  "av.doc.edit": "Düzenle"
+  "av.doc.edit": "Düzenle",
+  "av.doc.edited": "Düzenlendi — şablon değişmedi",
+  "av.ed.hint": "Yalnızca metni değiştirin — yazı tipleri, boyutlar, tablolar, resimler ve sayfa düzeni aynı kalır",
+  "av.ed.save": "Kaydet",
+  "av.ed.close": "Kapat",
+  "av.ed.discard": "Değişiklikleriniz kaydedilmeyecek. Yine de kapatılsın mı?",
+  "av.ed.saveFail": "Dosya kaydedilemedi. Lütfen tekrar deneyin.",
+  "av.ed.header": "Üst bilgi",
+  "av.ed.footer": "Alt bilgi",
+  "av.ed.footnotes": "Dipnotlar",
+  "av.ed.endnotes": "Son notlar"
 }

@@ -82,5 +82,15 @@
   "av.doc.err.type": "Nur .docx-Dateien. Speichern Sie eine alte .doc-Datei in Word über „Speichern unter“ als .docx.",
   "av.doc.err.size": "Die Datei ist zu groß – maximal 50 MB.",
   "av.doc.err.read": "Die Datei konnte nicht gelesen werden: Sie ist möglicherweise beschädigt oder passwortgeschützt.",
-  "av.doc.edit": "Bearbeiten"
+  "av.doc.edit": "Bearbeiten",
+  "av.doc.edited": "Bearbeitet — die Vorlage ist unverändert",
+  "av.ed.hint": "Ändern Sie nur den Text — Schriften, Größen, Tabellen, Bilder und Seitenlayout bleiben erhalten",
+  "av.ed.save": "Speichern",
+  "av.ed.close": "Schließen",
+  "av.ed.discard": "Ihre Änderungen werden nicht gespeichert. Trotzdem schließen?",
+  "av.ed.saveFail": "Die Datei konnte nicht gespeichert werden. Bitte erneut versuchen.",
+  "av.ed.header": "Kopfzeile",
+  "av.ed.footer": "Fußzeile",
+  "av.ed.footnotes": "Fußnoten",
+  "av.ed.endnotes": "Endnoten"
 }

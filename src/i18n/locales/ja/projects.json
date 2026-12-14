@@ -82,5 +82,15 @@
   "av.doc.err.type": ".docxファイルのみ対応しています。古い.docファイルはWordの「名前を付けて保存」で.docxにしてください。",
   "av.doc.err.size": "ファイルが大きすぎます（最大50 MB）。",
   "av.doc.err.read": "ファイルを読み込めませんでした。破損しているか、パスワードで保護されている可能性があります。",
-  "av.doc.edit": "編集"
+  "av.doc.edit": "編集",
+  "av.doc.edited": "編集済み — テンプレートは変わっていません",
+  "av.ed.hint": "テキストだけを変更 — フォント、サイズ、表、画像、ページレイアウトはそのままです",
+  "av.ed.save": "保存",
+  "av.ed.close": "閉じる",
+  "av.ed.discard": "変更は保存されません。閉じますか？",
+  "av.ed.saveFail": "ファイルを保存できませんでした。もう一度お試しください。",
+  "av.ed.header": "ヘッダー",
+  "av.ed.footer": "フッター",
+  "av.ed.footnotes": "脚注",
+  "av.ed.endnotes": "文末脚注"
 }

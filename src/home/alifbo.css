@@ -253,3 +253,269 @@
     justify-content: center;
   }
 }
+
+/* Word text editor: the .docx itself, drawn as its page */
+.dxe {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  background: #eceae4;
+}
+
+.dxe-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #dedad1;
+  background: #fff;
+}
+
+.dxe-name {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+
+.dxe-name b {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dxe-name span {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dxe-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.dxe-typing {
+  align-items: center;
+}
+
+.dxe-kb {
+  margin-inline: 6px 2px;
+  color: var(--muted);
+}
+
+.dxe-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dxe-err {
+  padding: 8px 16px 0;
+}
+
+.dxe-scroll {
+  position: relative;
+  flex: 1;
+  overflow: auto;
+  padding: 24px 12px 60px;
+}
+
+.dxe-loading {
+  display: grid;
+  place-items: center;
+  height: 50vh;
+  color: var(--muted);
+}
+
+.dxe-host {
+  width: max-content;
+  margin: 0 auto;
+}
+
+.dxe-page {
+  box-sizing: border-box;
+  background: #fff;
+  color: #000;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 8px 28px rgba(0, 0, 0, 0.08);
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 10pt;
+  line-height: 1.15;
+  text-align: left;
+  overflow-wrap: break-word;
+}
+
+.dxe-p {
+  white-space: pre-wrap;
+  outline: none;
+  border-radius: 2px;
+  caret-color: #000;
+}
+
+.dxe-p:focus {
+  box-shadow: 0 0 0 2px rgba(198, 244, 50, 0.55);
+}
+
+.dxe-t {
+  white-space: pre-wrap;
+}
+
+.dxe-tab {
+  display: inline-block;
+  min-width: 36px;
+}
+
+.dxe-br::after {
+  content: '\A';
+  white-space: pre;
+}
+
+.dxe-pbr,
+.dxe-pb,
+.dxe-sect {
+  display: block;
+  height: 0;
+  margin: 14px -20px;
+  border-top: 1px dashed #c9c5bb;
+}
+
+.dxe-sect {
+  border-top-style: dotted;
+}
+
+.dxe-num {
+  display: inline-block;
+  text-indent: 0;
+  white-space: pre;
+  user-select: none;
+}
+
+.dxe-note {
+  font-size: 0.7em;
+  line-height: 0;
+  user-select: none;
+}
+
+.dxe-math {
+  font-style: italic;
+  font-family: 'Cambria Math', 'Times New Roman', serif;
+}
+
+.dxe-img {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: bottom;
+  user-select: none;
+}
+
+.dxe-img img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.dxe-shape {
+  width: 1px;
+}
+
+.dxe-box {
+  display: inline-block;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 4px 6px;
+  border: 1px dashed #c9c5bb;
+  vertical-align: top;
+  text-indent: 0;
+}
+
+.dxe-tblwrap {
+  max-width: 100%;
+}
+
+.dxe-tbl {
+  border-collapse: collapse;
+  table-layout: fixed;
+  max-width: 100%;
+}
+
+.dxe-tbl td {
+  padding: 0 7px;
+  overflow-wrap: break-word;
+}
+
+.dxe-nb-top {
+  border-top: 1px dotted #e1ded6;
+}
+.dxe-nb-bottom {
+  border-bottom: 1px dotted #e1ded6;
+}
+.dxe-nb-left {
+  border-left: 1px dotted #e1ded6;
+}
+.dxe-nb-right {
+  border-right: 1px dotted #e1ded6;
+}
+
+.dxe-hf,
+.dxe-notes {
+  position: relative;
+  margin: 0 -8px;
+  padding: 6px 8px;
+  border: 1px dashed #d6d2c8;
+  border-radius: 4px;
+}
+
+.dxe-header {
+  margin-bottom: 18px;
+}
+
+.dxe-footer {
+  margin-top: 18px;
+}
+
+.dxe-notes {
+  margin-top: 18px;
+  font-size: 0.9em;
+}
+
+.dxe-hf::before,
+.dxe-notes::before {
+  content: attr(data-label);
+  position: absolute;
+  top: -9px;
+  left: 8px;
+  padding: 0 6px;
+  background: #fff;
+  color: #8a867c;
+  font: 500 10.5px/16px system-ui, sans-serif;
+}
+
+@media (max-width: 760px) {
+  .dxe-bar {
+    flex-wrap: wrap;
+  }
+  .dxe-tools {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .dxe-typing {
+    order: 5;
+    width: 100%;
+  }
+  .dxe-btn span {
+    display: none;
+  }
+  .dxe-scroll {
+    padding: 12px 6px 40px;
+  }
+}

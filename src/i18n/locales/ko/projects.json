@@ -82,5 +82,15 @@
   "av.doc.err.type": ".docx 파일만 지원합니다. 오래된 .doc 파일은 Word에서 ‘다른 이름으로 저장’으로 .docx로 저장하세요.",
   "av.doc.err.size": "파일이 너무 큽니다 — 최대 50 MB.",
   "av.doc.err.read": "파일을 읽을 수 없습니다. 손상되었거나 암호로 보호되어 있을 수 있습니다.",
-  "av.doc.edit": "편집"
+  "av.doc.edit": "편집",
+  "av.doc.edited": "편집됨 — 템플릿은 그대로입니다",
+  "av.ed.hint": "텍스트만 바꾸세요 — 글꼴, 크기, 표, 그림, 페이지 레이아웃은 그대로 유지됩니다",
+  "av.ed.save": "저장",
+  "av.ed.close": "닫기",
+  "av.ed.discard": "변경 사항이 저장되지 않습니다. 그래도 닫을까요?",
+  "av.ed.saveFail": "파일을 저장하지 못했습니다. 다시 시도해 주세요.",
+  "av.ed.header": "머리글",
+  "av.ed.footer": "바닥글",
+  "av.ed.footnotes": "각주",
+  "av.ed.endnotes": "미주"
 }

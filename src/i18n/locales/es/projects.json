@@ -114,5 +114,15 @@
   "av.doc.err.type": "Solo archivos .docx. Guarda el antiguo .doc como .docx en Word con «Guardar como».",
   "av.doc.err.size": "El archivo es demasiado grande: máximo 50 MB.",
   "av.doc.err.read": "No se pudo leer el archivo: puede estar dañado o protegido con contraseña.",
-  "av.doc.edit": "Editar"
+  "av.doc.edit": "Editar",
+  "av.doc.edited": "Editado — la plantilla no cambió",
+  "av.ed.hint": "Cambie solo el texto — fuentes, tamaños, tablas, imágenes y diseño de página se mantienen",
+  "av.ed.save": "Guardar",
+  "av.ed.close": "Cerrar",
+  "av.ed.discard": "Los cambios no se guardarán. ¿Cerrar de todos modos?",
+  "av.ed.saveFail": "No se pudo guardar el archivo. Inténtelo de nuevo.",
+  "av.ed.header": "Encabezado",
+  "av.ed.footer": "Pie de página",
+  "av.ed.footnotes": "Notas al pie",
+  "av.ed.endnotes": "Notas finales"
 }

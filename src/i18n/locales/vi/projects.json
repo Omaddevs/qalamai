@@ -98,5 +98,15 @@
   "av.doc.err.type": "Chỉ hỗ trợ tệp .docx. Hãy lưu tệp .doc cũ thành .docx trong Word bằng “Save As”.",
   "av.doc.err.size": "Tệp quá lớn — tối đa 50 MB.",
   "av.doc.err.read": "Không đọc được tệp: tệp có thể bị hỏng hoặc được bảo vệ bằng mật khẩu.",
-  "av.doc.edit": "Chỉnh sửa"
+  "av.doc.edit": "Chỉnh sửa",
+  "av.doc.edited": "Đã chỉnh sửa — mẫu không thay đổi",
+  "av.ed.hint": "Chỉ thay đổi văn bản — phông chữ, cỡ chữ, bảng, hình ảnh và bố cục trang giữ nguyên",
+  "av.ed.save": "Lưu",
+  "av.ed.close": "Đóng",
+  "av.ed.discard": "Các thay đổi sẽ không được lưu. Vẫn đóng?",
+  "av.ed.saveFail": "Không thể lưu tệp. Vui lòng thử lại.",
+  "av.ed.header": "Đầu trang",
+  "av.ed.footer": "Chân trang",
+  "av.ed.footnotes": "Chú thích cuối trang",
+  "av.ed.endnotes": "Chú thích cuối tài liệu"
 }

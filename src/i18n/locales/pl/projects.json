@@ -82,5 +82,15 @@
   "av.doc.err.type": "Tylko pliki .docx. Zapisz stary plik .doc jako .docx w Wordzie przez „Zapisz jako”.",
   "av.doc.err.size": "Plik jest za duży — maksymalnie 50 MB.",
   "av.doc.err.read": "Nie udało się odczytać pliku: może być uszkodzony lub chroniony hasłem.",
-  "av.doc.edit": "Edytuj"
+  "av.doc.edit": "Edytuj",
+  "av.doc.edited": "Edytowano — szablon się nie zmienił",
+  "av.ed.hint": "Zmieniaj tylko tekst — czcionki, rozmiary, tabele, obrazy i układ strony pozostają bez zmian",
+  "av.ed.save": "Zapisz",
+  "av.ed.close": "Zamknij",
+  "av.ed.discard": "Zmiany nie zostaną zapisane. Zamknąć mimo to?",
+  "av.ed.saveFail": "Nie udało się zapisać pliku. Spróbuj ponownie.",
+  "av.ed.header": "Nagłówek",
+  "av.ed.footer": "Stopka",
+  "av.ed.footnotes": "Przypisy dolne",
+  "av.ed.endnotes": "Przypisy końcowe"
 }

@@ -25,7 +25,7 @@ const PAIRS = [
   ['Ç', 'Ч'],
 ]
 
-export default function AlifboView({ onTab, onOpenPricing, onOpenDoc }) {
+export default function AlifboView({ onTab, onOpenPricing }) {
   const app = APPS.find((a) => a.id === 'alifbo')
 
   return (
@@ -73,7 +73,7 @@ export default function AlifboView({ onTab, onOpenPricing, onOpenDoc }) {
 
       {/* ───── Word file ───── */}
       <section className="av-card">
-        <AlifboDocx onOpenDoc={onOpenDoc} />
+        <AlifboDocx />
       </section>
 
       <div className="modal-foot av-foot">

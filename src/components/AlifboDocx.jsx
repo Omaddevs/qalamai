@@ -1,14 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { ArrowLeftRight, Download, FileText, Upload, X, Loader2, PenLine } from 'lucide-react'
 import { SCRIPTS } from '../lib/alifbo.js'
 import { readDocx, convertDocx } from '../lib/alifboDocx.js'
-import { TYPE_KEY } from '../../shared/alifboTyping.js'
-import { importFile } from '../docs.js'
 import { saveBlob } from '../lib/saveFile.js'
 import { t } from '../i18n/index.js'
 
+// the editor (and its Word renderer) loads only when «Tahrirlaş» is pressed
+const DocxTextEditor = lazy(() => import('./DocxTextEditor.jsx'))
+
 // Word file → chosen alphabet → download. Everything happens in the browser; the file never leaves the device.
-export default function AlifboDocx({ onOpenDoc }) {
+// «Tahrirlaş» edits the text inside the same .docx, so its template (styles, fonts, tables, pictures, headers,
+// footers, page layout) stays exactly as it was.
+export default function AlifboDocx() {
   const inputRef = useRef(null)
   const [doc, setDoc] = useState(null) // result of readDocx()
   const [from, setFrom] = useState('auto')
@@ -17,12 +20,14 @@ export default function AlifboDocx({ onOpenDoc }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [drag, setDrag] = useState(false)
+  const [editing, setEditing] = useState(false)
 
   const source = doc ? (from === 'auto' ? doc.detected : from) : null
   const label = (id) => SCRIPTS.find((s) => s.id === id).label
 
   const open = async (file) => {
     if (!file) return
+    setFrom('auto')
     setError('')
     setResult(null)
     setBusy(true)
@@ -53,20 +58,18 @@ export default function AlifboDocx({ onOpenDoc }) {
 
   const download = () => saveBlob(result.blob, result.fileName).catch((err) => console.error('download failed', err))
 
-  // Open the converted file in the Word-like editor (Fayllar). Typing there follows the target script.
-  const edit = async () => {
-    setBusy(true)
+  // The edited file becomes the file on the page: it is already in the target alphabet, and switching the
+  // alphabet again converts the edited text.
+  const saveEdit = async (blob) => {
     try {
-      const { name, html } = await importFile(new File([result.blob], result.fileName))
-      try {
-        localStorage.setItem(TYPE_KEY, to === 'old' ? 'off' : to)
-      } catch {
-        /* private mode */
-      }
-      onOpenDoc({ name, html })
+      const edited = await readDocx(new File([blob], result.fileName))
+      setFrom(to)
+      // the uploaded name stays the base for later conversions; the edited file keeps the name it was saved as
+      setDoc({ ...edited, name: doc.name, savedName: result.fileName, edited: true })
+      setEditing(false)
     } catch {
       setError(t('av.doc.err.read'))
-      setBusy(false)
+      setEditing(false)
     }
   }
 
@@ -149,15 +152,15 @@ export default function AlifboDocx({ onOpenDoc }) {
               {from === 'auto' && `${t('av.detected', { name: label(doc.detected) })} · `}
               {busy
                 ? t('av.doc.working')
-                : result && (source === to || !result.words ? t('av.doc.same', { name: label(to) }) : t('av.doc.done', { n: result.words }))}
+                : doc.edited && source === to
+                  ? t('av.doc.edited')
+                  : result && (source === to || !result.words ? t('av.doc.same', { name: label(to) }) : t('av.doc.done', { n: result.words }))}
             </span>
           </div>
-          {onOpenDoc && (
-            <button className="btn avd-dl avd-edit" onClick={edit} disabled={!result || busy}>
-              <PenLine size={15} />
-              {t('av.doc.edit')}
-            </button>
-          )}
+          <button className="btn avd-dl avd-edit" onClick={() => setEditing(true)} disabled={!result || busy}>
+            <PenLine size={15} />
+            {t('av.doc.edit')}
+          </button>
           <button className="btn primary avd-dl" onClick={download} disabled={!result || busy}>
             {busy ? <Loader2 size={15} className="avd-spin" /> : <Download size={15} />}
             {t('av.doc.download')}
@@ -169,6 +172,18 @@ export default function AlifboDocx({ onOpenDoc }) {
       )}
 
       {error && <p className="avd-err">{error}</p>}
+
+      {editing && result && (
+        <Suspense fallback={null}>
+          <DocxTextEditor
+            blob={result.blob}
+            fileName={result.fileName}
+            typing={to === 'old' ? 'off' : to}
+            onSave={saveEdit}
+            onClose={() => setEditing(false)}
+          />
+        </Suspense>
+      )}
     </div>
   )
 }

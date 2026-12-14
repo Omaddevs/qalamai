@@ -82,5 +82,15 @@
   "av.doc.err.type": "Hanya file .docx. Simpan file .doc lama sebagai .docx di Word lewat “Save As”.",
   "av.doc.err.size": "File terlalu besar — maksimal 50 MB.",
   "av.doc.err.read": "File tidak dapat dibaca: mungkin rusak atau dilindungi kata sandi.",
-  "av.doc.edit": "Edit"
+  "av.doc.edit": "Edit",
+  "av.doc.edited": "Diedit — templat tidak berubah",
+  "av.ed.hint": "Ubah teksnya saja — font, ukuran, tabel, gambar, dan tata letak halaman tetap sama",
+  "av.ed.save": "Simpan",
+  "av.ed.close": "Tutup",
+  "av.ed.discard": "Perubahan tidak akan disimpan. Tetap tutup?",
+  "av.ed.saveFail": "File tidak dapat disimpan. Coba lagi.",
+  "av.ed.header": "Header",
+  "av.ed.footer": "Footer",
+  "av.ed.footnotes": "Catatan kaki",
+  "av.ed.endnotes": "Catatan akhir"
 }

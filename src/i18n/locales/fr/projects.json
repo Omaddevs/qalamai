@@ -114,5 +114,15 @@
   "av.doc.err.type": "Uniquement les fichiers .docx. Enregistrez l’ancien .doc en .docx dans Word via « Enregistrer sous ».",
   "av.doc.err.size": "Le fichier est trop volumineux — 50 Mo maximum.",
   "av.doc.err.read": "Impossible de lire le fichier : il est peut-être endommagé ou protégé par un mot de passe.",
-  "av.doc.edit": "Modifier"
+  "av.doc.edit": "Modifier",
+  "av.doc.edited": "Modifié — le modèle est inchangé",
+  "av.ed.hint": "Modifiez seulement le texte — polices, tailles, tableaux, images et mise en page restent identiques",
+  "av.ed.save": "Enregistrer",
+  "av.ed.close": "Fermer",
+  "av.ed.discard": "Vos modifications ne seront pas enregistrées. Fermer quand même ?",
+  "av.ed.saveFail": "Impossible d’enregistrer le fichier. Réessayez.",
+  "av.ed.header": "En-tête",
+  "av.ed.footer": "Pied de page",
+  "av.ed.footnotes": "Notes de bas de page",
+  "av.ed.endnotes": "Notes de fin"
 }

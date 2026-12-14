@@ -82,5 +82,15 @@
   "av.doc.err.type": "Somente arquivos .docx. Salve o .doc antigo como .docx no Word com “Salvar como”.",
   "av.doc.err.size": "O arquivo é grande demais — até 50 MB.",
   "av.doc.err.read": "Não foi possível ler o arquivo: ele pode estar danificado ou protegido por senha.",
-  "av.doc.edit": "Editar"
+  "av.doc.edit": "Editar",
+  "av.doc.edited": "Editado — o modelo não mudou",
+  "av.ed.hint": "Altere apenas o texto — fontes, tamanhos, tabelas, imagens e layout da página permanecem",
+  "av.ed.save": "Salvar",
+  "av.ed.close": "Fechar",
+  "av.ed.discard": "Suas alterações não serão salvas. Fechar mesmo assim?",
+  "av.ed.saveFail": "Não foi possível salvar o arquivo. Tente novamente.",
+  "av.ed.header": "Cabeçalho",
+  "av.ed.footer": "Rodapé",
+  "av.ed.footnotes": "Notas de rodapé",
+  "av.ed.endnotes": "Notas de fim"
 }

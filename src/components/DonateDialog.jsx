@@ -364,7 +364,7 @@ export default function DonateDialog({ onClose }) {
                   </button>
                 ))}
                 <label className={`dn-amount custom ${custom ? 'on' : ''}`}>
-                  <span className="dn-amount-emoji" aria-hidden="true">✍️</span>
+                  <img className="dn-amount-ic" src="/donate/wallet.png" alt="" width="44" height="44" loading="lazy" decoding="async" draggable="false" />
                   <span className="dn-custom-row">
                     <input
                       inputMode="numeric"

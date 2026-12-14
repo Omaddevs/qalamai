@@ -278,6 +278,7 @@
   user-select: none;
   pointer-events: none;
 }
+.dn-amount.custom:focus-within .dn-amount-ic { animation: dn-wiggle 0.5s ease-in-out; }
 .dn-amount:hover .dn-amount-ic { transform: translateY(-2px) rotate(-6deg) scale(1.06); }
 .dn-amount.on .dn-amount-ic { animation: dn-wiggle 0.5s ease-in-out; }
 @media (prefers-reduced-motion: reduce) { .dn-amount-ic, .dn-amount.on .dn-amount-ic { transition: none; animation: none; } }
@@ -301,7 +302,6 @@
   letter-spacing: 0.02em;
 }
 .dn-amount.custom { cursor: text; }
-.dn-amount.custom .dn-amount-emoji { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 0; font-size: 26px; }
 .dn-custom-row { display: flex; align-items: baseline; gap: 4px; width: 100%; margin-top: 4px; }
 .dn-custom-row input {
   width: 100%;

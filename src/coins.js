@@ -136,6 +136,11 @@ export function aiFill(body, opts = {}) {
   return aiStream('/ai/fill', { ...body, topic: body.topic.slice(0, 300) }, action, { ...opts, ...(COIN_COSTS[action]?.pages ? { need: docCost(action, body.pages) } : {}) })
 }
 
+/** A document being written: the A4 sheets it fills in this browser and the words its sections still need. */
+export function aiFillPages(body) {
+  return api.post('/ai/fill/pages', body).catch(() => null)
+}
+
 /**
  * «Qöl yozuvi → Word»: photos of handwritten pages ({ images: [{ media, data }], mode, note? }),
  * paid per page. Events: start · block ({ block }) · done ({ title, lang, unsure }) · error.
@@ -154,12 +159,14 @@ export function aiNarrate(body, opts = {}) {
 
 /** Streams an AI endpoint; true when it ran, null when it couldn't be paid (the coin shop opens). */
 async function aiStream(path, body, action, { onEvent, signal, qty = 1, need = null } = {}) {
+  const ref = newRef()
   try {
-    await streamLines(path, { ...body, ref: newRef() }, {
+    await streamLines(path, { ...body, ref }, {
       signal,
       onEvent: (ev) => {
         if (ev.balance != null) updateUser({ coins: ev.balance })
-        onEvent?.(ev)
+        // the job's ref goes with its start: a document answers 'measure' with it (aiFillPages)
+        onEvent?.(ev.type === 'start' ? { ...ev, ref } : ev)
       },
     })
     return true

@@ -26,6 +26,8 @@ const DOC_KINDS = ['Referat', 'Kurs işi', 'Mustaqil iş', 'Diplom işi', 'Disse
 const CARD_KINDS = ['Hisobot', 'Portfolio', 'Taklifnoma']
 /** The most pages a one-price document (biznes reja ≈ 10–15, dars işlanma ≈ 2) is written to. */
 const FLAT_DOC_PAGES = 15
+/** How long a document waits for its browser's count of sheets before it finishes as it is. */
+const MEASURE_WAIT = 30_000
 
 /** @param {import('fastify').FastifyInstance} app */
 export default async function aiRoutes(app) {
@@ -266,6 +268,10 @@ export default async function aiRoutes(app) {
             extra: { type: 'string', maxLength: 300 },
             tasks: { type: 'array', minItems: 1, maxItems: 400, items: task },
             slides: { type: 'array', minItems: 1, maxItems: 20, items: card },
+            // the browser counts the written document's real A4 sheets when asked (POST /ai/fill/pages)
+            measure: { type: 'boolean' },
+            // the sheets the structure fills without its prose (title page, contents, lists, references)
+            base: { type: 'integer', minimum: 0, maximum: 120 },
           },
         },
       },
@@ -282,10 +288,73 @@ export default async function aiRoutes(app) {
         const pages = docPages(action, req.body.pages) ?? Math.min(FLAT_DOC_PAGES, req.body.pages ?? 10)
         // the app's structures have ~20 prose pieces at most: many more would make the budget meaningless
         if (req.body.tasks.filter((x) => x.t === 'p' || x.t === 'blocks').length > 60) throw new AppError(400, 'BAD_REQUEST', 'Hujjat tuzilmasi juda katta')
-        return streamJob(req, reply, { action, ref, topic, price: docCost(action, pages), meta: { pages } }, (send, signal) => ai.doc({ kind, topic, lang, pages, tasks: req.body.tasks, extra }, { emit: send, signal }))
+        return streamJob(req, reply, { action, ref, topic, price: docCost(action, pages), meta: { pages } }, (send, signal) =>
+          ai.doc({ kind, topic, lang, pages, tasks: req.body.tasks, extra, base: req.body.base }, { emit: send, signal, measure: req.body.measure ? askPages(req.user.id, ref, pages, send, signal) : null }),
+        )
       }
       if (!req.body.slides?.length) throw new AppError(400, 'BAD_REQUEST', 'Slaydlar kelmadi')
       return streamJob(req, reply, { action, ref, topic }, (send, signal) => ai.cards({ kind, topic, lang, slides: req.body.slides, extra }, { emit: send, signal }))
+    },
+  )
+
+  /**
+   * A document being written asks its browser how many A4 sheets it fills: the stream sends
+   * { type: 'measure', round, pages } and waits (MEASURE_WAIT at most) for POST /ai/fill/pages.
+   */
+  const waiting = new Map() // `${userId}:${ref}` → { round, done }
+  function askPages(userId, ref, pages, send, signal) {
+    const key = `${userId}:${ref}`
+    return (round) =>
+      new Promise((resolve) => {
+        const finish = (r) => {
+          clearTimeout(timer)
+          signal.removeEventListener('abort', gone)
+          if (waiting.get(key)?.done === finish) waiting.delete(key)
+          resolve(r)
+        }
+        const gone = () => finish(null)
+        const timer = setTimeout(gone, MEASURE_WAIT)
+        signal.addEventListener('abort', gone, { once: true })
+        waiting.set(key, { round, done: finish })
+        send({ type: 'measure', round, pages })
+      })
+  }
+
+  app.post(
+    '/fill/pages',
+    {
+      config: { rateLimit: { max: 30, timeWindow: '1 minute' } },
+      schema: {
+        tags: ['ai'],
+        summary: 'AI hujjat: brauzer sanagan haqiqiy A4 sahifalar va qaysi bölimga qança söz qöşiş kerakligi',
+        body: {
+          type: 'object',
+          required: ['ref', 'round', 'pages'],
+          additionalProperties: false,
+          properties: {
+            ref: REF,
+            round: { type: 'integer', minimum: 0, maximum: 10 },
+            pages: { type: 'integer', minimum: 0, maximum: 1000 },
+            add: {
+              type: 'array',
+              maxItems: 60,
+              items: {
+                type: 'object',
+                required: ['id', 'words'],
+                additionalProperties: false,
+                properties: { id: { type: 'integer', minimum: 0, maximum: 400 }, words: { type: 'integer', minimum: 0, maximum: 20000 } },
+              },
+            },
+          },
+        },
+      },
+    },
+    async (req) => {
+      const { ref, round, pages, add = [] } = req.body
+      const wait = waiting.get(`${req.user.id}:${ref}`)
+      if (!wait || wait.round !== round) return { ok: false }
+      wait.done({ pages, add })
+      return { ok: true }
     },
   )
 

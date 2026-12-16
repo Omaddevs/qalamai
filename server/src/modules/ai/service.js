@@ -1,9 +1,9 @@
 // Claude for QalamAI. One call writes a whole presentation and streams it slide by slide; the
 // pictures are found while the next slides are still being written.
 import Anthropic from '@anthropic-ai/sdk'
-import { BRIEF_SYSTEM, SYSTEM, briefPrompt, cleanBrief, cleanCheck, cleanSlide, deckPrompt, jsonLineReader, lineReader, localize, parseLine, parseObject, planSplit, PLAN_FIXED, scriptOwners } from './deck.js'
+import { BRIEF_SYSTEM, SYSTEM, briefPrompt, continuePrompt, cleanBrief, cleanCheck, cleanSlide, deckPrompt, jsonLineReader, lineReader, localize, parseLine, parseObject, planSplit, PLAN_FIXED, scriptOwners } from './deck.js'
 import { pickImage } from './images.js'
-import { FILL_SYSTEM, LENGTH_KINDS, SHORT, cardsPrompt, cleanCard, cleanPiece, docBudget, docPrompt, morePrompt, pieceWords, splitTasks } from './fill.js'
+import { FILL_SYSTEM, LENGTH_KINDS, MEASURE_ROUNDS, SHORT, WORDS_PER_PAGE, cardsPrompt, cleanCard, cleanPiece, docBudget, docPrompt, morePrompt, pieceWords, splitTasks } from './fill.js'
 import { cleanNarration, narratePrompt, narrateSystem } from './narrate.js'
 import { HW_SYSTEM, cleanBlock, hwContent, unsureCount } from './handwriting.js'
 import { cleanDesign, encodeDesign } from '../../../../shared/aiDesign.js'
@@ -108,7 +108,7 @@ export function createAi(cfg, { log, web = null, meter = null } = {}) {
     let owners = null // a scripted deck's plan item of each page
     let check = null // a brief's closing check: which requirement is met on which slide
 
-    const reader = jsonLineReader((json, line) => {
+    const onLine = (json, line) => {
       if (json.design && typeof json.design === 'object') {
         if (!design || designed) return
         const spec = cleanDesign(json.design)
@@ -155,7 +155,8 @@ export function createAi(cfg, { log, web = null, meter = null } = {}) {
       // the page's pictures: its main one ('image') and, on some scripted pages, more at other places
       const wants = [...(_img ? [{ ..._img, path: 'image' }] : []), ...(_imgs ?? [])]
       for (const want of wants) pictures.push(findPicture(index, slide, want))
-    }, (line) => log?.warn({ line: line.slice(0, 200) }, 'ai deck: unreadable line'))
+    }
+    const badLine = (line) => log?.warn({ line: line.slice(0, 200) }, 'ai deck: unreadable line')
 
     /** Puts a found picture at its place on a slide and tells the browser. */
     function place(index, path, found) {
@@ -217,19 +218,38 @@ export function createAi(cfg, { log, web = null, meter = null } = {}) {
       messages: [{ role: 'user', content: deckPrompt({ topic, plans, slides, lang, source, sources, outline: planItems, needs, prefer, design, original, script }) }],
     }
     const withFallback = FALLBACK_MODELS.test(cfg.model)
-    const stream = withFallback
-      ? client.beta.messages.stream({ ...params, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' }, { signal })
-      : client.messages.stream(params, { signal })
-
-    for await (const event of stream) {
-      if (event.type === 'content_block_delta' && event.delta?.type === 'text_delta') reader.push(event.delta.text)
+    /** One model answer read line by line into the deck; resolves with its text and final message. */
+    const answer = async (messages) => {
+      const p = { ...params, messages }
+      const stream = withFallback
+        ? client.beta.messages.stream({ ...p, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' }, { signal })
+        : client.messages.stream(p, { signal })
+      const reader = jsonLineReader(onLine, badLine)
+      let text = ''
+      for await (const event of stream) {
+        if (event.type === 'content_block_delta' && event.delta?.type === 'text_delta') {
+          text += event.delta.text
+          reader.push(event.delta.text)
+        }
+      }
+      reader.end()
+      return { text, final: await stream.finalMessage() }
     }
-    reader.end()
-    const final = await stream.finalMessage()
+
+    let { text: said, final } = await answer(params.messages)
+    if (final.stop_reason === 'refusal') throw new AiError('AI_REFUSED', 'Bu mavzuda taqdimot yozib bölmadi — boşqa mavzu tanlang.')
+    // the model stopped before the number of slides the user chose: it goes on from where it stopped
+    for (let round = 0; round < 2 && out.length >= 1 && out.length < total && !signal?.aborted; round++) {
+      const have = out.length
+      log?.warn({ have, total, stop: final.stop_reason }, 'ai deck: fewer slides than asked, continuing')
+      const more = await answer([...params.messages, { role: 'assistant', content: said.trimEnd() }, { role: 'user', content: continuePrompt(have, total) }])
+      final = more.final
+      if (final.stop_reason === 'refusal' || out.length === have) break
+      said = `${said.trimEnd()}\n${more.text.trim()}`
+    }
     await Promise.all(pictures)
     if (script && !signal?.aborted) fillEmpty()
 
-    if (final.stop_reason === 'refusal') throw new AiError('AI_REFUSED', 'Bu mavzuda taqdimot yozib bölmadi — boşqa mavzu tanlang.')
     if (out.length < Math.min(3, total)) throw new AiError('AI_EMPTY', 'AI javobi töliq kelmadi — qaytadan urinib köring.')
     log?.info({ model: final.model, slides: out.length, stop: final.stop_reason, usage: final.usage }, 'ai deck done')
     return { slides: out, outline, check, design: designed, usage: final.usage, model: final.model }
@@ -299,10 +319,11 @@ export function createAi(cfg, { log, web = null, meter = null } = {}) {
    * per piece, then { type: 'more', id, p | blocks } for text added to the end of a piece.
    * A long document is written in parts at the same time (each part knows the whole outline); pieces
    * that did not come are asked for again; sections shorter than their word budget are continued
-   * (up to two rounds), so the document has the pages the user chose.
+   * (up to two rounds); then, when `measure(round)` is given, the browser's count of real A4 sheets
+   * ({ pages, add: [{ id, words }] }, or null) leads further continuations until the pages are reached.
    * @param {{ kind: string, topic: string, lang: string, pages: number, tasks: object[], extra?: string }} o
    */
-  async function doc(o, { emit, signal: outer }) {
+  async function doc(o, { emit, signal: outer, measure = null }) {
     // one refusal or the user leaving stops every part
     const stopAll = new AbortController()
     const signal = stopAll.signal
@@ -364,32 +385,60 @@ export function createAi(cfg, { log, web = null, meter = null } = {}) {
     const missing = o.tasks.filter((x) => !got.has(x.id))
     if (missing.length && got.size) await write(missing)
 
-    // sections shorter than their budget are continued
+    // continues pieces at their end: items [{ task, piece, add }] → 'more' events
+    const extend = (list) => {
+      const tables = Math.max(0, ...[...got.values()].flatMap((pc) => (pc.blocks ?? []).map((b) => Number(/^(\d+)/.exec(b.table?.title ?? '')?.[1] ?? 0))))
+      const groups = splitTasks(list.map((x) => ({ ...x.task, _s: x })), new Map(list.map((x) => [x.task.id, x.add])))
+      return Promise.all(
+        groups.map((g) =>
+          run(() => {
+            const items = g.map((x) => x._s)
+            const add = items.reduce((a, x) => a + x.add, 0)
+            return call(morePrompt({ ...o, items, tables }), Math.min(64_000, 5000 + Math.round(add * 3.4)), (piece) => {
+              const prev = got.get(piece.id)
+              if (!prev || !items.some((x) => x.task.id === piece.id)) return
+              const kind = prev.blocks ? 'blocks' : 'p'
+              if (!piece[kind]) return
+              got.set(piece.id, { ...prev, [kind]: [...prev[kind], ...piece[kind]] })
+              emit({ type: 'more', ...local({ id: piece.id, [kind]: piece[kind] }) })
+            })
+          }),
+        ),
+      )
+    }
+
     if (LENGTH_KINDS.has(o.kind)) {
+      // sections shorter than their budget are continued
       for (let round = 0; round < 2; round++) {
         const short = o.tasks
           .filter((x) => got.has(x.id) && budget.has(x.id))
           .map((x) => ({ task: x, piece: got.get(x.id), add: budget.get(x.id) - pieceWords(got.get(x.id)) }))
           .filter(({ task, add }) => add >= 120 && add > budget.get(task.id) * (1 - SHORT))
         if (!short.length) break
-        const tables = Math.max(0, ...[...got.values()].flatMap((pc) => (pc.blocks ?? []).map((b) => Number(/^(\d+)/.exec(b.table?.title ?? '')?.[1] ?? 0))))
-        const groups = splitTasks(short.map((x) => ({ ...x.task, _s: x })), new Map(short.map((x) => [x.task.id, x.add])))
-        await Promise.all(
-          groups.map((g) =>
-            run(() => {
-              const items = g.map((x) => x._s)
-              const add = items.reduce((a, x) => a + x.add, 0)
-              return call(morePrompt({ ...o, items, tables }), Math.min(64_000, 5000 + Math.round(add * 3.4)), (piece) => {
-                const prev = got.get(piece.id)
-                if (!prev || !items.some((x) => x.task.id === piece.id)) return
-                const kind = prev.blocks ? 'blocks' : 'p'
-                if (!piece[kind]) return
-                got.set(piece.id, { ...prev, [kind]: [...prev[kind], ...piece[kind]] })
-                emit({ type: 'more', ...local({ id: piece.id, [kind]: piece[kind] }) })
-              })
-            }),
-          ),
-        )
+        await extend(short)
+      }
+      // then the browser lays the document out on real A4 sheets (as Word does) and says how many
+      // it fills and how many words each section still needs; up to MEASURE_ROUNDS times
+      const room = [...budget.values()].reduce((a, w) => a + w, 0)
+      let given = 0
+      for (let round = 0; measure && round < MEASURE_ROUNDS && !signal.aborted; round++) {
+        const r = await measure(round)
+        if (!r || signal.aborted || r.pages >= o.pages) break
+        // no more than the missing pages (and a little) per round, and 60 % of the budget in all
+        const cap = Math.min(Math.round((o.pages - r.pages + 1) * WORDS_PER_PAGE * 1.5), Math.round(room * 0.6) - given)
+        const items = []
+        let sum = 0
+        for (const { id, words } of r.add ?? []) {
+          const task = tasks.get(id)
+          if (!task || !budget.has(id) || !got.has(id) || items.some((x) => x.task.id === id)) continue
+          const add = Math.min(words, cap - sum)
+          if (add < 40) continue
+          items.push({ task, piece: got.get(id), add })
+          sum += add
+        }
+        if (!items.length) break
+        given += sum
+        await extend(items)
       }
     }
 

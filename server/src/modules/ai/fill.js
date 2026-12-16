@@ -63,12 +63,22 @@ RULES
   · References: 5–8 real sources (pharmacopoeias, laws, standards, well-known textbooks in Uzbek, Russian and English). Websites: 3–4 real official addresses (ministry, WHO, standards bodies, ziyonet.uz, lex.uz) — only ones you are sure exist.
 - Things only the user knows (their name, a date, an address, a phone) stay as they are or as "____".`
 
-/** Words on one A4 page: Times New Roman 14, 1.5 spacing, 2–1.5–2–3 cm margins, headings and indents. */
-export const WORDS_PER_PAGE = 260
+/**
+ * Words of prose on one A4 sheet as Word lays it out: Times New Roman 14, Word's «1.5 lines» (30
+ * lines a sheet), 2–1.5–2–3 cm margins, Uzbek words, headings and indents.
+ */
+export const WORDS_PER_PAGE = 215
+/**
+ * The first pass aims a little under the pages: the browser's count of real sheets then asks for the
+ * rest exactly, while text past the chosen pages could only be cut.
+ */
+export const AIM = 0.92
 /** Kinds whose length the user picks (pages): their sections are held to the word budget. */
 export const LENGTH_KINDS = new Set(['Referat', 'Mustaqil iş', 'Kurs işi', 'Diplom işi', 'Dissertatsiya', 'Maqola', 'Öquv qöllanma']) // i18n-ignore (type ids)
 /** A section is short when it has less than this share of its budget; it then gets a continuation. */
-export const SHORT = 0.85
+export const SHORT = 0.92
+/** Times the browser's count of real sheets may ask for more text. */
+export const MEASURE_ROUNDS = 3
 /** Words one model call writes at most; bigger documents are written in parts at the same time. */
 export const PART_WORDS = 4500
 
@@ -82,14 +92,16 @@ function taskWeight(x) {
 }
 
 /**
- * The words each prose piece ("p", "blocks") must have: the pages asked for, less the title page,
- * contents and references (~3 pages) and the tests (~7 a page), shared out by the pieces' weights.
+ * The words each prose piece ("p", "blocks") must have: the pages asked for, less the sheets the
+ * structure fills without its prose (`base`, counted by the browser; else ~3: title page, contents,
+ * references) and the tests (~7 a page), shared out by the pieces' weights.
  * @returns {Map<number, number>} task id → words
  */
-export function docBudget({ pages, tasks }) {
+export function docBudget({ pages, tasks, base = null }) {
   const prose = tasks.filter(PROSE)
   const tests = tasks.reduce((a, x) => a + (x.t === 'tests' ? (x.n ?? 10) : 0), 0)
-  const words = Math.max(300, Math.round((Math.max(1, pages) - 3 - tests / 7) * WORDS_PER_PAGE))
+  const fixed = Number.isFinite(base) ? Math.min(Math.max(1, base), Math.max(1, pages - 1)) : 3
+  const words = Math.max(300, Math.round((Math.max(1, pages) - fixed - tests / 7) * WORDS_PER_PAGE * AIM))
   const sum = prose.reduce((a, x) => a + taskWeight(x), 0) || 1
   return new Map(prose.map((x) => [x.id, Math.max(60, Math.round((words * taskWeight(x)) / sum))]))
 }
@@ -139,7 +151,7 @@ const uzNote = (lang) => (lang === 'uz' ? `\nWrite Uzbek in the standard Latin a
  * document, so a part knows what the others cover).
  * @param {{ kind: string, topic: string, lang: string, pages: number, tasks: object[], extra?: string, budget?: Map<number, number>, outline?: string[] }} o
  */
-export function docPrompt({ kind, topic, lang, pages, tasks, extra, budget = docBudget({ pages, tasks }), outline = null }) {
+export function docPrompt({ kind, topic, lang, pages, tasks, extra, base = null, budget = docBudget({ pages, tasks, base }), outline = null }) {
   const lines = tasks.map((x) => {
     const where = x.h ? ` under "${x.h}"` : ''
     const w = budget.get(x.id) ?? 60

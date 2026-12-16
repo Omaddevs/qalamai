@@ -162,7 +162,10 @@ export function fillPiece(pages, task, piece) {
       el.remove()
     } else el.outerHTML = `<${tag}>${piece.items.map((x) => `<li>${rich(x)}</li>`).join('')}</${tag}>`
   } else if (piece.p) {
-    el.outerHTML = piece.p.map((x) => `<p>${esc(x)}</p>`).join('') + endMark(task.id)
+    // a long section's inner paragraphs (not its first two, not its last) may go if the whole
+    // document came out longer than chosen and there is no continuation text to take (docLength.js)
+    const n = piece.p.length
+    el.outerHTML = piece.p.map((x, i) => `<p${n >= 5 && i >= 2 && i < n - 1 ? ' data-tail="1"' : ''}>${esc(x)}</p>`).join('') + endMark(task.id)
   } else if (piece.text != null) {
     if (el.tagName === 'TD') el.textContent = piece.text
     else el.replaceWith(root.ownerDocument.createTextNode(piece.text))
@@ -180,7 +183,11 @@ export function appendPiece(pages, task, piece) {
   const html = pages[task.page]
   const mark = endMark(task.id)
   if (!html?.includes(mark) || !(piece.blocks?.length || piece.p?.length)) return pages
-  const add = piece.blocks ? blocksHtml(piece.blocks, task.ex || '') : (piece.p ?? []).map((x) => `<p>${esc(x)}</p>`).join('')
+  const html0 = piece.blocks ? blocksHtml(piece.blocks, task.ex || '') : (piece.p ?? []).map((x) => `<p>${esc(x)}</p>`).join('')
+  // continuation text is marked: a document that came out longer than chosen loses it first (docLength.js)
+  const box = parse(html0)
+  for (const el of box.children) el.setAttribute('data-more', '1')
+  const add = box.innerHTML
   const next = [...pages]
   // a function, not a string: «$&», «$'» or «$$» in the AI's text must stay text
   next[task.page] = html.replace(mark, () => add + mark)
@@ -188,7 +195,7 @@ export function appendPiece(pages, task, piece) {
 }
 
 /** The finished pages: marks removed (pieces the AI didn't write keep their grey hint). */
-export const cleanPages = (pages) => pages.map((html) => html.replace(/\sdata-ai(?:-list)?="\d+"/g, '').replace(/<!--ai-end:\d+-->/g, ''))
+export const cleanPages = (pages) => pages.map((html) => html.replace(/\sdata-(?:ai(?:-list)?="\d+"|more="1"|tail="1")/g, '').replace(/<!--ai-end:\d+-->/g, ''))
 
 /** The headings of the document, for the progress screen. */
 export const docHeadings = (pages) =>
@@ -202,13 +209,15 @@ const key = (s) => s.replace(/\s+/g, ' ').trim().toLocaleLowerCase()
 /**
  * The contents' page numbers counted from the text that was really written: each page of the
  * structure starts a new sheet, and a heading is on the sheet its preceding words reach. The numbers
- * the structure was built with are only a plan; the AI's text moves them. Returns the new pages array.
+ * the structure was built with are only a plan; the AI's text moves them. `measured` (heading key →
+ * sheet, from src/lib/pageCount.js) gives Word's own sheets instead. Returns the new pages array.
  */
-export function numberToc(pages) {
+export function numberToc(pages, measured = null) {
   if (!pages.some((html) => html.includes('class="toc"'))) return pages
-  const at = new Map()
+  // the sheets Word lays the text on (src/lib/pageCount.js), when the browser could lay it out
+  const at = measured ?? new Map()
   let sheet = 1
-  for (const html of pages) {
+  for (const html of measured ? [] : pages) {
     const root = parse(html)
     let n = 0
     for (const el of root.children) {

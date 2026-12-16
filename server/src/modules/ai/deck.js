@@ -376,6 +376,10 @@ Slides: exactly ${total}, in this order:
 ${lines.join('\n')}`
 }
 
+/** The user turn that makes a deck that stopped early go on: only the slides still missing. */
+export const continuePrompt = (have, total) =>
+  `You stopped after slide ${have}, but the deck must have exactly ${total} slides. Write slides ${have + 1}–${total} now: the same order, types and line format as asked above, one line per slide, nothing else. Do not repeat earlier slides, the design line or the outline line.`
+
 /* ───────── checking a slide ───────── */
 
 const str = (v, max) => {

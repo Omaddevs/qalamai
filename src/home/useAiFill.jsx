@@ -8,16 +8,20 @@ import { useNoReload } from '../lib/reloadGuard.js'
 import Slide from '../editor/Slide.jsx'
 import { getTemplate } from '../editor/templates.js'
 import { ApiError } from '../api.js'
-import { aiFill } from '../coins.js'
+import { aiFill, aiFillPages } from '../coins.js'
 import { docHtml } from '../blueprints.js'
 import { t } from '../i18n/index.js'
 import GenerateOverlay from './GenerateOverlay.jsx'
 import { appendPiece, cleanPages, docHeadings, fillPiece, numberToc, prepareDoc } from './aiDoc.js'
+import { measurePages, planMore, structureSheets, trimToPages } from './docLength.js'
+import { sheetsReady } from '../lib/pageCount.js'
 
 export function useAiFill(notify) {
   const [gen, setGen] = useState(null)
   useNoReload(Boolean(gen))
   const stop = useRef(null)
+  // the written pages as they are now (state updates come later): what the sheets are counted on
+  const cur = useRef(null)
 
   /**
    * @param {{ kind: string, label: string, topic: string, lang: string, out: object, format: 'doc' | 'slides' | 'card',
@@ -30,8 +34,25 @@ export function useAiFill(notify) {
     const tasks = prepared?.tasks ?? []
     const slides = isDoc ? [] : o.out.slides.map((s) => ({ ...s, elements: s.elements ?? [] }))
     if (isDoc && !tasks.length) return false // nothing to write: keep the sample as it is
+    // the sheets the structure itself fills (title page, contents, lists, references), as Word lays them out
+    let base = null
+    try {
+      if (isDoc) await sheetsReady()
+      base = isDoc ? structureSheets(prepared.pages, tasks) : null
+    } catch {
+      base = null
+    }
     const body = isDoc
-      ? { kind: o.kind, topic: o.topic, lang: o.lang, pages: Math.max(1, Math.min(120, Math.round(o.pages ?? o.out.estPages ?? 10))), tasks: tasks.map(({ page, ex, ...x }) => x), ...(o.extra ? { extra: o.extra.slice(0, 300) } : {}) }
+      ? {
+          kind: o.kind,
+          topic: o.topic,
+          lang: o.lang,
+          pages: Math.max(1, Math.min(120, Math.round(o.pages ?? o.out.estPages ?? 10))),
+          tasks: tasks.map(({ page, ex, ...x }) => x),
+          measure: true,
+          ...(Number.isInteger(base) ? { base: Math.min(120, base) } : {}),
+          ...(o.extra ? { extra: o.extra.slice(0, 300) } : {}),
+        }
       : {
           kind: o.kind,
           topic: o.topic,
@@ -47,12 +68,16 @@ export function useAiFill(notify) {
     const ctl = new AbortController()
     stop.current = ctl
     let failed = false
+    let ref = null
+    let target = 0 // the pages paid for, once the server asks for the count
+    cur.current = prepared?.pages ?? null
     const patch = (fn) => setGen((g) => (g?.live ? fn(g) : g))
     try {
       const ran = await aiFill(body, {
         signal: ctl.signal,
         onEvent: (ev) => {
           if (ev.type === 'start') {
+            ref = ev.ref
             o.onStart?.()
             setGen({
               // a document's pages are all there from the start (the structure); the text fills in
@@ -67,17 +92,29 @@ export function useAiFill(notify) {
           } else if (ev.type === 'fill' && isDoc) {
             const task = tasks[ev.id]
             if (!task) return
+            const pages = (cur.current = fillPiece(cur.current, task, ev))
             patch((g) => {
               const done = g.done + 1
               // the pages are all there from the start; the bar shows how much of the text is written
               // pieces take the bar to 90 %; continuations of short sections (below) bring it further
-              return { ...g, pages: fillPiece(g.pages, task, ev), done, live: { ...g.live, written: g.pages.length, progress: Math.max(g.live.progress, (0.9 * done) / total) } }
+              return { ...g, pages, done, live: { ...g.live, written: g.pages.length, progress: Math.max(g.live.progress, (0.9 * done) / total) } }
             })
           } else if (ev.type === 'more' && isDoc) {
             // a section that came out short gets more text at its end
             const task = tasks[ev.id]
             if (!task) return
-            patch((g) => ({ ...g, pages: appendPiece(g.pages, task, ev), live: { ...g.live, progress: Math.min(0.99, g.live.progress + (1 - g.live.progress) * 0.25) } }))
+            const pages = (cur.current = appendPiece(cur.current, task, ev))
+            patch((g) => ({ ...g, pages, live: { ...g.live, progress: Math.min(0.99, g.live.progress + (1 - g.live.progress) * 0.25) } }))
+          } else if (ev.type === 'measure' && isDoc) {
+            // the server asks how many A4 sheets (as Word lays them out) the text fills
+            target = ev.pages
+            let plan = null
+            try {
+              plan = planMore(cur.current, tasks, ev.pages)
+            } catch {
+              plan = null
+            }
+            aiFillPages({ ref, round: ev.round, pages: plan?.pages ?? ev.pages, add: plan?.add ?? [] })
           } else if (ev.type === 'card' && !isDoc) {
             patch((g) => {
               const list = [...g.slides]
@@ -88,7 +125,16 @@ export function useAiFill(notify) {
               return { ...g, slides: list, done, live: { ...g.live, written: done, progress: done / total } }
             })
           } else if (ev.type === 'done') {
-            patch((g) => ({ ...g, live: { ...g.live, written: isDoc ? g.pages.length : g.slides.length, done: true } }))
+            if (isDoc && target) {
+              // longer than chosen: continuation text comes off the end until it fits
+              try {
+                cur.current = trimToPages(cur.current, target)
+              } catch {
+                /* keep it as it is */
+              }
+            }
+            const pages = cur.current
+            patch((g) => ({ ...g, ...(isDoc ? { pages } : {}), live: { ...g.live, written: isDoc ? g.pages.length : g.slides.length, done: true } }))
           } else if (ev.type === 'error') {
             failed = true
             setGen(null)
@@ -135,7 +181,16 @@ export function useAiFill(notify) {
         }
         templateName={isDoc ? 'A4' : tpl.name}
         onDone={() => {
-          if (isDoc) onCreateDoc({ name: o.out.name, html: docHtml(numberToc(cleanPages(gen.pages))), kind: o.label, type: o.kind, ai: true })
+          if (isDoc) {
+            const pages = cleanPages(gen.pages)
+            let sheets = null
+            try {
+              sheets = measurePages(pages)?.headings ?? null
+            } catch {
+              sheets = null
+            }
+            onCreateDoc({ name: o.out.name, html: docHtml(numberToc(pages, sheets)), kind: o.label, type: o.kind, ai: true })
+          }
           else onCreate({ topic: o.topic, templateId: o.templateId, kind: o.deckKind, slides: gen.slides, ai: true, lang: o.lang })
           setGen(null)
           onClose?.()

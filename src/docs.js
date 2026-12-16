@@ -149,7 +149,7 @@ export async function importFile(file) {
 // University standard: Times New Roman 14pt, 1.5 spacing, margins 2/1.5/2/3 cm.
 export const PAGE_CSS = `
 @page{size:A4;margin:2cm 1.5cm 2cm 3cm}
-body{font-family:'Times New Roman',Times,serif;font-size:14pt;line-height:1.5;color:#000}
+body{font-family:'Times New Roman',Times,serif;font-size:14pt;line-height:1.725;color:#000}
 h1{font-size:16pt;text-align:center;text-transform:uppercase;margin:0 0 12pt}
 h2{font-size:14pt;margin:12pt 0 6pt}
 h3{font-size:14pt;font-style:italic;margin:10pt 0 6pt}

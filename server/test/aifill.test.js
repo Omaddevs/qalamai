@@ -107,10 +107,10 @@ describe('docPrompt: the manual', () => {
         { id: 4, t: 'list', h: 'Nazorat', hint: '10 questions' },
       ],
     })
-    // (15 − 3 − 10 tests / 7) × 260 ≈ 2750 words over the weights 1 + 4 + 3
-    assert.match(prompt, /0\. p under "KIRIŞ" \(~344 words = 3 paragraphs\)/)
-    assert.match(prompt, /1\. blocks under "NAZARIY QISM" \(~1375 words in all/)
-    assert.match(prompt, /2\. blocks under "AMALIY QISM" \(~1031 words in all/)
+    // (15 − 3 − 10 tests / 7) × 215 × 0.92 ≈ 2091 words over the weights 1 + 4 + 3
+    assert.match(prompt, /0\. p under "KIRIŞ" \(~261 words = 3 paragraphs\)/)
+    assert.match(prompt, /1\. blocks under "NAZARIY QISM" \(~1046 words in all/)
+    assert.match(prompt, /2\. blocks under "AMALIY QISM" \(~784 words in all/)
     assert.match(prompt, /LENGTH IS REQUIRED: the user paid for 15 pages/)
     assert.match(prompt, /3\. tests under "TESTLAR": exactly 10 questions/)
     assert.match(prompt, /university \(OTM\) teaching manual/)
@@ -126,6 +126,8 @@ test('teaching-manual blocks: capital section headings, bold leads and numbered 
 
 const words = (n, w = 'söz') => Array.from({ length: n }, () => w).join(' ')
 const para = (n) => words(n, 'matn')
+/** `n` words as paragraphs of 100 (one paragraph is cut at 2400 characters). */
+const paras = (n) => Array.from({ length: Math.ceil(n / 100) }, () => para(100))
 
 describe('length: budgets, parts, counting', () => {
   test('a 20-page manual gives its prose ~17 pages of words, by weight', () => {
@@ -138,10 +140,19 @@ describe('length: budgets, parts, counting', () => {
     ]
     const b = docBudget({ pages: 20, tasks })
     const total = [...b.values()].reduce((a, x) => a + x, 0)
-    // (20 − 3 − 20/7) × 260 ≈ 3677 words
-    assert.ok(Math.abs(total - 3677) < 5, String(total))
+    // (20 − 3 − 20/7) × 215 × 0.92 ≈ 2797 words
+    assert.ok(Math.abs(total - 2797) < 10, String(total))
     assert.ok(b.get(1) > b.get(2) && b.get(2) > b.get(0))
     assert.equal(b.has(3), false)
+  })
+
+  test("the structure's own sheets, as the browser counted them, come off the pages", () => {
+    const tasks = [{ id: 0, t: 'p', w: 1 }]
+    const total = (b) => [...b.values()].reduce((a, x) => a + x, 0)
+    // a kurs işi of 30 pages whose title page, contents, lists and references fill 8 sheets
+    assert.ok(Math.abs(total(docBudget({ pages: 30, tasks, base: 8 })) - Math.round(22 * 215 * 0.92)) <= 1)
+    // a count that leaves nothing is held to the pages less one
+    assert.ok(total(docBudget({ pages: 5, tasks, base: 40 })) >= 300)
   })
 
   test('hints without a weight use the volume they name; explicit weights win', () => {
@@ -194,7 +205,7 @@ describe('doc(): the document gets the pages the user chose', () => {
     req.on('end', () => {
       const json = JSON.parse(body)
       asked.push(json)
-      const answer = respond(json.messages[0].content)
+      const answer = respond(json.messages.at(-1).content)
       res.writeHead(200, { 'content-type': 'text/event-stream' })
       const ev = (type, data) => res.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`)
       ev('message_start', { message: { id: 'msg_1', type: 'message', role: 'assistant', model: 'claude-test', content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 10, output_tokens: 1 } } })
@@ -246,6 +257,65 @@ describe('doc(): the document gets the pages the user chose', () => {
     assert.ok(res.words >= res.want * 0.85, `${res.words} of ${res.want}`)
     // the system prompt is cached between the parts
     assert.equal(asked.at(-1).system[0].cache_control.type, 'ephemeral')
+  })
+
+  test("the browser's count of real sheets leads more text until the chosen pages are reached", async () => {
+    asked.length = 0
+    const tasks = [
+      { id: 0, t: 'p', w: 3, h: 'Kirish', hint: 'intro' },
+      { id: 1, t: 'p', w: 24, h: '1.1. Tuşunça', hint: 'theory' },
+    ]
+    respond = (user) => {
+      if (/came out shorter/.test(user)) {
+        const add = Number(/~(\d+) words/.exec(user)?.[1] ?? 0)
+        return JSON.stringify({ id: 1, p: paras(add) })
+      }
+      // the budget is met by word count, so only the sheet count asks for more
+      return [JSON.stringify({ id: 0, p: paras(800) }), JSON.stringify({ id: 1, p: paras(6300) })].join('\n')
+    }
+    const events = []
+    const asks = []
+    // the browser says: 26 sheets, then 29, then 30
+    const counts = [26, 29, 30]
+    const measure = async (round) => {
+      asks.push(round)
+      return { pages: counts[round], add: counts[round] < 30 ? [{ id: 1, words: (30 - counts[round]) * 260 }, { id: 99, words: 500 }] : [] }
+    }
+    await ai.doc({ kind: 'Kurs işi', topic: 'Bank', lang: 'uz', pages: 30, tasks }, { emit: (e) => events.push(e), signal: new AbortController().signal, measure })
+    assert.deepEqual(asks, [0, 1, 2])
+    const more = events.filter((e) => e.type === 'more')
+    assert.equal(more.length, 2)
+    assert.ok(more.every((e) => e.id === 1), 'only the sections the browser named (and that exist)')
+    // the asks follow the missing sheets
+    const words = asked.filter((x) => /came out shorter/.test(x.messages[0].content)).map((x) => Number(/~(\d+) words/.exec(x.messages[0].content)[1]))
+    assert.deepEqual(words, [1040, 260])
+  })
+
+  test('without an answer from the browser the document finishes as it is', async () => {
+    const events = []
+    respond = () => [JSON.stringify({ id: 0, p: [para(400)] })].join('\n')
+    const res = await ai.doc({ kind: 'Referat', topic: 'Bank', lang: 'uz', pages: 4, tasks: [{ id: 0, t: 'p', w: 4, hint: 'x' }] }, { emit: (e) => events.push(e), signal: new AbortController().signal, measure: async () => null })
+    assert.equal(res.filled, 1)
+  })
+
+  test('a deck the model stopped early is continued to the number of slides chosen', async () => {
+    asked.length = 0
+    const slide = (i) => JSON.stringify({ type: 'content', title: `Slayd ${i}`, bullets: ['bir ikki uç', 'tört beş olti', 'yetti sakkiz'] })
+    let total = 0
+    respond = (user) => {
+      const stopped = /You stopped after slide (\d+)/.exec(user)
+      if (stopped) return Array.from({ length: total - Number(stopped[1]) }, (_, i) => slide(Number(stopped[1]) + i + 1)).join('\n')
+      total = Number(/Slides: exactly (\d+)/.exec(user)[1])
+      return [JSON.stringify({ outline: ['Kirish'] }), slide(1), slide(2), slide(3)].join('\n')
+    }
+    const events = []
+    const res = await ai.deck({ topic: 'Bank', plans: 1, slides: 8, lang: 'uz' }, { emit: (e) => events.push(e), signal: new AbortController().signal })
+    assert.ok(total >= 5)
+    assert.equal(res.slides.length, total)
+    assert.equal(asked.length, 2)
+    // the second turn carries what was written, then asks only for the rest
+    assert.equal(asked[1].messages[1].role, 'assistant')
+    assert.match(asked[1].messages[2].content, /slides 4–/)
   })
 
   test('a document type whose length is not chosen is not stretched', async () => {

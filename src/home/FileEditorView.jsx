@@ -10,6 +10,7 @@ import { SCRIPTS, convert, detectScript } from '../lib/alifbo.js'
 import { TYPE_KEY, TYPE_MODES, typeKey } from '../../shared/alifboTyping.js'
 import { onSynced } from '../changes.js'
 import { IMPORT_ACCEPT, blankDoc, exportDoc, importFile, loadDocs, sanitize, saveDocs } from '../docs.js'
+import { flowItems, measureHtml, sheetsReady } from '../lib/pageCount.js'
 import { DOC_STYLE_IDS, docStyleOf, isDocType, styleDoc, styleOfHtml } from '../docStyles.js'
 // the drop area (md-drop) is Media's — see AlifboView
 import './media.css'
@@ -26,7 +27,6 @@ const when = (ts) => {
 }
 
 const A4_RATIO = 297 / 210
-const A4_PAGE_PX = 1123 // A4 height at 96 dpi; the sheet is 794 px wide
 const exec = (cmd, val = null) => document.execCommand(cmd, false, val)
 
 // Live typing mode (Latin keyboard → chosen script), remembered per browser. The Alifbo page sets it too.
@@ -159,37 +159,53 @@ export default function FileEditorView({ notify }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeId])
 
-  // Generated documents mark page ends with <hr class="pb">. On a true-A4-width sheet, pad each
-  // break so the next page starts exactly at the next sheet's top margin (where print puts it).
-  const alignBreaks = (el) => {
-    const breaks = el.querySelectorAll('hr.pb')
-    breaks.forEach((hr) => hr.style.removeProperty('margin-bottom'))
-    if (el.offsetWidth < 790) return
-    const top = parseFloat(getComputedStyle(el).paddingTop) || 0
-    breaks.forEach((hr) => {
-      const bottom = hr.offsetTop + hr.offsetHeight
-      const next = Math.ceil(bottom / A4_PAGE_PX) * A4_PAGE_PX + top
-      hr.style.marginBottom = `${Math.max(24, next - bottom)}px`
-    })
-  }
-
-  const measure = () => {
+  // The page count and the sheet ends are Word's (src/lib/pageCount.js lays the document out with
+  // Word's metrics): the editor shows where each A4 sheet of the .docx / PDF starts.
+  const [marks, setMarks] = useState([])
+  const measureNow = () => {
     const el = editor.current
     if (!el) return
-    alignBreaks(el)
+    // older versions padded each page break to the next sheet by hand: that space is not needed now
+    el.querySelectorAll('hr.pb[style]').forEach((hr) => hr.removeAttribute('style'))
     const text = el.innerText.trim()
-    const pageH = el.offsetWidth * A4_RATIO
+    const sheets = measureHtml(el.innerHTML)
     setStats({
       words: text ? text.split(/\s+/).length : 0,
       chars: text.length,
-      pages: Math.max(1, Math.ceil(el.scrollHeight / pageH)),
+      pages: sheets?.pages ?? Math.max(1, Math.ceil(el.scrollHeight / (el.offsetWidth * A4_RATIO))),
     })
+    // marks only on a full-width sheet (on a narrow screen the lines wrap differently)
+    if (!sheets || el.offsetWidth < 790) return setMarks([])
+    const items = flowItems(el)
+    const top = el.getBoundingClientRect().top
+    const list = []
+    sheets.breaks.forEach((b, n) => {
+      // a sheet a page break starts is marked on the break's own line
+      const it = items[b.i - 1]?.k === 'break' && !b.frac ? items[b.i - 1] : items[b.i]
+      if (!it) return
+      const r = it.el.getBoundingClientRect()
+      list.push({ y: Math.max(0, Math.round(r.top - top + b.frac * r.height) - 3), n: n + 2 })
+    })
+    setMarks(list)
   }
+  const timer = useRef(0)
+  // typing measures a moment later (laying out a long document on every key would slow it down)
+  const measure = (later = false) => {
+    clearTimeout(timer.current)
+    if (later) timer.current = setTimeout(measureNow, 250)
+    else measureNow()
+  }
+  useEffect(() => {
+    // counted again once the counting frame's fonts are there
+    sheetsReady().then(() => measure())
+    return () => clearTimeout(timer.current)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const onInput = () => {
     if (!active) return
     update(active.id, { html: editor.current.innerHTML })
-    measure()
+    measure(true)
   }
 
   useEffect(() => {
@@ -593,6 +609,7 @@ export default function FileEditorView({ notify }) {
 
             {/* A4 sheet */}
             <div className="fe-desk">
+              <div className="fe-sheets">
               <div
                 ref={editor}
                 className="fe-page"
@@ -604,6 +621,12 @@ export default function FileEditorView({ notify }) {
                 onPaste={onPaste}
                 data-placeholder={t('fe.placeholder')}
               />
+              {marks.map((m) => (
+                <div key={m.n} className="fe-mark" style={{ top: m.y }} aria-hidden="true">
+                  <span>{m.n}</span>
+                </div>
+              ))}
+              </div>
             </div>
 
             <div className="fe-status">

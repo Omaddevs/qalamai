@@ -103,13 +103,23 @@ class NoFilters {
   destroy() {}
 }
 
+// The legacy build (as on the server): the modern one calls Map#getOrInsertComputed and
+// Promise.withResolvers unguarded and fails on browsers older than ~Chrome 145 / Safari 26.
 let pdfjsLib
-const loadPdfjs = () =>
-  (pdfjsLib ??= (async () => {
-    // the parser, in this thread: pdf.js picks it up from globalThis.pdfjsWorker
-    globalThis.pdfjsWorker ??= await import('pdfjs-dist/build/pdf.worker.mjs')
-    return import('pdfjs-dist')
-  })())
+const loadPdfjs = () => {
+  if (!pdfjsLib) {
+    const p = (async () => {
+      // the parser, in this thread: pdf.js picks it up from globalThis.pdfjsWorker
+      globalThis.pdfjsWorker ??= await import('pdfjs-dist/legacy/build/pdf.worker.mjs')
+      return import('pdfjs-dist/legacy/build/pdf.mjs')
+    })()
+    p.catch(() => {
+      if (pdfjsLib === p) pdfjsLib = null // a dropped download is tried again next time
+    })
+    pdfjsLib = p
+  }
+  return pdfjsLib
+}
 
 const asset = (path) => new URL(path, self.location.origin).href
 

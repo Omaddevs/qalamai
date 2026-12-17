@@ -62,7 +62,7 @@ export function watchNewVersion() {
 const API = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 
 /** Sends what broke to the server log (POST /api/v1/t/err), so a crash on someone's data can be read. */
-function reportUiError(error, components) {
+export function reportUiError(error, components) {
   try {
     const body = {
       m: String(error?.message ?? error).slice(0, 500),

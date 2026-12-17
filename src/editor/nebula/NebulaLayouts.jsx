@@ -425,7 +425,7 @@ export function nbSample(type) {
     case 'nbsize':
       return { type, ...two(t('ly.stats.title')), bullets: cards.map((c) => ({ bold: c.title, text: c.text })), levels: [3, 2, 1, 0].map((i) => k(i)) }
     case 'nbnumbers': {
-      const [s1, s2] = t('ly.summary.text').split(/(?<=\S)\s(?=\S)/).reduce((acc, w, i, all) => (i < all.length / 2 ? [`${acc[0]} ${w}`.trim(), acc[1]] : [acc[0], `${acc[1]} ${w}`.trim()]), ['', ''])
+      const [s1, s2] = t('ly.summary.text').trim().split(/\s+/).reduce((acc, w, i, all) => (i < all.length / 2 ? [`${acc[0]} ${w}`.trim(), acc[1]] : [acc[0], `${acc[1]} ${w}`.trim()]), ['', ''])
       return { type, stats: [0, 1, 2, 3].map((i) => ({ value: k(i).value, text: mediaText })), statement: s1, statement2: s2 }
     }
     case 'nbtiers':

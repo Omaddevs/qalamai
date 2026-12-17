@@ -52,6 +52,17 @@ for (const T of ['Int8Array', 'Uint8Array', 'Uint8ClampedArray', 'Int16Array', '
 
 define(Object, 'hasOwn', (o, k) => Object.prototype.hasOwnProperty.call(o, k))
 
+// pdf.js (the PDF editor, file thumbnails) calls it unguarded: Chrome before 119, Safari before 17.4
+define(Promise, 'withResolvers', function withResolvers() {
+  let resolve
+  let reject
+  const promise = new this((res, rej) => {
+    resolve = res
+    reject = rej
+  })
+  return { promise, resolve, reject }
+})
+
 define(String.prototype, 'replaceAll', function (search, repl) {
   if (search instanceof RegExp) return this.replace(search, repl)
   return this.split(String(search)).join(typeof repl === 'function' ? repl(String(search)) : repl)

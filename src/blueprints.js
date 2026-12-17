@@ -151,8 +151,9 @@ export function planDeck(topic, { plans: chosen, slides: asked }, pr) {
  * each section gets its share of the content slides, and the bullets are the section's own key
  * sentences — so the deck says what the file says. Fixed slide names (Reja, Xulosa …) follow the
  * chosen language; the content stays in the file's language until the AI backend can rewrite it. */
-const SENT = /(?<=[.!?…])\s+(?=[\p{Lu}0-9«"“(])/u
-const sentences = (text) => text.split(SENT).map((x) => x.trim()).filter((x) => x.length > 2)
+// no lookbehind (Safari before 16.4 can't parse it): mark the break after the stop, then split there
+const SENT = /([.!?…])\s+(?=[\p{Lu}0-9«"“(])/gu
+const sentences = (text) => text.replace(SENT, '$1\u0000').split('\u0000').map((x) => x.trim()).filter((x) => x.length > 2)
 /** A bullet: one sentence, cut at a word boundary, without the full stop. */
 const bullet = (s, n = 140) => {
   const t = s.replace(/[.;:]$/, '')

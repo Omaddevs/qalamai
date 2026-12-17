@@ -6,6 +6,8 @@
 // in:  { id, op: 'run', tool, inputs: [{ name, kind, ext, size, meta, blob }], options }
 //      { id, op: 'probe', file }                  → type + meta of a picked file
 // out: { id, type: 'progress', pct, stage } | { id, type: 'done', result } | { id, type: 'error', code, message }
+// first: a worker doesn't get the page's polyfills, and the tools (pdf.js, docx, exceljs…) need them on older browsers
+import '../polyfills.js'
 import { detectType } from '../../server/src/lib/filetypes.js'
 import { browserPlatform } from './platform.js'
 

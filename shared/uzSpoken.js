@@ -93,7 +93,23 @@ const UNIT_WORDS = {
 }
 const CURRENCY = { $: 'dollar', '€': 'yevro', '₽': 'rubl', '£': 'funt' }
 
-const re = (source) => new RegExp(source, 'gu')
+// Safari before 16.4 has no lookbehind: `new RegExp('(?<!…)')` throws there, and since the rules are
+// built when this module loads, the whole chunk failed (seen on old iPhones). There a leading
+// `(?<![…])` becomes a captured `(^|[^…])`, and uzSpoken() puts that character back in front.
+let LOOKBEHIND = true
+try {
+  new RegExp('(?<!a)b')
+} catch {
+  LOOKBEHIND = false
+}
+const re = (source) => {
+  if (LOOKBEHIND) return new RegExp(source, 'gu')
+  const lead = /^\(\?<!\[([^\]]*)\]\)/.exec(source)
+  if (!lead) return new RegExp(source, 'gu')
+  const pattern = new RegExp(`(^|[^${lead[1]}])${source.slice(lead[0].length)}`, 'gu')
+  pattern.prefixed = true
+  return pattern
+}
 const RULES = [
   // 15.12.2026 / 15/12/2026 → oʻn beshinchi dekabr, ikki ming yigirma oltinchi yil
   [
@@ -133,6 +149,8 @@ const RULES = [
 /** The text with numbers and their kin as Uzbek words, ready for a voice. */
 export function uzSpoken(text) {
   let s = String(text)
-  for (const [pattern, to] of RULES) s = s.replace(pattern, to)
+  for (const [pattern, to] of RULES) {
+    s = pattern.prefixed ? s.replace(pattern, (m, pre, ...rest) => pre + to(m.slice(pre.length), ...rest)) : s.replace(pattern, to)
+  }
   return s.replace(/[ \t]{2,}/g, ' ')
 }

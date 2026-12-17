@@ -11,7 +11,8 @@ import {
 } from '@phosphor-icons/react'
 import { apiUrl, downloadFile, fetchFile } from '../api.js'
 import { addLocalFiles, runTool } from './store.js'
-import { loadPdfjs } from './pdfjs.js'
+import { loadPdfjs, PDF_ASSETS } from './pdfjs.js'
+import { reportUiError } from '../components/AppErrorBoundary.jsx'
 import { Dropdown } from '../components/ui.jsx'
 import { formatDate, getLang, t } from '../i18n/index.js'
 import { A4, STAMPS, cropCanvas, findImages, flatViewport, imageBox, imagePageSize, imageUrl, loadImage, printBlob, renderSource, stampImage } from './peKit.js'
@@ -370,13 +371,14 @@ function PageView({ source, src, info, zoom, plan, anns, tool, style, selected, 
     if (!drag.current) return
     const [x, y] = pt(e)
     if (drag.current.kind === 'draw' || drag.current.kind === 'lift') {
-      setDraft((d) => (d.type === 'ink' ? { ...d, points: [...d.points, [x, y]] } : { ...d, x1: x, y1: y }))
+      setDraft((d) => (!d ? d : d.type === 'ink' ? { ...d, points: [...d.points, [x, y]] } : { ...d, x1: x, y1: y }))
     } else if (drag.current.kind === 'move' || drag.current.kind === 'resize') {
-      const { id, start, orig } = drag.current
+      // read the drag now: the updater runs later, when the pointer may already be up (drag.current null)
+      const { id, start, orig, kind } = drag.current
       const dx = x - start[0]
       const dy = y - start[1]
       onLive(src, id, (a) => {
-        if (drag.current.kind === 'resize') {
+        if (kind === 'resize') {
           const w = Math.max(8, orig.w + dx)
           const h = a.type === 'image' ? w * (orig.h / orig.w) : Math.max(6, orig.h + dy)
           return { ...a, w, h }
@@ -840,7 +842,7 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
     ;(async () => {
       try {
         const lib = await loadPdfjs()
-        doc = await lib.getDocument({ url: apiUrl(file.url), cMapUrl: '/pdfjs/cmaps/', cMapPacked: true, standardFontDataUrl: '/pdfjs/standard_fonts/', fontExtraProperties: true }).promise
+        doc = await lib.getDocument({ url: apiUrl(file.url), ...PDF_ASSETS, fontExtraProperties: true }).promise
         if (dead) return
         const list = []
         for (let i = 1; i <= doc.numPages; i++) {
@@ -860,6 +862,8 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
       } catch (err) {
         if (dead) return
         console.error('PDF editor: open failed', err)
+        // a broken or locked file is the user's; anything else (a browser that can't run pdf.js) we want to see
+        if (err?.name !== 'PasswordException' && err?.name !== 'InvalidPDFException') reportUiError(err, `pdf-open ${navigator.userAgent}`)
         setError(err?.name === 'PasswordException' ? { title: t('pe.locked'), locked: true } : { title: t('pe.openFailed'), text: t('pe.openFailedText') })
       }
     })()
@@ -1556,7 +1560,7 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
         const fileIdx = extraFiles.current.push(rec.id) // fileIds[0] is the document itself
         if (rec.kind === 'pdf') {
           const lib = await loadPdfjs()
-          const doc = await lib.getDocument({ url: apiUrl(rec.url), cMapUrl: '/pdfjs/cmaps/', cMapPacked: true, standardFontDataUrl: '/pdfjs/standard_fonts/' }).promise
+          const doc = await lib.getDocument({ url: apiUrl(rec.url), ...PDF_ASSETS }).promise
           for (let n = 1; n <= doc.numPages; n++) {
             const vp = (await doc.getPage(n)).getViewport({ scale: 1 })
             items.push({ source: { type: 'pdf', doc, n }, info: { width: vp.width, height: vp.height }, vp, append: { type: 'file', file: fileIdx, page: n - 1 } })

@@ -116,7 +116,11 @@ export function createOriginalityService({ db, coins, config, log, aiMeter = nul
 
   /* ───────── availability and prices ───────── */
 
-  const ready = (kind) => (kind === 'plagiarism' ? Boolean(deps.search) : Boolean(deps.ai))
+  // after the search account ran dry, new plagiarism runs are turned away for a while instead of
+  // charging coins, searching for a minute and failing (Serper at -7 credits, 2026-12-14…16)
+  const QUOTA_PAUSE_MS = 10 * 60_000
+  let quotaUntil = 0
+  const ready = (kind) => (kind === 'plagiarism' ? Boolean(deps.search) && Date.now() >= quotaUntil : Boolean(deps.ai))
 
   async function freeUsed(userId, kind) {
     const [row] = await db
@@ -154,6 +158,7 @@ export function createOriginalityService({ db, coins, config, log, aiMeter = nul
     const s = await settings.get()
     const t = s[kind]
     if (!t?.enabled) throw new AppError(403, 'TOOL_OFF', 'Bu vosita hozirça öçirilgan')
+    if (kind === 'plagiarism' && deps.search && Date.now() < quotaUntil) throw new AppError(503, 'SEARCH_QUOTA', 'Qidiruv xizmatining limiti tugadi. Birozdan keyin qayta urinib köring.')
     if (!ready(kind)) throw new AppError(503, kind === 'plagiarism' ? 'SEARCH_OFF' : 'AI_OFF', kind === 'plagiarism' ? 'Plagiat tekşiruvi hozirça ulanmagan (qidiruv API kaliti yöq)' : 'AI hozirça ulanmagan')
     const body = String(text ?? '').replace(/\u0000/g, '').trim()
     const words = countWords(body)
@@ -313,6 +318,7 @@ export function createOriginalityService({ db, coins, config, log, aiMeter = nul
         failed++
         lastErr = err
         // a wrong key or an empty account fails every query: stop at once
+        if (err instanceof SearchError && err.code === 'SEARCH_QUOTA') quotaUntil = Date.now() + QUOTA_PAUSE_MS
         if (err instanceof SearchError && (err.code === 'SEARCH_KEY' || err.code === 'SEARCH_QUOTA')) throw err
       }
       done++
@@ -491,6 +497,10 @@ export function createOriginalityService({ db, coins, config, log, aiMeter = nul
     deps,
     settings,
     status,
+    /** Lifts the pause after an empty search account (tests; after topping the account up it lifts itself). */
+    clearQuota: () => {
+      quotaUntil = 0
+    },
     create,
     get,
     list,

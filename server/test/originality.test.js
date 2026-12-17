@@ -185,6 +185,20 @@ describe('Originality API', () => {
     assert.equal(rep.errorCode, 'SEARCH_QUOTA')
     assert.equal(rep.refunded, true)
     assert.equal(await balance(c), before)
+    // the account ran dry: the next run is turned away at once, before any coins are taken
+    const again = await c.req('POST', '/api/v1/originality/reports', { json: { kind: 'plagiarism', text: TEXT } })
+    assert.equal(again.status, 503)
+    assert.equal(again.body.error.code, 'SEARCH_QUOTA')
+    assert.equal(await balance(c), before)
+    svc().clearQuota()
+  })
+
+  test('Serper «Not enough credits» (HTTP 400) counts as the quota, not a broken search', async () => {
+    const { createSearch, SearchError } = await import('../src/modules/originality/search.js')
+    const s = createSearch({ provider: 'serper', key: 'k' }, { fetchImpl: async () => new Response(JSON.stringify({ message: 'Not enough credits', statusCode: 400 }), { status: 400 }) })
+    await assert.rejects(s.search('salom dunyo'), (e) => e instanceof SearchError && e.code === 'SEARCH_QUOTA')
+    const bad = createSearch({ provider: 'serper', key: 'k' }, { fetchImpl: async () => new Response('{"message":"Bad request"}', { status: 400 }) })
+    await assert.rejects(bad.search('salom dunyo'), (e) => e instanceof SearchError && e.code === 'SEARCH_FAILED')
   })
 
   test('not enough coins: nothing is left behind', async () => {

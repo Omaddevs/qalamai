@@ -99,3 +99,19 @@ if (typeof g.requestIdleCallback !== 'function') {
   g.requestIdleCallback = (fn, opts) => setTimeout(() => fn({ didTimeout: false, timeRemaining: () => 8 }), Math.min(opts?.timeout ?? 200, 200))
   g.cancelIdleCallback = (id) => clearTimeout(id)
 }
+
+// Chrome's «Translate this page» and some extensions wrap text nodes in <font>/<span> behind React's
+// back; React then removes or inserts next to a node that is no longer where it left it and the page
+// crashes with «Failed to execute 'removeChild' on 'Node'» (seen in /t/err). Ignore those two moves
+// instead of crashing (the widely used workaround, facebook/react#11538). Only in the page, not workers.
+if (typeof Node === 'function' && Node.prototype) {
+  const { removeChild, insertBefore } = Node.prototype
+  Node.prototype.removeChild = function guardedRemoveChild(child) {
+    if (child && child.parentNode !== this) return child
+    return removeChild.call(this, child)
+  }
+  Node.prototype.insertBefore = function guardedInsertBefore(node, ref) {
+    if (ref && ref.parentNode !== this) return node
+    return insertBefore.call(this, node, ref)
+  }
+}

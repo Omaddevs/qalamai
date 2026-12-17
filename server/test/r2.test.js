@@ -66,8 +66,12 @@ test('pages keep R2 files of our bucket only, and allow them in their CSP', asyn
     assert.equal(isInviteImage(bad), false, bad)
   }
 
+  // publishing an address needs a registered account with coins (guests can't, since the 155-coin address)
   const c = client(srv.base)
   await c.req('POST', '/api/v1/auth/guest')
+  const reg = await c.req('POST', '/api/v1/auth/register', { json: { login: `r2${Date.now()}@test.uz`, password: 'parol12345', name: 'R2' } })
+  assert.equal(reg.status, 200, JSON.stringify(reg.body))
+  await srv.app.ctx.coins.credit(reg.body.user.id, 1000, { item: 'test', ref: `top-${reg.body.user.id}` })
   const pub = await c.req('PUT', '/api/v1/invites/r2-test-page', { json: { designId: 'dsg_r2', data: d } })
   assert.equal(pub.status, 200, JSON.stringify(pub.body))
   const page = await fetch(`${srv.base}/r2-test-page`)

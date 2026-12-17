@@ -37,6 +37,9 @@ export function createSearch(cfg, { fetchImpl = fetch } = {}) {
   const fail = async (res) => {
     if (res.status === 401 || res.status === 403) throw new SearchError('SEARCH_KEY', 'Qidiruv API kaliti notöğri')
     if (res.status === 402 || res.status === 429) throw new SearchError('SEARCH_QUOTA', 'Qidiruv API limiti tugagan')
+    // Serper answers an empty account with 400 {"message":"Not enough credits"}, not 402
+    const text = await res.text().catch(() => '')
+    if (/credit|balance|quota/i.test(text)) throw new SearchError('SEARCH_QUOTA', 'Qidiruv API limiti tugagan')
     throw new SearchError('SEARCH_FAILED', `Qidiruv API xatosi (${res.status})`)
   }
   const clean = (items) =>

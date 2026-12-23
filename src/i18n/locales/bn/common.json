@@ -82,5 +82,11 @@
   "kind.manual": "শিক্ষণ নির্দেশিকা",
   "kind.inviteSite": "আমন্ত্রণ ওয়েবসাইট",
   "kind.qrLogo": "QR কোডের লোগো",
-  "kind.handwriting": "হাতের লেখা → Word"
+  "kind.handwriting": "হাতের লেখা → Word",
+  "theme.toDark": "ডার্ক মোড",
+  "theme.toLight": "লাইট মোড",
+  "snow.on": "তুষার চালু করুন",
+  "snow.off": "তুষার বন্ধ করুন",
+  "snow.hint": "তুষার টেনে গড়িয়ে দিন — স্নোম্যান বানান ☃",
+  "snow.done": "স্নোম্যান তৈরি! ☃"
 }

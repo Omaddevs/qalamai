@@ -82,5 +82,11 @@
   "kind.manual": "教学指导书",
   "kind.inviteSite": "请柬网站",
   "kind.qrLogo": "二维码标志",
-  "kind.handwriting": "手写 → Word"
+  "kind.handwriting": "手写 → Word",
+  "theme.toDark": "深色模式",
+  "theme.toLight": "浅色模式",
+  "snow.on": "开启雪花",
+  "snow.off": "关闭雪花",
+  "snow.hint": "拖动雪团滚雪球——堆个雪人 ☃",
+  "snow.done": "雪人堆好了！☃"
 }

@@ -82,5 +82,11 @@
   "kind.manual": "Buku ajar",
   "kind.inviteSite": "Situs undangan",
   "kind.qrLogo": "Logo kode QR",
-  "kind.handwriting": "Tulisan tangan → Word"
+  "kind.handwriting": "Tulisan tangan → Word",
+  "theme.toDark": "Mode gelap",
+  "theme.toLight": "Mode terang",
+  "snow.on": "Nyalakan salju",
+  "snow.off": "Matikan salju",
+  "snow.hint": "Seret salju untuk menggulungnya — buat manusia salju ☃",
+  "snow.done": "Manusia salju jadi! ☃"
 }

@@ -82,5 +82,11 @@
   "kind.manual": "Podręcznik dydaktyczny",
   "kind.inviteSite": "Strona zaproszenia",
   "kind.qrLogo": "Logo kodu QR",
-  "kind.handwriting": "Pismo odręczne → Word"
+  "kind.handwriting": "Pismo odręczne → Word",
+  "theme.toDark": "Tryb ciemny",
+  "theme.toLight": "Tryb jasny",
+  "snow.on": "Włącz śnieg",
+  "snow.off": "Wyłącz śnieg",
+  "snow.hint": "Przeciągnij śnieg, by go toczyć — ulep bałwana ☃",
+  "snow.done": "Bałwan gotowy! ☃"
 }

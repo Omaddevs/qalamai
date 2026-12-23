@@ -82,5 +82,11 @@
   "kind.manual": "교수 지침서",
   "kind.inviteSite": "초대장 웹사이트",
   "kind.qrLogo": "QR 코드 로고",
-  "kind.handwriting": "손글씨 → Word"
+  "kind.handwriting": "손글씨 → Word",
+  "theme.toDark": "다크 모드",
+  "theme.toLight": "라이트 모드",
+  "snow.on": "눈 켜기",
+  "snow.off": "눈 끄기",
+  "snow.hint": "눈을 끌어 굴려 보세요 — 눈사람을 만들어요 ☃",
+  "snow.done": "눈사람 완성! ☃"
 }

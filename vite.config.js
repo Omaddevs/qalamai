@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { DEFAULT_LANG, LANGS, dirOf, htmlLangOf, isLang, translate } from './shared/i18n.js'
 import i18nSplit from './scripts/vite-i18n-split.mjs'
+import darkTokens from './scripts/postcss-dark.mjs'
 import { loadDict } from './scripts/i18n-dict.mjs'
 import { INVITE_RESERVED } from './shared/invite.js'
 import { ABOUT_PAGES, ALL_PAGES, INDEXABLE_PAGES, PRODUCT_PAGES, PUBLIC_PAGES, TOOL_PAGES, parentsOf, relatedTools } from './src/landing/pages.js'
@@ -201,6 +202,8 @@ export default defineConfig(({ mode }) => {
   const invite = { ...api, bypass: (req) => (INVITE_RESERVED.has(req.url.slice(1)) ? req.url : undefined) }
   return {
     plugins: [react(), seo(siteUrl), i18nSplit(MSG_DIR, LOCALES_DIR)],
+    // dark mode: the app's literal colours become var(--dk-*, colour) (scripts/postcss-dark.mjs, src/theme.css)
+    css: { postcss: { plugins: [darkTokens()] } },
     // the public address, for canonical / hreflang links written by the app (src/seo.js)
     define: { __SITE_URL__: JSON.stringify(siteUrl) },
     // Lazily imported heavy deps: pre-bundle them at start-up. Found only when a page first

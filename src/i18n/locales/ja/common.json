@@ -82,5 +82,11 @@
   "kind.manual": "教材・指導書",
   "kind.inviteSite": "招待状サイト",
   "kind.qrLogo": "QRコードのロゴ",
-  "kind.handwriting": "手書き → Word"
+  "kind.handwriting": "手書き → Word",
+  "theme.toDark": "ダークモード",
+  "theme.toLight": "ライトモード",
+  "snow.on": "雪をオン",
+  "snow.off": "雪をオフ",
+  "snow.hint": "雪をドラッグして転がそう — 雪だるまを作ろう ☃",
+  "snow.done": "雪だるまの完成！☃"
 }

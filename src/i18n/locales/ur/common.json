@@ -82,5 +82,11 @@
   "kind.manual": "تدریسی رہنما کتاب",
   "kind.inviteSite": "دعوت نامہ ویب سائٹ",
   "kind.qrLogo": "QR کوڈ لوگو",
-  "kind.handwriting": "ہاتھ کی لکھائی → Word"
+  "kind.handwriting": "ہاتھ کی لکھائی → Word",
+  "theme.toDark": "ڈارک موڈ",
+  "theme.toLight": "لائٹ موڈ",
+  "snow.on": "برف چالو کریں",
+  "snow.off": "برف بند کریں",
+  "snow.hint": "برف کو گھسیٹ کر لڑھکائیں — برفانی پتلا بنائیں ☃",
+  "snow.done": "برفانی پتلا تیار! ☃"
 }

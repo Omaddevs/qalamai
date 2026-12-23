@@ -82,5 +82,11 @@
   "kind.manual": "Lehrhandbuch",
   "kind.inviteSite": "Einladungs-Website",
   "kind.qrLogo": "QR-Code-Logo",
-  "kind.handwriting": "Handschrift → Word"
+  "kind.handwriting": "Handschrift → Word",
+  "theme.toDark": "Dunkler Modus",
+  "theme.toLight": "Heller Modus",
+  "snow.on": "Schnee einschalten",
+  "snow.off": "Schnee ausschalten",
+  "snow.hint": "Schnee ziehen und rollen — bau einen Schneemann ☃",
+  "snow.done": "Schneemann fertig! ☃"
 }

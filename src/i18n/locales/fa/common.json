@@ -82,5 +82,11 @@
   "kind.manual": "راهنمای آموزشی",
   "kind.inviteSite": "وب‌سایت دعوت‌نامه",
   "kind.qrLogo": "لوگوی کد QR",
-  "kind.handwriting": "دست‌نوشته → Word"
+  "kind.handwriting": "دست‌نوشته → Word",
+  "theme.toDark": "حالت تاریک",
+  "theme.toLight": "حالت روشن",
+  "snow.on": "روشن کردن برف",
+  "snow.off": "خاموش کردن برف",
+  "snow.hint": "برف را بکشید تا بغلتد — آدم‌برفی بسازید ☃",
+  "snow.done": "آدم‌برفی آماده است! ☃"
 }

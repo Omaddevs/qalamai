@@ -85,7 +85,19 @@
          vite.config.js writes each page's own heading, text and links (in its language).
          .boot-splash is what a visitor sees meanwhile (never a bare white page); App.jsx shows the same
          splash while a page's code downloads, and index.html's watchdog below waits for it to go away. -->
+    <script>
+      // dark mode before the first paint (src/theme.js takes over): only the app's own screens are dark
+      try {
+        var th = localStorage.getItem('qalamai.theme') || 'system'
+        if (/^#\/(?!d\/)/.test(location.hash) && (th === 'dark' || (th === 'system' && matchMedia('(prefers-color-scheme: dark)').matches))) {
+          document.documentElement.setAttribute('data-theme', 'dark')
+          document.documentElement.style.colorScheme = 'dark'
+        }
+      } catch (e) {}
+    </script>
     <style>
+      html[data-theme=dark] .boot-splash{background:#0e0f11}
+      html[data-theme=dark] .boot-splash i{background:#26282c}
       .boot-splash{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#fff;animation:boot-in .25s ease-out .35s both}
       .boot-splash img{width:64px;height:64px;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.08);animation:boot-pulse 1.4s ease-in-out infinite}
       .boot-splash i{position:absolute;left:50%;top:calc(50% + 52px);width:72px;height:3px;margin-left:-36px;border-radius:3px;background:#eee;overflow:hidden}

@@ -82,5 +82,11 @@
   "kind.manual": "शिक्षण पुस्तिका",
   "kind.inviteSite": "निमंत्रण वेबसाइट",
   "kind.qrLogo": "QR कोड लोगो",
-  "kind.handwriting": "हस्तलेख → Word"
+  "kind.handwriting": "हस्तलेख → Word",
+  "theme.toDark": "डार्क मोड",
+  "theme.toLight": "लाइट मोड",
+  "snow.on": "बर्फ़ चालू करें",
+  "snow.off": "बर्फ़ बंद करें",
+  "snow.hint": "बर्फ़ को खींचकर लुढ़काएँ — स्नोमैन बनाएँ ☃",
+  "snow.done": "स्नोमैन तैयार! ☃"
 }

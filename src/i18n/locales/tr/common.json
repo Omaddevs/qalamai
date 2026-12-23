@@ -82,5 +82,11 @@
   "kind.manual": "Ders kılavuzu",
   "kind.inviteSite": "Davetiye sitesi",
   "kind.qrLogo": "QR kod logosu",
-  "kind.handwriting": "El yazısı → Word"
+  "kind.handwriting": "El yazısı → Word",
+  "theme.toDark": "Karanlık mod",
+  "theme.toLight": "Aydınlık mod",
+  "snow.on": "Karı aç",
+  "snow.off": "Karı kapat",
+  "snow.hint": "Karı sürükleyip yuvarla — kardan adam yap ☃",
+  "snow.done": "Kardan adam hazır! ☃"
 }

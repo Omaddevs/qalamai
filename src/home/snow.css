@@ -1,0 +1,17 @@
+/* Snow over the home hero (Snow.jsx): the canvas takes no clicks, the hero hands them over on snow. */
+.hx-snow {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.hx.snow-grab {
+  cursor: grab;
+}
+.hx.snow-grabbing,
+.hx.snow-grabbing * {
+  cursor: grabbing !important;
+  user-select: none;
+  -webkit-user-select: none;
+}

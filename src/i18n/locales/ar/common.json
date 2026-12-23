@@ -82,5 +82,11 @@
   "kind.manual": "دليل تعليمي",
   "kind.inviteSite": "موقع الدعوة",
   "kind.qrLogo": "شعار رمز QR",
-  "kind.handwriting": "الكتابة اليدوية → Word"
+  "kind.handwriting": "الكتابة اليدوية → Word",
+  "theme.toDark": "الوضع الداكن",
+  "theme.toLight": "الوضع الفاتح",
+  "snow.on": "تشغيل الثلج",
+  "snow.off": "إيقاف الثلج",
+  "snow.hint": "اسحب الثلج لتدحرجه — اصنع رجل ثلج ☃",
+  "snow.done": "رجل الثلج جاهز! ☃"
 }

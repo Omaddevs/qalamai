@@ -8,6 +8,7 @@ import AppErrorBoundary, { isChunkError, reloadForNewVersion, watchNewVersion } 
 import { ready, useLang } from './i18n/index.js'
 import './styles.css'
 import './components/pro-badge.css' // after page CSS, so badge placements win
+import './theme.css' // dark mode values
 import { startSync } from './sync.js'
 import { startTracking } from './track.js'
 import { captureReferral } from './promos.js'

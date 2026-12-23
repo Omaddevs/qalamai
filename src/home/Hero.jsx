@@ -19,6 +19,7 @@ import { DeckLangPicker, buildIn, deckLangs, defaultDeckLang, fallbackOf } from 
 import GenerateOverlay, { headingsOf } from './GenerateOverlay.jsx'
 import TitulSheet, { TitulPill } from './TitulSheet.jsx'
 import FileSource from './FileSource.jsx'
+import Snow from './Snow.jsx'
 import { useNoReload } from '../lib/reloadGuard.js'
 import './hero.css'
 import './hero-phone.css'
@@ -540,6 +541,7 @@ export default function Hero({ mode, onMode, q, onQ, inputRef, typeLabel, onType
         </svg>
         <span className="hx-grain" />
       </div>
+      <Snow root={root} />
 
       <div className="hx-content">
         <button type="button" className="hx-badge" onClick={() => onTab('files')}>

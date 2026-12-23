@@ -82,5 +82,11 @@
   "kind.manual": "Manuale didattico",
   "kind.inviteSite": "Sito di invito",
   "kind.qrLogo": "Logo del codice QR",
-  "kind.handwriting": "Manoscritto → Word"
+  "kind.handwriting": "Manoscritto → Word",
+  "theme.toDark": "Modalità scura",
+  "theme.toLight": "Modalità chiara",
+  "snow.on": "Attiva la neve",
+  "snow.off": "Disattiva la neve",
+  "snow.hint": "Trascina la neve per farla rotolare — fai un pupazzo ☃",
+  "snow.done": "Pupazzo di neve pronto! ☃"
 }

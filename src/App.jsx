@@ -15,6 +15,7 @@ import { go } from './nav.js'
 import NotFound from './components/NotFound.jsx'
 import { currentUser, ensureSession, onUser } from './api.js'
 import { slimDesigns } from './slimDesigns.js'
+import { setThemeScope } from './theme.js'
 
 // Each page is its own chunk: a visitor downloads only the page in front of them.
 const PAGES = {
@@ -224,6 +225,8 @@ function Pages() {
 
   const page = landing ? 'landing' : authMode ? 'auth' : deck ? (isKit(deck) ? 'creator' : 'editor') : 'home'
   useEffect(() => prefetchAfter(page), [page])
+  // dark mode covers the app and sign-in; the editor and the public pages stay light (src/theme.js)
+  useEffect(() => setThemeScope(page === 'home' || page === 'auth'), [page])
 
   // Unknown design id (deleted / other browser) → back home.
   useEffect(() => {

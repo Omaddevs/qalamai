@@ -1,0 +1,213 @@
+/* ═════════════ Dark mode ═════════════
+ * The app's stylesheets carry var(--dk-*, <light colour>) where they used to have literal neutrals
+ * (scripts/postcss-dark.mjs). Here the dark values are given; light mode defines none of them.
+ * Palette: near-black graphite surfaces, soft white text, lime stays the accent (text on lime stays black),
+ * the black primary buttons turn white. */
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* the design tokens of styles.css */
+  --bg: #0e0f11;
+  --surface: #17181b;
+  --text: #ededf0;
+  --text-2: #c3c6cc;
+  --muted: #8c919a;
+  --line: #2a2c31;
+  --hover: #222428;
+  --black: #f2f3f5;
+  --white: #0b0b0d;
+  --brand-soft: #1b230a;
+  --brand-line: #3a4a12;
+  --brand-strong: #c6f432;
+  --brand-fg: #cdf552;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-pop: 0 6px 14px rgba(0, 0, 0, 0.4), 0 22px 48px rgba(0, 0, 0, 0.55);
+
+  /* the literal colours of the stylesheets */
+  --dk-s1: #17181b;
+  --dk-s1-rgb: 23, 24, 27;
+  --dk-s2: #1d1e22;
+  --dk-s3: #27292e;
+  --dk-ink: #f2f3f5;
+  --dk-ink-2: #d6d8dd;
+  --dk-on-ink: #0b0b0d;
+  --dk-t1: #ededf0;
+  --dk-t2: #c3c6cc;
+  --dk-t3: #8f949d;
+  --dk-l1: #2b2d33;
+  --dk-tint: 13%;
+  --dk-lift: 50%;
+}
+
+/* switching themes recolours everything at once, without hundreds of hover transitions */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+
+/* Paper: previews of slides, pages and documents look as they print, in either theme. */
+html[data-theme='dark'] .theme-paper {
+  color-scheme: light;
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --text: #1f2328;
+  --text-2: #3a3f47;
+  --muted: #8b919a;
+  --line: #e6e8ec;
+  --hover: #eef0f3;
+  --black: #0b0b0d;
+  --white: #ffffff;
+  --brand-soft: #f4fcdb;
+  --brand-line: #dff58f;
+  --brand-strong: #8db310;
+  --brand-fg: #4f6b00;
+  --dk-s1: initial;
+  --dk-s1-rgb: initial;
+  --dk-s2: initial;
+  --dk-s3: initial;
+  --dk-ink: initial;
+  --dk-ink-2: initial;
+  --dk-on-ink: initial;
+  --dk-t1: initial;
+  --dk-t2: initial;
+  --dk-t3: initial;
+  --dk-l1: initial;
+  --dk-tint: initial;
+  --dk-lift: initial;
+}
+
+html[data-theme='dark'] body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+html[data-theme='dark'] ::selection {
+  background: rgba(198, 244, 50, 0.35);
+  color: #fff;
+}
+
+html[data-theme='dark'] ::-webkit-scrollbar-thumb {
+  background-color: #34363c;
+}
+
+/* the wordmark is ink on paper: white on dark */
+html[data-theme='dark'] .wordmark {
+  color: #f2f3f5;
+}
+
+/* ───── Theme + snow switch (top bar) ───── */
+.theme-tg {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--dk-l1, #e6e8ec);
+  border-radius: 999px;
+  background: var(--dk-s1, #fff);
+  color: var(--dk-t1, #16181d);
+  overflow: hidden;
+  transition: background 0.2s, border-color 0.2s, transform 0.15s;
+}
+.theme-tg:hover {
+  background: var(--dk-s3, #f1f2f4);
+}
+.theme-tg:active {
+  transform: scale(0.94);
+}
+.theme-tg:focus-visible {
+  outline: 2px solid var(--brand-strong);
+  outline-offset: 2px;
+}
+.theme-tg svg {
+  grid-area: 1 / 1;
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1.2), opacity 0.3s;
+}
+.theme-tg .tg-sun {
+  color: #f59e0b;
+}
+.theme-tg .tg-moon {
+  color: #c6f432;
+}
+.theme-tg[data-dark='false'] .tg-moon,
+.theme-tg[data-dark='true'] .tg-sun {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.4);
+}
+.theme-tg.snow[data-on='true'] {
+  color: #5aa9ff;
+}
+.theme-tg.snow[data-on='false'] {
+  color: var(--dk-t3, #a1a6ae);
+}
+.theme-tg.snow[data-on='false']::after {
+  content: '';
+  position: absolute;
+  width: 20px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: rotate(-45deg);
+}
+
+/* phone header: round buttons like the others */
+.mx-head-acts .theme-tg {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: var(--mx-field, #f1f2f4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-tg svg {
+    transition: none;
+  }
+}
+
+/* ───── Home hero at night: deep graphite, faint aurora, the snow does the rest ───── */
+html[data-theme='dark'] .hx {
+  border-color: #23252a;
+  background: radial-gradient(120% 90% at 50% -10%, #1b1d22 0%, #121316 55%, #0e0f11 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 40px 80px -60px rgba(0, 0, 0, 0.8);
+}
+html[data-theme='dark'] .hx-aurora {
+  opacity: 0.32;
+}
+html[data-theme='dark'] .hx-aurora.a1 {
+  opacity: 0.22;
+}
+html[data-theme='dark'] .hx-grid:not(.lit) {
+  opacity: 0.35;
+  filter: invert(1);
+}
+html[data-theme='dark'] .hx-rings circle {
+  stroke: rgba(255, 255, 255, 0.05);
+}
+html[data-theme='dark'] .hx-grain {
+  opacity: 0.25;
+}
+
+/* file studio: the featured tool cards keep only a breath of their colour */
+html[data-theme='dark'] .fs-tool.hero {
+  background: linear-gradient(180deg, #17181b 0%, color-mix(in srgb, var(--tint) 14%, #17181b) 100%);
+}
+
+/* phone header: the gift button stays a black chip with a lime icon */
+html[data-theme='dark'] .mx-round.gift {
+  background: #0b0b0d;
+  box-shadow: 0 0 0 1px #2b2d33;
+}
+html[data-theme='dark'] .fs-cats button.on span {
+  color: inherit;
+}
+
+/* sign-in: the main button is the brightest thing on the dark page */
+html[data-theme='dark'] .au-submit {
+  background: linear-gradient(180deg, #ffffff, #e4e6ea);
+  color: #0b0b0d;
+  box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.8);
+}

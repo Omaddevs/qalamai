@@ -98,4 +98,12 @@ export default {
   "kind.inviteSite": { uz: "Taklifnoma sayti", ru: "Сайт-приглашение", en: "Invitation website", kk: "Шақыру сайты", ky: "Чакыруу сайты", tg: "Сайти даъватнома" },
   "kind.qrLogo": { uz: "QR kod logosi", ru: "Логотип QR-кода", en: "QR code logo", kk: "QR код логотипі", ky: "QR код логотиби", tg: "Логотипи рамзи QR" },
   "kind.handwriting": { uz: "Qöl yozuvi → Word", ru: "Рукопись → Word", en: "Handwriting → Word", kk: "Қолжазба → Word", ky: "Кол жазма → Word", tg: "Дастнавис → Word" },
+
+  // theme and winter snow (src/theme.js, home/Snow.jsx)
+  'theme.toDark': { uz: 'Tungi rejim', ru: 'Тёмная тема', en: 'Dark mode', kk: 'Түнгі режим', ky: 'Түнкү режим', tg: 'Реҷаи торик' },
+  'theme.toLight': { uz: 'Kunduzgi rejim', ru: 'Светлая тема', en: 'Light mode', kk: 'Күндізгі режим', ky: 'Күндүзгү режим', tg: 'Реҷаи равшан' },
+  'snow.on': { uz: 'Qorni yoqiş', ru: 'Включить снег', en: 'Turn snow on', kk: 'Қарды қосу', ky: 'Карды күйгүзүү', tg: 'Барфро фаъол кардан' },
+  'snow.off': { uz: 'Qorni öçiriş', ru: 'Выключить снег', en: 'Turn snow off', kk: 'Қарды өшіру', ky: 'Карды өчүрүү', tg: 'Барфро хомӯш кардан' },
+  'snow.hint': { uz: 'Qorni sudrab dumaloqlang — qorbola yasang ☃', ru: 'Покатайте снег — слепите снеговика ☃', en: 'Drag the snow to roll it — build a snowman ☃', kk: 'Қарды домалатыңыз — аққала жасаңыз ☃', ky: 'Карды тоголотуңуз — кар киши жасаңыз ☃', tg: 'Барфро ғелонед — одамаки барфӣ созед ☃' },
+  'snow.done': { uz: 'Qorbola tayyor! ☃', ru: 'Снеговик готов! ☃', en: 'Snowman ready! ☃', kk: 'Аққала дайын! ☃', ky: 'Кар киши даяр! ☃', tg: 'Одамаки барфӣ тайёр! ☃' },
 }

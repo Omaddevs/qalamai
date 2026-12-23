@@ -107,5 +107,11 @@
   "kind.manual": "Навчальний посібник",
   "kind.inviteSite": "Сайт запрошення",
   "kind.qrLogo": "Логотип QR-коду",
-  "kind.handwriting": "Рукопис → Word"
+  "kind.handwriting": "Рукопис → Word",
+  "theme.toDark": "Темна тема",
+  "theme.toLight": "Світла тема",
+  "snow.on": "Увімкнути сніг",
+  "snow.off": "Вимкнути сніг",
+  "snow.hint": "Покатайте сніг — зліпіть сніговика ☃",
+  "snow.done": "Сніговик готовий! ☃"
 }

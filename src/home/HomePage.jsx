@@ -1,4 +1,5 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { SnowToggle, ThemeToggle } from '../components/ThemeToggle.jsx'
 import { lazy } from '../lib/lazy.js'
 import ProBadge from '../components/ProBadge.jsx'
 // Icons: Phosphor (rounded duotone set) — https://phosphoricons.com
@@ -576,6 +577,8 @@ export default function HomePage({
           {isPhone && tab !== 'home' && <h1 className="hm-top-title">{RAIL.find((r) => r.id === tab)?.label ?? (tab === 'notifications' ? t('hm.notifs') : tab === 'profile' ? t('hm.profile') : '')}</h1>}
           <div className="hm-top-right">
             {me && <SyncBadge />}
+            {!isPhone && <SnowToggle />}
+            <ThemeToggle />
             <LangSwitch />
             <CoinChip onClick={onOpenPricing} />
             {isPhone && <DonateButton compact />}

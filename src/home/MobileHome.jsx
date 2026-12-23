@@ -1,5 +1,6 @@
 // Phones: the home tab as a mobile app screen — profile header, search, story tiles,
 // summary cards — plus the bottom tab bar used on every tab.
+import { ThemeToggle } from '../components/ThemeToggle.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import {
   MagnifyingGlass, Gift, Bell, CaretRight, Layout,
@@ -119,6 +120,7 @@ export default function MobileHome({ me, profile, designs, gift, unread, search,
             </div>
           </div>
           <div className="mx-head-acts">
+            <ThemeToggle size={19} />
             <button type="button" className="mx-round soft" onClick={() => onTab('notifications')} aria-label={t('hm.notifs')}>
               <Bell size={21} weight="fill" />
               {unread > 0 && <span className="mx-count">{unread > 9 ? '9+' : unread}</span>}

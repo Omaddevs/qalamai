@@ -108,5 +108,15 @@
   "snow.on": "Activer la neige",
   "snow.off": "Désactiver la neige",
   "snow.hint": "Faites rouler la neige — construisez un bonhomme ☃",
-  "snow.done": "Bonhomme de neige prêt ! ☃"
+  "snow.done": "Bonhomme de neige prêt ! ☃",
+  "carol.title": "Ambiance du Nouvel An",
+  "carol.play": "Lire",
+  "carol.pause": "Pause",
+  "carol.mute": "Couper le son",
+  "carol.unmute": "Rétablir le son",
+  "carol.volume": "Volume",
+  "carol.min": "Réduire",
+  "carol.close": "Fermer",
+  "carol.never": "Ne plus jouer cette saison",
+  "carol.tap": "Le navigateur a bloqué le son — cliquez n’importe où sur la page ou sur ▶."
 }

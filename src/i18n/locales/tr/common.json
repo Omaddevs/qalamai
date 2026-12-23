@@ -88,5 +88,15 @@
   "snow.on": "Karı aç",
   "snow.off": "Karı kapat",
   "snow.hint": "Karı sürükleyip yuvarla — kardan adam yap ☃",
-  "snow.done": "Kardan adam hazır! ☃"
+  "snow.done": "Kardan adam hazır! ☃",
+  "carol.title": "Yılbaşı havası",
+  "carol.play": "Oynat",
+  "carol.pause": "Duraklat",
+  "carol.mute": "Sesi kapat",
+  "carol.unmute": "Sesi aç",
+  "carol.volume": "Ses düzeyi",
+  "carol.min": "Küçült",
+  "carol.close": "Kapat",
+  "carol.never": "Bu sezon bir daha çalma",
+  "carol.tap": "Tarayıcı sesi engelledi — sayfada herhangi bir yere veya ▶ simgesine tıklayın."
 }

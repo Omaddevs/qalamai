@@ -88,5 +88,15 @@
   "snow.on": "Włącz śnieg",
   "snow.off": "Wyłącz śnieg",
   "snow.hint": "Przeciągnij śnieg, by go toczyć — ulep bałwana ☃",
-  "snow.done": "Bałwan gotowy! ☃"
+  "snow.done": "Bałwan gotowy! ☃",
+  "carol.title": "Noworoczny nastrój",
+  "carol.play": "Odtwórz",
+  "carol.pause": "Pauza",
+  "carol.mute": "Wycisz",
+  "carol.unmute": "Włącz dźwięk",
+  "carol.volume": "Głośność",
+  "carol.min": "Zminimalizuj",
+  "carol.close": "Zamknij",
+  "carol.never": "Nie odtwarzaj więcej w tym sezonie",
+  "carol.tap": "Przeglądarka wstrzymała dźwięk — kliknij w dowolnym miejscu strony lub ▶."
 }

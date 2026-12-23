@@ -8,6 +8,7 @@ import Slide from '../editor/Slide.jsx'
 import { TEMPLATES, sampleDeck } from '../editor/templates.js'
 import { TOOL_UI } from '../files/toolMeta.js'
 import { login, peekSession, register, signInWithGoogle } from '../api.js'
+import { armCarol } from '../carol.js'
 import TelegramFlow from './TelegramFlow.jsx'
 import { checkInvite, readRefCode } from '../promos.js'
 import { SIGNUP_BONUS } from '../../shared/coins.js'
@@ -427,6 +428,7 @@ export default function AuthPage({ mode, onMode, onDone, onBack }) {
               disabled={googleBusy}
               onClick={() => {
                 setGoogleBusy(true)
+                armCarol()
                 signInWithGoogle(isSignup ? 'signup' : 'login')
               }}
             >

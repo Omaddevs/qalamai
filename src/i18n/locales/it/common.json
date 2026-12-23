@@ -88,5 +88,15 @@
   "snow.on": "Attiva la neve",
   "snow.off": "Disattiva la neve",
   "snow.hint": "Trascina la neve per farla rotolare — fai un pupazzo ☃",
-  "snow.done": "Pupazzo di neve pronto! ☃"
+  "snow.done": "Pupazzo di neve pronto! ☃",
+  "carol.title": "Atmosfera di Capodanno",
+  "carol.play": "Riproduci",
+  "carol.pause": "Pausa",
+  "carol.mute": "Disattiva audio",
+  "carol.unmute": "Riattiva audio",
+  "carol.volume": "Volume",
+  "carol.min": "Riduci",
+  "carol.close": "Chiudi",
+  "carol.never": "Non riprodurre più in questa stagione",
+  "carol.tap": "Il browser ha bloccato l’audio: fai clic in un punto qualsiasi della pagina o su ▶."
 }

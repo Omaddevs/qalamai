@@ -88,5 +88,15 @@
   "snow.on": "눈 켜기",
   "snow.off": "눈 끄기",
   "snow.hint": "눈을 끌어 굴려 보세요 — 눈사람을 만들어요 ☃",
-  "snow.done": "눈사람 완성! ☃"
+  "snow.done": "눈사람 완성! ☃",
+  "carol.title": "새해 분위기",
+  "carol.play": "재생",
+  "carol.pause": "일시정지",
+  "carol.mute": "음소거",
+  "carol.unmute": "음소거 해제",
+  "carol.volume": "볼륨",
+  "carol.min": "최소화",
+  "carol.close": "닫기",
+  "carol.never": "이번 시즌에는 다시 재생하지 않기",
+  "carol.tap": "브라우저가 소리를 막았습니다 — 페이지 아무 곳이나 ▶를 클릭하세요."
 }

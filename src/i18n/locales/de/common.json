@@ -88,5 +88,15 @@
   "snow.on": "Schnee einschalten",
   "snow.off": "Schnee ausschalten",
   "snow.hint": "Schnee ziehen und rollen — bau einen Schneemann ☃",
-  "snow.done": "Schneemann fertig! ☃"
+  "snow.done": "Schneemann fertig! ☃",
+  "carol.title": "Neujahrsstimmung",
+  "carol.play": "Abspielen",
+  "carol.pause": "Pause",
+  "carol.mute": "Stumm",
+  "carol.unmute": "Ton an",
+  "carol.volume": "Lautstärke",
+  "carol.min": "Minimieren",
+  "carol.close": "Schließen",
+  "carol.never": "In dieser Saison nicht mehr abspielen",
+  "carol.tap": "Der Browser hat den Ton zurückgehalten — klicke irgendwo auf die Seite oder auf ▶."
 }

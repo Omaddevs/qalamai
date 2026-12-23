@@ -88,5 +88,15 @@
   "snow.on": "开启雪花",
   "snow.off": "关闭雪花",
   "snow.hint": "拖动雪团滚雪球——堆个雪人 ☃",
-  "snow.done": "雪人堆好了！☃"
+  "snow.done": "雪人堆好了！☃",
+  "carol.title": "新年氛围",
+  "carol.play": "播放",
+  "carol.pause": "暂停",
+  "carol.mute": "静音",
+  "carol.unmute": "取消静音",
+  "carol.volume": "音量",
+  "carol.min": "最小化",
+  "carol.close": "关闭",
+  "carol.never": "本季不再播放",
+  "carol.tap": "浏览器暂时阻止了声音——点击页面任意位置或 ▶。"
 }

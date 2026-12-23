@@ -88,5 +88,15 @@
   "snow.on": "Ativar neve",
   "snow.off": "Desativar neve",
   "snow.hint": "Arraste a neve para rolar — faça um boneco ☃",
-  "snow.done": "Boneco de neve pronto! ☃"
+  "snow.done": "Boneco de neve pronto! ☃",
+  "carol.title": "Clima de Ano Novo",
+  "carol.play": "Reproduzir",
+  "carol.pause": "Pausar",
+  "carol.mute": "Silenciar",
+  "carol.unmute": "Ativar som",
+  "carol.volume": "Volume",
+  "carol.min": "Minimizar",
+  "carol.close": "Fechar",
+  "carol.never": "Não tocar mais nesta temporada",
+  "carol.tap": "O navegador bloqueou o som — clique em qualquer lugar da página ou em ▶."
 }

@@ -88,5 +88,15 @@
   "snow.on": "Nyalakan salju",
   "snow.off": "Matikan salju",
   "snow.hint": "Seret salju untuk menggulungnya — buat manusia salju ☃",
-  "snow.done": "Manusia salju jadi! ☃"
+  "snow.done": "Manusia salju jadi! ☃",
+  "carol.title": "Suasana Tahun Baru",
+  "carol.play": "Putar",
+  "carol.pause": "Jeda",
+  "carol.mute": "Bisukan",
+  "carol.unmute": "Bunyikan",
+  "carol.volume": "Volume",
+  "carol.min": "Kecilkan",
+  "carol.close": "Tutup",
+  "carol.never": "Jangan putar lagi musim ini",
+  "carol.tap": "Browser menahan suara — klik di mana saja pada halaman atau ▶."
 }

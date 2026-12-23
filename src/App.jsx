@@ -16,6 +16,7 @@ import NotFound from './components/NotFound.jsx'
 import { currentUser, ensureSession, onUser } from './api.js'
 import { slimDesigns } from './slimDesigns.js'
 import { setThemeScope } from './theme.js'
+import { armCarol, carolScope } from './carol.js'
 
 // Each page is its own chunk: a visitor downloads only the page in front of them.
 const PAGES = {
@@ -227,6 +228,9 @@ function Pages() {
   useEffect(() => prefetchAfter(page), [page])
   // dark mode covers the app and sign-in; the editor and the public pages stay light (src/theme.js)
   useEffect(() => setThemeScope(page === 'home' || page === 'auth'), [page])
+  // the New Year song: after signing in, on the app's own pages (carol.js)
+  const signedIn = !!me && !me.isGuest && page !== 'landing' && page !== 'auth'
+  useEffect(() => carolScope(signedIn), [signedIn])
 
   // Unknown design id (deleted / other browser) → back home.
   useEffect(() => {
@@ -253,7 +257,10 @@ function Pages() {
   }
 
   if (authMode) {
-    const toApp = () => go('/#/')
+    const toApp = () => {
+      armCarol()
+      go('/#/')
+    }
     return (
       <AuthPage
         mode={authMode}

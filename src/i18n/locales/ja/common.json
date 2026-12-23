@@ -88,5 +88,15 @@
   "snow.on": "雪をオン",
   "snow.off": "雪をオフ",
   "snow.hint": "雪をドラッグして転がそう — 雪だるまを作ろう ☃",
-  "snow.done": "雪だるまの完成！☃"
+  "snow.done": "雪だるまの完成！☃",
+  "carol.title": "新年の気分",
+  "carol.play": "再生",
+  "carol.pause": "一時停止",
+  "carol.mute": "ミュート",
+  "carol.unmute": "ミュート解除",
+  "carol.volume": "音量",
+  "carol.min": "最小化",
+  "carol.close": "閉じる",
+  "carol.never": "今シーズンはもう再生しない",
+  "carol.tap": "ブラウザが音声を止めました。ページのどこか、または ▶ をクリックしてください。"
 }

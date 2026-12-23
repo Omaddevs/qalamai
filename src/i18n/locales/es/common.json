@@ -108,5 +108,15 @@
   "snow.on": "Activar nieve",
   "snow.off": "Desactivar nieve",
   "snow.hint": "Arrastra la nieve para rodarla — haz un muñeco ☃",
-  "snow.done": "¡Muñeco de nieve listo! ☃"
+  "snow.done": "¡Muñeco de nieve listo! ☃",
+  "carol.title": "Ambiente de Año Nuevo",
+  "carol.play": "Reproducir",
+  "carol.pause": "Pausa",
+  "carol.mute": "Silenciar",
+  "carol.unmute": "Activar sonido",
+  "carol.volume": "Volumen",
+  "carol.min": "Minimizar",
+  "carol.close": "Cerrar",
+  "carol.never": "No volver a reproducir esta temporada",
+  "carol.tap": "El navegador retuvo el sonido: haz clic en cualquier parte de la página o en ▶."
 }

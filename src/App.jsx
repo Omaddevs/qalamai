@@ -15,7 +15,7 @@ import { go } from './nav.js'
 import NotFound from './components/NotFound.jsx'
 import { currentUser, ensureSession, onUser } from './api.js'
 import { slimDesigns } from './slimDesigns.js'
-import { setThemeScope } from './theme.js'
+import { inSnowSeason, setThemeScope } from './theme.js'
 
 // Each page is its own chunk: a visitor downloads only the page in front of them.
 const PAGES = {
@@ -72,7 +72,7 @@ const PENDING_KEY = 'qalam.pendingDeck'
 // so a slow network never looks like a blank page — and index.html's watchdog knows the page isn't up yet.
 const PageLoading = () => (
   <div className="boot-splash" role="status" aria-busy="true" aria-label="QalamAI">
-    <img src="/favicon.svg" alt="" width="64" height="64" />
+    <img src={inSnowSeason() ? '/splash-ny.svg' : '/favicon.svg'} alt="" width="64" height="64" />
     <i />
   </div>
 )

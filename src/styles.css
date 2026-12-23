@@ -115,6 +115,18 @@ p {
   font-size: 1.05em;
   letter-spacing: -0.045em;
   margin-inline-start: -0.1em;
+  position: relative;
+}
+
+/* New Year: red sparks over the «i» */
+.wm-spark {
+  position: absolute;
+  top: -0.3em;
+  right: -0.3em;
+  width: 0.36em;
+  height: 0.36em;
+  fill: none;
+  pointer-events: none;
 }
 
 .icon-btn {

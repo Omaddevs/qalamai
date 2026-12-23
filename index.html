@@ -19,6 +19,19 @@
     <link rel="shortcut icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/favicon-192.png" />
     <link rel="manifest" href="/site.webmanifest" />
+    <script>
+      // New Year (the snow's season, 1 December – 15 January): the nib in a Santa hat and scarf in the tab
+      ;(function () {
+        var d = new Date(), m = d.getMonth()
+        if (!(m === 11 || (m === 0 && d.getDate() <= 15))) return
+        document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]').forEach(function (l) {
+          var h = l.getAttribute('href')
+          if (h === '/favicon.svg') l.href = '/favicon-ny.svg'
+          else if (h === '/favicon.ico') l.href = '/favicon-ny-48.png'
+          else if (/^\/favicon-(48|96|192)\.png$/.test(h)) l.href = h.replace('favicon-', 'favicon-ny-')
+        })
+      })()
+    </script>
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="QalamAI" />

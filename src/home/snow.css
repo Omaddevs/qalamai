@@ -15,3 +15,18 @@
   user-select: none;
   -webkit-user-select: none;
 }
+
+/* Snow in the home rail (RailSnow.jsx): over the items, never in the way of a click. */
+.hm-rail.snowy {
+  position: relative;
+}
+.rail-snow {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+/* the snow on the bottom ledge needs a ledge to lie on */
+.hm-rail.snowy .hm-rail-bottom::before {
+  opacity: 1;
+}

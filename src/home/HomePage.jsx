@@ -16,6 +16,7 @@ import { TemplateCard } from '../editor/panels.jsx'
 import { TEMPLATES, getTemplate } from '../editor/templates.js'
 import { docStyleOf, isDocType, setTypeTemplate } from '../docStyles.js'
 import Hero from './Hero.jsx'
+import RailSnow from './RailSnow.jsx'
 import MobileHome, { TabBar, useIsPhone } from './MobileHome.jsx'
 import DesignCard from './DesignCard.jsx'
 import { initials, loadProfile } from '../profile.js'
@@ -203,6 +204,7 @@ export default function HomePage({
     return () => window.removeEventListener('qalam:open-notifications', open)
   }, [])
   const [railOpen, setRailOpen] = useState(readRailOpen)
+  const railRef = useRef(null)
   // phones: the app looks like a mobile app — a bottom tab bar, and the rail becomes a drawer
   const isPhone = useIsPhone()
   useEffect(() => {
@@ -442,7 +444,8 @@ export default function HomePage({
     <div className={`hm ${railOpen ? 'rail-open' : ''}`}>
       {/* ───── Rail ───── */}
       <div className="hm-side">
-      <nav className="hm-rail">
+      <nav className="hm-rail" ref={railRef}>
+        <RailSnow rail={railRef} />
         <div className="hm-brand">
           {railOpen ? (
             <>

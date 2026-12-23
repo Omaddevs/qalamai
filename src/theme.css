@@ -112,6 +112,51 @@ html[data-theme='dark'] .wordmark {
   color: #f2f3f5;
 }
 
+/* the nib mascot turns white ink on dark: white body, black eyes, ink hole and slit
+   (on paper previews it stays the black nib, as it prints) */
+html[data-theme='dark'] .qnib .qn-s0 {
+  stop-color: #ffffff;
+}
+html[data-theme='dark'] .qnib .qn-s1 {
+  stop-color: #d9dce2;
+}
+html[data-theme='dark'] .qnib .qn-edge {
+  stroke: #f4f5f7;
+}
+html[data-theme='dark'] .qnib .qn-glint {
+  stroke-opacity: 0;
+}
+html[data-theme='dark'] .qnib .qn-eyes {
+  stroke: #0b0b0d;
+}
+html[data-theme='dark'] .qnib .qn-hole {
+  fill: #0b0b0d;
+}
+html[data-theme='dark'] .qnib .qn-slit {
+  stroke: #0b0b0d;
+}
+html[data-theme='dark'] :is(.theme-paper, .fe-page, .dxe-page, .pe-page, .hw-doc-page, .hw-sheet, .ys-a4, .gn-doc, .hx-dpage, .tv-doc-sheet, .ts-page, .or-art-doc, .mp) .qnib .qn-s0 {
+  stop-color: #2c2d31;
+}
+html[data-theme='dark'] :is(.theme-paper, .fe-page, .dxe-page, .pe-page, .hw-doc-page, .hw-sheet, .ys-a4, .gn-doc, .hx-dpage, .tv-doc-sheet, .ts-page, .or-art-doc, .mp) .qnib .qn-s1 {
+  stop-color: #0b0b0d;
+}
+html[data-theme='dark'] :is(.theme-paper, .fe-page, .dxe-page, .pe-page, .hw-doc-page, .hw-sheet, .ys-a4, .gn-doc, .hx-dpage, .tv-doc-sheet, .ts-page, .or-art-doc, .mp) .qnib .qn-edge {
+  stroke: #5f6168;
+}
+html[data-theme='dark'] :is(.theme-paper, .fe-page, .dxe-page, .pe-page, .hw-doc-page, .hw-sheet, .ys-a4, .gn-doc, .hx-dpage, .tv-doc-sheet, .ts-page, .or-art-doc, .mp) .qnib .qn-glint {
+  stroke-opacity: 0.32;
+}
+html[data-theme='dark'] :is(.theme-paper, .fe-page, .dxe-page, .pe-page, .hw-doc-page, .hw-sheet, .ys-a4, .gn-doc, .hx-dpage, .tv-doc-sheet, .ts-page, .or-art-doc, .mp) .qnib .qn-eyes {
+  stroke: #ffffff;
+}
+html[data-theme='dark'] :is(.theme-paper, .fe-page, .dxe-page, .pe-page, .hw-doc-page, .hw-sheet, .ys-a4, .gn-doc, .hx-dpage, .tv-doc-sheet, .ts-page, .or-art-doc, .mp) .qnib .qn-hole {
+  fill: #6b6e75;
+}
+html[data-theme='dark'] :is(.theme-paper, .fe-page, .dxe-page, .pe-page, .hw-doc-page, .hw-sheet, .ys-a4, .gn-doc, .hx-dpage, .tv-doc-sheet, .ts-page, .or-art-doc, .mp) .qnib .qn-slit {
+  stroke: #6b6e75;
+}
+
 /* ───── Theme + snow switch (top bar) ───── */
 .theme-tg {
   position: relative;

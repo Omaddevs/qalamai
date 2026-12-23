@@ -29,6 +29,8 @@ export default function Snow({ root }) {
       host: hero,
       canvas: cv,
       play: true,
+      // on phones the whole screen already snows (PhoneSnow.jsx): the hero adds only a little
+      density: hero.clientWidth < 640 ? 0.4 : 1,
       t,
       isDark: () => darkRef.current,
       surfaces: (hr) => {

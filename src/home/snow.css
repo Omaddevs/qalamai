@@ -30,3 +30,14 @@
 .hm-rail.snowy .hm-rail-bottom::before {
   opacity: 1;
 }
+
+/* Snow over the phone home screen (PhoneSnow.jsx): above the tab bar, under drawers and dialogs. */
+.phone-snow {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-tabbar) + 1);
+  pointer-events: none;
+}
+.phone-snow canvas {
+  display: block;
+}

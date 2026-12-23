@@ -17,6 +17,7 @@ import { TEMPLATES, getTemplate } from '../editor/templates.js'
 import { docStyleOf, isDocType, setTypeTemplate } from '../docStyles.js'
 import Hero from './Hero.jsx'
 import RailSnow from './RailSnow.jsx'
+import PhoneSnow from './PhoneSnow.jsx'
 import MobileHome, { TabBar, useIsPhone } from './MobileHome.jsx'
 import DesignCard from './DesignCard.jsx'
 import { initials, loadProfile } from '../profile.js'
@@ -743,6 +744,7 @@ export default function HomePage({
         )}
       </main>
 
+      {isPhone && tab === 'home' && !creating && <PhoneSnow />}
       {/* a full-screen sheet (Yaratiş) covers the tab bar */}
       {isPhone && !creating && (
         <TabBar

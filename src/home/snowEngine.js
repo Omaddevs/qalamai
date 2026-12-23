@@ -163,9 +163,10 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v)
  *  isDark     — () => boolean
  *  play       — snowballs and snowmen
  *  density    — flakes per 1000 px² (roughly), scale — flake size factor
+ *  follow     — measure the surfaces every frame (they move with the page scroll)
  *  t          — i18n lookup, for the hint and the cheer
  */
-export function startSnow({ host, canvas: cv, surfaces: getSurfaces, isDark, play = false, density = 1, scale = 1, maxFlakes = 170, t }) {
+export function startSnow({ host, canvas: cv, surfaces: getSurfaces, isDark, play = false, density = 1, scale = 1, maxFlakes = 170, follow = false, t }) {
   const ctx = cv.getContext('2d')
   if (!ctx) return () => {}
   const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -560,7 +561,7 @@ export function startSnow({ host, canvas: cv, surfaces: getSurfaces, isDark, pla
   // ───── simulation ─────
   let frameNo = 0
   function step(dt, now) {
-    if (frameNo++ % 2 === 0) measure() // the layout moves rarely; every other frame is plenty
+    if (follow || frameNo++ % 2 === 0) measure() // the layout moves rarely; every other frame is plenty
     const s1 = now / 1000
     if (Math.random() < dt * 0.05) gustTo = (Math.random() - 0.35) * 46
     gustTo *= Math.exp(-dt * 0.35)
@@ -1289,9 +1290,10 @@ export function startSnow({ host, canvas: cv, surfaces: getSurfaces, isDark, pla
 
     if (play && !played) {
       const comp = surfs.find((s) => !s.ground && s.w > 260)
-      if (comp) {
+      ctx.font = '500 12px Inter, system-ui, sans-serif'
+      // only where it fits beside the composer's corner (on phones it would sit on the subtitle)
+      if (comp && W > 640 && ctx.measureText(t('snow.hint')).width < comp.w - 60) {
         ctx.globalAlpha = 0.55 + 0.25 * Math.sin(now / 600)
-        ctx.font = '500 12px Inter, system-ui, sans-serif'
         ctx.fillStyle = dk ? '#c8ccd3' : '#6b7280'
         ctx.textAlign = 'right'
         ctx.fillText(t('snow.hint'), comp.x + comp.w - 18, comp.y - comp.max - 8)

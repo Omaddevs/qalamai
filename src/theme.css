@@ -15,8 +15,6 @@ html[data-theme='dark'] {
   --muted: #8c919a;
   --line: #2a2c31;
   --hover: #222428;
-  --black: #f2f3f5;
-  --white: #0b0b0d;
   --brand-soft: #1b230a;
   --brand-line: #3a4a12;
   --brand-strong: #c6f432;
@@ -33,6 +31,9 @@ html[data-theme='dark'] {
   --dk-ink: #f2f3f5;
   --dk-ink-2: #d6d8dd;
   --dk-on-ink: #0b0b0d;
+  --dk-on-ink-rgb: 11, 11, 13;
+  --dk-t1-rgb: 237, 237, 240;
+  --dk-chip: #0b0b0d;
   --dk-t1: #ededf0;
   --dk-t2: #c3c6cc;
   --dk-t3: #8f949d;
@@ -49,7 +50,19 @@ html.theme-switching *::after {
 }
 
 /* Paper: previews of slides, pages and documents look as they print, in either theme. */
-html[data-theme='dark'] .theme-paper {
+html[data-theme='dark'] .theme-paper,
+html[data-theme='dark'] .fe-page,
+html[data-theme='dark'] .dxe-page,
+html[data-theme='dark'] .pe-page,
+html[data-theme='dark'] .hw-doc-page,
+html[data-theme='dark'] .hw-sheet,
+html[data-theme='dark'] .ys-a4,
+html[data-theme='dark'] .gn-doc,
+html[data-theme='dark'] .hx-dpage,
+html[data-theme='dark'] .tv-doc-sheet,
+html[data-theme='dark'] .ts-page,
+html[data-theme='dark'] .or-art-doc,
+html[data-theme='dark'] .mp {
   color-scheme: light;
   --bg: #f7f8fa;
   --surface: #ffffff;
@@ -58,8 +71,6 @@ html[data-theme='dark'] .theme-paper {
   --muted: #8b919a;
   --line: #e6e8ec;
   --hover: #eef0f3;
-  --black: #0b0b0d;
-  --white: #ffffff;
   --brand-soft: #f4fcdb;
   --brand-line: #dff58f;
   --brand-strong: #8db310;
@@ -71,6 +82,9 @@ html[data-theme='dark'] .theme-paper {
   --dk-ink: initial;
   --dk-ink-2: initial;
   --dk-on-ink: initial;
+  --dk-on-ink-rgb: initial;
+  --dk-t1-rgb: initial;
+  --dk-chip: initial;
   --dk-t1: initial;
   --dk-t2: initial;
   --dk-t3: initial;
@@ -210,4 +224,23 @@ html[data-theme='dark'] .au-submit {
   background: linear-gradient(180deg, #ffffff, #e4e6ea);
   color: #0b0b0d;
   box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.8);
+}
+
+/* leaderboard: the rank on the silver and bronze medal stays dark */
+html[data-theme='dark'] .lb-seat-rank {
+  color: #0b0b0d;
+}
+
+/* promotions: the black stat card with a lime number stays black */
+html[data-theme='dark'] .ak-stats .lime {
+  background: #0b0b0d;
+  color: #fff;
+  box-shadow: inset 0 0 0 1px #2b2d33;
+}
+
+/* coin calculator: the amount field is a black display with white digits in both themes */
+html[data-theme='dark'] .ck-calc-input label {
+  background: #0b0b0d;
+  color: #fff;
+  box-shadow: inset 0 0 0 1px #2b2d33;
 }

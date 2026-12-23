@@ -16,11 +16,17 @@
 // Content that must stay paper-white (slide and page previews) sits in `.theme-paper`, which resets
 // every --dk-* variable (src/theme.css). Slide templates and the editor are not rewritten at all.
 
-const INCLUDE = /[\\/]src[\\/](styles\.css|theme\.css|home[\\/]|components[\\/]|files[\\/]|auth[\\/]|qr[\\/]|handwriting[\\/]|tools[\\/]|landing[\\/]live-stats|share[\\/]share)/
+const INCLUDE = /[\\/]src[\\/](styles\.css|theme\.css|home[\\/]|components[\\/]|files[\\/]|auth[\\/]|qr[\\/]|handwriting[\\/]|tools[\\/]|landing[\\/](live-stats|lang-switch)|share[\\/]share)/
 const SKIP_FILE = /theme\.css$|pro-badge\.css$/
 // the editor stays light, but the home rail and icon buttons borrow these rules from editor.css
 const SHARED_FILE = /[\\/]src[\\/]editor[\\/]editor\.css$/
 const SHARED_RULE = /\.ed-rail|\.ed-ibtn|\.menu-soon|\.ed-pro-chip|\.pro-modal/
+
+// Paper: document pages shown inside the app (DOCX editor, scans, A4 previews). They keep their light
+// look in dark mode — their text is the document's own (often black) — so their rules are left as
+// written, and src/theme.css resets the --dk-* variables inside them for rules of other files.
+export const PAPER = ['fe-page', 'dxe-page', 'pe-page', 'hw-doc-page', 'hw-sheet', 'ys-a4', 'gn-doc', 'hx-dpage', 'tv-doc-sheet', 'ts-page', 'or-art-doc', 'mp']
+const PAPER_RULE = new RegExp(`\\.(${PAPER.join('|')})(?![\\w-])`)
 
 const HEX = /#([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b/gi
 const WHITE_WORD = /(^|[\s,(])white(?=$|[\s,)])/gi
@@ -60,6 +66,22 @@ const roleOfProp = (prop) => {
   return null
 }
 
+/** Lime and its light greens (#c6f432, #e9ff9a, #b4e21e): black text sits on them in both themes. */
+function isLime(hex) {
+  const { r, g, b } = rgbOf(hex)
+  const d = describe(hex)
+  return !d.neutral && g >= r && g - b > 60 && d.light > 0.45
+}
+
+/** Every colour of a background is lime (a flat lime fill, or a lime-to-lime gradient). */
+function allLime(v) {
+  const stops = v.match(/#[0-9a-f]{3,8}\b|var\(--[a-z-]+[^)]*\)|rgba?\([^)]*\)|\btransparent\b|\bwhite\b|\bblack\b/gi) || []
+  if (!stops.length) return false
+  return stops.every((x) => (x.startsWith('#') ? isLime(x) : /^var\(--brand(-hover|-strong)?\s*[,)]/.test(x)))
+}
+
+const INK_VAR = /var\(--(?!brand)([a-z0-9]+-)*(ink|black)\)/
+
 function mapHex(hex, role, ctx) {
   const d = describe(hex)
   if (d.alpha < 0.98) return null
@@ -84,7 +106,7 @@ function mapHex(hex, role, ctx) {
       if (d.light <= 0.2) return `var(--dk-t1, ${hex})`
       if (d.light <= 0.42) return `var(--dk-t2, ${hex})`
       if (d.light <= 0.72) return `var(--dk-t3, ${hex})`
-      if (d.light >= 0.97 && ctx.inkBg) return `var(--dk-on-ink, ${hex})`
+      if (d.light >= 0.97 && (ctx.inkBg || ctx.selOn)) return `var(--dk-on-ink, ${hex})`
       return null
     }
     // dark coloured text (amber, red, green, lime-dark) is lifted towards white in dark mode
@@ -102,7 +124,10 @@ function mapHex(hex, role, ctx) {
 
 /** The rule's own background, for deciding what its text sits on. */
 function ruleContext(rule) {
-  const ctx = { onBrand: false, onColor: false, inkBg: false, darkPanel: false, brandText: false }
+  // a selected state («.on», «.active») with no background of its own sits on the black fill of its
+  // own element — which turns white in dark mode, so its white text turns black
+  const selOn = /\.(on|active|is-active|selected|current)\b|:checked|\[aria-(selected|pressed|current)/.test(rule.selector)
+  const ctx = { onBrand: false, onColor: false, inkBg: false, darkPanel: false, brandText: false, selOn, hasBg: false }
   rule.each((n) => {
     if (n.type !== 'decl') return
     const p = n.prop.toLowerCase()
@@ -110,17 +135,19 @@ function ruleContext(rule) {
     if (p === 'color' && /var\(--brand\)|var\(--brand,|#c6f432/i.test(n.value)) ctx.brandText = true
     if (p !== 'background' && p !== 'background-color' && p !== 'background-image') return
     const v = n.value
-    if (/--brand|#c6f432|#b4e21e|lime/i.test(v) && !/--brand-(soft|line|fg)/.test(v) && !(/gradient/.test(v) && /transparent|rgba|hsla/.test(v))) ctx.onBrand = true
+    if (!/^(none|transparent|inherit)$/.test(v.trim())) ctx.hasBg = true
+    if (allLime(v)) ctx.onBrand = true
     const hexes = v.match(HEX) || []
     for (const h of hexes) {
       const d = describe(h)
       if (d.neutral && d.light <= 0.3) ctx.inkBg = true
       else if (!d.neutral && d.light < 0.86) ctx.onColor = true
     }
-    if (/var\(--(black|text|ink)\)/.test(v)) ctx.inkBg = true
+    if (INK_VAR.test(v) || /var\(--text\)/.test(v)) ctx.inkBg = true
     if (/gradient/.test(v) && hexes.some((h) => describe(h).neutral && describe(h).light <= 0.3)) ctx.darkPanel = true
     if (/gradient/.test(v) && hexes.some((h) => !describe(h).neutral && describe(h).light < 0.86)) ctx.onColor = true
   })
+  if (ctx.hasBg) ctx.selOn = false
   return ctx
 }
 
@@ -129,9 +156,12 @@ function rewrite(value, role, ctx) {
   let mixed = false
   let changed = false
   const out = value.replace(HEX, (hex, _h, offset, whole) => {
-    // a literal already used as a var() fallback stays as it is (var(--brand, #c6f432))
+    // a literal used as a var() fallback: brand fallbacks stay (var(--brand, #c6f432)); others are
+    // what this page actually shows (var(--lp-ink, #0b0b0d) where --lp-ink belongs to the landing)
     const before = whole.slice(0, offset)
-    if (/var\([^()]*,\s*$/.test(before)) return hex
+    const fb = before.match(/var\(\s*(--[a-z0-9-]+)\s*,\s*$/i)
+    if (fb && /^--(brand|dk-)/.test(fb[1])) return hex
+    if (!fb && /var\([^()]*,\s*$/.test(before)) return hex
     const m = mapHex(hex, role, ctx)
     if (!m) return hex
     changed = true
@@ -142,6 +172,41 @@ function rewrite(value, role, ctx) {
     return m
   })
   let out2 = out
+  // var(--black) / var(--…-ink) fills: a black chip with lime text stays black; other black fills turn white
+  if (role === 'bg' && !ctx.gradient) {
+    out2 = out2.replace(new RegExp(INK_VAR.source, 'g'), (all, _a, _b, offset, whole) => {
+      if (/var\([^()]*,\s*$/.test(whole.slice(0, offset))) return all
+      if (ctx.brandText) return (changed = true), `var(--dk-chip, ${all})`
+      if (/--black\)/.test(all)) return (changed = true), `var(--dk-ink, ${all})`
+      return all
+    })
+  }
+  if (role === 'line' || role === 'text') {
+    out2 = out2.replace(/var\(--black\)/g, (all, offset, whole) => {
+      if (/var\([^()]*,\s*$/.test(whole.slice(0, offset))) return all
+      if (role === 'text' && (ctx.onBrand || ctx.onColor)) return all
+      changed = true
+      return role === 'text' ? `var(--dk-t1, ${all})` : ctx.brandText ? `var(--dk-chip, ${all})` : `var(--dk-ink, ${all})`
+    })
+  }
+  if (role === 'text' && !ctx.onBrand && !ctx.onColor && !ctx.darkPanel) {
+    // «ink» text away from lime is just black text
+    out2 = out2.replace(/var\(--brand-ink(\s*,\s*#[0-9a-f]{3,8})?\)/gi, (all, _f, offset, whole) => {
+      if (/var\([^()]*,\s*$/.test(whole.slice(0, offset))) return all
+      changed = true
+      return `var(--dk-t1, ${all})`
+    })
+    out2 = out2.replace(RGBA_LIGHT, (all, r, g, b, a) => {
+      const max = Math.max(r, g, b)
+      const min = Math.min(r, g, b)
+      if (max - min > 24) return all
+      // translucent black text (rgba(15, 17, 21, 0.5))
+      if (max <= 90) return (changed = true), `rgba(var(--dk-t1-rgb, ${r}, ${g}, ${b}), ${a})`
+      // translucent white text on a selected black fill
+      if (min >= 245 && (ctx.inkBg || ctx.selOn)) return (changed = true), `rgba(var(--dk-on-ink-rgb, ${r}, ${g}, ${b}), ${a})`
+      return all
+    })
+  }
   if (role === 'bg' || role === 'text') {
     out2 = out2.replace(WHITE_WORD, (all, pre) => {
       const m = mapHex('#ffffff', role, ctx)
@@ -175,6 +240,7 @@ export default function darkTokens() {
       root.walkRules((rule) => {
         if (/^:root\b/.test(rule.selector.trim()) || /\.theme-paper/.test(rule.selector)) return
         if (shared && !SHARED_RULE.test(rule.selector)) return
+        if (PAPER_RULE.test(rule.selector)) return
         // keyframes steps are rules too; their colours animate between states and stay as written
         if (rule.parent?.type === 'atrule' && /keyframes$/i.test(rule.parent.name)) return
         const ctx = ruleContext(rule)
@@ -187,6 +253,7 @@ export default function darkTokens() {
             { prop: '--dk-t3', value: '#3b4313' },
             { prop: '--brand-fg', value: '#3b5200' },
             { prop: '--dk-lift', value: '100%' },
+            { prop: '--dk-t1-rgb', value: '11, 11, 13' },
           )
         }
         rule.each((decl) => {

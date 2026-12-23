@@ -98,15 +98,5 @@
   "snow.on": "Bật tuyết",
   "snow.off": "Tắt tuyết",
   "snow.hint": "Kéo tuyết để lăn — đắp người tuyết ☃",
-  "snow.done": "Người tuyết xong rồi! ☃",
-  "carol.title": "Không khí năm mới",
-  "carol.play": "Phát",
-  "carol.pause": "Tạm dừng",
-  "carol.mute": "Tắt tiếng",
-  "carol.unmute": "Bật tiếng",
-  "carol.volume": "Âm lượng",
-  "carol.min": "Thu nhỏ",
-  "carol.close": "Đóng",
-  "carol.never": "Không phát lại trong mùa này",
-  "carol.tap": "Trình duyệt đã chặn âm thanh — nhấp vào bất kỳ đâu trên trang hoặc ▶."
+  "snow.done": "Người tuyết xong rồi! ☃"
 }

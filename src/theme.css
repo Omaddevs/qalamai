@@ -244,3 +244,10 @@ html[data-theme='dark'] .ck-calc-input label {
   color: #fff;
   box-shadow: inset 0 0 0 1px #2b2d33;
 }
+
+/* hero «yaratamiz»: the lime marker covers only the lower half of the word, so on a dark page the ink
+   is white and the marker a translucent lime band under it */
+html[data-theme='dark'] .hx-title .hx-word em {
+  background-image: linear-gradient(rgba(198, 244, 50, 0.34), rgba(198, 244, 50, 0.34));
+  color: #f4f5f6;
+}

@@ -310,25 +310,21 @@ export function startSnow({ host, canvas: cv, surfaces: getSurfaces, isDark, pla
     const lim = s.ground ? 1.05 : 1.5
     const L = s.L
     if (L && L.length === s.p.n) {
-      // on the snow hills it is the whole surface that counts: snow slides off the slopes and
-      // fills the hollows between the hills, so it never lies there as a separate sheet
+      // on the snow hills the snow follows their shape: an even soft layer that makes them a
+      // little rounder, never flat fills in the hollows that cut the hills apart
       for (let j = 0; j < s.p.n - 1; j++) {
-        const d = a[j] + L[j] - (a[j + 1] + L[j + 1])
-        if (d > lim) {
-          const m = Math.min(a[j], (d - lim) * 0.3)
+        const d = a[j] - a[j + 1]
+        if (d > 0.6) {
+          const m = (d - 0.6) * 0.3
           a[j] -= m
           a[j + 1] += m
-        } else if (d < -lim) {
-          const m = Math.min(a[j + 1], (-d - lim) * 0.3)
+        } else if (d < -0.6) {
+          const m = (-d - 0.6) * 0.3
           a[j] += m
           a[j + 1] -= m
         }
       }
-      // and its top stays soft
-      for (let j = 1; j < s.p.n - 1; j++) {
-        const avg = (a[j - 1] + L[j - 1] + a[j + 1] + L[j + 1]) / 2 - L[j]
-        a[j] += (Math.max(0, avg) - a[j]) * 0.04
-      }
+      for (let j = 1; j < s.p.n - 1; j++) a[j] += ((a[j - 1] + a[j + 1]) / 2 - a[j]) * 0.08
       return
     }
     for (let j = 0; j < s.p.n - 1; j++) {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowUp, ArrowRight, MagnifyingGlass, Sparkle, X, CaretDown, Minus, Plus, Shuffle, ArrowsClockwise,
   Check, TextAa, DownloadSimple, Exam, ListBullets,
@@ -20,10 +20,15 @@ import GenerateOverlay, { headingsOf } from './GenerateOverlay.jsx'
 import TitulSheet, { TitulPill } from './TitulSheet.jsx'
 import FileSource from './FileSource.jsx'
 import Snow from './Snow.jsx'
+import { inSnowSeason } from '../theme.js'
 import { useNoReload } from '../lib/reloadGuard.js'
 import './hero.css'
 import './hero-phone.css'
 import { getLang, t, tr } from '../i18n/index.js'
+
+// New Year ornaments hang from the hero's top edge in the snow season (src/santa/)
+const Ornaments = lazy(() => import('../santa/Ornaments.jsx'))
+const festive = inSnowSeason()
 
 // Ideas carry their type (and options) — picking one also sets up the composer.
 // `label` is what the chip says, `t` what gets typed into the field.
@@ -542,6 +547,11 @@ export default function Hero({ mode, onMode, q, onQ, inputRef, typeLabel, onType
         <span className="hx-grain" />
       </div>
       <Snow root={root} />
+      {festive && (
+        <Suspense fallback={null}>
+          <Ornaments root={root} />
+        </Suspense>
+      )}
 
       <div className="hx-content">
         <button type="button" className="hx-badge" onClick={() => onTab('files')}>

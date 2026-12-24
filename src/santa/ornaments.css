@@ -1,0 +1,17 @@
+/* Ornaments over the home hero (Ornaments.jsx): the canvas takes no clicks. */
+.orn-canvas {
+  position: absolute;
+  z-index: 5;
+  width: calc(100% + 120px);
+  pointer-events: none;
+}
+.hx.orn-grab,
+.hx.orn-grab * {
+  cursor: grab !important;
+}
+.hx.orn-grabbing,
+.hx.orn-grabbing * {
+  cursor: grabbing !important;
+  user-select: none;
+  -webkit-user-select: none;
+}

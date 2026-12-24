@@ -9,7 +9,7 @@
 //   rounds of the song (it loops and fades out as he leaves).
 // - Once per gift set in a visit; later in the same visit (or with no WebGL, or reduced motion, or
 //   flights switched off in Sozlamalar) the box simply waits in the corner (the DOM dock below).
-// - With no gift (ambient) he still flies by: when a visit starts and then every hour.
+// - With no gift (ambient) he still flies by: every time the page is loaded, then every 20 minutes.
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { SpeakerHigh, SpeakerSlash, X } from '@phosphor-icons/react'
 import { lazy } from '../lib/lazy.js'
@@ -23,16 +23,14 @@ const GiftOpen = lazy(() => import('./GiftOpen.jsx'))
 
 const MUSIC = '/santa/qorbobo.mp3'
 const VOLUME = 0.32
-const FLOWN_KEY = 'qalam.santa.flown'
 const HIDE_KEY = 'qalam.santa.hide'
 const LAST_KEY = 'qalam.santa.last'
-const ENTRY_KEY = 'qalam.santa.entry'
-const EVERY_MS = 3600_000
+const EVERY_MS = 20 * 60_000
 /** When in his flight he may throw the box (inst.drop() also checks he is on screen). */
 const DROP_FROM = 0.12
 const DROP_TO = 0.8
 /** How long he waits for the first tap (so the song can start with him) before flying silently. */
-const WAIT_TAP_MS = 30_000
+const WAIT_TAP_MS = 10_000
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -53,6 +51,8 @@ const session = {
   },
 }
 const isMuted = santaMuted
+/** He has come once since this page was loaded (a refresh brings him again; moving inside the app does not). */
+let cameThisLoad = false
 const lastFlight = () => {
   try {
     return Number(localStorage.getItem(LAST_KEY) || 0)
@@ -110,7 +110,7 @@ function onScreenStretch(inst) {
 /**
  * gifts:  [{ kind: 'ny' | 'friday', coins }] waiting for this account (or a guest's teaser)
  * guest:  a visitor without an account (landing): the box invites to sign up (onSignup)
- * ambient: fly at all (the user's switch); without a gift he flies on entry and every hour
+ * ambient: fly at all (the user's switch); without a gift he flies on every load and every 20 minutes
  */
 export default function SantaSky({ gifts = [], guest = false, phone = false, ambient = true, onClaimed, onSignup }) {
   const [hidden, setHidden] = useState(() => session.get(HIDE_KEY) === '1')
@@ -333,13 +333,12 @@ export default function SantaSky({ gifts = [], guest = false, phone = false, amb
   useEffect(() => {
     if (!key) return
     let live = true
-    const flown = session.get(FLOWN_KEY) === key || !ambient
+    const flown = cameThisLoad || !ambient
     const timer = setTimeout(
       async () => {
         if (!live) return
         if (flown) return setDock(true)
-        session.set(ENTRY_KEY, '1')
-        session.set(FLOWN_KEY, key)
+        cameThisLoad = true
         const ok = await fly()
         if (live && !ok) setDock(true)
       },
@@ -351,14 +350,13 @@ export default function SantaSky({ gifts = [], guest = false, phone = false, amb
     }
   }, [key, fly, ambient])
 
-  // no gift: he flies by when a visit starts, then once an hour (checked every minute)
+  // no gift: he flies by every time the page is loaded, then every 20 minutes (checked every minute)
   useEffect(() => {
     if (!ambient || key || guest) return
     const due = () => document.visibilityState === 'visible' && !flying.current && Date.now() - lastFlight() >= EVERY_MS
-    const entry = session.get(ENTRY_KEY) !== '1'
     const first = setTimeout(() => {
-      if (entry && !flying.current) {
-        session.set(ENTRY_KEY, '1')
+      if (!cameThisLoad && !flying.current) {
+        cameThisLoad = true
         fly(false)
       } else if (due()) fly(false)
     }, 2500)

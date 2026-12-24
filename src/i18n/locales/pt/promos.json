@@ -118,7 +118,7 @@
   "sn.unmute": "Tocar a música",
   "sn.set.title": "Decoração festiva",
   "sn.set.fly": "Papai Noel sobrevoa",
-  "sn.set.flyHint": "O Papai Noel cruza a tela no trenó quando você abre o site e a cada hora. Desligado, os presentes continuam esperando no canto.",
+  "sn.set.flyHint": "O Papai Noel cruza a tela no trenó quando você abre o site e a cada 20 minutos. Desligado, os presentes continuam esperando no canto.",
   "sn.set.music": "Música do Papai Noel",
   "sn.set.musicHint": "Uma música festiva toca baixinho enquanto ele voa."
 }

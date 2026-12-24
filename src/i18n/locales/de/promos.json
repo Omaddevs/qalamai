@@ -118,7 +118,7 @@
   "sn.unmute": "Musik abspielen",
   "sn.set.title": "Festliche Deko",
   "sn.set.fly": "Weihnachtsmann fliegt vorbei",
-  "sn.set.flyHint": "Der Weihnachtsmann fliegt mit seinem Schlitten über den Bildschirm, wenn du die Seite öffnest, und einmal pro Stunde. Ausgeschaltet warten Geschenke trotzdem in der Ecke.",
+  "sn.set.flyHint": "Der Weihnachtsmann fliegt mit seinem Schlitten über den Bildschirm, wenn du die Seite öffnest, und alle 20 Minuten. Ausgeschaltet warten Geschenke trotzdem in der Ecke.",
   "sn.set.music": "Musik des Weihnachtsmanns",
   "sn.set.musicHint": "Während er fliegt, läuft leise ein Festlied."
 }

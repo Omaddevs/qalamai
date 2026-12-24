@@ -118,7 +118,7 @@
   "sn.unmute": "Activer la musique",
   "sn.set.title": "Décorations de fête",
   "sn.set.fly": "Le Père Noël passe en volant",
-  "sn.set.flyHint": "Le Père Noël traverse l’écran en traîneau à l’ouverture du site et toutes les heures. Désactivé, les cadeaux attendent quand même dans le coin.",
+  "sn.set.flyHint": "Le Père Noël traverse l’écran en traîneau à l’ouverture du site et toutes les 20 minutes. Désactivé, les cadeaux attendent quand même dans le coin.",
   "sn.set.music": "Musique du Père Noël",
   "sn.set.musicHint": "Une chanson de fête joue doucement pendant qu’il vole."
 }

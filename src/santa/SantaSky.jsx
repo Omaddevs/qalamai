@@ -3,8 +3,8 @@
 // music (public/santa/qorbobo.mp3, quiet), throws down one 3D gift box with
 // everything that is waiting in it, and leaves. Tapping the box opens the gift dialog (GiftOpen.jsx).
 //
-// - Music: autoplay is tried; when the browser blocks sound (no tap on the page yet) he waits for the
-//   first tap or key and then comes with the song. A small button mutes it (remembered).
+// - Music: autoplay is tried; when the browser blocks sound (no tap on the page yet) he comes anyway
+//   and a lime «Musiqani yoqiş» pill asks for a tap; any tap starts the song. The button mutes (remembered).
 // - Pace: his own (0.7–1× the bundle's speed) over the on-screen stretch of his loop, about two
 //   rounds of the song (it loops and fades out as he leaves).
 // - Once per gift set in a visit; later in the same visit (or with no WebGL, or reduced motion, or
@@ -29,8 +29,6 @@ const EVERY_MS = 20 * 60_000
 /** When in his flight he may throw the box (inst.drop() also checks he is on screen). */
 const DROP_FROM = 0.12
 const DROP_TO = 0.8
-/** How long he waits for the first tap (so the song can start with him) before flying silently. */
-const WAIT_TAP_MS = 10_000
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -117,11 +115,10 @@ export default function SantaSky({ gifts = [], guest = false, phone = false, amb
   const [dock, setDock] = useState(false) // the DOM box in the corner
   const [hit, setHit] = useState(null) // { x, y, r } of the 3D box resting on screen
   const [open, setOpen] = useState(null) // the gifts being opened (own copy: they leave `gifts` when taken)
-  const [music, setMusic] = useState(null) // 'on' | 'off' while he flies
+  const [music, setMusic] = useState(null) // 'on' | 'off' | 'tap' (blocked: waiting for a tap) while he flies
   const [hint, setHint] = useState(false)
   const sky = useRef(null) // { stop, pop, mute }
   const flying = useRef(false)
-  const cancelWait = useRef(null) // stop waiting for the first tap
 
   const waiting = useMemo(() => (hidden ? [] : gifts), [gifts, hidden])
   const key = waiting.map((g) => g.kind).join('+')
@@ -153,8 +150,8 @@ export default function SantaSky({ gifts = [], guest = false, phone = false, amb
     if (a) a.loop = true // a flight is longer than one round of the song
 
     // Browsers let sound start only after the visitor has tapped or pressed a key on the page.
-    // Try at once; if it is blocked, he waits for that first tap and then comes with the music
-    // (play() runs inside the tap itself — iOS needs that). No tap in a while: he flies silently.
+    // Try at once; if it is blocked he still comes straight away, and a lime «Musiqani yoqiş» pill
+    // shows: that or any tap on the page starts the song mid-flight (play() inside the tap — iOS).
     const gestures = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']
     let playing = false
     if (a && !isMuted()) {
@@ -163,21 +160,7 @@ export default function SantaSky({ gifts = [], guest = false, phone = false, amb
         await a.play()
         playing = true
       } catch {
-        const got = await new Promise((res) => {
-          const off = () => gestures.forEach((e) => window.removeEventListener(e, onTap, true))
-          function onTap() {
-            off()
-            clearTimeout(timer)
-            a.currentTime = 0
-            a.play().then(() => res(true), () => res(false))
-          }
-          const timer = setTimeout(() => (off(), res(false)), WAIT_TAP_MS)
-          gestures.forEach((e) => window.addEventListener(e, onTap, true))
-          cancelWait.current = () => (off(), clearTimeout(timer), res(null))
-        })
-        cancelWait.current = null
-        if (got === null) return fail() // the page went away while he waited
-        playing = got
+        /* blocked until the first tap */
       }
     }
     try {
@@ -190,7 +173,7 @@ export default function SantaSky({ gifts = [], guest = false, phone = false, amb
     tabbar?.setAttribute('data-qorbobo-land', '')
     let inst = null
     try {
-      inst = Q.start({ gifts: false, keep: 1e9, maxGifts: 3, zIndex: 66, size: phone ? 1.05 : 1, sparkles: phone ? 0.8 : 1, startAt: 0 })
+      inst = Q.start({ dpr: Math.min(window.devicePixelRatio || 1, phone ? 2 : 1.5), gifts: false, keep: 1e9, maxGifts: 3, zIndex: 66, size: phone ? 1.05 : 1, sparkles: phone ? 0.8 : 1, startAt: 0 })
     } catch {
       inst = null
     }
@@ -202,14 +185,16 @@ export default function SantaSky({ gifts = [], guest = false, phone = false, amb
 
     // His loop goes in and out of the screen (and away into the depth). Find the stretch where he
     // is on screen — from just before he enters to just after he leaves — and fly only that.
+    const tS = performance.now()
     const { f0, f1 } = onScreenStretch(inst)
+    const stretchMs = performance.now() - tS
     // his own pace, about two rounds of the song; never hurried
     const span = (f1 - f0) * inst.len()
     const speed = clamp(span / (2 * d * inst.base()), 0.7, 1)
     const dur = span / (speed * inst.base())
     inst.options.speed = speed
     inst._t.seek(f0)
-    if (import.meta.env.DEV) window.__santaFlight = { f0, f1, speed, dur, d }
+    if (import.meta.env.DEV) window.__santaFlight = { f0, f1, speed, dur, d, stretchMs }
 
     let raf = 0
     let live = true
@@ -219,7 +204,7 @@ export default function SantaSky({ gifts = [], guest = false, phone = false, amb
     let pauseAt = 0
     const elapsed = () => (performance.now() - t0) / 1000
     if (playing) setMusic('on')
-    else if (a && isMuted()) setMusic('off')
+    else if (a) setMusic(isMuted() ? 'off' : 'tap')
 
     // still silent (blocked, or muted then switched on): a tap starts the song mid-flight
     const startMusic = async () => {
@@ -233,7 +218,8 @@ export default function SantaSky({ gifts = [], guest = false, phone = false, amb
         /* still blocked */
       }
     }
-    const onGesture = () => startMusic()
+    // (the pill handles its own click: it must not start the song and then mute it at once)
+    const onGesture = (e) => e.target?.closest?.('.sg-music') || startMusic()
     gestures.forEach((e) => window.addEventListener(e, onGesture, { capture: true, passive: true }))
     const onPop = () => openRef.current()
     window.addEventListener('qorbobo:gift', onPop)
@@ -369,9 +355,7 @@ export default function SantaSky({ gifts = [], guest = false, phone = false, amb
 
   // switched off in Sozlamalar mid-flight: he goes at once
   useEffect(() => {
-    if (ambient) return
-    cancelWait.current?.()
-    if (!sky.current) return
+    if (ambient || !sky.current) return
     sky.current.stop()
     setDock(true) // a gift he was carrying waits in the corner
   }, [ambient])
@@ -386,10 +370,7 @@ export default function SantaSky({ gifts = [], guest = false, phone = false, amb
 
   // leaving the page: take the canvas and the music away
   useEffect(
-    () => () => {
-      cancelWait.current?.()
-      sky.current?.stop()
-    },
+    () => () => sky.current?.stop(),
     [],
   )
 
@@ -428,7 +409,8 @@ export default function SantaSky({ gifts = [], guest = false, phone = false, amb
     <>
       {music && (
         <button type="button" className={`sg-music ${music}`} onClick={toggleMute} aria-label={music === 'on' ? t('sn.mute') : t('sn.unmute')} title={music === 'on' ? t('sn.mute') : t('sn.unmute')}>
-          {music === 'on' ? <SpeakerHigh size={18} weight="fill" /> : <SpeakerSlash size={18} weight="fill" />}
+          {music === 'off' ? <SpeakerSlash size={18} weight="fill" /> : <SpeakerHigh size={18} weight="fill" />}
+          {music === 'tap' && <b>{t('sn.unmute')}</b>}
           <span className="sg-eq" aria-hidden="true">
             <i />
             <i />

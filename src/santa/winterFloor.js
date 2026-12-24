@@ -469,6 +469,15 @@ export function startWinterFloor({ host, canvas, isDark }) {
     ;[back, bx] = layer(W, H, dpr)
     paintHills(bx, backHills, H, dk, true)
     dust(bx, rand, W, H, W * 0.5)
+    // the hills' top line, for the falling snow to lie on (Snow.jsx reads host.__snowLift)
+    const lift = new Float32Array(Math.ceil(W) + 1)
+    for (let x = 0; x <= W; x++) {
+      let top = H
+      for (const hl of backHills) top = Math.min(top, hillY(hl, x, H))
+      for (const hl of frontHills) top = Math.min(top, hillY(hl, x, H))
+      lift[x] = Math.max(0, H - top - 3)
+    }
+    host.__snowLift = (x) => lift[Math.max(0, Math.min(lift.length - 1, Math.round(x)))]
     let fx
     ;[front, fx] = layer(W, H, dpr)
     paintHills(fx, frontHills, H, dk, false)
@@ -618,5 +627,6 @@ export function startWinterFloor({ host, canvas, isDark }) {
     ro.disconnect()
     io.disconnect()
     window.removeEventListener('pointermove', onMove)
+    delete host.__snowLift
   }
 }

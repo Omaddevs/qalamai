@@ -42,7 +42,9 @@ export default function Snow({ root }) {
         }
         // the drift along the hero's floor
         const narrow = hr.width < 640
-        out.push({ key: 'hero-floor', x: 0, y: hr.height - 1, w: hr.width, h: 60, rad: narrow ? 26 : 30, max: narrow ? 14 : 26, start: 0.5, ground: true })
+        // in the New Year season the floor is a row of snow hills (src/santa/winterFloor.js): the snow lies on them
+        const lift = hero.__snowLift
+        out.push({ key: 'hero-floor', x: 0, y: hr.height - 1, w: hr.width, h: 60, rad: narrow ? 26 : 30, max: narrow ? 16 : lift ? 32 : 26, start: lift ? 0.35 : 0.5, ground: true, lift })
         return out
       },
     })

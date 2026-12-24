@@ -15,6 +15,7 @@ const TAU = Math.PI * 2
 const BIN = 3 // px of edge per pile column
 const GRAVITY = 1600 // px/s²
 const BALL_MAX = 46
+const BREAK_V = 620 // a ball that lands faster than this (dropped from ~120 px) bursts
 const HINT_KEY = 'qalamai.snow.played'
 const LIME = '#c6f432'
 
@@ -181,6 +182,7 @@ export function startSnow({ host, canvas: cv, surfaces: getSurfaces, isDark, pla
   const bits = [] // bursts: sparkles and powder
   let surfs = []
   const balls = []
+  if (import.meta.env?.DEV && play) window.__snowDbg = { balls, bits }
   let held = null
   let nextId = 1
   let cheer = null
@@ -286,6 +288,8 @@ export function startSnow({ host, canvas: cv, surfaces: getSurfaces, isDark, pla
     if (i < 0 || i >= s.p.n) return 0
     return s.p.a[i] * taper(s, i)
   }
+  // the edge the snow lies on; a surface with lift(x) (the hero's snow hills) rises above its y
+  const baseAt = (s, x) => (s.lift ? s.y - s.lift(x) : s.y)
   const inside = (s, x) => x > s.x + s.rad * 0.4 && x < s.x + s.w - s.rad * 0.4
 
   function deposit(s, x, amount) {
@@ -334,7 +338,7 @@ export function startSnow({ host, canvas: cv, surfaces: getSurfaces, isDark, pla
     let best = null
     for (const s of surfs) {
       if (!inside(s, x)) continue
-      const sy = s.y - pileAt(s, x) * 0.6 - r + 2
+      const sy = baseAt(s, x) - pileAt(s, x) * 0.6 - r + 2
       if (y < sy - 10) continue
       if (!s.ground && y > s.y + (s.h || 0)) continue
       if (!best || sy < best.y) best = { s, y: sy }
@@ -345,10 +349,11 @@ export function startSnow({ host, canvas: cv, surfaces: getSurfaces, isDark, pla
   // ───── balls ─────
   function supportOf(ball) {
     let best = H - 3 - ball.r
+    for (const s of surfs) if (s.ground && s.lift && ball.x > s.x && ball.x < s.x + s.w) best = Math.min(best, baseAt(s, ball.x) - 1 - ball.r)
     let on = null
     for (const s of surfs) {
-      if (!inside(s, ball.x) || ball.y > s.y + 4) continue
-      const y = s.y - pileAt(s, ball.x) * 0.6 - ball.r + 2
+      if (!inside(s, ball.x) || ball.y > baseAt(s, ball.x) + 4) continue
+      const y = baseAt(s, ball.x) - pileAt(s, ball.x) * 0.6 - ball.r + 2
       if (y < best) {
         best = y
         on = s.key
@@ -377,7 +382,8 @@ export function startSnow({ host, canvas: cv, surfaces: getSurfaces, isDark, pla
     for (const s of surfs) {
       if (!inside(s, x)) continue
       const h = pileAt(s, x)
-      if (h > 1.2 && y > s.y - h - 12 && y < s.y + 8) return s
+      const b = baseAt(s, x)
+      if (h > 1.2 && y > b - h - 12 && y < b + 8) return s
     }
     return null
   }
@@ -390,15 +396,27 @@ export function startSnow({ host, canvas: cv, surfaces: getSurfaces, isDark, pla
 
   function breakBall(b) {
     balls.splice(balls.indexOf(b), 1)
-    const s = surfs.find((q) => inside(q, b.x) && Math.abs(q.y - (b.y + b.r)) < b.r + 12)
+    const s = surfs.find((q) => inside(q, b.x) && Math.abs(baseAt(q, b.x) - pileAt(q, b.x) * 0.6 - (b.y + b.r)) < b.r + 14)
     if (s) {
       const amount = (b.r * b.r) / 60
       for (let k = -6; k <= 6; k++) deposit(s, b.x + k * BIN * 2, amount / 6)
     }
-    for (let i = 0; i < 22; i++) {
+    // a soft cloud where it burst
+    bits.push({ x: b.x, y: b.y + b.r * 0.3, vx: 0, vy: 0, r: b.r * 0.8, a: 1, life: 0.55, puff: true })
+    bits.push({ x: b.x, y: b.y + b.r * 0.7, vx: 0, vy: 0, r: b.r * 0.5, a: 1, life: 0.45, puff: true })
+    // lumps that fly out and fall back onto the snow
+    const lumps = 8 + Math.round(b.r / 3)
+    for (let i = 0; i < lumps; i++) {
+      const a = -Math.PI * (0.08 + 0.84 * Math.random())
+      const sp = 120 + Math.random() * (160 + b.r * 5)
+      bits.push({ x: b.x + Math.cos(a) * b.r * 0.5, y: b.y + Math.sin(a) * b.r * 0.4, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 2.5 + Math.random() * Math.min(7, b.r * 0.2), a: 1, life: 1.6 + Math.random() * 0.6, chunk: true, rot: Math.random() * TAU })
+    }
+    // fine powder
+    const n = 20 + Math.round(b.r)
+    for (let i = 0; i < n; i++) {
       const a = Math.random() * TAU
-      const sp = 60 + Math.random() * 160
-      bits.push({ x: b.x + Math.cos(a) * b.r * 0.6, y: b.y + Math.sin(a) * b.r * 0.6, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 80, r: 1 + Math.random() * 2.2, a: 1, life: 0.7 + Math.random() * 0.5, star: false })
+      const sp = 60 + Math.random() * (140 + b.r * 4)
+      bits.push({ x: b.x + Math.cos(a) * b.r * 0.6, y: b.y + Math.sin(a) * b.r * 0.6, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 80, r: 1 + Math.random() * 2.2, a: 1, life: 0.7 + Math.random() * 0.6, star: false })
     }
   }
 
@@ -449,9 +467,9 @@ export function startSnow({ host, canvas: cv, surfaces: getSurfaces, isDark, pla
     }
     const s = hitPile(p.x, p.y)
     if (s) {
-      const ball = { id: nextId++, x: p.x, y: s.y - pileAt(s, p.x) * 0.6 - 4, r: 4, rot: 0, vy: 0, held: true, on: null, sq: 0 }
+      const ball = { id: nextId++, x: p.x, y: baseAt(s, p.x) - pileAt(s, p.x) * 0.6 - 4, r: 4, rot: 0, vy: 0, held: true, on: null, sq: 0 }
       scoop(s, p.x, 6)
-      powder(p.x, s.y - pileAt(s, p.x), 6, 60)
+      powder(p.x, baseAt(s, p.x) - pileAt(s, p.x), 6, 60)
       balls.push(ball)
       held = { ball, dx: 0, dy: 0, lastX: p.x }
       if (balls.length > 9) balls.splice(balls.findIndex((q) => !q.held), 1)
@@ -475,7 +493,7 @@ export function startSnow({ host, canvas: cv, surfaces: getSurfaces, isDark, pla
       const got = scoop(on.s, b.x, b.r)
       if (got && b.r < BALL_MAX) b.r = Math.min(BALL_MAX, Math.sqrt(b.r * b.r + got * 7))
       b.rot += dx / Math.max(4, b.r)
-      if (Math.abs(dx) > 2 && Math.random() < 0.5) powder(b.x - Math.sign(dx) * b.r * 0.8, on.s.y - pileAt(on.s, b.x), 1, 40)
+      if (Math.abs(dx) > 2 && Math.random() < 0.5) powder(b.x - Math.sign(dx) * b.r * 0.8, baseAt(on.s, b.x) - pileAt(on.s, b.x), 1, 40)
     } else {
       b.y = clamp(want, b.r, H - b.r)
       b.rot += dx / Math.max(8, b.r * 2)
@@ -600,7 +618,7 @@ export function startSnow({ host, canvas: cv, surfaces: getSurfaces, isDark, pla
         let landed = false
         for (const s of surfs) {
           if (!inside(s, f.x)) continue
-          const top = s.y - pileAt(s, f.x)
+          const top = baseAt(s, f.x) - pileAt(s, f.x)
           if (f.y >= top - 1 && (s.ground || f.y <= s.y + 6)) {
             deposit(s, f.x, f.r * (f.kind === 'crystal' ? 0.09 : 0.16))
             landed = true
@@ -628,6 +646,32 @@ export function startSnow({ host, canvas: cv, surfaces: getSurfaces, isDark, pla
       p.life -= dt
       if (p.life <= 0) {
         bits.splice(i, 1)
+        continue
+      }
+      if (p.puff) {
+        p.r += dt * 90
+        continue
+      }
+      if (p.chunk) {
+        // a lump falls properly and lands back in the snow
+        p.vy += GRAVITY * 0.9 * dt
+        p.vx *= Math.exp(-dt * 0.6)
+        p.x += p.vx * dt
+        p.y += p.vy * dt
+        p.rot += p.vx * dt * 0.05
+        if (p.vy > 0) {
+          for (const s of surfs) {
+            if (!inside(s, p.x)) continue
+            const top = baseAt(s, p.x) - pileAt(s, p.x)
+            if (p.y + p.r * 0.5 >= top && (s.ground || p.y <= s.y + 6)) {
+              deposit(s, p.x, p.r * 0.35)
+              powder(p.x, top, 2, 40)
+              bits.splice(i, 1)
+              break
+            }
+          }
+        }
+        if (p.y > H + 20) bits.splice(i, 1)
         continue
       }
       if (!p.star) {
@@ -660,6 +704,12 @@ export function startSnow({ host, canvas: cv, surfaces: getSurfaces, isDark, pla
         b.y = Math.min(s.y, b.y + b.vy * dt)
         b.on = null
         if (b.y >= s.y) {
+          if (b.vy > BREAK_V && b.r > 5) {
+            // dropped from high up: it bursts where it lands
+            b.y = s.y
+            breakBall(b)
+            continue
+          }
           if (b.vy > 260) {
             b.sq = Math.min(0.16, b.vy / 4000) // a soft landing squash
             powder(b.x, b.y + b.r, Math.min(10, Math.round(b.vy / 120)), 70)
@@ -727,12 +777,13 @@ export function startSnow({ host, canvas: cv, surfaces: getSurfaces, isDark, pla
     while (a < z && taper(s, a) <= 0) a++
     while (z > a && taper(s, z) <= 0) z--
     if (z <= a) return false
-    const base = s.y + (s.ground ? 2 : 1.5)
+    const off = s.ground ? 2 : 1.5
     const px = (i) => s.x + i * BIN + BIN / 2
-    const py = (i) => base - s.p.a[i] * taper(s, i)
+    const by = (i) => baseAt(s, px(i)) + off
+    const py = (i) => by(i) - s.p.a[i] * taper(s, i)
     ctx.beginPath()
     if (closed) {
-      ctx.moveTo(px(a) - BIN, base)
+      ctx.moveTo(px(a) - BIN, by(a))
       ctx.lineTo(px(a), py(a))
     } else ctx.moveTo(px(a), py(a))
     for (let i = a; i < z; i++) {
@@ -742,7 +793,10 @@ export function startSnow({ host, canvas: cv, surfaces: getSurfaces, isDark, pla
     }
     ctx.lineTo(px(z), py(z))
     if (closed) {
-      ctx.lineTo(px(z) + BIN, base)
+      ctx.lineTo(px(z) + BIN, by(z))
+      // back along the edge it lies on (the snow hills are not flat)
+      if (s.lift) for (let i = z; i >= a; i -= 2) ctx.lineTo(px(i), by(i))
+      ctx.lineTo(px(a) - BIN, by(a))
       ctx.closePath()
     }
     return true
@@ -754,7 +808,7 @@ export function startSnow({ host, canvas: cv, surfaces: getSurfaces, isDark, pla
       ctx.restore()
       return
     }
-    const g = ctx.createLinearGradient(0, s.y - s.max, 0, s.y + 2)
+    const g = s.lift ? ctx.createLinearGradient(0, s.y - s.lift(s.x + s.w / 2) - s.max * 2, 0, s.y + 2) : ctx.createLinearGradient(0, s.y - s.max, 0, s.y + 2)
     if (dk) {
       g.addColorStop(0, '#ffffff')
       g.addColorStop(0.55, '#f2f6fb')
@@ -777,8 +831,9 @@ export function startSnow({ host, canvas: cv, surfaces: getSurfaces, isDark, pla
     if (tracePile(s, false)) {
       ctx.lineCap = 'round'
       if (!dk) {
-        ctx.strokeStyle = 'rgba(112,138,176,0.5)'
-        ctx.lineWidth = 1.8
+        // on the snow hills a softer line: white on white needs only a hint
+        ctx.strokeStyle = s.lift ? 'rgba(130,160,200,0.32)' : 'rgba(112,138,176,0.5)'
+        ctx.lineWidth = s.lift ? 1.3 : 1.8
         ctx.stroke()
       }
       ctx.strokeStyle = 'rgba(255,255,255,0.95)'
@@ -808,7 +863,7 @@ export function startSnow({ host, canvas: cv, surfaces: getSurfaces, isDark, pla
       const h = pileAt(s, x)
       if (h < 2.5) continue
       const a = ((tw - 0.55) / 0.45) ** 2
-      const y = s.y + 1.5 - h * (0.55 + 0.35 * ((gl.ph * 7) % 1))
+      const y = baseAt(s, x) + 1.5 - h * (0.55 + 0.35 * ((gl.ph * 7) % 1))
       star(x, y, 1.2 + a * 2.6, a * (dk ? 1 : 0.9), dk ? '#ffffff' : '#ffffff', !dk)
     }
   }
@@ -1250,12 +1305,51 @@ export function startSnow({ host, canvas: cv, surfaces: getSurfaces, isDark, pla
     for (const p of bits) {
       const a = Math.min(1, p.life * 2)
       if (p.star) star(p.x, p.y, p.r * a, a, p.lime ? LIME : '#ffffff', false)
-      else {
+      else if (p.puff) {
+        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r)
+        g.addColorStop(0, 'rgba(255,255,255,0.95)')
+        g.addColorStop(0.55, 'rgba(240,246,252,0.6)')
+        g.addColorStop(1, 'rgba(225,235,248,0)')
+        ctx.globalAlpha = Math.min(1, p.life * 2.2)
+        ctx.fillStyle = g
+        ctx.beginPath()
+        ctx.arc(p.x, p.y, p.r, 0, TAU)
+        ctx.fill()
+      } else if (p.chunk) {
+        // a lumpy bit of packed snow, lit from above
+        ctx.globalAlpha = Math.min(1, p.life * 3)
+        ctx.save()
+        ctx.translate(p.x, p.y)
+        ctx.rotate(p.rot)
+        const g = ctx.createRadialGradient(-p.r * 0.35, -p.r * 0.4, 0, 0, 0, p.r * 1.1)
+        g.addColorStop(0, '#ffffff')
+        g.addColorStop(0.6, '#eef3f9')
+        g.addColorStop(1, '#bccbdf')
+        ctx.fillStyle = g
+        ctx.beginPath()
+        ctx.moveTo(p.r, 0)
+        for (let k = 1; k <= 6; k++) {
+          const a2 = (k / 6) * TAU
+          const rr = p.r * (0.78 + 0.22 * Math.sin(k * 2.7 + p.r))
+          ctx.lineTo(Math.cos(a2) * rr, Math.sin(a2) * rr)
+        }
+        ctx.closePath()
+        ctx.fill()
+        ctx.strokeStyle = 'rgba(110,140,185,0.45)'
+        ctx.lineWidth = 0.8
+        ctx.stroke()
+        ctx.restore()
+      } else {
         ctx.globalAlpha = a * 0.9
         ctx.fillStyle = '#ffffff'
         ctx.beginPath()
         ctx.arc(p.x, p.y, p.r, 0, TAU)
         ctx.fill()
+        if (p.r > 1.6) {
+          ctx.strokeStyle = 'rgba(120,150,190,0.35)'
+          ctx.lineWidth = 0.6
+          ctx.stroke()
+        }
       }
     }
     ctx.globalAlpha = 1

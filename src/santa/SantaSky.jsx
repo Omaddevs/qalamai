@@ -22,7 +22,7 @@ import './santa.css'
 const GiftOpen = lazy(() => import('./GiftOpen.jsx'))
 
 const MUSIC = '/santa/qorbobo.mp3'
-const VOLUME = 0.32
+const VOLUME = 0.65
 const HIDE_KEY = 'qalam.santa.hide'
 const LAST_KEY = 'qalam.santa.last'
 const EVERY_MS = 20 * 60_000
@@ -173,7 +173,7 @@ export default function SantaSky({ gifts = [], guest = false, phone = false, amb
     tabbar?.setAttribute('data-qorbobo-land', '')
     let inst = null
     try {
-      inst = Q.start({ dpr: Math.min(window.devicePixelRatio || 1, phone ? 2 : 1.5), gifts: false, keep: 1e9, maxGifts: 3, zIndex: 66, size: phone ? 1.05 : 1, sparkles: phone ? 0.8 : 1, startAt: 0 })
+      inst = Q.start({ dpr: Math.min(window.devicePixelRatio || 1, phone ? 1.75 : 1.25), gifts: false, keep: 1e9, maxGifts: 3, zIndex: 66, size: phone ? 1.05 : 1, sparkles: phone ? 0.8 : 1, startAt: 0 })
     } catch {
       inst = null
     }
@@ -194,7 +194,22 @@ export default function SantaSky({ gifts = [], guest = false, phone = false, amb
     const dur = span / (speed * inst.base())
     inst.options.speed = speed
     inst._t.seek(f0)
-    if (import.meta.env.DEV) window.__santaFlight = { f0, f1, speed, dur, d, stretchMs }
+    if (import.meta.env.DEV) window.__santaFlight = { f0, f1, speed, dur, d, stretchMs, inst }
+
+    // smooth first: when frames come slowly (a weak GPU, a big screen) draw fewer pixels
+    let lastFrame = 0
+    let slow = 0
+    const ease = (now) => {
+      const dt = lastFrame ? now - lastFrame : 16
+      lastFrame = now
+      slow = dt > 24 && dt < 250 ? slow + 1 : Math.max(0, slow - 0.5)
+      const dpr = inst.options.dpr || 1
+      if (slow > 20 && dpr > 0.75 && inst.fit) {
+        inst.options.dpr = Math.max(0.75, dpr - 0.25)
+        inst.fit()
+        slow = 0
+      }
+    }
 
     let raf = 0
     let live = true
@@ -247,9 +262,10 @@ export default function SantaSky({ gifts = [], guest = false, phone = false, amb
       setMusic(null)
     }
 
-    function tick() {
+    function tick(now) {
       raf = 0
       if (!live) return
+      if (!ended) ease(now)
       const time = elapsed()
       const p = time / dur // 0 … 1 through his stretch
       if (!ended) {

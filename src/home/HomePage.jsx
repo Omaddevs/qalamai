@@ -39,6 +39,7 @@ import { trackView } from '../track.js'
 import { onUnread, watchUnread } from '../notifications.js'
 import { fridaySeen, promosChanged, useFridayGift } from '../promos.js'
 import { inSnowSeason } from '../theme.js'
+import { useSantaPrefs } from '../santa/prefs.js'
 import { linkedPromo, useMyPromo } from '../promoCodes.js'
 
 // Tabs other than the start screen load their code when first opened.
@@ -230,6 +231,7 @@ export default function HomePage({
   // New Year season: when a gift waits (Friday; New Year once the admin switches it on) Qorbobo
   // flies over the screen with music and drops it (src/santa/) instead of the plain Friday popup
   const santa = inSnowSeason()
+  const { flies: santaFlies } = useSantaPrefs()
   const santaGifts = useMemo(
     () =>
       [
@@ -274,12 +276,12 @@ export default function HomePage({
         },
         () => {},
       )
-    }, 3000)
+    }, santa && santaFlies ? 20000 : 3000) // after Qorbobo's entry flight (12 s song), not over it
     return () => {
       live = false
       clearTimeout(timer)
     }
-  }, [tab, me, giftPop, promoPop, santa, santaGifts.length])
+  }, [tab, me, giftPop, promoPop, santa, santaGifts.length, santaFlies])
   const [unread, setUnread] = useState(0)
   useEffect(() => onUnread(setUnread), [])
   const meId = me?.id
@@ -564,7 +566,7 @@ export default function HomePage({
 
       {santa && me && !me.isGuest && !creating && (
         <Suspense fallback={null}>
-          <SantaSky gifts={santaGifts} phone={isPhone} onClaimed={() => setTimeout(promosChanged, 50)} />
+          <SantaSky gifts={santaGifts} phone={isPhone} ambient={santaFlies} onClaimed={() => setTimeout(promosChanged, 50)} />
         </Suspense>
       )}
 

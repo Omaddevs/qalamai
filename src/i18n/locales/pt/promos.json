@@ -115,5 +115,10 @@
   "sn.banner.done": "Recebido — boas festas!",
   "sn.guest.textFr": "Cadastre-se: {bonus} moedas de boas-vindas e mais {coins} toda sexta.",
   "sn.mute": "Silenciar a música",
-  "sn.unmute": "Tocar a música"
+  "sn.unmute": "Tocar a música",
+  "sn.set.title": "Decoração festiva",
+  "sn.set.fly": "Papai Noel sobrevoa",
+  "sn.set.flyHint": "O Papai Noel cruza a tela no trenó quando você abre o site e a cada hora. Desligado, os presentes continuam esperando no canto.",
+  "sn.set.music": "Música do Papai Noel",
+  "sn.set.musicHint": "Uma música festiva toca baixinho enquanto ele voa."
 }

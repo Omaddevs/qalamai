@@ -6,14 +6,16 @@
 // - Music: autoplay is tried; a browser that blocks it starts the music at the first tap or key,
 //   from the same moment of the flight. A small button mutes it (remembered).
 // - The flight follows the music's clock: the sleigh's place on its path = currentTime / duration.
-// - Once per gift set in a visit; later in the same visit (or with no WebGL, or reduced motion) the
-//   box simply waits in the corner (the DOM dock below).
+// - Once per gift set in a visit; later in the same visit (or with no WebGL, or reduced motion, or
+//   flights switched off in Sozlamalar) the box simply waits in the corner (the DOM dock below).
+// - With no gift (ambient) he still flies by: when a visit starts and then every hour.
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { SpeakerHigh, SpeakerSlash, X } from '@phosphor-icons/react'
 import { lazy } from '../lib/lazy.js'
 import GiftBox from './GiftBox.jsx'
 import { CoinIcon } from '../components/Coins.jsx'
 import { t } from '../i18n/index.js'
+import { santaMuted, setSantaMuted, useSantaPrefs } from './prefs.js'
 import './santa.css'
 
 const GiftOpen = lazy(() => import('./GiftOpen.jsx'))
@@ -22,7 +24,9 @@ const MUSIC = '/santa/qorbobo.mp3'
 const VOLUME = 0.32
 const FLOWN_KEY = 'qalam.santa.flown'
 const HIDE_KEY = 'qalam.santa.hide'
-const MUTE_KEY = 'qalam.santa.mute'
+const LAST_KEY = 'qalam.santa.last'
+const ENTRY_KEY = 'qalam.santa.entry'
+const EVERY_MS = 3600_000
 /** Where on the loop he may throw the box (he is on screen then), as parts of the flight. */
 const DROP_FROM = 0.1
 const DROP_TO = 0.62
@@ -45,11 +49,12 @@ const session = {
     }
   },
 }
-const isMuted = () => {
+const isMuted = santaMuted
+const lastFlight = () => {
   try {
-    return localStorage.getItem(MUTE_KEY) === '1'
+    return Number(localStorage.getItem(LAST_KEY) || 0)
   } catch {
-    return false
+    return 0
   }
 }
 
@@ -71,8 +76,9 @@ function loadMusic() {
 /**
  * gifts:  [{ kind: 'ny' | 'friday', coins }] waiting for this account (or a guest's teaser)
  * guest:  a visitor without an account (landing): the box invites to sign up (onSignup)
+ * ambient: fly at all (the user's switch); without a gift he flies on entry and every hour
  */
-export default function SantaSky({ gifts = [], guest = false, phone = false, onClaimed, onSignup }) {
+export default function SantaSky({ gifts = [], guest = false, phone = false, ambient = true, onClaimed, onSignup }) {
   const [hidden, setHidden] = useState(() => session.get(HIDE_KEY) === '1')
   const [dock, setDock] = useState(false) // the DOM box in the corner
   const [hit, setHit] = useState(null) // { x, y, r } of the 3D box resting on screen
@@ -80,6 +86,7 @@ export default function SantaSky({ gifts = [], guest = false, phone = false, onC
   const [music, setMusic] = useState(null) // 'on' | 'off' while he flies
   const [hint, setHint] = useState(false)
   const sky = useRef(null) // { stop, pop, mute }
+  const flying = useRef(false)
 
   const waiting = useMemo(() => (hidden ? [] : gifts), [gifts, hidden])
   const key = waiting.map((g) => g.kind).join('+')
@@ -94,12 +101,19 @@ export default function SantaSky({ gifts = [], guest = false, phone = false, onC
   openRef.current = openGift
 
   /* ───────── one flight ───────── */
-  const fly = useCallback(async () => {
-    if (reducedMotion()) return false
+  const fly = useCallback(async (withGift = true) => {
+    if (reducedMotion() || flying.current) return false
+    flying.current = true
+    try {
+      localStorage.setItem(LAST_KEY, String(Date.now()))
+    } catch {
+      /* storage unavailable */
+    }
     let Q
     try {
       Q = (await import('./qorbobo3d.js')).default
     } catch {
+      flying.current = false
       return false
     }
     const { a, d } = await loadMusic()
@@ -113,6 +127,7 @@ export default function SantaSky({ gifts = [], guest = false, phone = false, onC
     }
     if (!inst) {
       tabbar?.removeAttribute('data-qorbobo-land')
+      flying.current = false
       return false
     }
     // his own speed matches the song, so the music clock only nudges him
@@ -122,7 +137,7 @@ export default function SantaSky({ gifts = [], guest = false, phone = false, onC
     let live = true
     let t0 = performance.now()
     let playing = false
-    let dropped = false
+    let dropped = !withGift // an ambient flight throws nothing
     let ended = false
     let pauseAt = 0
     const now = () => (playing && a && !a.paused ? a.currentTime : (performance.now() - t0) / 1000)
@@ -164,6 +179,7 @@ export default function SantaSky({ gifts = [], guest = false, phone = false, onC
       a?.pause()
       inst.stop()
       sky.current = null
+      flying.current = false
       setHit(null)
       setMusic(null)
     }
@@ -242,11 +258,12 @@ export default function SantaSky({ gifts = [], guest = false, phone = false, onC
   useEffect(() => {
     if (!key) return
     let live = true
-    const flown = session.get(FLOWN_KEY) === key
+    const flown = session.get(FLOWN_KEY) === key || !ambient
     const timer = setTimeout(
       async () => {
         if (!live) return
         if (flown) return setDock(true)
+        session.set(ENTRY_KEY, '1')
         session.set(FLOWN_KEY, key)
         const ok = await fly()
         if (live && !ok) setDock(true)
@@ -257,7 +274,40 @@ export default function SantaSky({ gifts = [], guest = false, phone = false, onC
       live = false
       clearTimeout(timer)
     }
-  }, [key, fly])
+  }, [key, fly, ambient])
+
+  // no gift: he flies by when a visit starts, then once an hour (checked every minute)
+  useEffect(() => {
+    if (!ambient || key || guest) return
+    const due = () => document.visibilityState === 'visible' && !flying.current && Date.now() - lastFlight() >= EVERY_MS
+    const entry = session.get(ENTRY_KEY) !== '1'
+    const first = setTimeout(() => {
+      if (entry && !flying.current) {
+        session.set(ENTRY_KEY, '1')
+        fly(false)
+      } else if (due()) fly(false)
+    }, 2500)
+    const every = setInterval(() => due() && fly(false), 60_000)
+    return () => {
+      clearTimeout(first)
+      clearInterval(every)
+    }
+  }, [ambient, key, guest, fly])
+
+  // switched off in Sozlamalar mid-flight: he goes at once
+  useEffect(() => {
+    if (ambient || !sky.current) return
+    sky.current.stop()
+    setDock(true) // a gift he was carrying waits in the corner
+  }, [ambient])
+
+  // the music switch in Sozlamalar works mid-flight too
+  const { muted } = useSantaPrefs()
+  useEffect(() => {
+    if (!sky.current) return
+    sky.current.mute(muted)
+    setMusic((m) => (m ? (muted ? 'off' : 'on') : m))
+  }, [muted])
 
   // leaving the page: take the canvas and the music away
   useEffect(() => () => sky.current?.stop(), [])
@@ -284,11 +334,7 @@ export default function SantaSky({ gifts = [], guest = false, phone = false, onC
 
   const toggleMute = () => {
     const off = music === 'on'
-    try {
-      localStorage.setItem(MUTE_KEY, off ? '1' : '0')
-    } catch {
-      /* storage unavailable */
-    }
+    setSantaMuted(off)
     setMusic(off ? 'off' : 'on')
     sky.current?.mute(off)
   }

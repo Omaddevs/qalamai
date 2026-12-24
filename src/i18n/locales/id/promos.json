@@ -115,5 +115,10 @@
   "sn.banner.done": "Sudah diambil — selamat berlibur!",
   "sn.guest.textFr": "Daftar: {bonus} koin hadiah sambutan dan {coins} lagi setiap Jumat.",
   "sn.mute": "Matikan musik",
-  "sn.unmute": "Nyalakan musik"
+  "sn.unmute": "Nyalakan musik",
+  "sn.set.title": "Dekorasi liburan",
+  "sn.set.fly": "Sinterklas terbang lewat",
+  "sn.set.flyHint": "Sinterklas terbang melintasi layar dengan keretanya saat Anda membuka situs dan setiap jam. Jika dimatikan, hadiah tetap menunggu di sudut.",
+  "sn.set.music": "Musik Sinterklas",
+  "sn.set.musicHint": "Lagu perayaan diputar pelan saat ia terbang."
 }

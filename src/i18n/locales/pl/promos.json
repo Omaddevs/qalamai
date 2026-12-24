@@ -115,5 +115,10 @@
   "sn.banner.done": "Odebrano — wesołych świąt!",
   "sn.guest.textFr": "Zarejestruj się: {bonus} monet na powitanie i {coins} więcej w każdy piątek.",
   "sn.mute": "Wycisz muzykę",
-  "sn.unmute": "Włącz muzykę"
+  "sn.unmute": "Włącz muzykę",
+  "sn.set.title": "Świąteczne dekoracje",
+  "sn.set.fly": "Przelot Mikołaja",
+  "sn.set.flyHint": "Mikołaj przelatuje saniami przez ekran po otwarciu strony i co godzinę. Po wyłączeniu prezenty i tak czekają w rogu.",
+  "sn.set.music": "Muzyka Mikołaja",
+  "sn.set.musicHint": "Gdy leci, cicho gra świąteczna piosenka."
 }

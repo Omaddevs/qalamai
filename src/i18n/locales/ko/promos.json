@@ -115,5 +115,10 @@
   "sn.banner.done": "받았어요 — 즐거운 연말 되세요!",
   "sn.guest.textFr": "가입하면 환영 선물 {bonus} 코인, 매주 금요일 {coins} 코인 더!",
   "sn.mute": "음악 끄기",
-  "sn.unmute": "음악 켜기"
+  "sn.unmute": "음악 켜기",
+  "sn.set.title": "연말 장식",
+  "sn.set.fly": "산타 비행",
+  "sn.set.flyHint": "사이트를 열 때와 매시간 산타가 썰매를 타고 화면을 날아갑니다. 꺼도 선물은 구석에서 기다립니다.",
+  "sn.set.music": "산타 음악",
+  "sn.set.musicHint": "날아가는 동안 축제 노래가 잔잔하게 흐릅니다."
 }

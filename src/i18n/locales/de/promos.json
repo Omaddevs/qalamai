@@ -115,5 +115,10 @@
   "sn.banner.done": "Abgeholt – frohe Feiertage!",
   "sn.guest.textFr": "Registriere dich: {bonus} Coins als Willkommensgeschenk und jeden Freitag {coins} mehr.",
   "sn.mute": "Musik stummschalten",
-  "sn.unmute": "Musik abspielen"
+  "sn.unmute": "Musik abspielen",
+  "sn.set.title": "Festliche Deko",
+  "sn.set.fly": "Weihnachtsmann fliegt vorbei",
+  "sn.set.flyHint": "Der Weihnachtsmann fliegt mit seinem Schlitten über den Bildschirm, wenn du die Seite öffnest, und einmal pro Stunde. Ausgeschaltet warten Geschenke trotzdem in der Ecke.",
+  "sn.set.music": "Musik des Weihnachtsmanns",
+  "sn.set.musicHint": "Während er fliegt, läuft leise ein Festlied."
 }

@@ -115,5 +115,10 @@
   "sn.banner.done": "Recibido — ¡felices fiestas!",
   "sn.guest.textFr": "Regístrate: {bonus} monedas de bienvenida y {coins} más cada viernes.",
   "sn.mute": "Silenciar la música",
-  "sn.unmute": "Activar la música"
+  "sn.unmute": "Activar la música",
+  "sn.set.title": "Decoración festiva",
+  "sn.set.fly": "Papá Noel sobrevuela",
+  "sn.set.flyHint": "Papá Noel cruza la pantalla en su trineo al abrir el sitio y cada hora. Si lo desactivas, los regalos siguen esperando en la esquina.",
+  "sn.set.music": "Música de Papá Noel",
+  "sn.set.musicHint": "Mientras vuela suena bajito una canción festiva."
 }

@@ -115,5 +115,10 @@
   "sn.banner.done": "已领取 — 节日快乐！",
   "sn.guest.textFr": "注册即可获得 {bonus} 枚金币见面礼，每周五再送 {coins} 枚。",
   "sn.mute": "关闭音乐",
-  "sn.unmute": "播放音乐"
+  "sn.unmute": "播放音乐",
+  "sn.set.title": "节日装饰",
+  "sn.set.fly": "圣诞老人飞过",
+  "sn.set.flyHint": "打开网站时及每小时，圣诞老人会驾着雪橇飞过屏幕。关闭后，礼物仍会在角落等你。",
+  "sn.set.music": "圣诞老人的音乐",
+  "sn.set.musicHint": "他飞过时会轻声播放节日歌曲。"
 }

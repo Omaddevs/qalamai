@@ -115,5 +115,10 @@
   "sn.banner.done": "Ricevuto — buone feste!",
   "sn.guest.textFr": "Registrati: {bonus} coin di benvenuto e altri {coins} ogni venerdì.",
   "sn.mute": "Disattiva la musica",
-  "sn.unmute": "Attiva la musica"
+  "sn.unmute": "Attiva la musica",
+  "sn.set.title": "Decorazioni festive",
+  "sn.set.fly": "Babbo Natale vola",
+  "sn.set.flyHint": "Babbo Natale attraversa lo schermo con la slitta quando apri il sito e ogni ora. Se lo disattivi, i regali aspettano comunque nell’angolo.",
+  "sn.set.music": "Musica di Babbo Natale",
+  "sn.set.musicHint": "Mentre vola suona piano una canzone di festa."
 }

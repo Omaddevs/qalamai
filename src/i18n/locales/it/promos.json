@@ -112,5 +112,8 @@
   "sn.guest.cta": "Registrati e ricevilo",
   "sn.banner.title": "Regalo di Capodanno: {coins} coin",
   "sn.banner.text": "Babbo Natale ha un regalo per tutti. Ritiralo entro il 14 gennaio!",
-  "sn.banner.done": "Ricevuto — buone feste!"
+  "sn.banner.done": "Ricevuto — buone feste!",
+  "sn.guest.textFr": "Registrati: {bonus} coin di benvenuto e altri {coins} ogni venerdì.",
+  "sn.mute": "Disattiva la musica",
+  "sn.unmute": "Attiva la musica"
 }

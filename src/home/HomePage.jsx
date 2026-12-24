@@ -38,7 +38,7 @@ import LangSwitch from '../landing/LangSwitch.jsx'
 import { trackView } from '../track.js'
 import { onUnread, watchUnread } from '../notifications.js'
 import { fridaySeen, promosChanged, useFridayGift } from '../promos.js'
-import { inSnowSeason, useTheme } from '../theme.js'
+import { inSnowSeason } from '../theme.js'
 import { linkedPromo, useMyPromo } from '../promoCodes.js'
 
 // Tabs other than the start screen load their code when first opened.
@@ -227,10 +227,9 @@ export default function HomePage({
   // Juma sovğasi: a dot on «Aksiyalar» while it waits, and a popup once per Friday
   const gift = useFridayGift()
   const [giftPop, setGiftPop] = useState(false)
-  // New Year season: Qorbobo flies over the screen and drops the waiting gifts (src/santa/) instead
-  // of the plain Friday popup
+  // New Year season: when a gift waits (Friday; New Year once the admin switches it on) Qorbobo
+  // flies over the screen with music and drops it (src/santa/) instead of the plain Friday popup
   const santa = inSnowSeason()
-  const { snow } = useTheme()
   const santaGifts = useMemo(
     () =>
       [
@@ -565,7 +564,7 @@ export default function HomePage({
 
       {santa && me && !me.isGuest && !creating && (
         <Suspense fallback={null}>
-          <SantaSky gifts={santaGifts} ambient={snow} phone={isPhone} onClaimed={() => setTimeout(promosChanged, 50)} />
+          <SantaSky gifts={santaGifts} phone={isPhone} onClaimed={() => setTimeout(promosChanged, 50)} />
         </Suspense>
       )}
 

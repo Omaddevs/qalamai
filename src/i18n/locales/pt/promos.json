@@ -112,5 +112,8 @@
   "sn.guest.cta": "Cadastre-se e ganhe",
   "sn.banner.title": "Presente de Ano Novo: {coins} moedas",
   "sn.banner.text": "O Papai Noel trouxe um presente para todos. Pegue até 14 de janeiro!",
-  "sn.banner.done": "Recebido — boas festas!"
+  "sn.banner.done": "Recebido — boas festas!",
+  "sn.guest.textFr": "Cadastre-se: {bonus} moedas de boas-vindas e mais {coins} toda sexta.",
+  "sn.mute": "Silenciar a música",
+  "sn.unmute": "Tocar a música"
 }

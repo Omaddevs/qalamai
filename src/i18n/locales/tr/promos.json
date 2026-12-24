@@ -112,5 +112,8 @@
   "sn.guest.cta": "Kaydol ve al",
   "sn.banner.title": "Yılbaşı hediyesi: {coins} coin",
   "sn.banner.text": "Noel Baba herkese bayram hediyesi getirdi. 14 Ocak’a kadar al!",
-  "sn.banner.done": "Alındı — iyi bayramlar!"
+  "sn.banner.done": "Alındı — iyi bayramlar!",
+  "sn.guest.textFr": "Kaydol: {bonus} coin hoş geldin hediyesi ve her cuma {coins} coin daha.",
+  "sn.mute": "Müziği kapat",
+  "sn.unmute": "Müziği aç"
 }

@@ -112,5 +112,8 @@
   "sn.guest.cta": "Regístrate y recíbelo",
   "sn.banner.title": "Regalo de Año Nuevo: {coins} monedas",
   "sn.banner.text": "Papá Noel trajo un regalo para todos. ¡Recógelo antes del 14 de enero!",
-  "sn.banner.done": "Recibido — ¡felices fiestas!"
+  "sn.banner.done": "Recibido — ¡felices fiestas!",
+  "sn.guest.textFr": "Regístrate: {bonus} monedas de bienvenida y {coins} más cada viernes.",
+  "sn.mute": "Silenciar la música",
+  "sn.unmute": "Activar la música"
 }

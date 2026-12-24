@@ -135,21 +135,32 @@ const STARS = Array.from({ length: 34 }, (_, i) => ({
   d: ((i * 17) % 40) / 10,
 }))
 
-export default function GiftOpen({ kind = 'ny', coins, guest = false, onClose, onClaimed, onSignup }) {
+/**
+ * gifts: [{ kind: 'ny' | 'friday', coins }] in this box (Qorbobo brings everything waiting in one);
+ * or kind + coins for a single gift. onClose(taken) says whether the coins were taken.
+ */
+export default function GiftOpen({ gifts, kind = 'ny', coins, guest = false, onClose: close, onClaimed, onSignup }) {
+  const list = gifts?.length ? gifts : [{ kind, coins }]
+  const sum = list.reduce((n, g) => n + g.coins, 0)
   const [phase, setPhase] = useState('idle') // idle | shake | open | error
   const [got, setGot] = useState(null)
   const [error, setError] = useState('')
   const canvasRef = useRef(null)
   const btnRef = useRef(null)
-  const shown = useCountUp(got?.coins ?? coins, phase === 'open', 1100)
-  const ny = kind !== 'friday'
+  const shown = useCountUp(got?.coins ?? sum, phase === 'open', 1100)
+  const ny = list.some((g) => g.kind === 'ny')
+  const onClose = () => close?.(phase === 'open')
 
   useEffect(() => {
-    const esc = (e) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', esc)
     btnRef.current?.focus({ preventScroll: true })
+  }, [])
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
+  useEffect(() => {
+    const esc = (e) => e.key === 'Escape' && closeRef.current()
+    window.addEventListener('keydown', esc)
     return () => window.removeEventListener('keydown', esc)
-  }, [onClose])
+  }, [])
 
   useEffect(() => {
     if (phase !== 'open' || !canvasRef.current) return
@@ -165,7 +176,18 @@ export default function GiftOpen({ kind = 'ny', coins, guest = false, onClose, o
     setPhase('shake')
     const started = Date.now()
     try {
-      const r = await (ny ? claimNewYear() : claimFriday())
+      // every gift in the box; one already taken elsewhere does not spoil the rest
+      let r = null
+      let first = null
+      for (const g of list) {
+        try {
+          const one = await (g.kind === 'ny' ? claimNewYear() : claimFriday())
+          r = { coins: (r?.coins ?? 0) + one.coins, balance: one.balance }
+        } catch (err) {
+          first = first ?? err
+        }
+      }
+      if (!r) throw first
       // let the shake finish: the anticipation is half the fun
       await new Promise((res) => setTimeout(res, Math.max(0, 900 - (Date.now() - started))))
       setGot(r)
@@ -180,14 +202,16 @@ export default function GiftOpen({ kind = 'ny', coins, guest = false, onClose, o
 
   const title = guest ? t('sn.guest.title') : phase === 'open' ? (ny ? t('sn.ny.gotTitle') : t('ak.pop.title')) : t('sn.title')
   const text = guest
-    ? t('sn.guest.text', { bonus: SIGNUP_BONUS, coins })
+    ? ny
+      ? t('sn.guest.text', { bonus: SIGNUP_BONUS, coins: sum })
+      : t('sn.guest.textFr', { bonus: SIGNUP_BONUS, coins: sum })
     : phase === 'open'
       ? t('ak.pop.gotText', { balance: formatNumber(got.balance) })
       : phase === 'error'
         ? error
         : ny
-          ? t('sn.ny.text', { coins })
-          : t('sn.fr.text', { coins })
+          ? t('sn.ny.text', { coins: sum })
+          : t('sn.fr.text', { coins: sum })
 
   return (
     <div className="sg-scrim" onClick={phase === 'shake' ? undefined : onClose}>

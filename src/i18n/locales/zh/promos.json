@@ -112,5 +112,8 @@
   "sn.guest.cta": "注册领取",
   "sn.banner.title": "新年礼物：{coins} 枚金币",
   "sn.banner.text": "圣诞老人为每个人带来了节日礼物。请在 1 月 14 日前领取！",
-  "sn.banner.done": "已领取 — 节日快乐！"
+  "sn.banner.done": "已领取 — 节日快乐！",
+  "sn.guest.textFr": "注册即可获得 {bonus} 枚金币见面礼，每周五再送 {coins} 枚。",
+  "sn.mute": "关闭音乐",
+  "sn.unmute": "播放音乐"
 }

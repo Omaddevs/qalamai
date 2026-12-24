@@ -112,5 +112,8 @@
   "sn.guest.cta": "登録して受け取る",
   "sn.banner.title": "お年玉：{coins} コイン",
   "sn.banner.text": "サンタがみんなにプレゼントを持ってきました。1月14日までに受け取ってね！",
-  "sn.banner.done": "受け取り済み — 良いお年を！"
+  "sn.banner.done": "受け取り済み — 良いお年を！",
+  "sn.guest.textFr": "登録で {bonus} コインの歓迎ギフト、毎週金曜にさらに {coins} コイン。",
+  "sn.mute": "音楽をミュート",
+  "sn.unmute": "音楽を再生"
 }

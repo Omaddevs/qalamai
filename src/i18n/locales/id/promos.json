@@ -112,5 +112,8 @@
   "sn.guest.cta": "Daftar dan dapatkan",
   "sn.banner.title": "Hadiah Tahun Baru: {coins} koin",
   "sn.banner.text": "Sinterklas membawa hadiah liburan untuk semua. Ambil sebelum 14 Januari!",
-  "sn.banner.done": "Sudah diambil — selamat berlibur!"
+  "sn.banner.done": "Sudah diambil — selamat berlibur!",
+  "sn.guest.textFr": "Daftar: {bonus} koin hadiah sambutan dan {coins} lagi setiap Jumat.",
+  "sn.mute": "Matikan musik",
+  "sn.unmute": "Nyalakan musik"
 }

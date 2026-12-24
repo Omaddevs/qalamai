@@ -106,7 +106,28 @@ test('new year season window in Tashkent time', () => {
   assert.equal(newYearWindow(new Date('2026-07-01T00:00:00Z')).active, false)
 })
 
+test('new year gift: off until the admin switches it on', async () => {
+  mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-24T07:00:00Z') })
+  try {
+    const { c } = await member()
+    assert.equal((await c.req('GET', '/api/v1/promos')).body.newYear.canClaim, false)
+    assert.equal((await c.req('POST', '/api/v1/promos/newyear/claim')).body.error.code, 'PROMO_OFF')
+    const pub = await client(srv.base).req('GET', '/api/v1/promos/public')
+    assert.equal(pub.status, 200)
+    assert.equal(pub.body.newYear.enabled, false)
+    assert.equal(pub.body.friday.coins, 20)
+  } finally {
+    mock.timers.reset()
+  }
+})
+
 test('new year gift: once per account per New Year, only in the season, admin switch', async () => {
+  {
+    const adm = adminClient()
+    await adm('POST', '/api/v1/admin/login', { password: 'Aksiya-parol-1' })
+    const cur = (await adm('GET', '/api/v1/admin/promos')).body
+    assert.equal((await adm('PUT', '/api/v1/admin/promos', { ...cur.settings, newYear: { enabled: true, coins: 20 } })).status, 200)
+  }
   // sessions follow the clock, so each moment signs up its own account
   mock.timers.enable({ apis: ['Date'], now: new Date('2026-11-30T07:00:00Z') })
   try {

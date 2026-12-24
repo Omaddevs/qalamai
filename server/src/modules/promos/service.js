@@ -182,6 +182,17 @@ export function createPromoService({ db, coins, notifier, log }) {
       return { coins: s.friday.coins, balance: res.balance, nextAt: w.nextAt }
     },
 
+    /** What a visitor without an account may know (landing: does Qorbobo bring a gift today?). */
+    async publicState() {
+      const s = await settings()
+      const w = fridayWindow()
+      const ny = newYearWindow()
+      return {
+        friday: { enabled: s.friday.enabled, coins: s.friday.coins, today: w.today },
+        newYear: { enabled: s.newYear.enabled, coins: s.newYear.coins, active: ny.active },
+      }
+    },
+
     /** Take the New Year gift: once per account per New Year, only in the season. */
     async claimNewYear(user) {
       if (user.isGuest) throw new AppError(403, 'REGISTER_REQUIRED', 'Yangi yil sovğasini oliş uçun röyxatdan öting.')

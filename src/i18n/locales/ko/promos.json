@@ -112,5 +112,8 @@
   "sn.guest.cta": "가입하고 받기",
   "sn.banner.title": "새해 선물: {coins} 코인",
   "sn.banner.text": "산타가 모두에게 선물을 가져왔어요. 1월 14일까지 받으세요!",
-  "sn.banner.done": "받았어요 — 즐거운 연말 되세요!"
+  "sn.banner.done": "받았어요 — 즐거운 연말 되세요!",
+  "sn.guest.textFr": "가입하면 환영 선물 {bonus} 코인, 매주 금요일 {coins} 코인 더!",
+  "sn.mute": "음악 끄기",
+  "sn.unmute": "음악 켜기"
 }

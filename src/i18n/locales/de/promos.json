@@ -112,5 +112,8 @@
   "sn.guest.cta": "Registrieren und abholen",
   "sn.banner.title": "Neujahrsgeschenk: {coins} Coins",
   "sn.banner.text": "Der Weihnachtsmann hat für alle ein Festgeschenk. Hol es dir bis zum 14. Januar!",
-  "sn.banner.done": "Abgeholt – frohe Feiertage!"
+  "sn.banner.done": "Abgeholt – frohe Feiertage!",
+  "sn.guest.textFr": "Registriere dich: {bonus} Coins als Willkommensgeschenk und jeden Freitag {coins} mehr.",
+  "sn.mute": "Musik stummschalten",
+  "sn.unmute": "Musik abspielen"
 }

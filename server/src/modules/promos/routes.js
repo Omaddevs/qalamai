@@ -3,6 +3,7 @@
 //   POST /promos/friday/claim    take this Friday's coins
 //   POST /promos/newyear/claim   take the New Year gift (once per account, 20 Dec – 14 Jan)
 //   GET  /promos/code            the account's invite code alone (download mark QR), null when invites are off
+//   GET  /promos/public          public: Friday / New Year switches (landing's Qorbobo)
 //   GET  /promos/invite/:code    public: who invites (sign-up page banner)
 // Admin side (inside the guarded admin scope): GET / PUT /admin/promos.
 import { PROMO_LIMITS, REF_CODE_RE, lastFridays } from '../../../../shared/promos.js'
@@ -12,6 +13,8 @@ const int = ({ min, max }) => ({ type: 'integer', minimum: min, maximum: max })
 /** @param {import('fastify').FastifyInstance} app */
 export default async function promoRoutes(app) {
   const { promos } = app.ctx
+
+  app.get('/public', { schema: { tags: ['promos'], summary: 'Aksiyalar holati (mehmonlar uçun)' } }, async () => promos.publicState())
 
   app.get(
     '/invite/:code',

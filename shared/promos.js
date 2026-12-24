@@ -3,14 +3,14 @@
 //   Döst taklifi:   an account shares its link; when someone signs up through it, the inviter gets coins
 //                   (and, if the admin sets it, the new friend gets extra coins on top of the welcome bonus).
 //   Yangi yil sovğasi: in the New Year season (20 Dec – 14 Jan, Tashkent time) each registered account
-//                   can take free coins once; Qorbobo drops the box on the home screen.
+//                   can take free coins once, only after the admin switches it on; Qorbobo drops the box.
 //   Reyting sovğasi: when a week / month ends, the top three of «Reyting» get coins (only people who
 //                   made at least one AI work in it, so empty projects can't win coins).
 // The admin turns each one on/off and sets the amounts (admin_settings key 'promos').
 
 export const PROMO_DEFAULTS = {
   friday: { enabled: true, coins: 20 },
-  newYear: { enabled: true, coins: 20 },
+  newYear: { enabled: false, coins: 20 }, // off until the admin switches it on
   referral: { enabled: true, coins: 30, friendCoins: 0, maxPerUser: 0 },
   leaders: { enabled: true, week: [100, 60, 30], month: [300, 150, 75] },
 }

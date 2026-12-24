@@ -112,5 +112,8 @@
   "sn.guest.cta": "Zarejestruj się i odbierz",
   "sn.banner.title": "Prezent noworoczny: {coins} monet",
   "sn.banner.text": "Mikołaj przyniósł prezent dla każdego. Odbierz do 14 stycznia!",
-  "sn.banner.done": "Odebrano — wesołych świąt!"
+  "sn.banner.done": "Odebrano — wesołych świąt!",
+  "sn.guest.textFr": "Zarejestruj się: {bonus} monet na powitanie i {coins} więcej w każdy piątek.",
+  "sn.mute": "Wycisz muzykę",
+  "sn.unmute": "Włącz muzykę"
 }

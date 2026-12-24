@@ -98,7 +98,7 @@ const UZ = /[ÖöĞğŞşÇç]|\b(?:va|uçun|bilan|yoki|emas|kerak|qiliş|yöq|b
 // The admin panel (src/admin, server/src/modules/admin, payments/admin.js + review.js, bot/payments.js, site/admin.js, modules/instagram + shared/instagram.js) is owner-only and Uzbek-only on purpose.
 // modules/originality/pdf.js holds report PDF labels in the report's own language (uz/ru/en), like shared/invite.js.
 // shared/invite.js holds invitation content and print labels in the invitation's own language, not UI text.
-const SKIP_FILES = /(?:src[\\/]admin[\\/]|modules[\\/]admin[\\/]|modules[\\/]payments[\\/](?:admin|review)\.js|modules[\\/]site[\\/]admin\.js|modules[\\/]instagram[\\/]|shared[\\/]instagram|modules[\\/]bot[\\/](?:admin|channels|payments)\.js|src[\\/]track\.js|src[\\/]lib[\\/]alifbo|shared[\\/]alifbo|shared[\\/]invite|modules[\\/]originality[\\/]pdf\.js|src[\\/]i18n[\\/]|scripts[\\/]|server[\\/]test[\\/]|migrations)/
+const SKIP_FILES = /(?:src[\\/]admin[\\/]|modules[\\/]admin[\\/]|modules[\\/]payments[\\/](?:admin|review)\.js|modules[\\/]site[\\/]admin\.js|modules[\\/]instagram[\\/]|shared[\\/]instagram|modules[\\/]bot[\\/](?:admin|channels|payments)\.js|src[\\/]track\.js|src[\\/]santa[\\/]qorbobo3d\.js|src[\\/]lib[\\/]alifbo|shared[\\/]alifbo|shared[\\/]invite|modules[\\/]originality[\\/]pdf\.js|src[\\/]i18n[\\/]|scripts[\\/]|server[\\/]test[\\/]|migrations)/
 
 function leftovers(files) {
   for (const file of files) {

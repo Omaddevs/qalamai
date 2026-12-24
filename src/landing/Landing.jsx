@@ -13,7 +13,7 @@ import { pageById, parentsOf, pathOf } from './pages.js'
 import { pageJsonLd, pageTexts } from './seo-meta.js'
 import { applySeo, INDEX, SITE_URL } from '../seo.js'
 import { inSnowSeason } from '../theme.js'
-import { PROMO_DEFAULTS } from '../../shared/promos.js'
+import { apiUrl } from '../api.js'
 import { ToolsHub, ToolLanding } from './ToolPages.jsx'
 import { ProductLanding } from './ProductPages.jsx'
 import { AboutMenu, AboutMobileGroup } from './about/AboutMenu.jsx'
@@ -563,8 +563,21 @@ export default function Landing({ page = 'home', onStart, onLogin }) {
   const Sections = useMemo(() => sectionsOf(page, meta), [page, meta])
   // client only (the page is also prerendered): the season and the screen size are the visitor's
   const [santa, setSanta] = useState(null)
+  // he comes only when there is a gift to talk about: the New Year gift (once the admin has switched
+  // it on) or a Friday; the box invites to sign up
   useEffect(() => {
-    if (page === 'home' && inSnowSeason()) setSanta({ phone: window.matchMedia('(max-width: 640px)').matches, gifts: [{ kind: 'ny', coins: PROMO_DEFAULTS.newYear.coins }] })
+    if (page !== 'home' || !inSnowSeason()) return
+    let live = true
+    fetch(apiUrl('/api/v1/promos/public'))
+      .then((r) => (r.ok ? r.json() : null))
+      .then((p) => {
+        if (!live || !p) return
+        const kind = p.newYear?.enabled && p.newYear.active ? 'ny' : p.friday?.enabled && p.friday.today ? 'friday' : null
+        if (kind) setSanta({ phone: window.matchMedia('(max-width: 640px)').matches, gifts: [{ kind, coins: kind === 'ny' ? p.newYear.coins : p.friday.coins }] })
+      }, () => {})
+    return () => {
+      live = false
+    }
   }, [page])
   const ownH1 = meta?.toolPage || meta?.productPage || meta?.aboutPage || meta?.newsPost || page === 'tools' // these pages show their heading themselves
   return (
@@ -605,7 +618,7 @@ export default function Landing({ page = 'home', onStart, onLogin }) {
     {/* outside .lp: its plain-button reset would strip the gift dialog's buttons */}
     {santa && (
       <Suspense fallback={null}>
-        <SantaSky guest gifts={santa.gifts} phone={santa.phone} ambient onSignup={onStart} />
+        <SantaSky guest gifts={santa.gifts} phone={santa.phone} onSignup={onStart} />
       </Suspense>
     )}
     </>

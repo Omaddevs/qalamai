@@ -112,5 +112,8 @@
   "sn.guest.cta": "S’inscrire et le recevoir",
   "sn.banner.title": "Cadeau du Nouvel An : {coins} coins",
   "sn.banner.text": "Le Père Noël a un cadeau pour chacun. À récupérer avant le 14 janvier !",
-  "sn.banner.done": "Reçu — joyeuses fêtes !"
+  "sn.banner.done": "Reçu — joyeuses fêtes !",
+  "sn.guest.textFr": "Inscrivez-vous : {bonus} coins de bienvenue et {coins} de plus chaque vendredi.",
+  "sn.mute": "Couper la musique",
+  "sn.unmute": "Activer la musique"
 }

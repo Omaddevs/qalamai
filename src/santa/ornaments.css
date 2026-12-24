@@ -15,3 +15,22 @@
   user-select: none;
   -webkit-user-select: none;
 }
+
+/* The winter floor (WinterFloor.jsx): behind the hero's content, in front of its background. */
+.winter-floor {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 100%;
+  border-radius: 0 0 28px 28px;
+  pointer-events: none;
+}
+.hx.winter {
+  padding-bottom: 92px;
+}
+@media (max-width: 640px) {
+  .hm .hx.winter {
+    padding-bottom: 58px;
+  }
+}

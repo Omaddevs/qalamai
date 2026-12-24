@@ -26,8 +26,9 @@ import './hero.css'
 import './hero-phone.css'
 import { getLang, t, tr } from '../i18n/index.js'
 
-// New Year ornaments hang from the hero's top edge in the snow season (src/santa/)
+// New Year in the snow season (src/santa/): ornaments hang from the hero's top edge, a winter floor of snow hills, fir sprigs and berries lies along its bottom
 const Ornaments = lazy(() => import('../santa/Ornaments.jsx'))
+const WinterFloor = lazy(() => import('../santa/WinterFloor.jsx'))
 const festive = inSnowSeason()
 
 // Ideas carry their type (and options) — picking one also sets up the composer.
@@ -549,6 +550,7 @@ export default function Hero({ mode, onMode, q, onQ, inputRef, typeLabel, onType
       <Snow root={root} />
       {festive && (
         <Suspense fallback={null}>
+          <WinterFloor root={root} />
           <Ornaments root={root} />
         </Suspense>
       )}

@@ -506,6 +506,9 @@ export function startWinterFloor({ host, canvas, isDark }) {
     sides[1].sp = bunch(sc, s, -1, 202)
     sides[0].x = -38 * s
     sides[1].x = W - sides[1].sp.w + 38 * s
+    // the falling snow keeps off the corner sprigs: a cap over the branches with the hills
+    // behind them looked half buried (Snow.jsx reads host.__snowSide)
+    host.__snowSide = Math.round(225 * s)
   }
 
   // ── pointer: brushing a bunch shakes it ──
@@ -628,5 +631,6 @@ export function startWinterFloor({ host, canvas, isDark }) {
     io.disconnect()
     window.removeEventListener('pointermove', onMove)
     delete host.__snowLift
+    delete host.__snowSide
   }
 }

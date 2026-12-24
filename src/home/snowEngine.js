@@ -225,7 +225,7 @@ export function startSnow({ host, canvas: cv, surfaces: getSurfaces, isDark, pla
         PILES.set(s.key, p)
       }
       // the height of the edge under each column, for snow that slides down the hills
-      const L = s.lift ? Float32Array.from({ length: n }, (_, i) => s.lift(i * BIN + BIN / 2)) : null
+      const L = s.lift ? Float32Array.from({ length: n }, (_, i) => s.lift(s.x + i * BIN + BIN / 2)) : null
       return { ...s, p, L }
     })
     return hr

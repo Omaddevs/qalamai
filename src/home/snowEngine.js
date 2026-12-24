@@ -224,7 +224,9 @@ export function startSnow({ host, canvas: cv, surfaces: getSurfaces, isDark, pla
         p = { a, n, glints: old?.glints || Array.from({ length: Math.max(2, Math.round(s.w / 34)) }, () => ({ u: Math.random(), ph: Math.random() * TAU, sp: 0.6 + Math.random() * 1.4 })) }
         PILES.set(s.key, p)
       }
-      return { ...s, p }
+      // the height of the edge under each column, for snow that slides down the hills
+      const L = s.lift ? Float32Array.from({ length: n }, (_, i) => s.lift(i * BIN + BIN / 2)) : null
+      return { ...s, p, L }
     })
     return hr
   }
@@ -306,6 +308,29 @@ export function startSnow({ host, canvas: cv, surfaces: getSurfaces, isDark, pla
   function settle(s) {
     const a = s.p.a
     const lim = s.ground ? 1.05 : 1.5
+    const L = s.L
+    if (L && L.length === s.p.n) {
+      // on the snow hills it is the whole surface that counts: snow slides off the slopes and
+      // fills the hollows between the hills, so it never lies there as a separate sheet
+      for (let j = 0; j < s.p.n - 1; j++) {
+        const d = a[j] + L[j] - (a[j + 1] + L[j + 1])
+        if (d > lim) {
+          const m = Math.min(a[j], (d - lim) * 0.3)
+          a[j] -= m
+          a[j + 1] += m
+        } else if (d < -lim) {
+          const m = Math.min(a[j + 1], (-d - lim) * 0.3)
+          a[j] += m
+          a[j + 1] -= m
+        }
+      }
+      // and its top stays soft
+      for (let j = 1; j < s.p.n - 1; j++) {
+        const avg = (a[j - 1] + L[j - 1] + a[j + 1] + L[j + 1]) / 2 - L[j]
+        a[j] += (Math.max(0, avg) - a[j]) * 0.04
+      }
+      return
+    }
     for (let j = 0; j < s.p.n - 1; j++) {
       const d = a[j] - a[j + 1]
       if (d > lim) {
@@ -808,8 +833,14 @@ export function startSnow({ host, canvas: cv, surfaces: getSurfaces, isDark, pla
       ctx.restore()
       return
     }
-    const g = s.lift ? ctx.createLinearGradient(0, s.y - s.lift(s.x + s.w / 2) - s.max * 2, 0, s.y + 2) : ctx.createLinearGradient(0, s.y - s.max, 0, s.y + 2)
-    if (dk) {
+    const g = ctx.createLinearGradient(0, s.y - s.max, 0, s.y + 2)
+    if (s.lift) {
+      // on the snow hills: the same white as their crests, no shadow, so it reads as one snow
+      const lg = ctx.createLinearGradient(0, s.y - 110, 0, s.y)
+      lg.addColorStop(0, '#ffffff')
+      lg.addColorStop(1, dk ? '#e9eff8' : '#f3f7fc')
+      ctx.fillStyle = lg
+    } else if (dk) {
       g.addColorStop(0, '#ffffff')
       g.addColorStop(0.55, '#f2f6fb')
       g.addColorStop(1, '#c9d5e4')
@@ -823,7 +854,7 @@ export function startSnow({ host, canvas: cv, surfaces: getSurfaces, isDark, pla
       ctx.shadowBlur = 8
       ctx.shadowOffsetY = 2
     }
-    ctx.fillStyle = g
+    if (!s.lift) ctx.fillStyle = g
     ctx.fill()
     ctx.restore()
 
@@ -832,8 +863,8 @@ export function startSnow({ host, canvas: cv, surfaces: getSurfaces, isDark, pla
       ctx.lineCap = 'round'
       if (!dk) {
         // on the snow hills a softer line: white on white needs only a hint
-        ctx.strokeStyle = s.lift ? 'rgba(130,160,200,0.32)' : 'rgba(112,138,176,0.5)'
-        ctx.lineWidth = s.lift ? 1.3 : 1.8
+        ctx.strokeStyle = s.lift ? 'rgba(130,160,200,0.2)' : 'rgba(112,138,176,0.5)'
+        ctx.lineWidth = s.lift ? 1 : 1.8
         ctx.stroke()
       }
       ctx.strokeStyle = 'rgba(255,255,255,0.95)'

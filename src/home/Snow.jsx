@@ -44,7 +44,7 @@ export default function Snow({ root }) {
         const narrow = hr.width < 640
         // in the New Year season the floor is a row of snow hills (src/santa/winterFloor.js): the snow lies on them
         const lift = hero.__snowLift
-        out.push({ key: 'hero-floor', x: 0, y: hr.height - 1, w: hr.width, h: 60, rad: narrow ? 26 : 30, max: narrow ? 16 : lift ? 32 : 26, start: lift ? 0.35 : 0.5, ground: true, lift })
+        out.push({ key: 'hero-floor', x: 0, y: hr.height - 1, w: hr.width, h: 60, rad: narrow ? 26 : 30, max: narrow ? 16 : lift ? 32 : 26, start: lift ? 0.2 : 0.5, ground: true, lift })
         return out
       },
     })

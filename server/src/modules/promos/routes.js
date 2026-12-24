@@ -1,6 +1,7 @@
 // /api/v1/promos — the user's «Aksiyalar»:
 //   GET  /promos                 Juma sovğasi + Döst taklifi state (code, link stats, friends)
 //   POST /promos/friday/claim    take this Friday's coins
+//   POST /promos/newyear/claim   take the New Year gift (once per account, 20 Dec – 14 Jan)
 //   GET  /promos/code            the account's invite code alone (download mark QR), null when invites are off
 //   GET  /promos/invite/:code    public: who invites (sign-up page banner)
 // Admin side (inside the guarded admin scope): GET / PUT /admin/promos.
@@ -31,6 +32,11 @@ export default async function promoRoutes(app) {
       { config: { rateLimit: { max: 10, timeWindow: '1 minute' } }, schema: { tags: ['promos'], summary: 'Juma sovğasini oliş' } },
       async (req) => promos.claimFriday(req.user),
     )
+    me.post(
+      '/newyear/claim',
+      { config: { rateLimit: { max: 10, timeWindow: '1 minute' } }, schema: { tags: ['promos'], summary: 'Yangi yil sovğasini oliş' } },
+      async (req) => promos.claimNewYear(req.user),
+    )
   })
 }
 
@@ -56,6 +62,12 @@ export async function promoAdminRoutes(admin, promos) {
               required: ['enabled', 'coins'],
               additionalProperties: false,
               properties: { enabled: { type: 'boolean' }, coins: int(PROMO_LIMITS.fridayCoins) },
+            },
+            newYear: {
+              type: 'object',
+              required: ['enabled', 'coins'],
+              additionalProperties: false,
+              properties: { enabled: { type: 'boolean' }, coins: int(PROMO_LIMITS.newYearCoins) },
             },
             referral: {
               type: 'object',

@@ -95,5 +95,22 @@
   "pk.err.paused": "Este código não está ativo agora",
   "pk.err.already": "Você já usou um código",
   "pk.err.register": "Cadastre-se para usar o código",
-  "pk.err.generic": "Não foi possível verificar o código — tente de novo"
+  "pk.err.generic": "Não foi possível verificar o código — tente de novo",
+  "sn.bubble": "O Papai Noel deixou um presente para você!",
+  "sn.giftAria": "Presente do Papai Noel: {coins} moedas — abrir",
+  "sn.hide": "Ocultar",
+  "sn.title": "O Papai Noel trouxe um presente para você!",
+  "sn.ny.chip": "Presente de Ano Novo",
+  "sn.ny.text": "Há {coins} moedas dentro. Abra e que a festa comece!",
+  "sn.fr.text": "O Papai Noel trouxe o presente desta sexta: dentro há {coins} moedas.",
+  "sn.open": "Abrir o presente",
+  "sn.opening": "Abrindo…",
+  "sn.ny.gotTitle": "Feliz Ano Novo!",
+  "sn.thanks": "Obrigado, Papai Noel!",
+  "sn.guest.title": "O Papai Noel trouxe um presente para você também!",
+  "sn.guest.text": "Cadastre-se: {bonus} moedas de boas-vindas e mais {coins} de Ano Novo.",
+  "sn.guest.cta": "Cadastre-se e ganhe",
+  "sn.banner.title": "Presente de Ano Novo: {coins} moedas",
+  "sn.banner.text": "O Papai Noel trouxe um presente para todos. Pegue até 14 de janeiro!",
+  "sn.banner.done": "Recebido — boas festas!"
 }

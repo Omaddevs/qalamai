@@ -47,6 +47,14 @@ export async function claimFriday() {
   return r
 }
 
+/** Take the New Year gift (once per account, 20 Dec – 14 Jan). */
+export async function claimNewYear() {
+  const r = await api.post('/promos/newyear/claim', {})
+  updateUser({ coins: r.balance })
+  emit()
+  return r
+}
+
 /* ───────── "the Friday gift is waiting" — for the rail dot and the one-time popup ───────── */
 
 const EVENT = 'qalam:promos'
@@ -54,7 +62,10 @@ const emit = () => window.dispatchEvent(new Event(EVENT))
 /** Tell every listener to read the promotions again (after a claim). */
 export const promosChanged = emit
 
-/** { canClaim, coins, key } for the signed-in account; re-read after a claim and every 10 minutes. */
+/**
+ * { canClaim, coins, endsAt, newYear: { canClaim, coins, year } } for the signed-in account;
+ * re-read after a claim and every 10 minutes.
+ */
 export function useFridayGift() {
   const [state, setState] = useState(null)
   const [uid, setUid] = useState(() => currentUser()?.id ?? null)
@@ -64,7 +75,13 @@ export function useFridayGift() {
     let live = true
     const load = () =>
       getPromos().then(
-        (r) => live && setState({ canClaim: r.friday.canClaim, coins: r.friday.coins, endsAt: r.friday.endsAt }),
+        (r) => live &&
+          setState({
+            canClaim: r.friday.canClaim,
+            coins: r.friday.coins,
+            endsAt: r.friday.endsAt,
+            newYear: r.newYear ? { canClaim: r.newYear.canClaim, coins: r.newYear.coins, year: r.newYear.year } : null,
+          }),
         () => {},
       )
     load()

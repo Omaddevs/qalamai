@@ -95,5 +95,22 @@
   "pk.err.paused": "Mã hiện không hoạt động",
   "pk.err.already": "Bạn đã dùng mã khuyến mãi rồi",
   "pk.err.register": "Hãy đăng ký để dùng mã",
-  "pk.err.generic": "Không kiểm tra được mã — hãy thử lại"
+  "pk.err.generic": "Không kiểm tra được mã — hãy thử lại",
+  "sn.bubble": "Ông già Noel vừa thả quà cho bạn!",
+  "sn.giftAria": "Quà từ ông già Noel: {coins} xu — mở",
+  "sn.hide": "Ẩn",
+  "sn.title": "Ông già Noel mang quà đến cho bạn!",
+  "sn.ny.chip": "Quà năm mới",
+  "sn.ny.text": "Bên trong có {coins} xu. Mở ra và bắt đầu ăn mừng nào!",
+  "sn.fr.text": "Ông già Noel mang quà thứ Sáu này đến: bên trong có {coins} xu.",
+  "sn.open": "Mở quà",
+  "sn.opening": "Đang mở…",
+  "sn.ny.gotTitle": "Chúc mừng năm mới!",
+  "sn.thanks": "Cảm ơn ông già Noel!",
+  "sn.guest.title": "Ông già Noel cũng có quà cho bạn!",
+  "sn.guest.text": "Đăng ký: {bonus} xu quà chào mừng và thêm {coins} xu dịp năm mới.",
+  "sn.guest.cta": "Đăng ký và nhận quà",
+  "sn.banner.title": "Quà năm mới: {coins} xu",
+  "sn.banner.text": "Ông già Noel mang quà cho mọi người. Nhận trước ngày 14 tháng 1 nhé!",
+  "sn.banner.done": "Đã nhận — chúc kỳ nghỉ vui vẻ!"
 }

@@ -12,6 +12,8 @@ import { go, linkClick } from '../nav.js'
 import { pageById, parentsOf, pathOf } from './pages.js'
 import { pageJsonLd, pageTexts } from './seo-meta.js'
 import { applySeo, INDEX, SITE_URL } from '../seo.js'
+import { inSnowSeason } from '../theme.js'
+import { PROMO_DEFAULTS } from '../../shared/promos.js'
 import { ToolsHub, ToolLanding } from './ToolPages.jsx'
 import { ProductLanding } from './ProductPages.jsx'
 import { AboutMenu, AboutMobileGroup } from './about/AboutMenu.jsx'
@@ -29,6 +31,8 @@ import TabletShowcase from './TabletShowcase.jsx'
 // The template wall draws real slides, so it needs the slide renderer and the whole template catalog
 // (~600 KB). It loads on its own after the page is up, which keeps the landing's first download small;
 // the placeholder holds its place so nothing jumps. The hero shows the app on a tablet (TabletShowcase).
+// New Year season: Qorbobo flies over the landing and drops a gift that invites to sign up
+const SantaSky = lazy(() => import('../santa/SantaSky.jsx'))
 const TemplateShowcase = lazy(() => import('./TemplateShowcase.jsx').then((m) => ({ default: m.TemplateShowcase })))
 import './landing.css'
 
@@ -557,8 +561,14 @@ export default function Landing({ page = 'home', onStart, onLogin }) {
     requestAnimationFrame(() => scrollToId(id))
   }, [])
   const Sections = useMemo(() => sectionsOf(page, meta), [page, meta])
+  // client only (the page is also prerendered): the season and the screen size are the visitor's
+  const [santa, setSanta] = useState(null)
+  useEffect(() => {
+    if (page === 'home' && inSnowSeason()) setSanta({ phone: window.matchMedia('(max-width: 640px)').matches, gifts: [{ kind: 'ny', coins: PROMO_DEFAULTS.newYear.coins }] })
+  }, [page])
   const ownH1 = meta?.toolPage || meta?.productPage || meta?.aboutPage || meta?.newsPost || page === 'tools' // these pages show their heading themselves
   return (
+    <>
     <div className={`lp${meta ? ' lp-subpage' : ''}`} ref={root}>
       <Header onStart={onStart} onLogin={onLogin} />
       {meta ? (
@@ -592,5 +602,12 @@ export default function Landing({ page = 'home', onStart, onLogin }) {
         <Footer onStart={onStart} onLogin={onLogin} />
       </div>
     </div>
+    {/* outside .lp: its plain-button reset would strip the gift dialog's buttons */}
+    {santa && (
+      <Suspense fallback={null}>
+        <SantaSky guest gifts={santa.gifts} phone={santa.phone} ambient onSignup={onStart} />
+      </Suspense>
+    )}
+    </>
   )
 }

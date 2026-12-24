@@ -1,6 +1,6 @@
 // «Aksiyalar»: Juma sovğasi (free coins every Friday) and Döst taklifi (coins for each friend who
 // signs up through your link). The admin sets the amounts and switches them on/off.
-import { useCallback, useEffect, useState } from 'react'
+import { Suspense, useCallback, useEffect, useState } from 'react'
 import {
   Gift, Confetti, Timer, CheckCircle, UsersThree, Copy, Check, TelegramLogo, WhatsappLogo, ShareNetwork, LinkSimple, UserPlus, Coins, Lock, ArrowsClockwise,
 } from '@phosphor-icons/react'
@@ -9,7 +9,12 @@ import { SIGNUP_BONUS } from '../coins.js'
 import { claimFriday, getPromos, referralLink, useCountdown } from '../promos.js'
 import { formatDate, formatNumber, t } from '../i18n/index.js'
 import PromoCodeBox from '../components/PromoCodeBox.jsx'
+import GiftBox from '../santa/GiftBox.jsx'
+import { lazy } from '../lib/lazy.js'
+import '../santa/santa.css'
 import './promos.css'
+
+const GiftOpen = lazy(() => import('../santa/GiftOpen.jsx'))
 
 const pad = (n) => String(n).padStart(2, '0')
 /** Tashkent weekday now (0 = Sunday), so the week strip agrees with the server's Friday. */
@@ -71,6 +76,7 @@ export default function PromosView({ notify }) {
               <PromoCodeBox autoCheck />
             </div>
           )}
+          {data.newYear?.enabled && data.newYear.active && data.registered && <NewYearBanner ny={data.newYear} onClaimed={load} />}
         <div className="ak-grid">
           <FridayCard f={data.friday} onClaimed={load} notify={notify} />
           <ReferralCard r={data.referral} notify={notify} />
@@ -78,6 +84,38 @@ export default function PromosView({ notify }) {
         </>
       )}
     </div>
+  )
+}
+
+/* ───────── Yangi yil sovğasi (Qorbobo's box, also dropped on the home screen) ───────── */
+
+function NewYearBanner({ ny, onClaimed }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <section className="sg-banner">
+      <span className="sg-snow" aria-hidden="true" />
+      <span className="sg-banner-box">
+        <GiftBox kind="ny" size={78} />
+      </span>
+      <div className="sg-banner-text">
+        <h3>{t('sn.banner.title', { coins: ny.coins })}</h3>
+        <p>{t('sn.banner.text')}</p>
+      </div>
+      {ny.claimed ? (
+        <span className="sg-banner-done">
+          <CheckCircle size={16} weight="fill" /> {t('sn.banner.done')}
+        </span>
+      ) : (
+        <button className="sg-btn glow" onClick={() => setOpen(true)}>
+          <Gift size={18} weight="fill" /> {t('sn.open')}
+        </button>
+      )}
+      {open && (
+        <Suspense fallback={null}>
+          <GiftOpen kind="ny" coins={ny.coins} onClose={() => (setOpen(false), onClaimed())} />
+        </Suspense>
+      )}
+    </section>
   )
 }
 

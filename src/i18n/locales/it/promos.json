@@ -95,5 +95,22 @@
   "pk.err.paused": "Questo codice non è attivo ora",
   "pk.err.already": "Hai già usato un codice",
   "pk.err.register": "Registrati per usare il codice",
-  "pk.err.generic": "Impossibile verificare il codice, riprova"
+  "pk.err.generic": "Impossibile verificare il codice, riprova",
+  "sn.bubble": "Babbo Natale ti ha lasciato un regalo!",
+  "sn.giftAria": "Regalo di Babbo Natale: {coins} coin — apri",
+  "sn.hide": "Nascondi",
+  "sn.title": "Babbo Natale ti ha portato un regalo!",
+  "sn.ny.chip": "Regalo di Capodanno",
+  "sn.ny.text": "Dentro ci sono {coins} coin. Aprilo e che la festa abbia inizio!",
+  "sn.fr.text": "Babbo Natale porta il regalo di questo venerdì: dentro ci sono {coins} coin.",
+  "sn.open": "Apri il regalo",
+  "sn.opening": "Apertura…",
+  "sn.ny.gotTitle": "Buon anno!",
+  "sn.thanks": "Grazie, Babbo Natale!",
+  "sn.guest.title": "Babbo Natale ha un regalo anche per te!",
+  "sn.guest.text": "Registrati: {bonus} coin di benvenuto e altri {coins} per Capodanno.",
+  "sn.guest.cta": "Registrati e ricevilo",
+  "sn.banner.title": "Regalo di Capodanno: {coins} coin",
+  "sn.banner.text": "Babbo Natale ha un regalo per tutti. Ritiralo entro il 14 gennaio!",
+  "sn.banner.done": "Ricevuto — buone feste!"
 }

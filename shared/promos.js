@@ -2,12 +2,15 @@
 //   Juma sovğasi:   every Friday (Tashkent time) each registered account can take free coins once.
 //   Döst taklifi:   an account shares its link; when someone signs up through it, the inviter gets coins
 //                   (and, if the admin sets it, the new friend gets extra coins on top of the welcome bonus).
+//   Yangi yil sovğasi: in the New Year season (20 Dec – 14 Jan, Tashkent time) each registered account
+//                   can take free coins once; Qorbobo drops the box on the home screen.
 //   Reyting sovğasi: when a week / month ends, the top three of «Reyting» get coins (only people who
 //                   made at least one AI work in it, so empty projects can't win coins).
 // The admin turns each one on/off and sets the amounts (admin_settings key 'promos').
 
 export const PROMO_DEFAULTS = {
   friday: { enabled: true, coins: 20 },
+  newYear: { enabled: true, coins: 20 },
   referral: { enabled: true, coins: 30, friendCoins: 0, maxPerUser: 0 },
   leaders: { enabled: true, week: [100, 60, 30], month: [300, 150, 75] },
 }
@@ -15,6 +18,7 @@ export const PROMO_DEFAULTS = {
 /** Allowed ranges for the admin's numbers. maxPerUser 0 = no limit; friendCoins 0 = no extra for the friend. */
 export const PROMO_LIMITS = {
   fridayCoins: { min: 1, max: 1000 },
+  newYearCoins: { min: 1, max: 1000 },
   referralCoins: { min: 1, max: 1000 },
   friendCoins: { min: 0, max: 1000 },
   maxPerUser: { min: 0, max: 10000 },
@@ -37,6 +41,7 @@ export function promoSettings(saved) {
   const s = saved ?? {}
   return {
     friday: { ...PROMO_DEFAULTS.friday, ...(s.friday ?? {}) },
+    newYear: { ...PROMO_DEFAULTS.newYear, ...(s.newYear ?? {}) },
     referral: { ...PROMO_DEFAULTS.referral, ...(s.referral ?? {}) },
     leaders: {
       enabled: s.leaders?.enabled ?? PROMO_DEFAULTS.leaders.enabled,
@@ -90,4 +95,28 @@ export function lastFridays(n, at = new Date()) {
   const back = (tashkentWeekday(at) - FRIDAY + 7) % 7
   const last = dayStart(at).getTime() - back * DAY_MS
   return Array.from({ length: n }, (_, i) => tashkentDay(new Date(last - i * 7 * DAY_MS + 12 * 3600_000)))
+}
+
+/* ───────── New Year season (Tashkent time) ───────── */
+
+/** The gift can be taken from 20 December to 14 January inclusive. */
+export const NEW_YEAR_FROM = { month: 12, day: 20 }
+export const NEW_YEAR_TO = { month: 1, day: 14 }
+
+/**
+ * { active, year, endsAt, startsAt }: `year` is the New Year being celebrated (2027 for both
+ * 24 Dec 2026 and 5 Jan 2027) and keys the one gift per account; `endsAt` is the end of the season
+ * the date falls in, `startsAt` the start of the next (or current) one.
+ */
+export function newYearWindow(at = new Date()) {
+  const d = new Date(at.getTime() + TZ_MS)
+  const y = d.getUTCFullYear()
+  const m = d.getUTCMonth() + 1
+  const day = d.getUTCDate()
+  const late = m === NEW_YEAR_FROM.month && day >= NEW_YEAR_FROM.day
+  const early = m === NEW_YEAR_TO.month && day <= NEW_YEAR_TO.day
+  const year = late ? y + 1 : y
+  const startsAt = new Date(Date.UTC(early ? y - 1 : y, NEW_YEAR_FROM.month - 1, NEW_YEAR_FROM.day) - TZ_MS)
+  const endsAt = new Date(Date.UTC(year, NEW_YEAR_TO.month - 1, NEW_YEAR_TO.day + 1) - TZ_MS)
+  return { active: late || early, year, startsAt, endsAt }
 }

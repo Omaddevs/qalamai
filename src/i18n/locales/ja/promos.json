@@ -95,5 +95,22 @@
   "pk.err.paused": "このコードは現在無効です",
   "pk.err.already": "すでにコードを使用済みです",
   "pk.err.register": "コードを使うには登録してください",
-  "pk.err.generic": "コードを確認できませんでした。もう一度お試しください"
+  "pk.err.generic": "コードを確認できませんでした。もう一度お試しください",
+  "sn.bubble": "サンタがプレゼントを落としていきました！",
+  "sn.giftAria": "サンタからのプレゼント：{coins} コイン — 開ける",
+  "sn.hide": "隠す",
+  "sn.title": "サンタがプレゼントを届けに来ました！",
+  "sn.ny.chip": "お年玉",
+  "sn.ny.text": "箱の中には {coins} コイン。開けてお祝いを始めましょう！",
+  "sn.fr.text": "今週の金曜プレゼントはサンタから：中には {coins} コイン。",
+  "sn.open": "プレゼントを開ける",
+  "sn.opening": "開けています…",
+  "sn.ny.gotTitle": "あけましておめでとう！",
+  "sn.thanks": "ありがとう、サンタさん！",
+  "sn.guest.title": "サンタはあなたにもプレゼントを持ってきました！",
+  "sn.guest.text": "登録で {bonus} コインの歓迎ギフト、さらに新年に {coins} コイン。",
+  "sn.guest.cta": "登録して受け取る",
+  "sn.banner.title": "お年玉：{coins} コイン",
+  "sn.banner.text": "サンタがみんなにプレゼントを持ってきました。1月14日までに受け取ってね！",
+  "sn.banner.done": "受け取り済み — 良いお年を！"
 }

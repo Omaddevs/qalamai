@@ -95,5 +95,22 @@
   "pk.err.paused": "Dieser Code ist gerade nicht aktiv",
   "pk.err.already": "Du hast schon einen Code eingelöst",
   "pk.err.register": "Registriere dich, um den Code zu nutzen",
-  "pk.err.generic": "Code konnte nicht geprüft werden — bitte erneut versuchen"
+  "pk.err.generic": "Code konnte nicht geprüft werden — bitte erneut versuchen",
+  "sn.bubble": "Der Weihnachtsmann hat dir ein Geschenk dagelassen!",
+  "sn.giftAria": "Geschenk vom Weihnachtsmann: {coins} Coins – öffnen",
+  "sn.hide": "Ausblenden",
+  "sn.title": "Der Weihnachtsmann hat dir ein Geschenk gebracht!",
+  "sn.ny.chip": "Neujahrsgeschenk",
+  "sn.ny.text": "Darin sind {coins} Coins. Öffne es – die Feier kann beginnen!",
+  "sn.fr.text": "Der Weihnachtsmann bringt das Freitagsgeschenk: Darin sind {coins} Coins.",
+  "sn.open": "Geschenk öffnen",
+  "sn.opening": "Wird geöffnet…",
+  "sn.ny.gotTitle": "Frohes neues Jahr!",
+  "sn.thanks": "Danke, Weihnachtsmann!",
+  "sn.guest.title": "Der Weihnachtsmann hat auch für dich ein Geschenk!",
+  "sn.guest.text": "Registriere dich: {bonus} Coins als Willkommensgeschenk und {coins} mehr zu Neujahr.",
+  "sn.guest.cta": "Registrieren und abholen",
+  "sn.banner.title": "Neujahrsgeschenk: {coins} Coins",
+  "sn.banner.text": "Der Weihnachtsmann hat für alle ein Festgeschenk. Hol es dir bis zum 14. Januar!",
+  "sn.banner.done": "Abgeholt – frohe Feiertage!"
 }

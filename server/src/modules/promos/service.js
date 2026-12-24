@@ -8,7 +8,7 @@ import { schema } from '../../db/index.js'
 import { AppError } from '../../lib/errors.js'
 import { avatarUrlOf } from '../../lib/avatars.js'
 import { randomBytes } from 'node:crypto'
-import { REF_ALPHABET, REF_CODE_RE, fridayWindow, promoSettings } from '../../../../shared/promos.js'
+import { REF_ALPHABET, REF_CODE_RE, fridayWindow, newYearWindow, promoSettings } from '../../../../shared/promos.js'
 
 const { users, adminSettings, coinLedger, referrals } = schema
 
@@ -72,6 +72,11 @@ export function createPromoService({ db, coins, notifier, log }) {
     throw new AppError(500, 'CODE_FAILED', 'Taklif kodini yaratib bölmadi')
   }
 
+  async function claimedRef(userId, ref) {
+    const [row] = await db.select({ id: coinLedger.id }).from(coinLedger).where(and(eq(coinLedger.userId, userId), eq(coinLedger.ref, ref))).limit(1)
+    return Boolean(row)
+  }
+
   async function fridayClaimed(userId, key) {
     if (!key) return false
     const [row] = await db.select({ id: coinLedger.id }).from(coinLedger).where(and(eq(coinLedger.userId, userId), eq(coinLedger.ref, `friday:${key}`))).limit(1)
@@ -99,8 +104,9 @@ export function createPromoService({ db, coins, notifier, log }) {
     async state(user) {
       const s = await settings()
       const w = fridayWindow()
+      const ny = newYearWindow()
       const registered = !user.isGuest
-      const [claimed, code, mine, friends] = registered
+      const [claimed, code, mine, friends, nyClaimed] = registered
         ? await Promise.all([
             fridayClaimed(user.id, w.key),
             codeFor(user.id),
@@ -119,8 +125,9 @@ export function createPromoService({ db, coins, notifier, log }) {
               .where(eq(referrals.referrerId, user.id))
               .orderBy(desc(referrals.createdAt))
               .limit(20),
+            ny.active ? claimedRef(user.id, `newyear:${ny.year}`) : false,
           ])
-        : [false, null, [{ invited: 0, rewarded: 0, earned: 0 }], []]
+        : [false, null, [{ invited: 0, rewarded: 0, earned: 0 }], [], false]
       const [{ count: fridays } = { count: 0 }] = registered
         ? await db.select({ count: count() }).from(coinLedger).where(and(eq(coinLedger.userId, user.id), eq(coinLedger.reason, 'promo'), eq(coinLedger.item, 'friday')))
         : []
@@ -137,6 +144,15 @@ export function createPromoService({ db, coins, notifier, log }) {
           endsAt: w.endsAt,
           nextAt: w.nextAt,
           taken: Number(fridays ?? 0),
+        },
+        newYear: {
+          enabled: s.newYear.enabled,
+          coins: s.newYear.coins,
+          active: ny.active,
+          year: ny.year,
+          claimed: nyClaimed,
+          canClaim: registered && s.newYear.enabled && ny.active && !nyClaimed,
+          endsAt: ny.active ? ny.endsAt : null,
         },
         referral: {
           enabled: s.referral.enabled,
@@ -164,6 +180,18 @@ export function createPromoService({ db, coins, notifier, log }) {
       if (res.repeated) throw new AppError(409, 'ALREADY_CLAIMED', 'Bu juma sovğasini allaqaçon olgansiz.', { nextAt: w.nextAt, balance: res.balance })
       await notifier?.send(user.id, 'promo.friday', { coins: s.friday.coins, balance: res.balance })
       return { coins: s.friday.coins, balance: res.balance, nextAt: w.nextAt }
+    },
+
+    /** Take the New Year gift: once per account per New Year, only in the season. */
+    async claimNewYear(user) {
+      if (user.isGuest) throw new AppError(403, 'REGISTER_REQUIRED', 'Yangi yil sovğasini oliş uçun röyxatdan öting.')
+      const s = await settings()
+      if (!s.newYear.enabled) throw new AppError(409, 'PROMO_OFF', 'Yangi yil aksiyasi hozir öçirilgan.')
+      const ny = newYearWindow()
+      if (!ny.active) throw new AppError(409, 'NOT_SEASON', 'Yangi yil sovğasi faqat bayram mavsumida beriladi.')
+      const res = await coins.award(user.id, s.newYear.coins, 'promo', { item: 'newyear', ref: `newyear:${ny.year}`, meta: { year: ny.year } })
+      if (res.repeated) throw new AppError(409, 'ALREADY_CLAIMED', 'Bu yilgi Yangi yil sovğasini allaqaçon olgansiz.', { balance: res.balance })
+      return { coins: s.newYear.coins, balance: res.balance, year: ny.year }
     },
 
     /** Is this a code someone can be invited with? (sign-up page banner) */

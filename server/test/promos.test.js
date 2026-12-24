@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { after, before, mock, test } from 'node:test'
 import { client, startServer } from './helpers.js'
 import { SIGNUP_BONUS } from '../../shared/coins.js'
-import { fridayWindow, lastFridays, tashkentDay } from '../../shared/promos.js'
+import { fridayWindow, lastFridays, newYearWindow, tashkentDay } from '../../shared/promos.js'
 
 let srv
 before(async () => {
@@ -29,7 +29,7 @@ async function member({ ref, vid } = {}) {
   const cookie = [ref && `qalam_ref=${ref}`, vid && `qalam_vid=${vid}`].filter(Boolean).join('; ')
   const r = await c.req('POST', '/api/v1/auth/register', { json: { login, password: 'parol12345', name: 'Aziz Karimov' }, headers: cookie ? { cookie } : {} })
   assert.equal(r.status, 200, JSON.stringify(r.body))
-  return { c, user: r.body.user, res: r }
+  return { c, user: r.body.user, res: r, login }
 }
 
 const balance = async (c) => (await c.req('GET', '/api/v1/coins')).body.balance
@@ -91,6 +91,67 @@ test('friday coins: once per Friday, only on Friday, admin amount and switch', a
   // not Friday any more (today in the test is the real date, or a Friday — then it is claimed already)
   const late = await c.req('POST', '/api/v1/promos/friday/claim')
   assert.equal(late.status, 409)
+})
+
+test('new year season window in Tashkent time', () => {
+  assert.equal(newYearWindow(new Date('2026-12-19T18:59:00Z')).active, false) // 23:59 19 Dec Tashkent
+  const a = newYearWindow(new Date('2026-12-19T19:00:00Z'))
+  assert.equal(a.active, true)
+  assert.equal(a.year, 2027)
+  assert.equal(a.endsAt.toISOString(), '2027-01-14T19:00:00.000Z')
+  const b = newYearWindow(new Date('2027-01-05T10:00:00Z'))
+  assert.equal(b.active, true)
+  assert.equal(b.year, 2027)
+  assert.equal(newYearWindow(new Date('2027-01-14T19:00:00Z')).active, false)
+  assert.equal(newYearWindow(new Date('2026-07-01T00:00:00Z')).active, false)
+})
+
+test('new year gift: once per account per New Year, only in the season, admin switch', async () => {
+  // sessions follow the clock, so each moment signs up its own account
+  mock.timers.enable({ apis: ['Date'], now: new Date('2026-11-30T07:00:00Z') })
+  try {
+    const { c } = await member()
+    const off = await c.req('POST', '/api/v1/promos/newyear/claim')
+    assert.equal(off.status, 409)
+    assert.equal(off.body.error.code, 'NOT_SEASON')
+    assert.equal((await c.req('GET', '/api/v1/promos')).body.newYear.canClaim, false)
+  } finally {
+    mock.timers.reset()
+  }
+  let c, login
+  mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-24T07:00:00Z') })
+  try {
+    ;({ c, login } = await member())
+    const start = await balance(c)
+    const st = (await c.req('GET', '/api/v1/promos')).body.newYear
+    assert.equal(st.canClaim, true)
+    assert.equal(st.coins, 20)
+    const a = await c.req('POST', '/api/v1/promos/newyear/claim')
+    assert.equal(a.status, 200, JSON.stringify(a.body))
+    assert.equal(a.body.balance, start + 20)
+    assert.equal(a.body.year, 2027)
+    const again = await c.req('POST', '/api/v1/promos/newyear/claim')
+    assert.equal(again.body.error.code, 'ALREADY_CLAIMED')
+  } finally {
+    mock.timers.reset()
+  }
+  // still the same New Year in January
+  mock.timers.enable({ apis: ['Date'], now: new Date('2027-01-03T07:00:00Z') })
+  try {
+    const back = client(srv.base)
+    assert.equal((await back.req('POST', '/api/v1/auth/login', { json: { login, password: 'parol12345' } })).status, 200)
+    const st = await back.req('GET', '/api/v1/promos')
+    assert.equal(st.body.newYear?.claimed, true, JSON.stringify(st.body))
+    const adm = adminClient()
+    await adm('POST', '/api/v1/admin/login', { password: 'Aksiya-parol-1' })
+    const cur = (await adm('GET', '/api/v1/admin/promos')).body
+    assert.equal((await adm('PUT', '/api/v1/admin/promos', { ...cur.settings, newYear: { enabled: false, coins: 20 } })).status, 200)
+    const other = await member()
+    assert.equal((await other.c.req('POST', '/api/v1/promos/newyear/claim')).body.error.code, 'PROMO_OFF')
+    await adm('PUT', '/api/v1/admin/promos', { ...cur.settings, newYear: { enabled: true, coins: 20 } })
+  } finally {
+    mock.timers.reset()
+  }
 })
 
 test('guests cannot take the friday coins', async () => {

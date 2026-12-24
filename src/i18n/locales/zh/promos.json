@@ -95,5 +95,22 @@
   "pk.err.paused": "此码暂不可用",
   "pk.err.already": "你已经使用过优惠码",
   "pk.err.register": "注册后即可使用优惠码",
-  "pk.err.generic": "无法验证优惠码，请重试"
+  "pk.err.generic": "无法验证优惠码，请重试",
+  "sn.bubble": "圣诞老人给你丢下了一份礼物！",
+  "sn.giftAria": "圣诞老人的礼物：{coins} 枚金币 — 打开",
+  "sn.hide": "隐藏",
+  "sn.title": "圣诞老人给你带来了礼物！",
+  "sn.ny.chip": "新年礼物",
+  "sn.ny.text": "盒子里有 {coins} 枚金币。打开它，让庆祝开始吧！",
+  "sn.fr.text": "圣诞老人送来了本周五的礼物：里面有 {coins} 枚金币。",
+  "sn.open": "打开礼物",
+  "sn.opening": "正在打开…",
+  "sn.ny.gotTitle": "新年快乐！",
+  "sn.thanks": "谢谢你，圣诞老人！",
+  "sn.guest.title": "圣诞老人也给你带来了礼物！",
+  "sn.guest.text": "注册即可获得 {bonus} 枚金币见面礼，新年再送 {coins} 枚。",
+  "sn.guest.cta": "注册领取",
+  "sn.banner.title": "新年礼物：{coins} 枚金币",
+  "sn.banner.text": "圣诞老人为每个人带来了节日礼物。请在 1 月 14 日前领取！",
+  "sn.banner.done": "已领取 — 节日快乐！"
 }

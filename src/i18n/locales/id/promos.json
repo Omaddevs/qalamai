@@ -95,5 +95,22 @@
   "pk.err.paused": "Kode ini sedang tidak aktif",
   "pk.err.already": "Kamu sudah memakai kode promo",
   "pk.err.register": "Daftar untuk memakai kode",
-  "pk.err.generic": "Gagal memeriksa kode — coba lagi"
+  "pk.err.generic": "Gagal memeriksa kode — coba lagi",
+  "sn.bubble": "Sinterklas menjatuhkan hadiah untukmu!",
+  "sn.giftAria": "Hadiah dari Sinterklas: {coins} koin — buka",
+  "sn.hide": "Sembunyikan",
+  "sn.title": "Sinterklas membawakanmu hadiah!",
+  "sn.ny.chip": "Hadiah Tahun Baru",
+  "sn.ny.text": "Di dalamnya ada {coins} koin. Buka dan mulailah perayaan!",
+  "sn.fr.text": "Sinterklas membawa hadiah Jumat ini: di dalamnya ada {coins} koin.",
+  "sn.open": "Buka hadiah",
+  "sn.opening": "Membuka…",
+  "sn.ny.gotTitle": "Selamat Tahun Baru!",
+  "sn.thanks": "Terima kasih, Sinterklas!",
+  "sn.guest.title": "Sinterklas juga membawakanmu hadiah!",
+  "sn.guest.text": "Daftar: {bonus} koin hadiah sambutan dan {coins} lagi untuk Tahun Baru.",
+  "sn.guest.cta": "Daftar dan dapatkan",
+  "sn.banner.title": "Hadiah Tahun Baru: {coins} koin",
+  "sn.banner.text": "Sinterklas membawa hadiah liburan untuk semua. Ambil sebelum 14 Januari!",
+  "sn.banner.done": "Sudah diambil — selamat berlibur!"
 }

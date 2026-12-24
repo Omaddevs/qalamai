@@ -95,5 +95,22 @@
   "pk.err.paused": "Ce code n’est pas actif pour le moment",
   "pk.err.already": "Tu as déjà utilisé un code promo",
   "pk.err.register": "Inscris-toi pour utiliser le code",
-  "pk.err.generic": "Impossible de vérifier le code — réessaie"
+  "pk.err.generic": "Impossible de vérifier le code — réessaie",
+  "sn.bubble": "Le Père Noël vous a laissé un cadeau !",
+  "sn.giftAria": "Cadeau du Père Noël : {coins} coins — ouvrir",
+  "sn.hide": "Masquer",
+  "sn.title": "Le Père Noël vous apporte un cadeau !",
+  "sn.ny.chip": "Cadeau du Nouvel An",
+  "sn.ny.text": "Il y a {coins} coins à l’intérieur. Ouvrez-le et que la fête commence !",
+  "sn.fr.text": "Le Père Noël apporte le cadeau de ce vendredi : {coins} coins à l’intérieur.",
+  "sn.open": "Ouvrir le cadeau",
+  "sn.opening": "Ouverture…",
+  "sn.ny.gotTitle": "Bonne année !",
+  "sn.thanks": "Merci, Père Noël !",
+  "sn.guest.title": "Le Père Noël a aussi un cadeau pour vous !",
+  "sn.guest.text": "Inscrivez-vous : {bonus} coins de bienvenue et {coins} de plus pour le Nouvel An.",
+  "sn.guest.cta": "S’inscrire et le recevoir",
+  "sn.banner.title": "Cadeau du Nouvel An : {coins} coins",
+  "sn.banner.text": "Le Père Noël a un cadeau pour chacun. À récupérer avant le 14 janvier !",
+  "sn.banner.done": "Reçu — joyeuses fêtes !"
 }

@@ -95,5 +95,22 @@
   "pk.err.paused": "Ten kod jest teraz nieaktywny",
   "pk.err.already": "Kod został już przez ciebie użyty",
   "pk.err.register": "Zarejestruj się, aby użyć kodu",
-  "pk.err.generic": "Nie udało się sprawdzić kodu — spróbuj ponownie"
+  "pk.err.generic": "Nie udało się sprawdzić kodu — spróbuj ponownie",
+  "sn.bubble": "Mikołaj zostawił ci prezent!",
+  "sn.giftAria": "Prezent od Mikołaja: {coins} monet — otwórz",
+  "sn.hide": "Ukryj",
+  "sn.title": "Mikołaj przyniósł ci prezent!",
+  "sn.ny.chip": "Prezent noworoczny",
+  "sn.ny.text": "W środku jest {coins} monet. Otwórz i niech zacznie się świętowanie!",
+  "sn.fr.text": "Mikołaj przyniósł piątkowy prezent: w środku {coins} monet.",
+  "sn.open": "Otwórz prezent",
+  "sn.opening": "Otwieranie…",
+  "sn.ny.gotTitle": "Szczęśliwego Nowego Roku!",
+  "sn.thanks": "Dziękuję, Mikołaju!",
+  "sn.guest.title": "Mikołaj ma prezent także dla ciebie!",
+  "sn.guest.text": "Zarejestruj się: {bonus} monet na powitanie i {coins} więcej na Nowy Rok.",
+  "sn.guest.cta": "Zarejestruj się i odbierz",
+  "sn.banner.title": "Prezent noworoczny: {coins} monet",
+  "sn.banner.text": "Mikołaj przyniósł prezent dla każdego. Odbierz do 14 stycznia!",
+  "sn.banner.done": "Odebrano — wesołych świąt!"
 }

@@ -1,16 +1,16 @@
 // «Aksiyalar»: Juma sovğasi and Döst taklifi — switch each on/off, set the coins, and see how they
 // work (claims per Friday, invites, top inviters, the latest sign-ups through links).
 import { useEffect, useMemo, useState } from 'react'
-import { CalendarDays, Coins, Gift, Minus, Plus, Save, Trophy, UserPlus, Users, Undo2 } from 'lucide-react'
+import { CalendarDays, Coins, Gift, Minus, Plus, Save, Snowflake, Trophy, UserPlus, Users, Undo2 } from 'lucide-react'
 import { admin } from './api.js'
 import { ago, dateOnly, fmt } from './format.js'
 import { Avatar, Card, ErrorBox, Kpi, PageHead, RefreshButton, useLoad } from './parts.jsx'
 import UserDrawer from './UserDrawer.jsx'
-import { fridayWindow } from '../../shared/promos.js'
+import { fridayWindow, newYearWindow } from '../../shared/promos.js'
 
 const REASONS = { off: 'Aksiya öçiq edi', limit: 'Limitga yetgan', same_device: 'Öziga öziça (bir qurilma)' }
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
-const PART_NAMES = { friday: 'Juma aksiyasi', referral: 'Döst taklifi', leaders: 'Reyting sovğasi' }
+const PART_NAMES = { friday: 'Juma aksiyasi', newYear: 'Yangi yil sovğasi', referral: 'Döst taklifi', leaders: 'Reyting sovğasi' }
 
 export default function PromosPage() {
   const { data, error, busy, reload } = useLoad(() => admin.promos(), [])
@@ -80,6 +80,10 @@ export default function PromosPage() {
           <FridayEditor v={draft.friday} saved={data.settings.friday} limits={L} weeks={week} registered={s.registered} onChange={(p) => set('friday', p)} onToggle={() => toggle('friday')} />
           <ReferralEditor v={draft.referral} saved={data.settings.referral} limits={L} daily={s.referral.daily} onChange={(p) => set('referral', p)} onToggle={() => toggle('referral')} />
         </div>
+      )}
+
+      {draft?.newYear && L?.newYearCoins && (
+        <NewYearEditor v={draft.newYear} saved={data.settings.newYear} limits={L.newYearCoins} registered={s.registered} onChange={(p) => set('newYear', p)} onToggle={() => toggle('newYear')} />
       )}
 
       {draft?.leaders && L?.leaderCoins && (
@@ -265,6 +269,24 @@ function LeadersEditor({ v, saved, limits, onChange, onToggle }) {
       {row('month', 'Har oy (1-sanada yopiladi)', [[150, 300, 500], [75, 150, 250], [40, 75, 120]])}
       <p className="ad-pr-note">
         Haftasiga eñ köpi <b>{fmt(sum(v.week))} coin</b>, oyiga yana <b>{fmt(sum(v.month))} coin</b>. Coin va bildirişnoma davr tugagandan keyin bir soat içida avtomatik boradi; har bir davr faqat bir marta tölanadi.
+      </p>
+    </section>
+  )
+}
+
+/** Yangi yil sovğasi: Qorbobo flies over the home screen and drops the box (once per account per New Year). */
+function NewYearEditor({ v, saved, limits, registered, onChange, onToggle }) {
+  const w = useMemo(() => newYearWindow(), [])
+  return (
+    <section className={`ad-card ad-pr-card ${v.enabled ? '' : 'is-off'}`}>
+      <EditorHead icon={Snowflake} title="Yangi yil sovğasi" sub="20-dekabr – 14-yanvar: Qorbobo bosh sahifada uçib ötib, sovğa qutisini taşlaydi; har bir foydalanuvçi bir marta oladi" on={v.enabled} onToggle={onToggle} changed={v.coins !== saved.coins} />
+      <div className={`ad-pr-now ${w.active && v.enabled ? 'live' : ''}`}>
+        <i />
+        {!v.enabled ? 'Aksiya öçiq — Qorbobo sovğa taşlamaydi' : w.active ? `Bayram mavsumi ketyapti — ${dateOnly(new Date(w.endsAt.getTime() - 1))} gaça` : `Keyingi mavsum: ${dateOnly(w.startsAt)}`}
+      </div>
+      <Stepper label="Har bir foydalanuvçiga" hint={`${limits.min}–${limits.max}`} value={v.coins} onChange={(coins) => onChange({ coins })} min={limits.min} max={limits.max} step={5} presets={[10, 20, 30, 50, 100]} />
+      <p className="ad-pr-note">
+        Eñ köpi bilan <b>{fmt(registered * v.coins)} coin</b> ({fmt(registered)} foydalanuvçi × {v.coins}). Faqat qutini oçganlar oladi.
       </p>
     </section>
   )

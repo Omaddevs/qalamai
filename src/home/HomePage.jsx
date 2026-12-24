@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { SnowToggle, ThemeToggle } from '../components/ThemeToggle.jsx'
 import { lazy } from '../lib/lazy.js'
 import ProBadge from '../components/ProBadge.jsx'
@@ -37,7 +37,8 @@ import { kindLabel } from '../i18n/kinds.js'
 import LangSwitch from '../landing/LangSwitch.jsx'
 import { trackView } from '../track.js'
 import { onUnread, watchUnread } from '../notifications.js'
-import { fridaySeen, useFridayGift } from '../promos.js'
+import { fridaySeen, promosChanged, useFridayGift } from '../promos.js'
+import { inSnowSeason, useTheme } from '../theme.js'
 import { linkedPromo, useMyPromo } from '../promoCodes.js'
 
 // Tabs other than the start screen load their code when first opened.
@@ -54,6 +55,7 @@ const OriginalityView = lazy(() => import('./OriginalityView.jsx'))
 const PromosView = lazy(() => import('./PromosView.jsx'))
 const LeadersView = lazy(() => import('./LeadersView.jsx'))
 const FridayGift = lazy(() => import('./FridayGift.jsx'))
+const SantaSky = lazy(() => import('../santa/SantaSky.jsx'))
 const PromoLinkPop = lazy(() => import('./PromoLinkPop.jsx'))
 const TabLoading = () => <div className="page-loading" role="status" aria-busy="true" />
 
@@ -225,8 +227,20 @@ export default function HomePage({
   // Juma sovğasi: a dot on «Aksiyalar» while it waits, and a popup once per Friday
   const gift = useFridayGift()
   const [giftPop, setGiftPop] = useState(false)
+  // New Year season: Qorbobo flies over the screen and drops the waiting gifts (src/santa/) instead
+  // of the plain Friday popup
+  const santa = inSnowSeason()
+  const { snow } = useTheme()
+  const santaGifts = useMemo(
+    () =>
+      [
+        gift?.newYear?.canClaim && { kind: 'ny', coins: gift.newYear.coins },
+        gift?.canClaim && { kind: 'friday', coins: gift.coins },
+      ].filter(Boolean),
+    [gift?.newYear?.canClaim, gift?.newYear?.coins, gift?.canClaim, gift?.coins],
+  )
   useEffect(() => {
-    if (gift?.canClaim && tab !== 'promos' && !fridaySeen(gift.endsAt)) setGiftPop(true)
+    if (gift?.canClaim && !santa && tab !== 'promos' && !fridaySeen(gift.endsAt)) setGiftPop(true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gift?.canClaim, gift?.endsAt])
   const [me, setMe] = useState(currentUser)
@@ -241,6 +255,15 @@ export default function HomePage({
   // «Qöllab-quvvatlaş» as an ad: once per session, a signed-in user resting on the home tab sees the
   // donation dialog by itself (closes with ×); not over the Friday gift or a partner's promo popup.
   useEffect(() => {
+    // not in a visit Qorbobo brings a gift in (it would cover his flight or the celebration)
+    if (santa && santaGifts.length) {
+      try {
+        sessionStorage.setItem('qalam.donatePop', '1')
+      } catch {
+        /* storage unavailable */
+      }
+      return
+    }
     if (tab !== 'home' || !me || me.isGuest || giftPop || promoPop || sessionStorage.getItem('qalam.donatePop')) return
     let live = true
     const timer = setTimeout(() => {
@@ -257,7 +280,7 @@ export default function HomePage({
       live = false
       clearTimeout(timer)
     }
-  }, [tab, me, giftPop, promoPop])
+  }, [tab, me, giftPop, promoPop, santa, santaGifts.length])
   const [unread, setUnread] = useState(0)
   useEffect(() => onUnread(setUnread), [])
   const meId = me?.id
@@ -537,6 +560,12 @@ export default function HomePage({
       {giftPop && (
         <Suspense fallback={null}>
           <FridayGift gift={gift} notify={notify} onClose={() => setGiftPop(false)} onOpen={() => { setTab('promos'); setQ('') }} />
+        </Suspense>
+      )}
+
+      {santa && me && !me.isGuest && !creating && (
+        <Suspense fallback={null}>
+          <SantaSky gifts={santaGifts} ambient={snow} phone={isPhone} onClaimed={() => setTimeout(promosChanged, 50)} />
         </Suspense>
       )}
 

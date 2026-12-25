@@ -6,6 +6,8 @@
 // The deck keeps the picture's own address (both services allow hotlinking) and its credit.
 // When neither has a fitting picture, a web image search (webImages.js) is asked the same way.
 
+import { createCooldown, retryAfterMs } from './cooldown.js'
+
 const UA = 'QalamAI/1.0 (https://qalamai.uz; presentation images)'
 const TTL_MS = 24 * 60 * 60 * 1000
 const MAX_CACHED = 2000
@@ -27,9 +29,16 @@ const recall = (key) => {
   return hit && Date.now() - hit.at < TTL_MS ? hit : null
 }
 
+// a source that answered 429 (too many) or 403 (blocked) is skipped for a while
+const pauses = { commons: createCooldown('commons'), openverse: createCooldown('openverse') }
+
 async function getJson(url, ms = 8000) {
   const res = await fetch(url, { headers: { 'user-agent': UA, accept: 'application/json' }, signal: AbortSignal.timeout(ms) })
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  if (!res.ok) {
+    const err = new Error(`HTTP ${res.status}`)
+    if (res.status === 429 || res.status === 403) err.pauseMs = retryAfterMs(res, res.status === 429 ? 15 * 60_000 : 60 * 60_000)
+    throw err
+  }
   return res.json()
 }
 
@@ -99,12 +108,13 @@ async function openverse(q) {
 
 /** Candidates for the queries from both services ('real' subjects: Wikimedia first). */
 async function candidates(queries, kind, log) {
-  const sources = kind === 'real' ? [commons, openverse] : [openverse, commons]
+  const sources = (kind === 'real' ? [commons, openverse] : [openverse, commons]).filter((find) => !pauses[find.name].paused())
   const lists = await Promise.all(
     queries.flatMap((q) =>
       sources.map((find) =>
         find(q).catch((err) => {
-          log?.warn({ err: err.message, q, via: find.name }, 'image search failed')
+          if (err.pauseMs) pauses[find.name].pause(err.pauseMs, err.message, log)
+          else log?.warn({ err: err.message, q, via: find.name }, 'image search failed')
           return []
         }),
       ),

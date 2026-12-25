@@ -88,9 +88,14 @@ test('friday coins: once per Friday, only on Friday, admin amount and switch', a
     mock.timers.reset()
   }
 
-  // not Friday any more (today in the test is the real date, or a Friday — then it is claimed already)
-  const late = await c.req('POST', '/api/v1/promos/friday/claim')
-  assert.equal(late.status, 409)
+  // not Friday any more (a fixed Saturday: with the real date the test failed on every Friday)
+  mock.timers.enable({ apis: ['Date'], now: new Date('2026-11-28T07:00:00Z') })
+  try {
+    const late = await c.req('POST', '/api/v1/promos/friday/claim')
+    assert.equal(late.status, 409)
+  } finally {
+    mock.timers.reset()
+  }
 })
 
 test('new year season window in Tashkent time', () => {

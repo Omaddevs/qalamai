@@ -24,6 +24,8 @@ if ! docker compose exec -T web grep -q 'resolver 127.0.0.11' /etc/nginx/conf.d/
   docker compose restart web >/dev/null
 fi
 docker image prune -f >/dev/null
+# build cache older than a day: it grew to 66 GB twice (disk 78–79%); recent layers stay for fast builds
+docker builder prune -f --filter until=24h >/dev/null 2>&1 || true
 sleep 10
 docker compose ps --format '{{.Name}} {{.Status}}'
 # wherever this server publishes the web container (a compose override may move it)

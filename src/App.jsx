@@ -60,10 +60,31 @@ const chat = <LandingChat />
 // so moving between them never waits on the network.
 const NEXT = { landing: ['auth', 'home'], auth: ['home'], home: ['editor', 'creator'], editor: ['home'], creator: ['home'] }
 const prefetched = new Set()
+// A slow link or Data Saver: no fetching ahead (it would take the bandwidth the visible page needs).
+const slowLink = () => {
+  try {
+    const c = navigator.connection
+    return !!c && (c.saveData || /(^|-)2g|3g/.test(c.effectiveType || ''))
+  } catch {
+    return false
+  }
+}
 function prefetchAfter(page) {
-  const run = () => NEXT[page].forEach((p) => prefetched.has(p) || (prefetched.add(p), PAGES[p]().catch(() => prefetched.delete(p))))
-  if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 4000 })
-  else setTimeout(run, 1500)
+  if (!PAGES[page] || slowLink()) return
+  let live = true
+  const run = () => live && NEXT[page].forEach((p) => prefetched.has(p) || (prefetched.add(p), PAGES[p]().catch(() => prefetched.delete(p))))
+  // The page's own chunk first: while it was still downloading the browser counted as idle, so the
+  // editor and studio (~400 KB gzip) were fetched alongside the home page and a phone waited for both.
+  PAGES[page]()
+    .then(() => {
+      if (!live) return
+      if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 6000 })
+      else setTimeout(run, 2000)
+    })
+    .catch(() => {})
+  return () => {
+    live = false
+  }
 }
 
 const PENDING_KEY = 'qalam.pendingDeck'

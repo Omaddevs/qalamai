@@ -11,6 +11,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import sharp from 'sharp'
 import { fetchImage } from '../photos/fetchImage.js'
+import { createCooldown, retryAfterMs } from './cooldown.js'
 
 const SEARCH_URL = 'https://google.serper.dev/images'
 const PER_QUERY = 6
@@ -32,16 +33,26 @@ export const isPicId = (id) => /^[0-9a-f]{32}$/.test(id)
  * @returns {{ find(q: string): Promise<object[]>, load(c: object): Promise<object|null>, keep(c: object): Promise<{url: string, credit: object}|null> }}
  */
 export function createWebImages({ key, storage, log, fetchImpl = fetch, load = fetchImage }) {
+  const cool = createCooldown('serper images', log)
   return {
     /** Candidates for a search: big enough, not too narrow or tall, not from a stock or social site. */
     async find(q) {
+      // out of credits, wrong key or rate-limited: no searches for a while (each would fail the same way)
+      if (cool.paused()) return []
       const res = await fetchImpl(SEARCH_URL, {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-api-key': key },
         body: JSON.stringify({ q, num: 20 }),
         signal: AbortSignal.timeout(10_000),
       })
-      if (!res.ok) throw new Error(`serper images HTTP ${res.status}`)
+      if (!res.ok) {
+        const text = await res.text().catch(() => '')
+        if (res.status === 401 || res.status === 403) cool.pause(60 * 60_000, `key refused (${res.status})`)
+        else if (res.status === 402 || res.status === 429) cool.pause(retryAfterMs(res, 15 * 60_000), `limit (${res.status})`)
+        else if (/credit|balance|quota/i.test(text)) cool.pause(30 * 60_000, 'no credits')
+        else throw new Error(`serper images HTTP ${res.status}`)
+        return []
+      }
       const json = await res.json()
       const out = []
       for (const r of json.images ?? []) {

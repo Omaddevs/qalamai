@@ -74,3 +74,19 @@ describe('web pictures', () => {
     assert.equal(most, 2)
   })
 })
+
+test('a Serper account without credits is not asked again for a while', async () => {
+  const { createWebImages } = await import('../src/modules/ai/webImages.js')
+  let calls = 0
+  const warns = []
+  const fetchImpl = async () => {
+    calls++
+    return new Response(JSON.stringify({ message: 'Not enough credits' }), { status: 400 })
+  }
+  const web = createWebImages({ key: 'k', storage: {}, log: { warn: (o, m) => warns.push(m) }, fetchImpl })
+  assert.deepEqual(await web.find('a'), [])
+  assert.deepEqual(await web.find('b'), [])
+  assert.deepEqual(await web.find('c'), [])
+  assert.equal(calls, 1)
+  assert.deepEqual(warns, ['image source paused'])
+})

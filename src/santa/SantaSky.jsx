@@ -32,6 +32,31 @@ const DROP_TO = 0.8
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+/**
+ * The 3D flight is 1.3 MB (gzip) of three.js parsed on the main thread, then a WebGL scene every frame.
+ * On a weak phone or a slow link that froze the page right when it had just opened (taps did nothing
+ * for seconds) and spent the visitor's mobile data, so there the gift simply waits in its corner.
+ */
+export const lightDevice = () => {
+  try {
+    const c = navigator.connection
+    if (c?.saveData || /(^|-)2g|3g/.test(c?.effectiveType || '')) return true
+    if (navigator.deviceMemory && navigator.deviceMemory <= 2) return true
+    if (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) return true
+  } catch {
+    /* unknown: assume it can */
+  }
+  return false
+}
+/** Runs `fn` once the browser is idle (the page's own work comes first), at the latest after `max` ms. */
+const whenIdle = (fn, max = 4000) => {
+  if (typeof window.requestIdleCallback === 'function') {
+    const id = window.requestIdleCallback(fn, { timeout: max })
+    return () => window.cancelIdleCallback?.(id)
+  }
+  const id = setTimeout(fn, 300)
+  return () => clearTimeout(id)
+}
 const session = {
   get: (k) => {
     try {
@@ -134,8 +159,10 @@ export default function SantaSky({ gifts = [], guest = false, phone = false, amb
 
   /* ───────── one flight ───────── */
   const fly = useCallback(async (withGift = true) => {
-    if (reducedMotion() || flying.current) return false
+    if (reducedMotion() || lightDevice() || flying.current) return false
     flying.current = true
+    // let the page finish its own work first: parsing three.js blocks the main thread
+    await new Promise((res) => whenIdle(res))
     const fail = () => {
       flying.current = false
       return false

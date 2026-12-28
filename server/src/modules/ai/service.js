@@ -1,6 +1,7 @@
 // Claude for QalamAI. One call writes a whole presentation and streams it slide by slide; the
 // pictures are found while the next slides are still being written.
 import Anthropic from '@anthropic-ai/sdk'
+import { aiKeyWatch } from '../../lib/aiKeyWatch.js'
 import { BRIEF_SYSTEM, SYSTEM, briefPrompt, continuePrompt, cleanBrief, cleanCheck, cleanSlide, deckPrompt, jsonLineReader, lineReader, localize, parseLine, parseObject, planSplit, PLAN_FIXED, scriptOwners } from './deck.js'
 import { pickImage } from './images.js'
 import { FILL_SYSTEM, LENGTH_KINDS, MEASURE_ROUNDS, SHORT, WORDS_PER_PAGE, cardsPrompt, cleanCard, cleanPiece, docBudget, docPrompt, morePrompt, pieceWords, splitTasks } from './fill.js'
@@ -79,7 +80,7 @@ export class AiError extends Error {
  *   meter: lib/aiMeter.js — every call's tokens and cost go to the admin panel's live balance
  */
 export function createAi(cfg, { log, web = null, meter = null } = {}) {
-  const client = new Anthropic({ apiKey: cfg.key, maxRetries: 2, timeout: 20 * 60_000 })
+  const client = new Anthropic({ apiKey: cfg.key, maxRetries: 2, timeout: 20 * 60_000, fetch: aiKeyWatch.fetch })
   meter?.client(client, 'ai')
   const tag = (source, fn) => (meter ? meter.tag(source, fn) : fn)
 

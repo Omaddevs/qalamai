@@ -12,6 +12,7 @@
 // needs the exact tail, and every auto-approved payment reaches the admins with an undo button.
 import { createHash, createHmac } from 'node:crypto'
 import Anthropic from '@anthropic-ai/sdk'
+import { aiKeyWatch } from '../../lib/aiKeyWatch.js'
 import { and, count, eq, gte, inArray, ne, sql, sum } from 'drizzle-orm'
 import sharp from 'sharp'
 import { schema } from '../../db/index.js'
@@ -131,7 +132,7 @@ export function cleanReading(x = {}) {
 
 /** Claude reads one receipt file ({ bytes, mime, ext }). @returns {{ reading, model }} */
 export function createReceiptReader(cfg, { meter = null } = {}) {
-  const client = new Anthropic({ apiKey: cfg.key, maxRetries: 2, timeout: 90_000 })
+  const client = new Anthropic({ apiKey: cfg.key, maxRetries: 2, timeout: 90_000, fetch: aiKeyWatch.fetch })
   meter?.client(client, 'receipt')
   const model = cfg.receiptModel || cfg.judgeModel || 'claude-haiku-5-5'
 

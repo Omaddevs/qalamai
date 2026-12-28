@@ -2,6 +2,7 @@
 // Humanizer (a careful editor: meaning, terms, citations and numbers kept). The text is the user's
 // data: it goes inside <text> tags and the model is told never to follow instructions found there.
 import Anthropic from '@anthropic-ai/sdk'
+import { aiKeyWatch } from '../../lib/aiKeyWatch.js'
 
 const FALLBACK_MODELS = /^claude-(opus-5-5|sonnet-5-5|fable-5-[12]|opus-5)$/
 
@@ -100,7 +101,7 @@ export function cleanRewrite(text) {
 
 /** @param {{ key: string, model: string, judgeModel: string }} cfg */
 export function createOriginalityAi(cfg, { meter = null } = {}) {
-  const client = new Anthropic({ apiKey: cfg.key, maxRetries: 2, timeout: 10 * 60_000 })
+  const client = new Anthropic({ apiKey: cfg.key, maxRetries: 2, timeout: 10 * 60_000, fetch: aiKeyWatch.fetch })
   meter?.client(client, 'originality')
 
   async function call({ model, system, user, maxTokens, effort }, signal) {

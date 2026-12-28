@@ -7,7 +7,7 @@ import multipart from '@fastify/multipart'
 import rateLimit from '@fastify/rate-limit'
 import swagger from '@fastify/swagger'
 import swaggerUi from '@fastify/swagger-ui'
-import { eq } from 'drizzle-orm'
+import { and, eq, sql } from 'drizzle-orm'
 import { connectDb, schema } from './db/index.js'
 import { AppError, blockedError, errorHandler, unauthorized } from './lib/errors.js'
 import { createStorage } from './lib/storage.js'
@@ -58,6 +58,7 @@ import { createOriginalityService } from './modules/originality/service.js'
 import { adminRoutes, createAnalytics, trackRoutes, uiErrorRoutes, verificationRoutes } from './modules/admin/routes.js'
 import { COIN_COSTS, COIN_PACKS, SIGNUP_BONUS } from '../../shared/coins.js'
 import { createAiMeter } from './lib/aiMeter.js'
+import { aiKeyWatch } from './lib/aiKeyWatch.js'
 import leaderRoutes from './modules/leaders/routes.js'
 import { createInstagram } from './modules/instagram/service.js'
 import { instagramPublicRoutes } from './modules/instagram/routes.js'
@@ -177,6 +178,32 @@ export async function buildApp(config) {
   // Instagram auto-replies (admin «Integratsiya»): reminders + token refresh run every minute (tests call tick)
   const instagram = createInstagram({ db, config, log: app.log })
   const stopInstagram = config.isTest ? () => {} : instagram.start()
+  // A refused Anthropic key stops every AI feature: the bot's admins hear at once, every 3 hours while
+  // it lasts, and when it works again (lib/aiKeyWatch.js). The key is checked now, too.
+  if (!config.isTest) {
+    const { botUsers, adminSettings } = schema
+    aiKeyWatch
+      .init({
+        notify: async (text) => {
+          app.log.error({ refused: aiKeyWatch.refused }, 'Anthropic API key state changed: telling the bot admins')
+          if (!botApi) return
+          const rows = await db.select({ id: botUsers.telegramId }).from(botUsers).where(and(eq(botUsers.isAdmin, true), sql`${botUsers.blockedAt} IS NULL`))
+          const ids = [...new Set([...(config.bot?.adminIds ?? []), ...rows.map((r) => String(r.id))])]
+          for (const id of ids) await botApi.sendMessage(id, text).catch((err) => app.log.warn({ err }, 'AI key alarm: Telegram failed'))
+        },
+        store: {
+          load: async () => (await db.select().from(adminSettings).where(eq(adminSettings.key, 'aiKey')).limit(1))[0]?.value ?? null,
+          save: (value) =>
+            db.insert(adminSettings).values({ key: 'aiKey', value, updatedAt: new Date() }).onConflictDoUpdate({ target: adminSettings.key, set: { value, updatedAt: new Date() } }),
+        },
+      })
+      .then(() => (config.ai ? aiKeyWatch.check(config.ai.key) : null))
+      .then((r) => {
+        if (r === 'refused') app.log.error('ANTHROPIC_API_KEY is refused by Anthropic: every AI feature fails until it is replaced')
+        else if (r === 'ok') app.log.info('ANTHROPIC_API_KEY accepted')
+      })
+      .catch((err) => app.log.warn({ err }, 'AI key watch failed to start'))
+  }
   app.decorate('ctx', { config, db, storage, tokens, pool, files, jobs, auth, coins, promos, promoCodes, payReview, payCheck, originality, notifier, google, bot, telegram, botApi, qalamBot, backupBotApi, backupBot, live, push, driver, analytics, aiMeter, leaders, instagram })
 
   /* ── auth decorators ── */

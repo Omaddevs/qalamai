@@ -8,6 +8,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { desc, gte, sql } from 'drizzle-orm'
 import { schema } from '../../db/index.js'
+import { aiKeyWatch } from '../../lib/aiKeyWatch.js'
 
 const { aiUsage, adminSettings } = schema
 const KEY = 'aiBalance'
@@ -109,6 +110,8 @@ export async function aiBalanceAdminRoutes(admin) {
       recent: recent.map(callRow),
       official: off,
       aiOn: Boolean(config.ai),
+      // 'key' (Anthropic refuses the key) or 'credit' (balance or spend limit used up), else null
+      aiProblem: aiKeyWatch.problem,
       now,
     }
   }

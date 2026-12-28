@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
 import { after, before, test } from 'node:test'
+import { aiKeyWatch } from '../src/lib/aiKeyWatch.js'
 import { costOfMessage, costOfUsage } from '../src/lib/aiMeter.js'
 import { startServer } from './helpers.js'
 
@@ -121,4 +122,17 @@ test('admin «AI balans»: balance typed once, every metered call subtracts it',
   r = await a('PUT', '/api/v1/admin/ai-balance', { usd: 20 })
   assert.equal(r.body.remaining, 20)
   assert.equal(r.body.spentSinceAnchor.calls, 0)
+})
+
+test('admin «AI balans» says when Anthropic refuses the key or the balance is spent', async () => {
+  const a = adminClient()
+  assert.equal((await a('POST', '/api/v1/admin/login', { password: 'Boshlangich-123' })).status, 200)
+  assert.equal((await a('GET', '/api/v1/admin/ai-balance')).body.aiProblem, null)
+  aiKeyWatch.outOfCredit()
+  try {
+    assert.equal((await a('GET', '/api/v1/admin/ai-balance')).body.aiProblem, 'credit')
+  } finally {
+    aiKeyWatch.accepted()
+  }
+  assert.equal((await a('GET', '/api/v1/admin/ai-balance')).body.aiProblem, null)
 })

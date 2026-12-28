@@ -119,6 +119,17 @@ export default function AiBalancePage() {
             </Card>
           )}
 
+          {v.aiOn && v.aiProblem && (
+            <Card>
+              <p className="ad-ai-note bad">
+                <AlertTriangle size={16} />{' '}
+                {v.aiProblem === 'credit'
+                  ? 'AI hozir işlamayapti: Anthropic balansi tugadi yoki sarf limitiga yetildi. Konsolda «Add funds» yoki Limits’ni oşiring.'
+                  : 'AI hozir işlamayapti: Anthropic kalitni rad etdi. Serverga yangi ANTHROPIC_API_KEY qöying.'}
+              </p>
+            </Card>
+          )}
+
           <section className={`ad-card ad-ai-hero ${low ? 'low' : ''}`}>
             <div className="ad-ai-hero-main">
               <span className="ad-ai-hero-label">

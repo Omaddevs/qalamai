@@ -178,14 +178,14 @@ export async function buildApp(config) {
   // Instagram auto-replies (admin «Integratsiya»): reminders + token refresh run every minute (tests call tick)
   const instagram = createInstagram({ db, config, log: app.log })
   const stopInstagram = config.isTest ? () => {} : instagram.start()
-  // A refused Anthropic key stops every AI feature: the bot's admins hear at once, every 3 hours while
+  // A refused Anthropic key or credit that ran out stops every AI feature: the bot's admins hear at once, every 3 hours while
   // it lasts, and when it works again (lib/aiKeyWatch.js). The key is checked now, too.
   if (!config.isTest) {
     const { botUsers, adminSettings } = schema
     aiKeyWatch
       .init({
         notify: async (text) => {
-          app.log.error({ refused: aiKeyWatch.refused }, 'Anthropic API key state changed: telling the bot admins')
+          app.log.error({ problem: aiKeyWatch.problem }, 'Anthropic AI state changed (key refused, credit out, or working again): telling the bot admins')
           if (!botApi) return
           const rows = await db.select({ id: botUsers.telegramId }).from(botUsers).where(and(eq(botUsers.isAdmin, true), sql`${botUsers.blockedAt} IS NULL`))
           const ids = [...new Set([...(config.bot?.adminIds ?? []), ...rows.map((r) => String(r.id))])]

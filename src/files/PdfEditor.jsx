@@ -863,7 +863,7 @@ export default function PdfEditor({ file, notify, onClose, onReopen }) {
         if (dead) return
         console.error('PDF editor: open failed', err)
         // a broken or locked file is the user's; anything else (a browser that can't run pdf.js) we want to see
-        if (err?.name !== 'PasswordException' && err?.name !== 'InvalidPDFException') reportUiError(err, `pdf-open ${navigator.userAgent}`)
+        if (err?.name !== 'PasswordException' && err?.name !== 'InvalidPDFException') reportUiError(err, `pdf-open ${navigator.userAgent}`, 'error')
         setError(err?.name === 'PasswordException' ? { title: t('pe.locked'), locked: true } : { title: t('pe.openFailed'), text: t('pe.openFailedText') })
       }
     })()

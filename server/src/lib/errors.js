@@ -50,7 +50,7 @@ export function errorHandler(err, req, reply) {
   if (err.statusCode && err.statusCode < 500) {
     return reply.status(err.statusCode).send({ error: { code: err.code ?? 'BAD_REQUEST', message: err.message } })
   }
-  req.log.error({ err }, 'unhandled error')
+  req.log.error({ err, method: req.method, url: req.url?.slice(0, 200), userId: req.user?.id }, 'unhandled error')
   return reply.status(500).send({ error: { code: 'INTERNAL', message: 'Serverda kutilmagan xatolik. Birozdan keyin qayta urinib köring.' } })
 }
 

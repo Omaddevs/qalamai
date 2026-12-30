@@ -59,6 +59,7 @@ import { adminRoutes, createAnalytics, trackRoutes, uiErrorRoutes, verificationR
 import { COIN_COSTS, COIN_PACKS, SIGNUP_BONUS } from '../../shared/coins.js'
 import { createAiMeter } from './lib/aiMeter.js'
 import { aiKeyWatch } from './lib/aiKeyWatch.js'
+import { errorAlarm } from './lib/errorAlarm.js'
 import leaderRoutes from './modules/leaders/routes.js'
 import { createInstagram } from './modules/instagram/service.js'
 import { instagramPublicRoutes } from './modules/instagram/routes.js'
@@ -75,6 +76,19 @@ export async function buildApp(config) {
           level: config.logLevel,
           ...(config.isProd ? {} : { transport: { target: 'pino-pretty', options: { translateTime: 'HH:MM:ss', ignore: 'pid,hostname' } } }),
           redact: ['req.headers.authorization', 'req.headers.cookie'],
+          // every error / fatal log line also goes to the bot's admins (lib/errorAlarm.js)
+          hooks: {
+            logMethod(args, method, level) {
+              if (level >= 50) {
+                try {
+                  errorAlarm.fromLog(args, level, this.bindings?.())
+                } catch {
+                  /* telling must never break logging */
+                }
+              }
+              return method.apply(this, args)
+            },
+          },
         },
     trustProxy: config.trustProxy,
     bodyLimit: 2 * 1048576,
@@ -185,7 +199,7 @@ export async function buildApp(config) {
     aiKeyWatch
       .init({
         notify: async (text) => {
-          app.log.error({ problem: aiKeyWatch.problem }, 'Anthropic AI state changed (key refused, credit out, or working again): telling the bot admins')
+          app.log.error({ problem: aiKeyWatch.problem, alarm: false }, 'Anthropic AI state changed (key refused, credit out, or working again): telling the bot admins')
           if (!botApi) return
           const rows = await db.select({ id: botUsers.telegramId }).from(botUsers).where(and(eq(botUsers.isAdmin, true), sql`${botUsers.blockedAt} IS NULL`))
           const ids = [...new Set([...(config.bot?.adminIds ?? []), ...rows.map((r) => String(r.id))])]
@@ -199,12 +213,24 @@ export async function buildApp(config) {
       })
       .then(() => (config.ai ? aiKeyWatch.check(config.ai.key) : null))
       .then((r) => {
-        if (r === 'refused') app.log.error('ANTHROPIC_API_KEY is refused by Anthropic: every AI feature fails until it is replaced')
+        if (r === 'refused') app.log.error({ alarm: false }, 'ANTHROPIC_API_KEY is refused by Anthropic: every AI feature fails until it is replaced')
         else if (r === 'ok') app.log.info('ANTHROPIC_API_KEY accepted')
       })
       .catch((err) => app.log.warn({ err }, 'AI key watch failed to start'))
   }
-  app.decorate('ctx', { config, db, storage, tokens, pool, files, jobs, auth, coins, promos, promoCodes, payReview, payCheck, originality, notifier, google, bot, telegram, botApi, qalamBot, backupBotApi, backupBot, live, push, driver, analytics, aiMeter, leaders, instagram })
+  // Any error anywhere (server log errors, crashes, errors in users' browsers) → the bot's admins at once,
+  // the same error once an hour with a repeat count (lib/errorAlarm.js)
+  if (!config.isTest && botApi) {
+    const { botUsers } = schema
+    errorAlarm.notify = async (text) => {
+      const rows = await db.select({ id: botUsers.telegramId }).from(botUsers).where(and(eq(botUsers.isAdmin, true), sql`${botUsers.blockedAt} IS NULL`))
+      const ids = [...new Set([...(config.bot?.adminIds ?? []), ...rows.map((r) => String(r.id))])]
+      for (const id of ids) await botApi.sendMessage(id, text).catch((err) => app.log.warn({ err }, 'error alarm: Telegram failed'))
+    }
+    const alarmTimer = setInterval(() => errorAlarm.tick(), 5 * 60_000)
+    alarmTimer.unref()
+  }
+  app.decorate('ctx', { errorAlarm, config, db, storage, tokens, pool, files, jobs, auth, coins, promos, promoCodes, payReview, payCheck, originality, notifier, google, bot, telegram, botApi, qalamBot, backupBotApi, backupBot, live, push, driver, analytics, aiMeter, leaders, instagram })
 
   /* ── auth decorators ── */
   const loadUser = async (req) => {

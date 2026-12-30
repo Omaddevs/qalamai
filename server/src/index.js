@@ -83,8 +83,10 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
 }
 // A crash must still close the database: an embedded PGlite left open is unusable afterwards.
 for (const event of ['uncaughtException', 'unhandledRejection']) {
-  process.on(event, (err) => {
+  process.on(event, async (err) => {
     app.log.fatal({ err }, event)
+    // the bot's admins hear about the crash before the database (which finds them) closes
+    await app.ctx.errorAlarm.flush(4000).catch(() => {})
     shutdown(1)
   })
 }

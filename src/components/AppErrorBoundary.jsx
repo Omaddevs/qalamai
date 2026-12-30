@@ -56,16 +56,34 @@ export function watchNewVersion() {
   })
   window.addEventListener('unhandledrejection', (e) => {
     if (isChunkError(e.reason)) reloadForNewVersion()
+    else reportUiError(e.reason, '', 'rejection')
+  })
+  // any other uncaught error is told to the admins too, even when the screen keeps working
+  window.addEventListener('error', (e) => {
+    // a picture or script that failed to load fires here without an error object: not a code error
+    if (!e?.error && !e?.message) return
+    if (isChunkError(e.error ?? e.message)) return
+    reportUiError(e.error ?? e.message, e.filename ? `${e.filename}:${e.lineno}:${e.colno}` : '', 'error')
   })
 }
 
+const reported = new Set()
+
 const API = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 
-/** Sends what broke to the server log (POST /api/v1/t/err), so a crash on someone's data can be read. */
-export function reportUiError(error, components) {
+/**
+ * Sends what broke to the server (POST /api/v1/t/err): it is logged and told to the bot's admins.
+ * kind: 'card' (the screen fell to the error card), 'error' or 'rejection' (uncaught, screen still works).
+ * The same message is sent once per page, at most 10 a page.
+ */
+export function reportUiError(error, components, kind = 'card') {
   try {
+    const m = String(error?.message ?? error ?? '').slice(0, 500)
+    if (!m || reported.has(m) || reported.size >= 10) return
+    reported.add(m)
     const body = {
-      m: String(error?.message ?? error).slice(0, 500),
+      k: kind,
+      m,
       st: String(error?.stack ?? '').slice(0, 3000),
       cs: String(components ?? '').slice(0, 3000),
       p: `${location.pathname}${location.hash}`.slice(0, 300),

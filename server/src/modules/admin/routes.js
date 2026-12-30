@@ -718,14 +718,19 @@ export async function trackRoutes(app) {
 }
 
 /**
- * POST /api/v1/t/err — a screen fell to the error card in someone's browser. Only written to the
- * log (no database), so a crash we can't reproduce here can still be read on the server.
+ * POST /api/v1/t/err — an error in someone's browser (the screen fell to the error card, or an
+ * uncaught error / promise). Written to the log (no database) and told to the bot's admins.
  */
+/** Browser errors nobody can fix: lost connections, other people's scripts, old tabs after a deploy. */
+const UI_NOISE =
+  /^Script error\.?$|^resource failed$|ResizeObserver loop|Failed to fetch|Load failed|NetworkError|Network request failed|AbortError|aborted|dynamically imported module|Importing a module script failed|ChunkLoadError|Loading chunk|Unable to preload CSS|does not provide an export named|cancelled|Non-Error promise rejection|webkit\.messageHandlers|__gCrWeb|instantSearchSDKJSBridge/i
+
 export async function uiErrorRoutes(app) {
   app.post(
     '/t/err',
     {
       config: { rateLimit: { max: 20, timeWindow: '1 minute' } },
+      preHandler: (req) => app.optionalAuth(req).catch(() => {}),
       schema: {
         hide: true,
         body: {
@@ -736,13 +741,29 @@ export async function uiErrorRoutes(app) {
             cs: { type: 'string', maxLength: 3000 },
             p: { type: 'string', maxLength: 300 },
             b: { type: 'string', maxLength: 64 },
+            k: { type: 'string', maxLength: 16 },
           },
         },
       },
     },
     async (req, reply) => {
-      const { m, st, cs, p, b } = req.body ?? {}
-      req.log.warn({ ui: { message: m, stack: st, components: cs, page: p, build: b } }, 'ui error')
+      const { m, st, cs, p, b, k } = req.body ?? {}
+      req.log.warn({ ui: { message: m, stack: st, components: cs, page: p, build: b, kind: k } }, 'ui error')
+      // told to the bot's admins too, unless it is browser noise we can't fix (lib/errorAlarm.js)
+      if (m && !UI_NOISE.test(m) && !/extension:\/\//.test(st ?? '')) {
+        const ua = String(req.headers['user-agent'] ?? '')
+        const browser = ua.match(/(Edg|OPR|YaBrowser|SamsungBrowser|Firefox|Chrome|Version)\/[\d.]+/)?.[0]?.replace('Version', 'Safari') ?? ua.slice(0, 60)
+        const device = /iPhone|iPad|Android|Windows|Mac OS X|Linux/.exec(ua)?.[0] ?? ''
+        app.ctx.errorAlarm?.report({
+          source: 'ui',
+          title: m,
+          stack: st || (b === 'boot' ? '' : cs),
+          where: p,
+          extra: [b === 'boot' ? 'ilova işga tuşayotganda' : k === 'card' ? 'ekran xato kartasiga tuşdi' : k === 'rejection' ? 'unhandled promise' : k ? 'uncaught error' : 'ekran xato kartasiga tuşdi', [browser, device].filter(Boolean).join(', '), b ? `build ${b}` : null, req.user?.id ? `user ${req.user.id}` : null]
+            .filter(Boolean)
+            .join(' · '),
+        })
+      }
       return reply.status(204).send()
     },
   )

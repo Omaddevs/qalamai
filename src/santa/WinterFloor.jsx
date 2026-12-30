@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react'
 import { useTheme } from '../theme.js'
 import { startWinterFloor } from './winterFloor.js'
-import './ornaments.css'
+import './winterFloor.css'
 
 // the phone hero is a night scene even in the light theme
 const nightHero = () => window.matchMedia('(max-width: 640px)').matches

@@ -96,9 +96,6 @@
   "pk.err.already": "Bạn đã dùng mã khuyến mãi rồi",
   "pk.err.register": "Hãy đăng ký để dùng mã",
   "pk.err.generic": "Không kiểm tra được mã — hãy thử lại",
-  "sn.bubble": "Ông già Noel vừa thả quà cho bạn!",
-  "sn.giftAria": "Quà từ ông già Noel: {coins} xu — mở",
-  "sn.hide": "Ẩn",
   "sn.title": "Ông già Noel mang quà đến cho bạn!",
   "sn.ny.chip": "Quà năm mới",
   "sn.ny.text": "Bên trong có {coins} xu. Mở ra và bắt đầu ăn mừng nào!",
@@ -113,12 +110,5 @@
   "sn.banner.title": "Quà năm mới: {coins} xu",
   "sn.banner.text": "Ông già Noel mang quà cho mọi người. Nhận trước ngày 14 tháng 1 nhé!",
   "sn.banner.done": "Đã nhận — chúc kỳ nghỉ vui vẻ!",
-  "sn.guest.textFr": "Đăng ký: {bonus} xu quà chào mừng và thêm {coins} xu mỗi thứ Sáu.",
-  "sn.mute": "Tắt nhạc",
-  "sn.unmute": "Bật nhạc",
-  "sn.set.title": "Trang trí ngày lễ",
-  "sn.set.fly": "Ông già Noel bay qua",
-  "sn.set.flyHint": "Ông già Noel bay ngang màn hình bằng xe trượt khi bạn mở trang và mỗi 20 phút. Tắt đi thì quà vẫn chờ ở góc.",
-  "sn.set.music": "Nhạc ông già Noel",
-  "sn.set.musicHint": "Một bài hát lễ hội phát nhỏ khi ông bay qua."
+  "sn.guest.textFr": "Đăng ký: {bonus} xu quà chào mừng và thêm {coins} xu mỗi thứ Sáu."
 }

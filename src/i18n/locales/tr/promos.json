@@ -96,9 +96,6 @@
   "pk.err.already": "Zaten bir kod kullandın",
   "pk.err.register": "Kodu kullanmak için kaydol",
   "pk.err.generic": "Kod kontrol edilemedi — tekrar dene",
-  "sn.bubble": "Noel Baba sana bir hediye bıraktı!",
-  "sn.giftAria": "Noel Baba'dan hediye: {coins} coin — aç",
-  "sn.hide": "Gizle",
   "sn.title": "Noel Baba sana hediye getirdi!",
   "sn.ny.chip": "Yılbaşı hediyesi",
   "sn.ny.text": "Kutunun içinde {coins} coin var. Aç ve kutlama başlasın!",
@@ -113,12 +110,5 @@
   "sn.banner.title": "Yılbaşı hediyesi: {coins} coin",
   "sn.banner.text": "Noel Baba herkese bayram hediyesi getirdi. 14 Ocak’a kadar al!",
   "sn.banner.done": "Alındı — iyi bayramlar!",
-  "sn.guest.textFr": "Kaydol: {bonus} coin hoş geldin hediyesi ve her cuma {coins} coin daha.",
-  "sn.mute": "Müziği kapat",
-  "sn.unmute": "Müziği aç",
-  "sn.set.title": "Bayram süsleri",
-  "sn.set.fly": "Noel Baba uçarak geçsin",
-  "sn.set.flyHint": "Siteyi açtığınızda ve her 20 dakikada Noel Baba kızağıyla ekrandan uçarak geçer. Kapatsanız da hediyeler köşede bekler.",
-  "sn.set.music": "Noel Baba müziği",
-  "sn.set.musicHint": "O uçarken alçak sesle bir bayram şarkısı çalar."
+  "sn.guest.textFr": "Kaydol: {bonus} coin hoş geldin hediyesi ve her cuma {coins} coin daha."
 }

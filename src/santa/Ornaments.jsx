@@ -2,7 +2,6 @@
 // to ring it (src/santa/ornaments.js). They come and go with the snow switch.
 import { useEffect, useRef } from 'react'
 import { useTheme } from '../theme.js'
-import { santaMuted } from './prefs.js'
 import { startOrnaments } from './ornaments.js'
 import './ornaments.css'
 
@@ -18,7 +17,7 @@ export default function Ornaments({ root }) {
     const host = root.current
     const cv = canvas.current
     if (!snow || !host || !cv) return undefined
-    return startOrnaments({ host, canvas: cv, pad: PAD, muted: santaMuted, isDark: () => darkRef.current })
+    return startOrnaments({ host, canvas: cv, pad: PAD, muted: () => false, isDark: () => darkRef.current })
   }, [snow, root])
 
   if (!snow) return null

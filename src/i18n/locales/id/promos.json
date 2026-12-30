@@ -96,9 +96,6 @@
   "pk.err.already": "Kamu sudah memakai kode promo",
   "pk.err.register": "Daftar untuk memakai kode",
   "pk.err.generic": "Gagal memeriksa kode — coba lagi",
-  "sn.bubble": "Sinterklas menjatuhkan hadiah untukmu!",
-  "sn.giftAria": "Hadiah dari Sinterklas: {coins} koin — buka",
-  "sn.hide": "Sembunyikan",
   "sn.title": "Sinterklas membawakanmu hadiah!",
   "sn.ny.chip": "Hadiah Tahun Baru",
   "sn.ny.text": "Di dalamnya ada {coins} koin. Buka dan mulailah perayaan!",
@@ -113,12 +110,5 @@
   "sn.banner.title": "Hadiah Tahun Baru: {coins} koin",
   "sn.banner.text": "Sinterklas membawa hadiah liburan untuk semua. Ambil sebelum 14 Januari!",
   "sn.banner.done": "Sudah diambil — selamat berlibur!",
-  "sn.guest.textFr": "Daftar: {bonus} koin hadiah sambutan dan {coins} lagi setiap Jumat.",
-  "sn.mute": "Matikan musik",
-  "sn.unmute": "Nyalakan musik",
-  "sn.set.title": "Dekorasi liburan",
-  "sn.set.fly": "Sinterklas terbang lewat",
-  "sn.set.flyHint": "Sinterklas terbang melintasi layar dengan keretanya saat Anda membuka situs dan setiap 20 menit. Jika dimatikan, hadiah tetap menunggu di sudut.",
-  "sn.set.music": "Musik Sinterklas",
-  "sn.set.musicHint": "Lagu perayaan diputar pelan saat ia terbang."
+  "sn.guest.textFr": "Daftar: {bonus} koin hadiah sambutan dan {coins} lagi setiap Jumat."
 }

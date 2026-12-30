@@ -10,7 +10,6 @@ import { initials, loadProfile, profileProgress, saveProfile } from '../profile.
 import { onSynced } from '../changes.js'
 import { t, tr } from '../i18n/index.js'
 import AvatarPicker from './AvatarPicker.jsx'
-import { setSantaFlies, setSantaMuted, useSantaPrefs } from '../santa/prefs.js'
 import { inSnowSeason } from '../theme.js'
 import './titul.css'
 import './profile.css'
@@ -134,7 +133,6 @@ function SettingsView({ notify }) {
   const [user, setUser] = useState(currentUser)
   useEffect(() => onUser(setUser), [])
   const real = user && !user.isGuest
-  const santa = useSantaPrefs()
   const methods = [
     ['Telegram', TelegramLogo, user?.linked?.telegram],
     ['Google', Envelope, user?.linked?.google],
@@ -159,25 +157,6 @@ function SettingsView({ notify }) {
             />
           </div>
         </Group>
-
-        {inSnowSeason() && (
-          <Group icon={Snowflake} title={t('sn.set.title')}>
-            <div className="pf-set-row wide">
-              <span className="pf-set-text">
-                <b>{t('sn.set.fly')}</b>
-                <small>{t('sn.set.flyHint')}</small>
-              </span>
-              <Switch label={t('sn.set.fly')} checked={santa.flies} onChange={setSantaFlies} />
-            </div>
-            <div className="pf-set-row wide">
-              <span className="pf-set-text">
-                <b>{t('sn.set.music')}</b>
-                <small>{t('sn.set.musicHint')}</small>
-              </span>
-              <Switch label={t('sn.set.music')} checked={!santa.muted} onChange={(on) => setSantaMuted(!on)} />
-            </div>
-          </Group>
-        )}
 
         <Group icon={UserCircle} title="Hisob">
           {real ? (

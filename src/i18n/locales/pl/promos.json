@@ -96,9 +96,6 @@
   "pk.err.already": "Kod został już przez ciebie użyty",
   "pk.err.register": "Zarejestruj się, aby użyć kodu",
   "pk.err.generic": "Nie udało się sprawdzić kodu — spróbuj ponownie",
-  "sn.bubble": "Mikołaj zostawił ci prezent!",
-  "sn.giftAria": "Prezent od Mikołaja: {coins} monet — otwórz",
-  "sn.hide": "Ukryj",
   "sn.title": "Mikołaj przyniósł ci prezent!",
   "sn.ny.chip": "Prezent noworoczny",
   "sn.ny.text": "W środku jest {coins} monet. Otwórz i niech zacznie się świętowanie!",
@@ -113,12 +110,5 @@
   "sn.banner.title": "Prezent noworoczny: {coins} monet",
   "sn.banner.text": "Mikołaj przyniósł prezent dla każdego. Odbierz do 14 stycznia!",
   "sn.banner.done": "Odebrano — wesołych świąt!",
-  "sn.guest.textFr": "Zarejestruj się: {bonus} monet na powitanie i {coins} więcej w każdy piątek.",
-  "sn.mute": "Wycisz muzykę",
-  "sn.unmute": "Włącz muzykę",
-  "sn.set.title": "Świąteczne dekoracje",
-  "sn.set.fly": "Przelot Mikołaja",
-  "sn.set.flyHint": "Mikołaj przelatuje saniami przez ekran po otwarciu strony i co 20 minut. Po wyłączeniu prezenty i tak czekają w rogu.",
-  "sn.set.music": "Muzyka Mikołaja",
-  "sn.set.musicHint": "Gdy leci, cicho gra świąteczna piosenka."
+  "sn.guest.textFr": "Zarejestruj się: {bonus} monet na powitanie i {coins} więcej w każdy piątek."
 }

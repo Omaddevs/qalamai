@@ -96,9 +96,6 @@
   "pk.err.already": "이미 프로모 코드를 사용했어요",
   "pk.err.register": "코드를 쓰려면 가입하세요",
   "pk.err.generic": "코드를 확인하지 못했어요. 다시 시도해 주세요",
-  "sn.bubble": "산타가 선물을 떨어뜨리고 갔어요!",
-  "sn.giftAria": "산타의 선물: {coins} 코인 — 열기",
-  "sn.hide": "숨기기",
   "sn.title": "산타가 선물을 가져왔어요!",
   "sn.ny.chip": "새해 선물",
   "sn.ny.text": "상자 안에 {coins} 코인이 들어 있어요. 열고 축제를 시작하세요!",
@@ -113,12 +110,5 @@
   "sn.banner.title": "새해 선물: {coins} 코인",
   "sn.banner.text": "산타가 모두에게 선물을 가져왔어요. 1월 14일까지 받으세요!",
   "sn.banner.done": "받았어요 — 즐거운 연말 되세요!",
-  "sn.guest.textFr": "가입하면 환영 선물 {bonus} 코인, 매주 금요일 {coins} 코인 더!",
-  "sn.mute": "음악 끄기",
-  "sn.unmute": "음악 켜기",
-  "sn.set.title": "연말 장식",
-  "sn.set.fly": "산타 비행",
-  "sn.set.flyHint": "사이트를 열 때와 20분마다 산타가 썰매를 타고 화면을 날아갑니다. 꺼도 선물은 구석에서 기다립니다.",
-  "sn.set.music": "산타 음악",
-  "sn.set.musicHint": "날아가는 동안 축제 노래가 잔잔하게 흐릅니다."
+  "sn.guest.textFr": "가입하면 환영 선물 {bonus} 코인, 매주 금요일 {coins} 코인 더!"
 }

@@ -96,9 +96,6 @@
   "pk.err.already": "Ya has usado un código",
   "pk.err.register": "Regístrate para usar el código",
   "pk.err.generic": "No se pudo comprobar el código; inténtalo de nuevo",
-  "sn.bubble": "¡Papá Noel te dejó un regalo!",
-  "sn.giftAria": "Regalo de Papá Noel: {coins} monedas — abrir",
-  "sn.hide": "Ocultar",
   "sn.title": "¡Papá Noel te trajo un regalo!",
   "sn.ny.chip": "Regalo de Año Nuevo",
   "sn.ny.text": "Dentro hay {coins} monedas. ¡Ábrelo y que empiece la fiesta!",
@@ -113,12 +110,5 @@
   "sn.banner.title": "Regalo de Año Nuevo: {coins} monedas",
   "sn.banner.text": "Papá Noel trajo un regalo para todos. ¡Recógelo antes del 14 de enero!",
   "sn.banner.done": "Recibido — ¡felices fiestas!",
-  "sn.guest.textFr": "Regístrate: {bonus} monedas de bienvenida y {coins} más cada viernes.",
-  "sn.mute": "Silenciar la música",
-  "sn.unmute": "Activar la música",
-  "sn.set.title": "Decoración festiva",
-  "sn.set.fly": "Papá Noel sobrevuela",
-  "sn.set.flyHint": "Papá Noel cruza la pantalla en su trineo al abrir el sitio y cada 20 minutos. Si lo desactivas, los regalos siguen esperando en la esquina.",
-  "sn.set.music": "Música de Papá Noel",
-  "sn.set.musicHint": "Mientras vuela suena bajito una canción festiva."
+  "sn.guest.textFr": "Regístrate: {bonus} monedas de bienvenida y {coins} más cada viernes."
 }

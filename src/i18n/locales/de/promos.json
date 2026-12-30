@@ -96,9 +96,6 @@
   "pk.err.already": "Du hast schon einen Code eingelöst",
   "pk.err.register": "Registriere dich, um den Code zu nutzen",
   "pk.err.generic": "Code konnte nicht geprüft werden — bitte erneut versuchen",
-  "sn.bubble": "Der Weihnachtsmann hat dir ein Geschenk dagelassen!",
-  "sn.giftAria": "Geschenk vom Weihnachtsmann: {coins} Coins – öffnen",
-  "sn.hide": "Ausblenden",
   "sn.title": "Der Weihnachtsmann hat dir ein Geschenk gebracht!",
   "sn.ny.chip": "Neujahrsgeschenk",
   "sn.ny.text": "Darin sind {coins} Coins. Öffne es – die Feier kann beginnen!",
@@ -113,12 +110,5 @@
   "sn.banner.title": "Neujahrsgeschenk: {coins} Coins",
   "sn.banner.text": "Der Weihnachtsmann hat für alle ein Festgeschenk. Hol es dir bis zum 14. Januar!",
   "sn.banner.done": "Abgeholt – frohe Feiertage!",
-  "sn.guest.textFr": "Registriere dich: {bonus} Coins als Willkommensgeschenk und jeden Freitag {coins} mehr.",
-  "sn.mute": "Musik stummschalten",
-  "sn.unmute": "Musik abspielen",
-  "sn.set.title": "Festliche Deko",
-  "sn.set.fly": "Weihnachtsmann fliegt vorbei",
-  "sn.set.flyHint": "Der Weihnachtsmann fliegt mit seinem Schlitten über den Bildschirm, wenn du die Seite öffnest, und alle 20 Minuten. Ausgeschaltet warten Geschenke trotzdem in der Ecke.",
-  "sn.set.music": "Musik des Weihnachtsmanns",
-  "sn.set.musicHint": "Während er fliegt, läuft leise ein Festlied."
+  "sn.guest.textFr": "Registriere dich: {bonus} Coins als Willkommensgeschenk und jeden Freitag {coins} mehr."
 }

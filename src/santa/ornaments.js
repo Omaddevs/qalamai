@@ -2,7 +2,7 @@
 //
 // Each ornament hangs on a string that behaves like a short elastic cord: it sways in a light breeze,
 // can be grabbed and pulled (the string stretches and snaps back), flicked so it spins, and it clinks
-// against its neighbours with a small glass-bell sound (off when the Qorbobo music is muted).
+// against its neighbours with a small glass-bell sound.
 //
 // The ornaments are painted once into sprites (gradients, glitter, gold) and then only moved, so a
 // frame costs a handful of drawImage calls. The canvas takes no pointer events: the window listens

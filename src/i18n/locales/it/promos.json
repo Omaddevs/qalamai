@@ -96,9 +96,6 @@
   "pk.err.already": "Hai già usato un codice",
   "pk.err.register": "Registrati per usare il codice",
   "pk.err.generic": "Impossibile verificare il codice, riprova",
-  "sn.bubble": "Babbo Natale ti ha lasciato un regalo!",
-  "sn.giftAria": "Regalo di Babbo Natale: {coins} coin — apri",
-  "sn.hide": "Nascondi",
   "sn.title": "Babbo Natale ti ha portato un regalo!",
   "sn.ny.chip": "Regalo di Capodanno",
   "sn.ny.text": "Dentro ci sono {coins} coin. Aprilo e che la festa abbia inizio!",
@@ -113,12 +110,5 @@
   "sn.banner.title": "Regalo di Capodanno: {coins} coin",
   "sn.banner.text": "Babbo Natale ha un regalo per tutti. Ritiralo entro il 14 gennaio!",
   "sn.banner.done": "Ricevuto — buone feste!",
-  "sn.guest.textFr": "Registrati: {bonus} coin di benvenuto e altri {coins} ogni venerdì.",
-  "sn.mute": "Disattiva la musica",
-  "sn.unmute": "Attiva la musica",
-  "sn.set.title": "Decorazioni festive",
-  "sn.set.fly": "Babbo Natale vola",
-  "sn.set.flyHint": "Babbo Natale attraversa lo schermo con la slitta quando apri il sito e ogni 20 minuti. Se lo disattivi, i regali aspettano comunque nell’angolo.",
-  "sn.set.music": "Musica di Babbo Natale",
-  "sn.set.musicHint": "Mentre vola suona piano una canzone di festa."
+  "sn.guest.textFr": "Registrati: {bonus} coin di benvenuto e altri {coins} ogni venerdì."
 }

@@ -31,8 +31,6 @@ import TabletShowcase from './TabletShowcase.jsx'
 // The template wall draws real slides, so it needs the slide renderer and the whole template catalog
 // (~600 KB). It loads on its own after the page is up, which keeps the landing's first download small;
 // the placeholder holds its place so nothing jumps. The hero shows the app on a tablet (TabletShowcase).
-// New Year season: Qorbobo flies over the landing and drops a gift that invites to sign up
-const SantaSky = lazy(() => import('../santa/SantaSky.jsx'))
 const TemplateShowcase = lazy(() => import('./TemplateShowcase.jsx').then((m) => ({ default: m.TemplateShowcase })))
 import './landing.css'
 
@@ -561,24 +559,6 @@ export default function Landing({ page = 'home', onStart, onLogin }) {
     requestAnimationFrame(() => scrollToId(id))
   }, [])
   const Sections = useMemo(() => sectionsOf(page, meta), [page, meta])
-  // client only (the page is also prerendered): the season and the screen size are the visitor's
-  const [santa, setSanta] = useState(null)
-  // he comes only when there is a gift to talk about: the New Year gift (once the admin has switched
-  // it on) or a Friday; the box invites to sign up
-  useEffect(() => {
-    if (page !== 'home' || !inSnowSeason()) return
-    let live = true
-    fetch(apiUrl('/api/v1/promos/public'))
-      .then((r) => (r.ok ? r.json() : null))
-      .then((p) => {
-        if (!live || !p) return
-        const kind = p.newYear?.enabled && p.newYear.active ? 'ny' : p.friday?.enabled && p.friday.today ? 'friday' : null
-        if (kind) setSanta({ phone: window.matchMedia('(max-width: 640px)').matches, gifts: [{ kind, coins: kind === 'ny' ? p.newYear.coins : p.friday.coins }] })
-      }, () => {})
-    return () => {
-      live = false
-    }
-  }, [page])
   const ownH1 = meta?.toolPage || meta?.productPage || meta?.aboutPage || meta?.newsPost || page === 'tools' // these pages show their heading themselves
   return (
     <>
@@ -615,12 +595,6 @@ export default function Landing({ page = 'home', onStart, onLogin }) {
         <Footer onStart={onStart} onLogin={onLogin} />
       </div>
     </div>
-    {/* outside .lp: its plain-button reset would strip the gift dialog's buttons */}
-    {santa && (
-      <Suspense fallback={null}>
-        <SantaSky guest gifts={santa.gifts} phone={santa.phone} onSignup={onStart} />
-      </Suspense>
-    )}
     </>
   )
 }

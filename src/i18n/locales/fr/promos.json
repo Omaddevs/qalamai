@@ -96,9 +96,6 @@
   "pk.err.already": "Tu as déjà utilisé un code promo",
   "pk.err.register": "Inscris-toi pour utiliser le code",
   "pk.err.generic": "Impossible de vérifier le code — réessaie",
-  "sn.bubble": "Le Père Noël vous a laissé un cadeau !",
-  "sn.giftAria": "Cadeau du Père Noël : {coins} coins — ouvrir",
-  "sn.hide": "Masquer",
   "sn.title": "Le Père Noël vous apporte un cadeau !",
   "sn.ny.chip": "Cadeau du Nouvel An",
   "sn.ny.text": "Il y a {coins} coins à l’intérieur. Ouvrez-le et que la fête commence !",
@@ -113,12 +110,5 @@
   "sn.banner.title": "Cadeau du Nouvel An : {coins} coins",
   "sn.banner.text": "Le Père Noël a un cadeau pour chacun. À récupérer avant le 14 janvier !",
   "sn.banner.done": "Reçu — joyeuses fêtes !",
-  "sn.guest.textFr": "Inscrivez-vous : {bonus} coins de bienvenue et {coins} de plus chaque vendredi.",
-  "sn.mute": "Couper la musique",
-  "sn.unmute": "Activer la musique",
-  "sn.set.title": "Décorations de fête",
-  "sn.set.fly": "Le Père Noël passe en volant",
-  "sn.set.flyHint": "Le Père Noël traverse l’écran en traîneau à l’ouverture du site et toutes les 20 minutes. Désactivé, les cadeaux attendent quand même dans le coin.",
-  "sn.set.music": "Musique du Père Noël",
-  "sn.set.musicHint": "Une chanson de fête joue doucement pendant qu’il vole."
+  "sn.guest.textFr": "Inscrivez-vous : {bonus} coins de bienvenue et {coins} de plus chaque vendredi."
 }

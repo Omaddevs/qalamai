@@ -146,8 +146,7 @@
     --ink-2: #4b5160;
     color: var(--ink);
     border-radius: 24px;
-    background: conic-gradient(
-      from var(--hx-a),
+    --hx-ring-bg: conic-gradient(
       rgba(255, 255, 255, 0.16) 0turn,
       rgba(255, 255, 255, 0.16) 0.55turn,
       #e2f98f 0.66turn,

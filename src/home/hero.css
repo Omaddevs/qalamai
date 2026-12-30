@@ -1,12 +1,5 @@
 /* ═════════════ Hero — light editorial scene, alive ═════════════ */
 
-/* Animatable angle for the composer's travelling light (falls back to a static border). */
-@property --hx-a {
-  syntax: '<angle>';
-  inherits: true;
-  initial-value: 0deg;
-}
-
 .hx {
   --mx: 0;
   --my: 0;
@@ -448,15 +441,9 @@
 
 /* ───────────── Composer ───────────── */
 .hx-composer {
-  --hx-a: 0deg;
-  position: relative;
-  z-index: 5;
-  isolation: isolate;
-  width: 100%;
-  padding: 1.5px;
-  border-radius: 24px;
-  background: conic-gradient(
-    from var(--hx-a),
+  /* the light running round the edge; .hx-ring and .hx-glow turn it with a transform, which the GPU
+     does alone (animating the gradient's angle repainted the card and its halo on every frame) */
+  --hx-ring-bg: conic-gradient(
     #e2ded5 0turn,
     #e2ded5 0.56turn,
     #e2f98f 0.66turn,
@@ -465,8 +452,14 @@
     #e2f98f 0.93turn,
     #e2ded5 1turn
   );
+  position: relative;
+  z-index: 5;
+  isolation: isolate;
+  width: 100%;
+  padding: 1.5px;
+  border-radius: 24px;
   box-shadow: 0 1px 2px rgba(15, 17, 21, 0.05), 0 30px 60px -34px rgba(15, 17, 21, 0.42);
-  animation: hx-rise 0.8s 0.55s backwards, hx-spin 6s linear infinite;
+  animation: hx-rise 0.8s 0.55s backwards;
   transition: box-shadow 0.3s;
 }
 
@@ -474,8 +467,30 @@
   box-shadow: 0 1px 2px rgba(15, 17, 21, 0.05), 0 34px 70px -32px rgba(198, 244, 50, 1);
 }
 
+/* the edge: a clipped square of the light turning behind the white card */
+.hx-ring {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.hx-ring::before,
+.hx-glow::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 160%;
+  aspect-ratio: 1;
+  margin: -80% 0 0 -80%;
+  background: var(--hx-ring-bg);
+  animation: hx-spin 6s linear infinite;
+  will-change: transform;
+}
 @keyframes hx-spin {
-  to { --hx-a: 360deg; }
+  to { transform: rotate(1turn); }
 }
 
 /* the same light, blurred into a soft halo behind the card */
@@ -483,9 +498,15 @@
   position: absolute;
   inset: 16px 7% -6px;
   z-index: -1;
+  overflow: hidden;
   border-radius: inherit;
+  filter: blur(30px);
+  opacity: 0.26;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+.hx-glow::before {
   background: conic-gradient(
-    from var(--hx-a),
     transparent 0turn,
     transparent 0.52turn,
     var(--brand) 0.66turn,
@@ -494,10 +515,6 @@
     #fdba74 0.93turn,
     transparent 1turn
   );
-  filter: blur(30px);
-  opacity: 0.26;
-  transition: opacity 0.4s;
-  pointer-events: none;
 }
 
 .hx-composer:hover .hx-glow {

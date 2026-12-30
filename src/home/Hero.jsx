@@ -97,6 +97,11 @@ function useTypewriter(words, active) {
   return text
 }
 
+/** The typed example on its own, so each letter re-renders this span and not the whole hero. */
+function TypedExample({ words }) {
+  return useTypewriter(words, true)
+}
+
 /** −  10 slayd  + — walks through the blueprint's allowed values. */
 function Stepper({ c, value, onChange, opts }) {
   const i = c.options.indexOf(value)
@@ -338,7 +343,6 @@ export default function Hero({ mode, onMode, q, onQ, inputRef, typeLabel, onType
   const [titulOpen, setTitulOpen] = useState(false)
   // bp.examples is a getter that builds a new array each time — keep one per type for the typewriter
   const examples = useMemo(() => bp.examples, [bp])
-  const typed = useTypewriter(examples, mode === 'ai' && !q && !focused)
 
   // the template picked for this type on the Templates page (or here): a design for A4 types,
   // a slide template for the slide types
@@ -595,6 +599,7 @@ export default function Hero({ mode, onMode, q, onQ, inputRef, typeLabel, onType
 
         {/* ───── Composer ───── */}
         <form className={`hx-composer ${mode} ${focused ? 'focus' : ''} ${topic ? 'filled' : ''}`} onSubmit={submit}>
+          <span className="hx-ring" aria-hidden="true" />
           <span className="hx-glow" aria-hidden="true" />
           <div className="hx-composer-in">
             <div className="hx-field">
@@ -617,7 +622,7 @@ export default function Hero({ mode, onMode, q, onQ, inputRef, typeLabel, onType
               />
               {mode === 'ai' && !q && !focused && !fromFile && (
                 <span className="hx-ph" aria-hidden="true">
-                  <span className="hx-ph-label">{bp.label}:</span> {typed}
+                  <span className="hx-ph-label">{bp.label}:</span> <TypedExample words={examples} />
                   <i className="hx-caret" />
                 </span>
               )}

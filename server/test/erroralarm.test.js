@@ -71,3 +71,13 @@ test('error alarm: fingerprint ignores numbers and ids, stack keeps own frames',
   const st = 'Error: x\n    at a (/app/node_modules/pg/index.js:1:1)\n    at b (/app/src/modules/files/service.js:10:5)'
   assert.equal(shortStack(st), '(src/modules/files/service.js:10:5)'.replace('(', 'at b ('))
 })
+
+test('browser errors from in-app browser / extension scripts are not ours', async () => {
+  const { foreignStack } = await import('../src/modules/admin/routes.js')
+  const iab = 'at sendDataToNative (iabjs://navigation_performance_logger_android:1:11722)\nat iabjs://navigation_performance_logger_android:1:20806'
+  assert.equal(foreignStack(iab), true)
+  assert.equal(foreignStack('at x (chrome-extension://abc/content.js:1:2)'), true)
+  assert.equal(foreignStack('at a (https://qalamai.uz/assets/index-Bk.js:1:2)\nat iabjs://x:1:1'), false)
+  assert.equal(foreignStack('f@https://qalamai.uz/assets/App-x.js:3:4'), false)
+  assert.equal(foreignStack(''), false)
+})

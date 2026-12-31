@@ -723,7 +723,20 @@ export async function trackRoutes(app) {
  */
 /** Browser errors nobody can fix: lost connections, other people's scripts, old tabs after a deploy. */
 const UI_NOISE =
-  /^Script error\.?$|^resource failed$|ResizeObserver loop|Failed to fetch|Load failed|NetworkError|Network request failed|AbortError|aborted|dynamically imported module|Importing a module script failed|ChunkLoadError|Loading chunk|Unable to preload CSS|does not provide an export named|cancelled|Non-Error promise rejection|webkit\.messageHandlers|__gCrWeb|instantSearchSDKJSBridge/i
+  /^Script error\.?$|^resource failed$|ResizeObserver loop|Failed to fetch|Load failed|NetworkError|Network request failed|AbortError|aborted|dynamically imported module|Importing a module script failed|ChunkLoadError|Loading chunk|Unable to preload CSS|does not provide an export named|cancelled|Non-Error promise rejection|webkit\.messageHandlers|Java object is gone|Java bridge method|__gCrWeb|instantSearchSDKJSBridge/i
+
+/**
+ * A stack whose frames are all someone else's code: scripts an in-app browser (Instagram/Facebook
+ * «iabjs://»), a browser extension or a web view injected into the page. Our own frames are under
+ * /assets/ (the build) or /src/ (dev).
+ */
+export function foreignStack(st) {
+  const frames = String(st ?? '')
+    .split('\n')
+    .filter((l) => /[a-z][a-z0-9+.-]*:\/\//i.test(l))
+  if (!frames.length) return false
+  return !frames.some((l) => /\/assets\/|\/src\//.test(l) && /https?:\/\//.test(l))
+}
 
 export async function uiErrorRoutes(app) {
   app.post(
@@ -750,7 +763,7 @@ export async function uiErrorRoutes(app) {
       const { m, st, cs, p, b, k } = req.body ?? {}
       req.log.warn({ ui: { message: m, stack: st, components: cs, page: p, build: b, kind: k } }, 'ui error')
       // told to the bot's admins too, unless it is browser noise we can't fix (lib/errorAlarm.js)
-      if (m && !UI_NOISE.test(m) && !/extension:\/\//.test(st ?? '')) {
+      if (m && !UI_NOISE.test(m) && !foreignStack(st)) {
         const ua = String(req.headers['user-agent'] ?? '')
         const browser = ua.match(/(Edg|OPR|YaBrowser|SamsungBrowser|Firefox|Chrome|Version)\/[\d.]+/)?.[0]?.replace('Version', 'Safari') ?? ua.slice(0, 60)
         const device = /iPhone|iPad|Android|Windows|Mac OS X|Linux/.exec(ua)?.[0] ?? ''

@@ -66,13 +66,15 @@ export function setTheme(next) {
 /** Light ⇄ dark (from 'system' it goes to the opposite of what is shown). */
 export const toggleTheme = () => setTheme(resolvedTheme() === 'dark' ? 'light' : 'dark')
 
-/** Snow falls from 1 December to 15 January, unless switched off; switched on, it falls all year. */
+/** The New Year season (1 December – 15 January): festive logo, splash and the snow switch. */
 export function inSnowSeason(d = new Date()) {
   const m = d.getMonth()
   return m === 11 || (m === 0 && d.getDate() <= 15)
 }
 
-export const snowOn = () => (snowPref === 'auto' ? inSnowSeason() : snowPref === 'on')
+// Snow is off unless switched on (it made phones stutter); phones never get it, they have no switch
+const phone = () => typeof window !== 'undefined' && !!window.matchMedia?.('(max-width: 640px)').matches
+export const snowOn = () => snowPref === 'on' && !phone()
 
 export function setSnow(on) {
   snowPref = on ? 'on' : 'off'

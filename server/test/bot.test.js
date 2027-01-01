@@ -351,6 +351,15 @@ test('compulsory subscription: channels by link, @name, id or forward; users mus
   assert.ok(calls.some((c) => c.method === 'deleteMessage' && c.chat_id === 7002))
   assert.match(lastTo(7002).text, /What shall we prepare/)
 
+  // a student from a test's link: the channels first, then straight to the test
+  const st = user(7302, { language_code: 'en' })
+  await say(st, { text: '/start t_botquiz1' })
+  assert.match(lastTo(7302).text, /subscribe to the channels/)
+  members.add('-1001:7302')
+  members.add('-1002000:7302')
+  await press(st, 'sub:check', 91)
+  assert.equal(new URL(lastTo(7302).reply_markup.inline_keyboard[0][0].web_app.url).pathname, '/t/botquiz1')
+
   // admins are never stopped; removing the channels turns it off
   await press(boss, 'adm:chdel:-1001')
   await press(boss, 'adm:chdel:-1002000')

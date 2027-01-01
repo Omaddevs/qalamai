@@ -184,7 +184,12 @@ export function createQalamBot({ db, api, auth, promos, config, storage, log, pa
     const chatId = msg.chat.id
     // a teacher's test (t.me/<bot>?start=t_<code>): the test's card at once — the Mini App makes the account
     const quizCode = /^t_([a-z0-9]{6,12})$/.exec(payload ?? '')?.[1]
-    if (quizCode) return showQuiz(chatId, langOf(bu, msg.from), quizCode)
+    if (quizCode) {
+      const lang = langOf(bu, msg.from)
+      // the compulsory channels first; the test waits until «Tekşiriş» passes
+      if (await gate(chatId, bu, lang)) return pendingQuiz.set(bu.telegramId, { code: quizCode, at: Date.now() })
+      return showQuiz(chatId, lang, quizCode)
+    }
     const ref = /^r_([A-Z2-9]{6,10})$/i.exec(payload ?? '')?.[1]?.toUpperCase()
     if (ref && REF_CODE_RE.test(ref) && !bu.userId && !bu.refCode) {
       await db.update(botUsers).set({ refCode: ref }).where(eq(botUsers.telegramId, bu.telegramId))
@@ -275,6 +280,9 @@ export function createQalamBot({ db, api, auth, promos, config, storage, log, pa
   }
 
   /* ───────── tests («Test yaratiş») ───────── */
+
+  /** A test link opened before the compulsory channels were joined: telegramId → { code, at }. */
+  const pendingQuiz = new Map()
 
   /** The student's card of an open test, with the button that opens /t/<code> in the Mini App. */
   async function showQuiz(chatId, lang, code) {
@@ -447,6 +455,10 @@ export function createQalamBot({ db, api, auth, promos, config, storage, log, pa
       }
       await answer(q, plain(lang, 'subOk'))
       if (q.message) await api.call('deleteMessage', { chat_id: chatId, message_id: q.message.message_id }).catch(() => {})
+      // came through a test's link: the test, not the registration
+      const waiting = pendingQuiz.get(bu.telegramId)
+      pendingQuiz.delete(bu.telegramId)
+      if (waiting && Date.now() - waiting.at < STATE_TTL_MS * 2) return showQuiz(chatId, lang, waiting.code)
       if (!bu.lang && !bu.userId) return pickLanguage(chatId, lang)
       return proceed(chatId, bu, lang)
     }

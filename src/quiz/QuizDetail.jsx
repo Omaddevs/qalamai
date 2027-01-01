@@ -4,12 +4,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeft, Copy, Check, QrCode, TelegramLogo, Eye, Play, Lock, LockOpen, Trash, DownloadSimple, MicrosoftExcelLogo, MicrosoftWordLogo, Users, ChartLineUp, Trophy, Timer, Warning,
-  MagnifyingGlass, ArrowsClockwise, PencilSimple, Plus, CaretUp, CaretDown, X, CheckCircle, XCircle, SignOut, FloppyDisk, LockSimple, Exam, Sliders, ListChecks, ChartBar, Info,
+  MagnifyingGlass, ArrowsClockwise, PencilSimple, Plus, CaretUp, CaretDown, X, CheckCircle, XCircle, SignOut, FloppyDisk, LockSimple, Exam, Sliders, ListChecks, ChartBar, Info, Robot,
 } from '@phosphor-icons/react'
 import { formatDate, formatNumber, t } from '../i18n/index.js'
 import { saveBlob } from '../lib/saveFile.js'
 import { LETTERS, QUIZ_MAX_SCORES, QUIZ_REVEAL, QUIZ_TIMES, gradeOf } from '../../shared/quiz.js'
-import { deleteQuiz, getAttempt, getQuiz, quizLink, resetAttempt, updateQuiz } from './api.js'
+import { deleteQuiz, getAttempt, getQuiz, quizBotLink, quizLink, resetAttempt, updateQuiz } from './api.js'
 import { Grade, StatusChip, clock, fullName, spent, timeText } from './parts.jsx'
 
 const REFRESH_MS = 12_000
@@ -62,8 +62,11 @@ function SharePanel({ quiz, onStatus, busy }) {
   const link = quizLink(quiz.code)
   const [copied, copy] = useCopy()
   const [codeCopied, copyCode] = useCopy()
+  const [botCopied, copyBot] = useCopy()
   const [qr, setQr] = useState(false)
-  const tg = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(t('qz.shareText', { title: quiz.title }))}`
+  const bot = quizBotLink(quiz.code)
+  // shared inside Telegram, the bot's link is quicker: no sign-up, the test opens in the Mini App
+  const tg = `https://t.me/share/url?url=${encodeURIComponent(bot)}&text=${encodeURIComponent(t('qz.shareText', { title: quiz.title }))}`
 
   if (quiz.status === 'draft') {
     return (
@@ -99,6 +102,9 @@ function SharePanel({ quiz, onStatus, busy }) {
           <a className="qz-btn ghost sm tg" href={tg} target="_blank" rel="noreferrer">
             <TelegramLogo size={15} weight="fill" /> Telegram
           </a>
+          <button type="button" className="qz-btn ghost sm tg" onClick={() => copyBot(bot)} title={t('qz.botHint')}>
+            {botCopied ? <Check size={15} weight="bold" /> : <Robot size={15} weight="bold" />} {botCopied ? t('qz.copied') : t('qz.botLink')}
+          </button>
           <button type="button" className={`qz-btn ghost sm ${qr ? 'on' : ''}`} onClick={() => setQr(!qr)}>
             <QrCode size={15} weight="bold" /> QR
           </button>

@@ -12,6 +12,8 @@ export const resetAttempt = (id, aid) => api.del(`/quizzes/${encodeURIComponent(
 
 /** The public address students open. */
 export const quizLink = (code) => `${window.location.origin}/t/${code}`
+/** The same test through the Telegram bot: one tap opens it in the Mini App, already signed in. */
+export const quizBotLink = (code) => `https://t.me/qalamaii_bot?start=t_${code}`
 
 /* ───────── the student's page (/t/<code>) ───────── */
 /** The test's cover; with the student's own run or result when they are signed in. */

@@ -29,8 +29,8 @@ export const BOT_TYPES = [
 const TYPE_BY_ID = Object.fromEntries(BOT_TYPES.map((x) => [x.id, x]))
 export const botType = (id) => TYPE_BY_ID[id] ?? null
 
-/** The site's free tools behind the bot's buttons: the file studio, image → PNG, the alphabet converter. */
-export const BOT_TOOLS = ['files', 'png', 'alifbo']
+/** The site's tools behind the bot's buttons: the file studio, image → PNG, the alphabet converter, «Test yaratiş». */
+export const BOT_TOOLS = ['files', 'png', 'alifbo', 'test']
 
 /** Menu buttons other than the types. */
 const MENU_KEYS = ['balanceBtn', 'promosBtn', 'inviteBtn', 'langBtn']
@@ -58,6 +58,7 @@ export function mainKeyboard(lang) {
     keyboard: [
       [b('type.kurs'), b('type.mustaqil')],
       [b('type.referat'), b('type.prezentatsiya')],
+      [b('tool.test')],
       [b('type.diplom'), b('type.dissertatsiya')],
       [b('type.maqola'), b('tool.files')],
       [b('tool.png'), b('tool.alifbo')],

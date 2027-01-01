@@ -51,7 +51,12 @@ function Stepper({ value, onChange, min, max }) {
 function Composer({ free, onMade, notify }) {
   const { coins } = useWallet()
   const [mode, setMode] = useState('topic') // topic | file
-  const [topic, setTopic] = useState('')
+  const [topic, setTopic] = useState(() => {
+    // the topic typed in the Telegram bot («Test yaratiş»), handed over by src/tgapp.js
+    const v = sessionStorage.getItem('qalamai.qz.topic') ?? ''
+    sessionStorage.removeItem('qalamai.qz.topic')
+    return v
+  })
   const [doc, setDoc] = useState(null)
   const [reading, setReading] = useState(false)
   const [drag, setDrag] = useState(false)

@@ -77,6 +77,8 @@ export default {
   "qz.publish": { uz: "Eʼlon qiliş", ru: "Опубликовать", en: "Publish", kk: "Жариялау", ky: "Жарыялоо", tg: "Нашр кардан" },
   "qz.linkLabel": { uz: "Öquvçilar uçun havola", ru: "Ссылка для студентов", en: "Link for students", kk: "Студенттерге арналған сілтеме", ky: "Студенттер үчүн шилтеме", tg: "Пайванд барои донишҷӯён" },
   "qz.copy": { uz: "Nusxa oliş", ru: "Копировать", en: "Copy", kk: "Көшіру", ky: "Көчүрүү", tg: "Нусха бардоштан" },
+  "qz.botLink": { uz: "Bot havolasi", ru: "Ссылка на бота", en: "Bot link", kk: "Бот сілтемесі", ky: "Бот шилтемеси", tg: "Пайванди бот" },
+  "qz.botHint": { uz: "Telegram bot orqali: öquvçi röyxatdan ötmasdan bir bosişda testni oçadi", ru: "Через Telegram-бота: студент открывает тест в одно касание, без регистрации", en: "Through the Telegram bot: students open the test in one tap, no sign-up", kk: "Telegram бот арқылы: студент тіркелмей-ақ тестті бір басумен ашады", ky: "Telegram бот аркылуу: студент катталбай эле тестти бир басуу менен ачат", tg: "Тавассути боти Telegram: донишҷӯ бе бақайдгирӣ тестро бо як зарба мекушояд" },
   "qz.copied": { uz: "Nusxalandi", ru: "Скопировано", en: "Copied", kk: "Көшірілді", ky: "Көчүрүлдү", tg: "Нусха шуд" },
   "qz.code": { uz: "Kod", ru: "Код", en: "Code", kk: "Код", ky: "Код", tg: "Рамз" },
   "qz.codeHint": { uz: "Doskaga yozing: qalamai.uz/t/ + kod", ru: "Напишите на доске: qalamai.uz/t/ + код", en: "Write it on the board: qalamai.uz/t/ + code", kk: "Тақтаға жазыңыз: qalamai.uz/t/ + код", ky: "Доскага жазыңыз: qalamai.uz/t/ + код", tg: "Дар тахта нависед: qalamai.uz/t/ + рамз" },

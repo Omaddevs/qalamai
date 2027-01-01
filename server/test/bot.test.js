@@ -131,7 +131,7 @@ test('menu: every document type the site writes plus the files, PNG and alphabet
   const me = user(7001) // registered above, language ru
   const menu = calls.filter((c) => c.method === 'sendMessage' && c.reply_markup?.keyboard).at(-1).reply_markup.keyboard.flat().map((b) => b.text)
   for (const id of ['kurs', 'mustaqil', 'referat', 'prezentatsiya', 'diplom', 'dissertatsiya', 'maqola']) assert.ok(menu.includes(plain('ru', `type.${id}`)), id)
-  assert.ok(menu.includes(plain('ru', 'tool.files')) && menu.includes(plain('ru', 'tool.png')) && menu.includes(plain('ru', 'tool.alifbo')))
+  assert.ok(menu.includes(plain('ru', 'tool.files')) && menu.includes(plain('ru', 'tool.png')) && menu.includes(plain('ru', 'tool.alifbo')) && menu.includes(plain('ru', 'tool.test')))
 
   await say(me, { text: plain('ru', 'tool.files') })
   const files = new URL(lastTo(7001).reply_markup.inline_keyboard[0][0].web_app.url)
@@ -173,6 +173,36 @@ test('menu: every document type the site writes plus the files, PNG and alphabet
   const ready = lastTo(7001)
   assert.match(ready.text, /400 QalamCoin/)
   assert.equal(new URL(ready.reply_markup.inline_keyboard[0][0].web_app.url).searchParams.get('type'), 'Diplom işi')
+})
+
+test('Test yaratiş: the menu button opens the composer; a typed topic goes along; t_<code> opens the student test', async () => {
+  const me = user(7001) // registered above, language ru
+  await say(me, { text: plain('ru', 'tool.test') })
+  const open = new URL(lastTo(7001).reply_markup.inline_keyboard[0][0].web_app.url)
+  assert.equal(open.searchParams.get('open'), 'tests')
+  await say(me, { text: 'Termodinamika qonunlari' })
+  const withTopic = new URL(lastTo(7001).reply_markup.inline_keyboard[0][0].web_app.url)
+  assert.equal(withTopic.searchParams.get('topic'), 'Termodinamika qonunlari')
+  assert.match(lastTo(7001).text, /Termodinamika qonunlari/)
+
+  // a student, not registered in the bot: the test's card at once, the Mini App on /t/<code>
+  const { schema } = await import('../src/db/index.js')
+  const teacher = await srv.app.ctx.db.query.users.findFirst({ where: (t, { eq }) => eq(t.telegramId, '7001') })
+  const questions = [{ id: 'q1', q: 'Savol?', o: ['A', 'B', 'C'], a: 0 }]
+  await srv.app.ctx.db.insert(schema.quizzes).values({ id: 'qz_bot1', userId: teacher.id, code: 'botquiz1', title: 'Fizika <1>', topic: 'x', lang: 'uz', questions, timeLimit: 25, status: 'open' })
+  await srv.app.ctx.db.insert(schema.quizzes).values({ id: 'qz_bot2', userId: teacher.id, code: 'botquiz2', title: 'Yopiq', topic: 'x', lang: 'uz', questions, status: 'closed' })
+  const st = user(7301, { language_code: 'en' })
+  await say(st, { text: '/start t_botquiz1' })
+  const card = lastTo(7301)
+  assert.match(card.text, /Fizika &lt;1&gt;/, 'the title is escaped')
+  assert.match(card.text, /25 min/)
+  const url = new URL(card.reply_markup.inline_keyboard[0][0].web_app.url)
+  assert.equal(url.pathname, '/t/botquiz1')
+  assert.equal(url.searchParams.get('tgapp'), '1')
+  await say(st, { text: '/start t_botquiz2' })
+  assert.equal(lastTo(7301).text, plain('en', 'quizGone'))
+  await say(st, { text: '/start t_nosuch99' })
+  assert.equal(lastTo(7301).text, plain('en', 'quizGone'))
 })
 
 test('invite link: a friend registers through t.me/<bot>?start=r_<code> → the inviter gets coins and a message', async () => {

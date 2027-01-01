@@ -1,5 +1,5 @@
 // QalamAI as the Telegram bot's Mini App («Ilova», and the «✨ Ilovada yaratiş» buttons).
-// The bot opens https://qalamai.uz/?tgapp=1&lang=…[&type=…&topic=…[&pages=…] | &open=coins|files|alifbo]; Telegram adds
+// The bot opens https://qalamai.uz/?tgapp=1&lang=…[&type=…&topic=…[&pages=…] | &open=coins|files|alifbo|tests] or /t/<code>?tgapp=1; Telegram adds
 // #tgWebAppData=… to it. Telegram's script turns that into a signed `initData`, which the API
 // exchanges for a session — so the app opens signed in, in the bot's language (?lang= is read by
 // src/i18n), on the screen the bot asked for.
@@ -61,11 +61,17 @@ export async function startTelegramApp() {
     sessionStorage.setItem('qalamai.aiType', JSON.stringify({ type, topic, ...(pages ? { pages } : {}) }))
   } else if (q.get('open') === 'files' || q.get('open') === 'alifbo') {
     sessionStorage.setItem('qalamai.tab', q.get('open'))
+  } else if (q.get('open') === 'tests') {
+    // «Test yaratiş»: the teacher's composer, with the topic typed in the bot
+    sessionStorage.setItem('qalamai.tab', 'tests')
+    if (topic) sessionStorage.setItem('qalamai.qz.topic', topic)
   } else if (q.get('open') === 'coins') {
     import('./coins.js').then(({ openCoinShop }) => setTimeout(() => openCoinShop(), 900))
   }
-  // straight into the app (not the landing page); ?lang stays so a reload keeps the language
+  // straight into the app (not the landing page); ?lang stays so a reload keeps the language.
+  // A student's test (/t/<code>, the bot's «Testni boşlaş») stays on its own page.
   const keep = new URLSearchParams({ tgapp: '1', ...(q.get('lang') ? { lang: q.get('lang') } : {}) })
-  window.history.replaceState(null, '', `/?${keep}#/`)
+  const test = /^\/t\/[a-z0-9]{6,12}\/?$/.test(window.location.pathname)
+  window.history.replaceState(null, '', test ? `${window.location.pathname}?${keep}` : `/?${keep}#/`)
   return true
 }

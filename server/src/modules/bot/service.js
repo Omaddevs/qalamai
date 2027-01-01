@@ -20,6 +20,7 @@ import { schema } from '../../db/index.js'
 import { COIN_COSTS, SIGNUP_BONUS, docCost, docPages } from '../../../../shared/coins.js'
 import { REF_CODE_RE, fridayWindow } from '../../../../shared/promos.js'
 import { LANGS, isLang } from '../../../../shared/i18n.js'
+import { QUIZ_CODE_RE } from '../../../../shared/quiz.js'
 import { convert as convertScript, detectScript } from '../../../../shared/alifbo.js'
 import sharp from 'sharp'
 import { ensureAvatar } from '../../lib/avatars.js'
@@ -30,7 +31,7 @@ import { createChannels } from './channels.js'
 import { createPaymentAlerts } from './payments.js'
 import { SCRIPT_BUTTONS, botType, buttonOf, dateIn, langFromTelegram, langKeyboard, mainKeyboard, plain, tx } from './texts.js'
 
-const { botUsers, users, adminSettings } = schema
+const { botUsers, users, adminSettings, quizzes } = schema
 
 const STATE_TTL_MS = 30 * 60_000
 const SETTINGS_KEY = 'bot'
@@ -181,6 +182,9 @@ export function createQalamBot({ db, api, auth, promos, config, storage, log, pa
 
   async function onStart(msg, bu, payload) {
     const chatId = msg.chat.id
+    // a teacher's test (t.me/<bot>?start=t_<code>): the test's card at once — the Mini App makes the account
+    const quizCode = /^t_([a-z0-9]{6,12})$/.exec(payload ?? '')?.[1]
+    if (quizCode) return showQuiz(chatId, langOf(bu, msg.from), quizCode)
     const ref = /^r_([A-Z2-9]{6,10})$/i.exec(payload ?? '')?.[1]?.toUpperCase()
     if (ref && REF_CODE_RE.test(ref) && !bu.userId && !bu.refCode) {
       await db.update(botUsers).set({ refCode: ref }).where(eq(botUsers.telegramId, bu.telegramId))
@@ -270,9 +274,42 @@ export function createQalamBot({ db, api, auth, promos, config, storage, log, pa
     return sendReady(chatId, account, lang, t, st.topic, docPages(t.action, n))
   }
 
+  /* ───────── tests («Test yaratiş») ───────── */
+
+  /** The student's card of an open test, with the button that opens /t/<code> in the Mini App. */
+  async function showQuiz(chatId, lang, code) {
+    const [q] = QUIZ_CODE_RE.test(code)
+      ? await db
+          .select({ title: quizzes.title, topic: quizzes.topic, status: quizzes.status, endsAt: quizzes.endsAt, questions: quizzes.questions, timeLimit: quizzes.timeLimit, teacher: users.name })
+          .from(quizzes)
+          .leftJoin(users, eq(users.id, quizzes.userId))
+          .where(eq(quizzes.code, code))
+          .limit(1)
+      : []
+    const open = q && q.status === 'open' && !(q.endsAt && new Date(q.endsAt) < new Date())
+    if (!open) return send(chatId, tx(lang, 'quizGone'))
+    const url = `${appUrl}/t/${code}?${new URLSearchParams({ tgapp: '1', lang })}`
+    const text = plain(lang, 'quizStart')
+    const button = webApps ? { text, web_app: { url } } : { text, url }
+    return send(
+      chatId,
+      tx(lang, 'quizCard', {
+        title: q.title || q.topic || code,
+        teacher: q.teacher || '—',
+        count: Array.isArray(q.questions) ? q.questions.length : 0,
+        time: q.timeLimit ? plain(lang, 'quizMin', { n: q.timeLimit }) : plain(lang, 'quizNoLimit'),
+      }),
+      { reply_markup: { inline_keyboard: [[button]] } },
+    )
+  }
+
   /* ───────── free tools ───────── */
 
   async function onTool(chatId, bu, lang, id) {
+    if (id === 'test') {
+      setState(bu.telegramId, { await: 'quiz' })
+      return send(chatId, tx(lang, 'testText'), { reply_markup: { inline_keyboard: [[appButton(plain(lang, 'testOpen'), lang, { open: 'tests' })]] } })
+    }
     if (id === 'files') {
       setState(bu.telegramId, null)
       return send(chatId, tx(lang, 'filesText'), { reply_markup: { inline_keyboard: [[appButton(plain(lang, 'filesOpen'), lang, { open: 'files' })]] } })
@@ -479,6 +516,12 @@ export function createQalamBot({ db, api, auth, promos, config, storage, log, pa
 
     const st = getState(bu.telegramId)
     if (st?.await === 'topic' && text && !cmd) return onTopic(chatId, bu, account, lang, st.type, text)
+    if (st?.await === 'quiz' && text && !cmd) {
+      const topic = text.replace(/\s+/g, ' ').trim().slice(0, 200)
+      if ((topic.match(/\p{L}/gu) ?? []).length < 3) return send(chatId, tx(lang, 'topicShort'))
+      setState(bu.telegramId, null)
+      return send(chatId, tx(lang, 'testTopic', { topic }), { reply_markup: { inline_keyboard: [[appButton(plain(lang, 'testOpen'), lang, { open: 'tests', topic })]] } })
+    }
     if (st?.await === 'alifbo' && text && !cmd) {
       const raw = String(msg.text).slice(0, 20_000)
       setState(bu.telegramId, { await: 'alifbo', text: raw })

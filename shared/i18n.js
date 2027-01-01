@@ -206,18 +206,22 @@ export function formatNumber(n, lang = DEFAULT_LANG, opts) {
 export function formatDate(date, lang = DEFAULT_LANG, opts = { day: 'numeric', month: 'long', year: 'numeric' }) {
   const d = date instanceof Date ? date : new Date(date)
   if (Number.isNaN(d.getTime())) return ''
-  // Several engines lack month names for uz/kk/ky/tg; fall back to our own table then.
-  const named = opts.month === 'long' || opts.month === 'short'
-  if (named && MONTHS[lang]) {
-    const m = MONTHS[lang][d.getMonth()]
-    const month = opts.month === 'short' ? m.slice(0, 3) : m
-    const parts = []
-    if (opts.day) parts.push(String(d.getDate()))
-    parts.push(month)
-    if (opts.year) parts.push(String(d.getFullYear()))
-    let s = parts.join(' ')
-    if (opts.hour) s += `, ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
-    return s
+  // Chrome has no month names for uz / kk («2027 M01 1») and no ky / tg at all: our own table then.
+  if (MONTHS[lang]) {
+    const named = opts.month === 'long' || opts.month === 'short'
+    const style = opts.dateStyle // 'full' | 'long' | 'medium' | 'short'
+    const p2 = (n) => String(n).padStart(2, '0')
+    const time = opts.hour || opts.timeStyle ? `${p2(d.getHours())}:${p2(d.getMinutes())}` : ''
+    let day = ''
+    if (style === 'short') day = `${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()}`
+    else if (named || style) {
+      const m = MONTHS[lang][d.getMonth()]
+      // a 4-letter name stays whole: «iyun» and «iyul» would both be «iyu»
+      const month = (opts.month === 'short' || style === 'medium') && m.length > 4 ? m.slice(0, 3) : m
+      day = [opts.day || style ? d.getDate() : '', month, opts.year || style ? d.getFullYear() : ''].filter(Boolean).join(' ')
+    }
+    const onlyTime = time && !opts.day && !opts.month && !opts.year && !opts.weekday && !style
+    if (day || onlyTime) return [day, time].filter(Boolean).join(', ')
   }
   try {
     return new Intl.DateTimeFormat(localeOf(lang), opts).format(d)

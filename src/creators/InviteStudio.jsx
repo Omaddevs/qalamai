@@ -13,7 +13,7 @@ import {
 import { ApiError, checkInviteSlug as checkSlugApi, deleteInviteRsvp, getInviteState, inviteRsvps, publishInvite, unpublishInvite, updateUser } from '../api.js'
 import { costOf, openCoinShop } from '../coins.js'
 import { uploadInviteFile } from './inviteMedia.js'
-import { t } from '../i18n/index.js'
+import { formatDate, t } from '../i18n/index.js'
 import { Area, Field, Input, Panel, Seg, Toggle } from './controls.jsx'
 import { InviteLive } from './InviteFrame.jsx'
 import { rid } from './cv.js'
@@ -503,7 +503,7 @@ function Answers({ slug, notify }) {
   if (!list.length) return <small className="cs-hint">{t('iv.rsvp.empty')}</small>
   const csv = () => {
     const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`
-    const rows = [[t('iv.rsvp.name'), t('iv.rsvp.answer'), t('iv.rsvp.guests'), t('iv.rsvp.note'), t('iv.rsvp.date')], ...list.map((r) => [r.name, r.answer === 'yes' ? t('iv.rsvp.yes') : t('iv.rsvp.no'), r.guests, r.note, new Date(r.createdAt).toLocaleString()])]
+    const rows = [[t('iv.rsvp.name'), t('iv.rsvp.answer'), t('iv.rsvp.guests'), t('iv.rsvp.note'), t('iv.rsvp.date')], ...list.map((r) => [r.name, r.answer === 'yes' ? t('iv.rsvp.yes') : t('iv.rsvp.no'), r.guests, r.note, formatDate(r.createdAt, { dateStyle: 'medium', timeStyle: 'short' })])]
     saveBlob(new Blob(['﻿' + rows.map((r) => r.map(q).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' }), `${slug}-mehmonlar.csv`)
   }
   return (
@@ -514,7 +514,7 @@ function Answers({ slug, notify }) {
           <div>
             <b>{r.name}</b>
             <small>
-              {r.answer === 'yes' ? t('iv.rsvp.comes', { n: r.guests }) : t('iv.rsvp.no')} · {new Date(r.createdAt).toLocaleDateString()}
+              {r.answer === 'yes' ? t('iv.rsvp.comes', { n: r.guests }) : t('iv.rsvp.no')} · {formatDate(r.createdAt, { dateStyle: 'medium' })}
             </small>
             {r.note && <p>{r.note}</p>}
           </div>

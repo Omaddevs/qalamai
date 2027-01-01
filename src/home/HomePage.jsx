@@ -5,7 +5,7 @@ import ProBadge from '../components/ProBadge.jsx'
 // Icons: Phosphor (rounded duotone set) — https://phosphoricons.com
 import {
   TextAa, FilePdf, Translate, FileMagnifyingGlass,
-  HouseSimple, FolderSimple, Layout, Images, FileText, Bell, CaretLeft, CaretRight, SignOut, SignIn, Plus, MagicWand, Gift, ShieldCheck, Trophy,
+  HouseSimple, FolderSimple, Layout, Images, FileText, Bell, CaretLeft, CaretRight, SignOut, SignIn, Plus, MagicWand, Gift, ShieldCheck, Trophy, Exam,
 } from '@phosphor-icons/react'
 import { blueprintOf } from '../blueprints.js'
 import { CoinChip } from '../components/Coins.jsx'
@@ -51,6 +51,7 @@ const AiDeckView = lazy(() => import('./AiDeckView.jsx'))
 const OriginalityView = lazy(() => import('./OriginalityView.jsx'))
 const PromosView = lazy(() => import('./PromosView.jsx'))
 const LeadersView = lazy(() => import('./LeadersView.jsx'))
+const QuizView = lazy(() => import('../quiz/QuizView.jsx'))
 const FridayGift = lazy(() => import('./FridayGift.jsx'))
 const PromoLinkPop = lazy(() => import('./PromoLinkPop.jsx'))
 const TabLoading = () => <div className="page-loading" role="status" aria-busy="true" />
@@ -430,6 +431,7 @@ export default function HomePage({
     { id: 'home', label: t('hm.rail.home'), icon: HouseSimple, onClick: () => { setTab('home'); setQ('') } },
     { id: 'aideck', label: t('ad.rail'), icon: MagicWand, onClick: () => { setDeckTopic(''); setTab('aideck'); setQ('') } },
     { id: 'originality', label: t('or.rail'), icon: ShieldCheck, onClick: () => { setTab('originality'); setQ('') } },
+    { id: 'tests', label: t('qz.rail'), icon: Exam, fresh: true, onClick: () => { setTab('tests'); setQ('') } },
     { id: 'projects', label: t('hm.rail.projects'), icon: FolderSimple, onClick: () => { setTab('projects'); setQ('') } },
     { id: 'templates', label: t('hm.rail.templates'), icon: Layout, onClick: () => { setTab('templates'); setQ('') } },
     { id: 'media', label: t('hm.rail.media'), icon: Images, onClick: () => { setTab('media'); setQ('') } },
@@ -468,7 +470,7 @@ export default function HomePage({
           <kbd className="hm-new-kbd">{IS_MAC ? '⌘K' : 'Ctrl K'}</kbd>
         </button>
 
-        {RAIL.map(({ id, label, icon: Icon, pro, dot, onClick }) => {
+        {RAIL.map(({ id, label, icon: Icon, pro, dot, fresh, onClick }) => {
           const active = id === tab || (id === 'home' && tab === 'home')
           return (
             <button key={id} className={`ed-rail-item ${active ? 'on' : ''}`} onClick={viaRail(onClick)} title={railOpen ? undefined : label}>
@@ -480,6 +482,7 @@ export default function HomePage({
                 {dot && <span className="hm-rail-dot" aria-hidden="true" />}
               </span>
               <span className="ed-rail-label">{label}</span>
+              {fresh && <span className="hm-rail-new">{t('qz.newTag')}</span>}
             </button>
           )
         })}
@@ -593,6 +596,10 @@ export default function HomePage({
         ) : tab === 'originality' ? (
           <Suspense fallback={<TabLoading />}>
           <OriginalityView notify={notify} />
+          </Suspense>
+        ) : tab === 'tests' ? (
+          <Suspense fallback={<TabLoading />}>
+          <QuizView notify={notify} />
           </Suspense>
         ) : tab === 'projects' ? (
           <Suspense fallback={<TabLoading />}>

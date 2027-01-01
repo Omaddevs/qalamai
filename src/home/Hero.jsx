@@ -547,11 +547,11 @@ export default function Hero({ mode, onMode, q, onQ, inputRef, typeLabel, onType
       </div>
 
       <div className="hx-content">
-        <button type="button" className="hx-badge" onClick={() => onTab('files')}>
+        <button type="button" className="hx-badge" onClick={() => onTab('tests')}>
           <span className="hx-badge-new">
             <Sparkle size={11} weight="fill" /> {t('hx.new')}
           </span>
-          <span className="hx-badge-text">{t('hx.badge')}</span>
+          <span className="hx-badge-text">{t('qz.heroBadge')}</span>
           <ArrowRight size={13} weight="bold" className="hx-badge-arrow" />
         </button>
 

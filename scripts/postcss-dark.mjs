@@ -16,7 +16,7 @@
 // Content that must stay paper-white (slide and page previews) sits in `.theme-paper`, which resets
 // every --dk-* variable (src/theme.css). Slide templates and the editor are not rewritten at all.
 
-const INCLUDE = /[\\/]src[\\/](styles\.css|theme\.css|home[\\/]|components[\\/]|files[\\/]|auth[\\/]|qr[\\/]|handwriting[\\/]|tools[\\/]|landing[\\/](live-stats|lang-switch)|share[\\/]share)/
+const INCLUDE = /[\\/]src[\\/](styles\.css|theme\.css|home[\\/]|components[\\/]|files[\\/]|auth[\\/]|qr[\\/]|handwriting[\\/]|quiz[\\/]quiz\.css|tools[\\/]|landing[\\/](live-stats|lang-switch)|share[\\/]share)/
 const SKIP_FILE = /theme\.css$|pro-badge\.css$/
 // the editor stays light, but the home rail and icon buttons borrow these rules from editor.css
 const SHARED_FILE = /[\\/]src[\\/]editor[\\/]editor\.css$/

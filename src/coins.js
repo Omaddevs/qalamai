@@ -157,6 +157,14 @@ export function aiNarrate(body, opts = {}) {
   return aiStream('/ai/narrate', body, 'taqdimotchi', { ...opts, qty: Math.ceil(body.slides.length / 10) })
 }
 
+/**
+ * «Test yaratiş»: the AI writes a test (the account's first one is free). Events: start ({ id, free })
+ * · question ({ index, question }) · done ({ id, count, title }) · error.
+ */
+export function aiQuiz(body, opts = {}) {
+  return aiStream('/quizzes/generate', body, 'test', { ...opts, need: opts.price ?? null })
+}
+
 /** Streams an AI endpoint; true when it ran, null when it couldn't be paid (the coin shop opens). */
 async function aiStream(path, body, action, { onEvent, signal, qty = 1, need = null } = {}) {
   const ref = newRef()

@@ -33,6 +33,9 @@ const CreatorStudio = lazy(PAGES.creator)
 // A shared presentation (/v/<id>) — public, view-only, no account needed.
 const SharedDeck = lazy(() => import('./share/SharedDeck.jsx'))
 const sharedId = () => window.location.pathname.match(/^\/v\/([A-Za-z0-9_-]{8,40})\/?$/)?.[1] ?? null
+// A teacher's test (/t/<code>) — students sign in there and take it.
+const TakeQuiz = lazy(() => import('./quiz/TakeQuiz.jsx'))
+const quizCode = () => window.location.pathname.match(/^\/t\/([a-z0-9]{6,12})\/?$/)?.[1] ?? null
 // QalamChat (bottom-right chat to the team) is its own small chunk, shown only on the landing (not inside the app after sign-up).
 const QalamChat = lazy(() => import('./components/QalamChat.jsx'))
 
@@ -120,9 +123,13 @@ const parseAuth = () => {
 
 export default function App() {
   const shareId = sharedId()
+  const code = quizCode()
+  useEffect(() => {
+    if (code) setThemeScope(false) // the test page stays light, like the other public pages
+  }, [code])
   return (
     <Suspense fallback={<PageLoading />}>
-      {shareId ? <SharedDeck shareId={shareId} /> : <Pages />}
+      {shareId ? <SharedDeck shareId={shareId} /> : code ? <TakeQuiz code={code} /> : <Pages />}
     </Suspense>
   )
 }
@@ -145,6 +152,14 @@ function Pages() {
 
   // pictures inside designs (old base64, or downloaded from another device) move onto this device
   const meId = me && !me.isGuest ? me.id : null
+  // signed up / in from a test's page (/t/<code>): back to that test
+  useEffect(() => {
+    if (!meId || !localStorage.getItem('qalam.returnTo')) return
+    import('./quiz/api.js').then(({ takeReturn }) => {
+      const back = takeReturn()
+      if (back) window.location.assign(back)
+    })
+  }, [meId])
   useEffect(() => {
     if (!meId) return
     const slim = () => slimDesigns().then((changed) => changed && setDesigns(loadDesigns())).catch(() => {})

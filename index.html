@@ -124,6 +124,7 @@
       @keyframes boot-bar{from{left:-40%}to{left:100%}}
       @media (prefers-reduced-motion:reduce){.boot-splash img,.boot-splash i:after{animation:none}}
     </style>
+    <!-- %LOADER% -->
     <div id="root"><div class="boot-splash" role="status" aria-label="QalamAI"><img src="/favicon.svg" alt="" width="64" height="64" /><i></i></div><div class="seo-static" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">
       <!-- %STATIC% -->
     </div></div>
@@ -180,7 +181,7 @@
         function slow() {
           var l = lang()
           note = document.createElement('div')
-          note.setAttribute('style', 'position:fixed;left:0;right:0;bottom:calc(32px + env(safe-area-inset-bottom,0px));z-index:2147483646;text-align:center;font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#666;padding:0 24px')
+          note.setAttribute('style', 'position:fixed;left:0;right:0;bottom:calc(32px + env(safe-area-inset-bottom,0px));z-index:2147483646;text-align:center;font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:' + (document.documentElement.getAttribute('data-theme') === 'dark' ? '#a6a9ae' : '#666') + ';padding:0 24px')
           note.textContent = l === 'ru' ? 'Интернет медленный — страница ещё загружается…' : l === 'en' ? 'Slow connection — the page is still loading…' : 'Internet sekin — sahifa yuklanmoqda…'
           document.body.appendChild(note)
         }
@@ -189,6 +190,7 @@
           var T = ru ? ['Страница не открылась', 'Связь слабая или прервалась. Нажмите «Перезагрузить». Если не помогает — откройте qalamai.uz в Chrome или Safari.', 'Перезагрузить']
             : en ? ['The page did not open', 'The connection is weak or dropped. Tap Reload. If that does not help, open qalamai.uz in Chrome or Safari.', 'Reload']
             : ['Sahifa oçilmadi', 'Internet sust yoki uzilib qoldi. «Qayta yuklaş»ni bosing. Yordam bermasa — qalamai.uz\'ni Chrome yoki Safari\'da oçing.', 'Qayta yuklaş']
+          if (window.__qalamLoader) window.__qalamLoader.remove()
           card = document.createElement('div')
           card.setAttribute('style', 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;background:#fff;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111;text-align:center')
           card.innerHTML = '<div style="max-width:360px"><div style="font-size:40px">⏳</div><h2 style="margin:8px 0;font-size:20px">' + T[0] + '</h2><p style="margin:0 0 18px;color:#555">' + T[1] + '</p><button type="button" style="padding:12px 22px;border:0;border-radius:12px;background:#C6F432;color:#000;font-weight:700;font-size:15px">' + T[2] + '</button></div>'

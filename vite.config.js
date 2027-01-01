@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { DEFAULT_LANG, LANGS, dirOf, htmlLangOf, isLang, translate } from './shared/i18n.js'
 import i18nSplit from './scripts/vite-i18n-split.mjs'
+import bootLoader from './scripts/vite-boot-loader.mjs'
 import darkTokens from './scripts/postcss-dark.mjs'
 import { loadDict } from './scripts/i18n-dict.mjs'
 import { INVITE_RESERVED } from './shared/invite.js'
@@ -201,7 +202,7 @@ export default defineConfig(({ mode }) => {
   // invitations at the root (/<slug>), as nginx does it: the site's own addresses stay with Vite
   const invite = { ...api, bypass: (req) => (INVITE_RESERVED.has(req.url.slice(1)) ? req.url : undefined) }
   return {
-    plugins: [react(), seo(siteUrl), i18nSplit(MSG_DIR, LOCALES_DIR)],
+    plugins: [react(), bootLoader(), seo(siteUrl), i18nSplit(MSG_DIR, LOCALES_DIR)],
     // dark mode: the app's literal colours become var(--dk-*, colour) (scripts/postcss-dark.mjs, src/theme.css)
     css: { postcss: { plugins: [darkTokens()] } },
     // the public address, for canonical / hreflang links written by the app (src/seo.js)

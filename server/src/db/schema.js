@@ -846,8 +846,12 @@ export const quizzes = pgTable(
     topic: text('topic').notNull().default(''),
     lang: text('lang').notNull().default('uz'),
     level: text('level').notNull().default('mixed'),
-    /** Answer options per question: 3 (A–C), 4 (A–D) or 5 (A–E). */
+    /** Answer options for new questions: 3 (A–C), 4 (A–D) or 5 (A–E); a typed question may have 2–6 of its own. */
     options: integer('options').notNull().default(4),
+    /** How the options are lettered for the students: latin A B C, cyrillic А Б В, lower a b c, number 1 2 3. */
+    letters: text('letters').notNull().default('latin'),
+    /** A question bank: each student gets this many random questions of it (0 = every question). */
+    pick: integer('pick').notNull().default(0),
     /** [{ id, q, o: [text], a: index of the right option, e: why, d: easy|medium|hard }] */
     questions: jsonb('questions').notNull().default([]),
     /** Minutes a student has once started; 0 = no limit. */

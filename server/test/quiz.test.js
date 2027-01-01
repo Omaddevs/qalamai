@@ -268,3 +268,73 @@ describe('a student takes the test', () => {
     assert.equal(late.correct, 1)
   })
 })
+
+describe('a test typed by hand', () => {
+  test('2 to 6 options a question, its own letters, a bank that gives each student a part', async () => {
+    const teacher = await member(0)
+    const before = await balance(teacher)
+    const questions = [
+      { q: 'Yer Quyoş atrofida aylanadimi?', o: ['Ha', 'Yöq'], a: 0 },
+      { q: 'Qaysi biri tub son?', o: ['4', '6', '8', '9', '10', '7'], a: 5, e: '7 faqat 1 va özi-ga bölinadi', d: 'hard' },
+      { q: '5 · 5 = ?', o: ['25', '10', '55'], a: 0 },
+      { q: 'H2O — bu?', o: ['Tuz', 'Suv', 'Kislota', 'Gaz'], a: 1 },
+    ]
+    const made = await teacher.req('POST', '/api/v1/quizzes', { json: { options: 4, letters: 'cyrillic', title: 'Aralaş', questions } })
+    assert.equal(made.status, 200, JSON.stringify(made.body))
+    const { id, code, letters } = made.body.quiz
+    assert.equal(letters, 'cyrillic')
+    assert.deepEqual(made.body.quiz.questions.map((q) => q.o.length), [2, 6, 3, 4])
+    assert.equal(await balance(teacher), before, 'no coins for a hand-made test')
+
+    // broken questions are refused with their number; a copied id gets its own
+    const bad = await teacher.req('PATCH', `/api/v1/quizzes/${id}`, { json: { questions: [...questions, { q: 'Bitta variant', o: ['x'], a: 0 }] } })
+    assert.equal(bad.status, 400)
+    const seven = await teacher.req('PATCH', `/api/v1/quizzes/${id}`, { json: { questions: [{ q: 'Köp', o: ['1', '2', '3', '4', '5', '6', '7'], a: 0 }] } })
+    assert.equal(seven.status, 400)
+    const twin = made.body.quiz.questions[0]
+    const copied = await teacher.req('PATCH', `/api/v1/quizzes/${id}`, { json: { questions: [...made.body.quiz.questions, { ...twin, q: 'Nusxa' }] } })
+    assert.equal(new Set(copied.body.quiz.questions.map((q) => q.id)).size, 5)
+    await teacher.req('PATCH', `/api/v1/quizzes/${id}`, { json: { questions: made.body.quiz.questions, pick: 2, status: 'open' } })
+
+    const cover = (await teacher.req('GET', `/api/v1/quizzes/t/${code}`)).body
+    assert.deepEqual({ count: cover.count, options: cover.options, letters: cover.letters }, { count: 2, options: 6, letters: 'cyrillic' })
+    assert.equal(cover.preview.pick, 2)
+
+    const keyOf = new Map(made.body.quiz.questions.map((q) => [q.q, q.a]))
+    for (const name of ['Ali', 'Vali', 'Sami']) {
+      const s = await member(0, name)
+      const run = (await s.req('POST', `/api/v1/quizzes/t/${code}/start`, { json: { firstName: name, lastName: 'Karimov' } })).body.run
+      assert.equal(run.questions.length, 2, 'a part of the bank')
+      // an answer to a question not in this run is ignored
+      const other = made.body.quiz.questions.find((q) => !run.questions.some((r) => r.id === q.id))
+      const answers = Object.fromEntries(run.questions.map((q) => [q.id, keyOf.get(q.q)]))
+      const fin = (await s.req('POST', `/api/v1/quizzes/t/${code}/finish`, { json: { answers: { ...answers, [other.id]: 0 } } })).body.result
+      assert.deepEqual({ correct: fin.correct, total: fin.total, letters: fin.letters }, { correct: 2, total: 2, letters: 'cyrillic' })
+    }
+    const d = (await teacher.req('GET', `/api/v1/quizzes/${id}`)).body
+    assert.equal(d.stats.avg, 100)
+    assert.ok(d.attempts.every((a) => a.total === 2))
+    // each question's rate counts only those who had it
+    const seen = d.stats.items.reduce((n, x) => n + x.seen, 0)
+    assert.equal(seen, 6)
+    assert.ok(d.stats.items.every((x) => x.rate == null || x.rate === 100))
+  })
+})
+
+describe('a ready test from text', async () => {
+  const { parseQuizText } = await import('../../shared/quizImport.js')
+
+  test('numbered questions, marks before and after, options on one line, an explanation', () => {
+    const { questions } = parseQuizText(`1. Poytaxt?\nA) Samarqand\n*B) Toşkent\nC) Buxoro\n\n2) 2+2?\nA) 3  B) 4 (+)  C) 5\nIzoh: arifmetika\n3. Suv\nformulasi?\na. H2O\nb. CO2`)
+    assert.deepEqual(questions.map((q) => [q.q, q.o.length, q.a]), [['Poytaxt?', 4 - 1, 1], ['2+2?', 3, 1], ['Suv formulasi?', 2, -1]])
+    assert.equal(questions[1].e, 'arifmetika')
+  })
+
+  test('an answer key, Cyrillic letters and the HEMIS format', () => {
+    const keyed = parseQuizText(`1. Bir\nА) x\nБ) y\nВ) z\n2. Ikki\nA) p\nB) q\n\nJavoblar: 1-В, 2-B`).questions
+    assert.deepEqual(keyed.map((q) => q.a), [2, 1])
+    const hemis = parseQuizText(`++++\nEng katta sayyora?\n====\nMars\n====\n#Yupiter\n====\nYer\n++++\nQuyoş?\n====\n#Yulduz\n====\nSayyora\n++++`)
+    assert.equal(hemis.format, 'hemis')
+    assert.deepEqual(hemis.questions.map((q) => [q.q, q.o, q.a]), [['Eng katta sayyora?', ['Mars', 'Yupiter', 'Yer'], 1], ['Quyoş?', ['Yulduz', 'Sayyora'], 0]])
+  })
+})

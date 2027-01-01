@@ -7,7 +7,7 @@ import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm'
 import { schema } from '../../db/index.js'
 import { AppError, notFound } from '../../lib/errors.js'
 import { newId } from '../../lib/ids.js'
-import { scoreOf } from '../../../../shared/quiz.js'
+import { LETTER_STYLES, OPTION_MAX, QUESTION_MAX, QUIZ_OPT_MAX, QUIZ_OPT_MIN, scoreOf } from '../../../../shared/quiz.js'
 
 const { quizzes, quizAttempts, users } = schema
 
@@ -26,17 +26,26 @@ export const closedError = () => new AppError(403, 'QUIZ_CLOSED', 'Bu test yopil
 const notOpenError = () => new AppError(403, 'QUIZ_NOT_OPEN', 'Test hali eʼlon qilinmagan')
 const finishedError = () => new AppError(409, 'QUIZ_FINISHED', 'Siz bu testni allaqaçon topşirgansiz')
 
-/** A question as the teacher stores it, checked against the test's number of options. */
-export function normQuestion(q, options) {
-  const o = (q.o ?? []).map((x) => String(x ?? '').replace(/\s+/g, ' ').trim())
+/** A question as the teacher stores it: its text, 2–6 options of its own, the right one. */
+export function normQuestion(q) {
+  const o = (q.o ?? []).map((x) => String(x ?? '').replace(/\s+/g, ' ').trim().slice(0, OPTION_MAX))
   const a = Number(q.a)
-  if (!String(q.q ?? '').trim() || o.length !== options || o.some((x) => !x) || !Number.isInteger(a) || a < 0 || a >= options) return null
+  const text = String(q.q ?? '').trim().slice(0, QUESTION_MAX)
+  if (!text || o.length < QUIZ_OPT_MIN || o.length > QUIZ_OPT_MAX || o.some((x) => !x) || !Number.isInteger(a) || a < 0 || a >= o.length) return null
   const d = ['easy', 'medium', 'hard'].includes(q.d) ? q.d : 'medium'
-  return { id: typeof q.id === 'string' && /^[A-Za-z0-9]{4,16}$/.test(q.id) ? q.id : qid(), q: String(q.q).trim(), o, a, e: String(q.e ?? '').trim(), d }
+  return { id: typeof q.id === 'string' && /^[A-Za-z0-9]{4,16}$/.test(q.id) ? q.id : qid(), q: text, o, a, e: String(q.e ?? '').trim().slice(0, 600), d }
 }
 
+/** The questions a run holds: its layout's, in the test's own order (a bank gives each student a part). */
+const runQuestions = (quiz, a) => {
+  const ids = new Set((a?.layout ?? []).map((l) => l.q))
+  return ids.size ? quiz.questions.filter((q) => ids.has(q.id)) : quiz.questions
+}
+/** How many questions a new run gets. */
+export const runSize = (quiz) => (quiz.pick > 0 && quiz.pick < quiz.questions.length ? quiz.pick : quiz.questions.length)
+
 /** A new student's order: questions (when the test shuffles) and, in each, the options. */
-export function layoutFor(questions, shuffle, rand = randomInt) {
+export function layoutFor(questions, shuffle, rand = randomInt, pick = 0) {
   const mix = (arr) => {
     const out = [...arr]
     for (let i = out.length - 1; i > 0; i--) {
@@ -45,7 +54,13 @@ export function layoutFor(questions, shuffle, rand = randomInt) {
     }
     return out
   }
-  const list = shuffle ? mix(questions) : questions
+  // a bank: a random part of it, kept in the test's order unless the test shuffles
+  let list = questions
+  if (pick > 0 && pick < questions.length) {
+    const chosen = new Set(mix(questions.map((q) => q.id)).slice(0, pick))
+    list = questions.filter((q) => chosen.has(q.id))
+  }
+  list = shuffle ? mix(list) : list
   return list.map((q) => ({ q: q.id, o: shuffle ? mix(q.o.map((_, i) => i)) : q.o.map((_, i) => i) }))
 }
 
@@ -68,7 +83,7 @@ const secs = (a, b) => (a && b ? Math.max(0, Math.round((new Date(b) - new Date(
 /** A run as the teacher's table shows it. */
 export function attemptRow(a, quiz) {
   const done = Boolean(a.finishedAt)
-  const total = a.total ?? quiz.questions.length
+  const total = a.total ?? (a.layout?.length || quiz.questions.length)
   const s = done ? scoreOf(a.correct ?? 0, total, quiz.maxScore) : null
   return {
     id: a.id,
@@ -93,6 +108,8 @@ export function attemptRow(a, quiz) {
 export function statsOf(quiz, attempts) {
   const done = attempts.filter((a) => a.finishedAt)
   const pct = done.map((a) => scoreOf(a.correct ?? 0, a.total ?? quiz.questions.length, quiz.maxScore).percent).sort((x, y) => x - y)
+  // in a bank not everyone got every question: each one's rate is among those who had it
+  const had = (a, id) => !a.layout?.length || a.layout.some((l) => l.q === id)
   const avg = pct.length ? Math.round(pct.reduce((s, x) => s + x, 0) / pct.length) : null
   const median = pct.length ? (pct.length % 2 ? pct[(pct.length - 1) / 2] : Math.round((pct[pct.length / 2 - 1] + pct[pct.length / 2]) / 2)) : null
   const grades = { 5: 0, 4: 0, 3: 0, 2: 0 }
@@ -101,7 +118,10 @@ export function statsOf(quiz, attempts) {
   const items = quiz.questions.map((q) => {
     const picks = q.o.map(() => 0)
     let answered = 0
+    let seen = 0
     for (const a of done) {
+      if (!had(a, q.id)) continue
+      seen++
       const v = a.answers?.[q.id]
       if (Number.isInteger(v) && v < picks.length) {
         picks[v]++
@@ -109,7 +129,7 @@ export function statsOf(quiz, attempts) {
       }
     }
     const right = picks[q.a] ?? 0
-    return { id: q.id, right, answered, rate: done.length ? Math.round((right / done.length) * 100) : null, picks }
+    return { id: q.id, right, answered, seen, rate: seen ? Math.round((right / seen) * 100) : null, picks }
   })
   return {
     started: attempts.length,
@@ -137,6 +157,8 @@ export const quizOut = (q) => ({
   lang: q.lang,
   level: q.level,
   options: q.options,
+  letters: q.letters ?? 'latin',
+  pick: q.pick ?? 0,
   questions: q.questions,
   timeLimit: q.timeLimit,
   maxScore: q.maxScore,
@@ -187,7 +209,7 @@ export function createQuizService({ db }) {
     if (a.finishedAt || !a.deadlineAt || Date.now() < new Date(a.deadlineAt).getTime() + GRACE_MS) return a
     const [row] = await db
       .update(quizAttempts)
-      .set({ finishedAt: a.deadlineAt, correct: countCorrect(quiz.questions, a.answers), total: quiz.questions.length })
+      .set({ finishedAt: a.deadlineAt, correct: countCorrect(runQuestions(quiz, a), a.answers), total: runQuestions(quiz, a).length })
       .where(and(eq(quizAttempts.id, a.id), sql`${quizAttempts.finishedAt} is null`))
       .returning()
     return row ?? a
@@ -223,13 +245,13 @@ export function createQuizService({ db }) {
 
   /** The end screen, as much as the teacher lets the student see. */
   function resultOut(a, quiz) {
-    const base = { finishedAt: a.finishedAt, reveal: quiz.reveal, total: a.total ?? quiz.questions.length }
+    const base = { finishedAt: a.finishedAt, reveal: quiz.reveal, letters: quiz.letters ?? 'latin', total: a.total ?? runQuestions(quiz, a).length }
     if (quiz.reveal === 'none') return base
     const s = scoreOf(a.correct ?? 0, base.total, quiz.maxScore)
     const out = { ...base, correct: a.correct ?? 0, maxScore: quiz.maxScore, ...s }
     if (quiz.reveal === 'full') {
       const order = new Map(a.layout.map((l, i) => [l.q, i]))
-      out.review = [...quiz.questions]
+      out.review = [...runQuestions(quiz, a)]
         .sort((x, y) => (order.get(x.id) ?? 0) - (order.get(y.id) ?? 0))
         .map((q) => {
           const shown = a.layout.find((l) => l.q === q.id)?.o ?? q.o.map((_, i) => i)
@@ -293,14 +315,23 @@ export function createQuizService({ db }) {
       if (q.status === 'generating') throw new AppError(409, 'QUIZ_BUSY', 'Test hali yozilmoqda')
       const set = { updatedAt: new Date() }
       for (const k of ['title', 'subject', 'institution', 'timeLimit', 'maxScore', 'shuffle', 'askGroup', 'reveal']) if (patch[k] !== undefined) set[k] = patch[k]
+      if (patch.letters !== undefined && LETTER_STYLES[patch.letters]) set.letters = patch.letters
+      if (patch.pick !== undefined) set.pick = Math.max(0, patch.pick | 0)
       if (patch.endsAt !== undefined) set.endsAt = patch.endsAt ? new Date(patch.endsAt) : null
       if (patch.status !== undefined) set.status = patch.status
       if (patch.questions !== undefined) {
         // once a student has started, the questions are fixed: their scores must stay comparable
         const [{ n }] = await db.select({ n: sql`count(*)`.mapWith(Number) }).from(quizAttempts).where(eq(quizAttempts.quizId, id))
         if (n > 0) throw new AppError(409, 'QUIZ_LOCKED', 'Öquvçilar testni boşlagan — savollarni endi özgartirib bölmaydi')
-        const list = patch.questions.map((x) => normQuestion(x, q.options))
-        if (list.some((x) => !x)) throw new AppError(400, 'QUIZ_BAD_QUESTION', 'Har bir savolda matn, barça javob variantlari va tögri javob bölişi kerak')
+        const list = patch.questions.map((x) => normQuestion(x))
+        const bad = list.findIndex((x) => !x)
+        if (bad >= 0) throw new AppError(400, 'QUIZ_BAD_QUESTION', `${bad + 1}-savol: matn, kamida ikki variant va tögri javob bölişi kerak`)
+        // an id twice (a copied question): the copy gets its own
+        const ids = new Set()
+        for (const x of list) {
+          while (ids.has(x.id)) x.id = qid()
+          ids.add(x.id)
+        }
         set.questions = list
       }
       const qs = set.questions ?? q.questions
@@ -329,8 +360,9 @@ export function createQuizService({ db }) {
         subject: q.subject,
         institution: q.institution,
         teacher: owner?.name ?? '',
-        count: q.questions.length,
-        options: q.options,
+        count: runSize(q),
+        options: Math.max(0, ...q.questions.map((x) => x.o.length)) || q.options,
+        letters: q.letters ?? 'latin',
         timeLimit: q.timeLimit,
         maxScore: q.maxScore,
         askGroup: q.askGroup,
@@ -339,7 +371,7 @@ export function createQuizService({ db }) {
         endsAt: q.endsAt,
         owner: isOwner,
         // the owner's preview runs in the browser: they get the test with its key
-        preview: isOwner ? { id: q.id, questions: q.questions, reveal: q.reveal, shuffle: q.shuffle } : undefined,
+        preview: isOwner ? { id: q.id, questions: q.questions, reveal: q.reveal, shuffle: q.shuffle, pick: runSize(q) } : undefined,
         run: mine && !mine.finishedAt ? runOut(mine, q) : undefined,
         result: mine?.finishedAt ? resultOut(mine, q) : undefined,
       }
@@ -361,7 +393,7 @@ export function createQuizService({ db }) {
         firstName,
         lastName,
         groupName: q.askGroup ? group : '',
-        layout: layoutFor(q.questions, q.shuffle),
+        layout: layoutFor(q.questions, q.shuffle, randomInt, runSize(q)),
         startedAt: now,
         deadlineAt: q.timeLimit ? new Date(now.getTime() + q.timeLimit * 60_000) : null,
       }
@@ -386,7 +418,7 @@ export function createQuizService({ db }) {
       // a few seconds after the deadline are still taken (the last answer was on its way)
       const [row] = await db
         .update(quizAttempts)
-        .set({ answers: { ...(a.answers ?? {}), ...cleanAnswers(q.questions, answers) }, leaves: Math.max(a.leaves, Math.min(999, leaves | 0)) })
+        .set({ answers: { ...(a.answers ?? {}), ...cleanAnswers(runQuestions(q, a), answers) }, leaves: Math.max(a.leaves, Math.min(999, leaves | 0)) })
         .where(and(eq(quizAttempts.id, a.id), sql`${quizAttempts.finishedAt} is null`))
         .returning()
       return { saved: Object.keys(row?.answers ?? {}).length, now: new Date() }
@@ -398,15 +430,16 @@ export function createQuizService({ db }) {
       if (!a) throw notFound('Test boşlanmagan')
       if (a.finishedAt) return { result: resultOut(a, q) }
       const late = a.deadlineAt && Date.now() > new Date(a.deadlineAt).getTime() + GRACE_MS
-      const all = late ? (a.answers ?? {}) : { ...(a.answers ?? {}), ...cleanAnswers(q.questions, answers) }
+      const mine = runQuestions(q, a)
+      const all = late ? (a.answers ?? {}) : { ...(a.answers ?? {}), ...cleanAnswers(mine, answers) }
       const [row] = await db
         .update(quizAttempts)
         .set({
           answers: all,
           leaves: Math.max(a.leaves, Math.min(999, leaves | 0)),
           finishedAt: late ? a.deadlineAt : new Date(),
-          correct: countCorrect(q.questions, all),
-          total: q.questions.length,
+          correct: countCorrect(mine, all),
+          total: mine.length,
         })
         .where(and(eq(quizAttempts.id, a.id), sql`${quizAttempts.finishedAt} is null`))
         .returning()

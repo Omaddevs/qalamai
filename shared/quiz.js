@@ -5,9 +5,38 @@ import { COIN_COSTS } from './coins.js'
 export const QUIZ_COUNT = { min: 5, max: 100, default: 20 }
 /** Quick picks for the number of questions. */
 export const QUIZ_STEPS = [10, 15, 20, 25, 30, 40, 50]
-/** Answer options per question: A–C, A–D or A–E. */
+/** Answer options per question the AI writes: A–C, A–D or A–E. */
 export const QUIZ_OPTIONS = [3, 4, 5]
-export const LETTERS = ['A', 'B', 'C', 'D', 'E']
+/** A question typed by the teacher: from 2 (A–B) to 6 (A–F) options, each question its own. */
+export const QUIZ_OPT_MIN = 2
+export const QUIZ_OPT_MAX = 6
+export const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
+/** How the options are lettered for the students (the teacher picks one per test). */
+export const LETTER_STYLES = {
+  latin: LETTERS,
+  cyrillic: ['А', 'Б', 'В', 'Г', 'Д', 'Е'], // i18n-ignore (letters)
+  lower: ['a', 'b', 'c', 'd', 'e', 'f'],
+  number: ['1', '2', '3', '4', '5', '6'],
+}
+export const letterOf = (style, k) => (LETTER_STYLES[style] ?? LETTERS)[k] ?? String(k + 1)
+/** Questions a teacher may keep in one test (a question bank; students get `pick` of them). */
+export const QUIZ_MANUAL_MAX = 500
+export const QUESTION_MAX = 1200
+export const OPTION_MAX = 400
+
+/**
+ * What is wrong with a typed question, or null: 'text' (no question), 'options' (fewer than two),
+ * 'empty' (an option left blank), 'answer' (no right answer marked), 'dup' (two options the same).
+ */
+export function questionProblem(q) {
+  if (!String(q?.q ?? '').trim()) return 'text'
+  const o = (q.o ?? []).map((x) => String(x ?? '').trim())
+  if (o.length < QUIZ_OPT_MIN) return 'options'
+  if (o.some((x) => !x)) return 'empty'
+  if (!Number.isInteger(q.a) || q.a < 0 || q.a >= o.length) return 'answer'
+  if (new Set(o.map((x) => x.toLowerCase().replace(/\s+/g, ' '))).size < o.length) return 'dup'
+  return null
+}
 export const QUIZ_LEVELS = ['easy', 'medium', 'hard', 'mixed']
 /** What a student sees at the end. */
 export const QUIZ_REVEAL = ['none', 'score', 'full']

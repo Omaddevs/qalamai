@@ -3,7 +3,7 @@
 // (shared/quiz.js quizPrice). The key is kept on the server; students open qalamai.uz/t/<code>.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  Sparkle, FileArrowUp, TextAlignLeft, Minus, Plus, X, Exam, Users, ChartLineUp, LinkSimple, Timer, GraduationCap, ArrowRight, SealCheck, Lightning, Gift, PencilSimpleLine, ShieldCheck, CheckCircle,
+  Sparkle, FileArrowUp, TextAlignLeft, Minus, Plus, X, Exam, Users, ChartLineUp, LinkSimple, Timer, GraduationCap, ArrowRight, SealCheck, Lightning, Gift, PencilSimpleLine, ShieldCheck, CheckCircle, ClipboardText,
 } from '@phosphor-icons/react'
 import { formatNumber, t } from '../i18n/index.js'
 import { aiQuiz, openCoinShop, useWallet } from '../coins.js'
@@ -11,7 +11,7 @@ import { CoinIcon } from '../components/Coins.jsx'
 import { DeckLangPicker, deckLangs, defaultDeckLang } from '../home/DeckLang.jsx'
 import { ACCEPT, DocError, MAX_MB, readDocument } from '../home/docSource.js'
 import { useNoReload } from '../lib/reloadGuard.js'
-import { LETTERS, QUIZ_COUNT, QUIZ_FREE_MAX, QUIZ_LEVELS, QUIZ_OPTIONS, QUIZ_SOURCE_MAX, QUIZ_STEPS, QUIZ_TIMES, QUIZ_TOPIC_MAX, quizPrice } from '../../shared/quiz.js'
+import { LETTERS, LETTER_STYLES, QUIZ_COUNT, QUIZ_FREE_MAX, QUIZ_LEVELS, QUIZ_OPTIONS, QUIZ_SOURCE_MAX, QUIZ_STEPS, QUIZ_TIMES, QUIZ_TOPIC_MAX, quizPrice } from '../../shared/quiz.js'
 import { createQuiz, myQuizzes } from './api.js'
 import QuizDetail from './QuizDetail.jsx'
 import { StatusChip, timeText } from './parts.jsx'
@@ -190,8 +190,7 @@ function Composer({ free, onMade, notify }) {
     )
   }
 
-  return (
-    <div className="qz-composer">
+  const seg = (
       <div className="qz-seg qz-source" role="tablist">
         <button type="button" role="tab" aria-selected={mode === 'topic'} className={mode === 'topic' ? 'on' : ''} onClick={() => setMode('topic')}>
           <TextAlignLeft size={16} weight="bold" /> {t('qz.fromTopic')}
@@ -199,7 +198,23 @@ function Composer({ free, onMade, notify }) {
         <button type="button" role="tab" aria-selected={mode === 'file'} className={mode === 'file' ? 'on' : ''} onClick={() => setMode('file')}>
           <FileArrowUp size={16} weight="bold" /> {t('qz.fromFile')}
         </button>
+        <button type="button" role="tab" aria-selected={mode === 'manual'} className={mode === 'manual' ? 'on' : ''} onClick={() => setMode('manual')}>
+          <PencilSimpleLine size={16} weight="bold" /> {t('qz.fromHand')}
+        </button>
       </div>
+  )
+  if (mode === 'manual') {
+    return (
+      <div className="qz-composer">
+        {seg}
+        <Manual notify={notify} onMade={onMade} />
+      </div>
+    )
+  }
+
+  return (
+    <div className="qz-composer">
+      {seg}
 
       {mode === 'topic' ? (
         <div className="qz-topic">
@@ -349,6 +364,103 @@ function Composer({ free, onMade, notify }) {
   )
 }
 
+/** «Qölda»: the teacher's own test — no AI, free. Written question by question or brought from a file. */
+function Manual({ onMade, notify }) {
+  const [title, setTitle] = useState('')
+  const [subject, setSubject] = useState('')
+  const [options, setOptions] = useState(4)
+  const [letters, setLetters] = useState('latin')
+  const [time, setTime] = useState(30)
+  const [busy, setBusy] = useState(null)
+
+  async function make(start) {
+    if (busy) return
+    setBusy(start)
+    try {
+      const q = await createQuiz({ options, letters, title: title.trim() || t('qz.manualTitle'), subject: subject.trim(), timeLimit: time, lang: defaultDeckLang() })
+      onMade(q.id, start)
+    } catch (e) {
+      notify?.(e.message)
+      setBusy(null)
+    }
+  }
+
+  return (
+    <div className="qz-manual">
+      <div className="qz-two">
+        <label className="qz-field">
+          <span className="qz-label">{t('qz.set.title')}</span>
+          <input className="qz-input" value={title} onChange={(e) => setTitle(e.target.value.slice(0, 160))} placeholder={t('qz.man.titlePh')} />
+        </label>
+        <label className="qz-field">
+          <span className="qz-label">{t('qz.subject')}</span>
+          <input className="qz-input" value={subject} onChange={(e) => setSubject(e.target.value.slice(0, 160))} placeholder={t('qz.subjectPh')} />
+        </label>
+      </div>
+      <div className="qz-grid">
+        <div className="qz-field">
+          <span className="qz-label">{t('qz.options')}</span>
+          <div className="qz-optpick six">
+            {[2, 3, 4, 5, 6].map((n) => (
+              <button key={n} type="button" className={n === options ? 'on' : ''} onClick={() => setOptions(n)} aria-pressed={n === options}>
+                <span className="qz-letters">
+                  {LETTER_STYLES[letters].slice(0, n).map((l) => (
+                    <i key={l}>{l}</i>
+                  ))}
+                </span>
+              </button>
+            ))}
+          </div>
+          <small className="qz-hint light">{t('qz.man.optionsHint')}</small>
+        </div>
+        <div className="qz-field">
+          <span className="qz-label">{t('qz.letters')}</span>
+          <div className="qz-letterpick">
+            {Object.keys(LETTER_STYLES).map((k) => (
+              <button key={k} type="button" className={letters === k ? 'on' : ''} onClick={() => setLetters(k)} aria-pressed={letters === k}>
+                {LETTER_STYLES[k].slice(0, 4).map((l) => (
+                  <i key={l}>{l}</i>
+                ))}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="qz-field">
+          <span className="qz-label">{t('qz.time')}</span>
+          <select className="qz-select" value={time} onChange={(e) => setTime(Number(e.target.value))}>
+            {QUIZ_TIMES.map((m) => (
+              <option key={m} value={m}>
+                {timeText(m)}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      <div className="qz-man-go">
+        <button type="button" className="qz-man-card" onClick={() => make('write')} disabled={Boolean(busy)}>
+          <span className="qz-man-icon">
+            <PencilSimpleLine size={22} weight="duotone" />
+          </span>
+          <b>{t('qz.man.write')}</b>
+          <small>{t('qz.man.writeX')}</small>
+          <ArrowRight className="qz-man-arrow" size={16} weight="bold" />
+        </button>
+        <button type="button" className="qz-man-card" onClick={() => make('import')} disabled={Boolean(busy)}>
+          <span className="qz-man-icon">
+            <ClipboardText size={22} weight="duotone" />
+          </span>
+          <b>{t('qz.man.import')}</b>
+          <small>{t('qz.man.importX')}</small>
+          <ArrowRight className="qz-man-arrow" size={16} weight="bold" />
+        </button>
+      </div>
+      <p className="qz-privacy">
+        <Gift size={14} weight="fill" /> {t('qz.man.free')}
+      </p>
+    </div>
+  )
+}
+
 function QuizCard({ q, onOpen }) {
   return (
     <button type="button" className="qz-card" onClick={() => onOpen(q.id)}>
@@ -386,6 +498,7 @@ function QuizCard({ q, onOpen }) {
 
 export default function QuizView({ notify }) {
   const [openId, setOpenId] = useState(() => sessionStorage.getItem(OPEN_KEY))
+  const [start, setStart] = useState(null) // 'write' | 'import': a new hand-made test opens in its editor
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [making, setMaking] = useState(false)
@@ -411,6 +524,7 @@ export default function QuizView({ notify }) {
     setMaking(true)
     try {
       const q = await createQuiz({ options: 4, title: t('qz.manualTitle'), lang: defaultDeckLang() })
+      setStart('write')
       setOpenId(q.id)
     } catch (e) {
       notify?.(e.message)
@@ -419,7 +533,7 @@ export default function QuizView({ notify }) {
     }
   }
 
-  if (openId) return <QuizDetail id={openId} onBack={() => setOpenId(null)} notify={notify} />
+  if (openId) return <QuizDetail key={openId} id={openId} start={start} onBack={() => (setStart(null), setOpenId(null))} notify={notify} />
 
   const list = data?.quizzes ?? []
   const free = data?.free ?? false
@@ -462,7 +576,14 @@ export default function QuizView({ notify }) {
             </div>
           )}
         </div>
-        <Composer free={free} notify={notify} onMade={(id) => setOpenId(id)} />
+        <Composer
+          free={free}
+          notify={notify}
+          onMade={(id, how) => {
+            setStart(how ?? null)
+            setOpenId(id)
+          }}
+        />
       </section>
 
       <section className="qz-mine">

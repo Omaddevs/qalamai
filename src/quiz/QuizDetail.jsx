@@ -4,11 +4,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeft, Copy, Check, QrCode, TelegramLogo, Eye, Play, Lock, LockOpen, Trash, DownloadSimple, MicrosoftExcelLogo, MicrosoftWordLogo, Users, ChartLineUp, Trophy, Timer, Warning,
-  MagnifyingGlass, ArrowsClockwise, PencilSimple, Plus, CaretUp, CaretDown, X, CheckCircle, XCircle, SignOut, FloppyDisk, LockSimple, Exam, Sliders, ListChecks, ChartBar, Info, Robot,
+  MagnifyingGlass, ArrowsClockwise, PencilSimple, Plus, CaretUp, CaretDown, X, CheckCircle, XCircle, SignOut, FloppyDisk, LockSimple, Exam, Sliders, ListChecks, ChartBar, Info, Robot, ClipboardText, Shuffle,
 } from '@phosphor-icons/react'
 import { formatDate, formatNumber, t } from '../i18n/index.js'
 import { saveBlob } from '../lib/saveFile.js'
-import { LETTERS, QUIZ_MAX_SCORES, QUIZ_REVEAL, QUIZ_TIMES, gradeOf } from '../../shared/quiz.js'
+import { LETTER_STYLES, QUIZ_MAX_SCORES, QUIZ_REVEAL, QUIZ_TIMES, gradeOf, letterOf } from '../../shared/quiz.js'
+import Editor from './Editor.jsx'
 import { deleteQuiz, getAttempt, getQuiz, quizBotLink, quizLink, resetAttempt, updateQuiz } from './api.js'
 import { Grade, StatusChip, clock, fullName, spent, timeText } from './parts.jsx'
 
@@ -200,10 +201,10 @@ function Items({ quiz, stats }) {
                 <div className="qz-item-picks">
                   {q.o.map((o, k) => {
                     const n = s?.picks[k] ?? 0
-                    const pct = stats.finished ? Math.round((n / stats.finished) * 100) : 0
+                    const pct = s?.seen ? Math.round((n / s.seen) * 100) : 0
                     return (
                       <div key={k} className={`qz-pick ${k === q.a ? 'ok' : ''}`}>
-                        <i>{LETTERS[k]}</i>
+                        <i>{letterOf(quiz.letters, k)}</i>
                         <span className="qz-pick-text">{o}</span>
                         <span className="qz-pick-bar">
                           <em style={{ width: `${pct}%` }} />
@@ -273,7 +274,7 @@ function AttemptDrawer({ quiz, row, onClose, onReset }) {
                 <div className="qz-ans-opts">
                   {q.o.map((o, k) => (
                     <span key={k} className={`${k === q.a ? 'right' : ''} ${k === picked && !ok ? 'wrong' : ''}`}>
-                      <i>{LETTERS[k]}</i>
+                      <i>{letterOf(quiz.letters, k)}</i>
                       {o}
                     </span>
                   ))}
@@ -317,17 +318,26 @@ async function exportExcel(quiz, rows, stats) {
   ws.columns.forEach((c, i) => (c.width = [5, 18, 16, 12, 8, 7, 7, 8, 7, 9, 10, 17][i]))
 
   const ia = wb.addWorksheet(t('qz.itemsTitle'))
-  const h2 = ia.addRow(['№', t('qz.col.question'), t('qz.col.rate'), ...LETTERS.slice(0, quiz.options), t('qz.col.key')])
+  const h2 = ia.addRow(['№', t('qz.col.question'), t('qz.col.rate'), ...Array.from({ length: Math.max(2, ...quiz.questions.map((q) => q.o.length)) }, (_, k) => letterOf(quiz.letters, k)), t('qz.col.key')])
   h2.font = { bold: true }
   quiz.questions.forEach((q, i) => {
     const s = stats.items.find((x) => x.id === q.id)
-    ia.addRow([i + 1, q.q, s?.rate != null ? `${s.rate}%` : '—', ...q.o.map((_, k) => s?.picks[k] ?? 0), LETTERS[q.a]])
+    ia.addRow([i + 1, q.q, s?.rate != null ? `${s.rate}%` : '—', ...Array.from({ length: Math.max(2, ...quiz.questions.map((x) => x.o.length)) }, (_, k) => (k < q.o.length ? (s?.picks[k] ?? 0) : '')), letterOf(quiz.letters, q.a)])
   })
   ia.getColumn(2).width = 70
   ia.getColumn(2).alignment = { wrapText: true, vertical: 'top' }
 
   const buf = await wb.xlsx.writeBuffer()
   saveBlob(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `${safeName(quiz.title)} — ${t('qz.tab.results')}.xlsx`)
+}
+
+/** «A–D» or, when the questions differ, «A–B … A–F». */
+function optionsText(quiz) {
+  const ns = quiz.questions.map((q) => q.o.length)
+  const lo = ns.length ? Math.min(...ns) : quiz.options
+  const hi = ns.length ? Math.max(...ns) : quiz.options
+  const span = (n) => `${letterOf(quiz.letters, 0)}–${letterOf(quiz.letters, n - 1)}`
+  return lo === hi ? span(hi) : `${span(lo)} … ${span(hi)}`
 }
 
 const safeName = (s) => (s || 'test').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 80)
@@ -337,9 +347,9 @@ async function exportWord(quiz) {
   const { htmlToDocx } = await import('../lib/docxExport.js')
   const head = [quiz.institution, quiz.subject].filter(Boolean).map((x) => `<p style="text-align:center">${esc(x)}</p>`).join('')
   const body = quiz.questions
-    .map((q, i) => `<p><b>${i + 1}. ${esc(q.q)}</b></p>${q.o.map((o, k) => `<p>${LETTERS[k]}) ${esc(o)}</p>`).join('')}`)
+    .map((q, i) => `<p><b>${i + 1}. ${esc(q.q)}</b></p>${q.o.map((o, k) => `<p>${letterOf(quiz.letters, k)}) ${esc(o)}</p>`).join('')}`)
     .join('')
-  const key = `<h2>${esc(t('qz.word.key'))}</h2><table><tr>${quiz.questions.map((_, i) => `<td><b>${i + 1}</b></td>`).join('')}</tr><tr>${quiz.questions.map((q) => `<td>${LETTERS[q.a]}</td>`).join('')}</tr></table>`
+  const key = `<h2>${esc(t('qz.word.key'))}</h2><table><tr>${quiz.questions.map((_, i) => `<td><b>${i + 1}</b></td>`).join('')}</tr><tr>${quiz.questions.map((q) => `<td>${letterOf(quiz.letters, q.a)}</td>`).join('')}</tr></table>`
   const html = `${head}<h1 style="text-align:center">${esc(quiz.title)}</h1><p>${esc(t('qz.word.student'))}: ____________________________ &nbsp; ${esc(t('qz.col.group'))}: __________</p>${body}<hr class="pb">${key}`
   const blob = await htmlToDocx(html, { title: quiz.title })
   saveBlob(blob, `${safeName(quiz.title)}.docx`)
@@ -484,68 +494,26 @@ function Results({ quiz, attempts, stats, onReload, notify }) {
 
 /* ───────── questions ───────── */
 
-function QuestionEdit({ q, i, options, onChange, onRemove, onMove, last }) {
-  const set = (patch) => onChange({ ...q, ...patch })
-  return (
-    <div className="qz-qedit">
-      <div className="qz-qedit-head">
-        <span className="qz-qnum">{i + 1}</span>
-        <textarea value={q.q} onChange={(e) => set({ q: e.target.value })} placeholder={t('qz.qPh')} rows={2} />
-        <div className="qz-qedit-tools">
-          <button type="button" className="qz-icon-btn" onClick={() => onMove(-1)} disabled={i === 0} aria-label={t('qz.up')}>
-            <CaretUp size={14} weight="bold" />
-          </button>
-          <button type="button" className="qz-icon-btn" onClick={() => onMove(1)} disabled={last} aria-label={t('qz.down')}>
-            <CaretDown size={14} weight="bold" />
-          </button>
-          <button type="button" className="qz-icon-btn danger" onClick={onRemove} aria-label={t('qz.remove')}>
-            <Trash size={14} weight="bold" />
-          </button>
-        </div>
-      </div>
-      <div className="qz-qedit-opts">
-        {Array.from({ length: options }, (_, k) => (
-          <label key={k} className={`qz-oedit ${q.a === k ? 'ok' : ''}`}>
-            <button type="button" className="qz-oedit-mark" onClick={() => set({ a: k })} aria-pressed={q.a === k} title={t('qz.markRight')}>
-              {q.a === k ? <Check size={13} weight="bold" /> : LETTERS[k]}
-            </button>
-            <input value={q.o[k] ?? ''} onChange={(e) => set({ o: Object.assign([...q.o], { [k]: e.target.value }) })} placeholder={t('qz.optPh', { l: LETTERS[k] })} />
-          </label>
-        ))}
-      </div>
-      <input className="qz-input qz-explain" value={q.e ?? ''} onChange={(e) => set({ e: e.target.value })} placeholder={t('qz.explainPh')} />
-    </div>
-  )
-}
-
-function Questions({ quiz, locked, onSaved, notify }) {
-  const [edit, setEdit] = useState(false)
-  const [list, setList] = useState(quiz.questions)
-  const [saving, setSaving] = useState(false)
+function Questions({ quiz, locked, onSaved, notify, start, onStarted }) {
+  // a test typed by hand opens straight in the editor (or its import)
+  const [edit, setEdit] = useState(() => (!locked && (start || !quiz.questions.length) ? start || 'write' : false))
   const [word, setWord] = useState(false)
-  useEffect(() => setList(quiz.questions), [quiz.questions])
-  const blank = () => ({ id: undefined, q: '', o: Array(quiz.options).fill(''), a: 0, e: '', d: 'medium' })
+  const list = quiz.questions
+  useEffect(() => onStarted?.(), [])
 
-  async function save() {
-    const bad = list.findIndex((x) => !x.q.trim() || x.o.length < quiz.options || x.o.some((o) => !String(o).trim()))
-    if (bad >= 0) return notify?.(t('qz.err.incomplete', { n: bad + 1 }))
-    setSaving(true)
-    try {
-      const saved = await updateQuiz(quiz.id, { questions: list.map(({ id, q, o, a, e, d }) => ({ ...(id ? { id } : {}), q: q.trim(), o: o.map((x) => x.trim()), a, e: (e ?? '').trim(), d: d ?? 'medium' })) })
-      onSaved(saved)
-      setEdit(false)
-      notify?.(t('qz.saved'))
-    } catch (e) {
-      notify?.(e.message)
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  const move = (i, d) => {
-    const next = [...list]
-    ;[next[i], next[i + d]] = [next[i + d], next[i]]
-    setList(next)
+  if (edit) {
+    return (
+      <Editor
+        quiz={quiz}
+        start={edit}
+        notify={notify}
+        onClose={() => setEdit(false)}
+        onSaved={(q) => {
+          onSaved(q)
+          setEdit(false)
+        }}
+      />
+    )
   }
 
   return (
@@ -569,41 +537,19 @@ function Questions({ quiz, locked, onSaved, notify }) {
           <span className="qz-locked">
             <LockSimple size={14} weight="fill" /> {t('qz.locked')}
           </span>
-        ) : edit ? (
+        ) : (
           <>
-            <button type="button" className="qz-btn ghost sm" onClick={() => (setList(quiz.questions), setEdit(false))}>
-              {t('qz.cancel')}
+            <button type="button" className="qz-btn ghost sm" onClick={() => setEdit('import')}>
+              <ClipboardText size={15} weight="bold" /> {t('qz.ed.import')}
             </button>
-            <button type="button" className="qz-btn primary sm" onClick={save} disabled={saving}>
-              <FloppyDisk size={15} weight="bold" /> {t('qz.save')}
+            <button type="button" className="qz-btn primary sm" onClick={() => setEdit('write')}>
+              <PencilSimple size={15} weight="bold" /> {t('qz.edit')}
             </button>
           </>
-        ) : (
-          <button type="button" className="qz-btn primary sm" onClick={() => (setEdit(true), !list.length && setList([blank()]))}>
-            <PencilSimple size={15} weight="bold" /> {t('qz.edit')}
-          </button>
         )}
       </div>
 
-      {edit ? (
-        <>
-          {list.map((q, i) => (
-            <QuestionEdit
-              key={q.id ?? `n${i}`}
-              q={q}
-              i={i}
-              options={quiz.options}
-              last={i === list.length - 1}
-              onChange={(nq) => setList(list.map((x, j) => (j === i ? nq : x)))}
-              onRemove={() => setList(list.filter((_, j) => j !== i))}
-              onMove={(d) => move(i, d)}
-            />
-          ))}
-          <button type="button" className="qz-add" onClick={() => setList([...list, blank()])}>
-            <Plus size={16} weight="bold" /> {t('qz.addQuestion')}
-          </button>
-        </>
-      ) : list.length ? (
+      {list.length ? (
         <ol className="qz-qlist">
           {list.map((q, i) => (
             <li key={q.id} className="qz-qview">
@@ -615,7 +561,7 @@ function Questions({ quiz, locked, onSaved, notify }) {
               <div className="qz-qview-opts">
                 {q.o.map((o, k) => (
                   <span key={k} className={k === q.a ? 'ok' : ''}>
-                    <i>{k === q.a ? <Check size={12} weight="bold" /> : LETTERS[k]}</i>
+                    <i>{k === q.a ? <Check size={12} weight="bold" /> : letterOf(quiz.letters, k)}</i>
                     {o}
                   </span>
                 ))}
@@ -649,7 +595,7 @@ const toLocal = (iso) => {
 }
 
 function Settings({ quiz, onSaved, onDelete, notify }) {
-  const [f, setF] = useState(() => ({ ...quiz, endsAt: toLocal(quiz.endsAt) }))
+  const [f, setF] = useState(() => ({ ...quiz, endsAt: toLocal(quiz.endsAt), bank: quiz.pick > 0 && quiz.pick < quiz.questions.length, pick: quiz.pick || Math.min(25, quiz.questions.length) }))
   const [saving, setSaving] = useState(false)
   const set = (k) => (v) => setF((x) => ({ ...x, [k]: v }))
   async function save() {
@@ -664,6 +610,8 @@ function Settings({ quiz, onSaved, onDelete, notify }) {
         shuffle: f.shuffle,
         askGroup: f.askGroup,
         reveal: f.reveal,
+        letters: f.letters,
+        pick: f.bank ? Math.max(1, Math.min(f.pick || 0, quiz.questions.length)) : 0,
         endsAt: f.endsAt ? new Date(f.endsAt).toISOString() : null,
       })
       onSaved(saved)
@@ -738,6 +686,34 @@ function Settings({ quiz, onSaved, onDelete, notify }) {
           <small className="qz-hint">{t('qz.set.endsAtHint')}</small>
         </label>
         <Toggle k="shuffle" label={t('qz.set.shuffle')} hint={t('qz.set.shuffleHint')} />
+        <Toggle k="bank" label={t('qz.bank.title')} hint={t('qz.bank.hint', { n: quiz.questions.length })} />
+        {f.bank && (
+          <label className="qz-field qz-bank">
+            <span className="qz-label">{t('qz.bank.count')}</span>
+            <div className="qz-bank-row">
+              <input
+                className="qz-input"
+                inputMode="numeric"
+                value={f.pick}
+                onChange={(e) => set('pick')(Number(e.target.value.replace(/\D/g, '')) || 0)}
+                onBlur={() => set('pick')(Math.max(1, Math.min(f.pick || 1, quiz.questions.length)))}
+              />
+              <span>{t('qz.bank.of', { n: quiz.questions.length })}</span>
+            </div>
+          </label>
+        )}
+        <div className="qz-field">
+          <span className="qz-label">{t('qz.letters')}</span>
+          <div className="qz-letterpick">
+            {Object.keys(LETTER_STYLES).map((k) => (
+              <button key={k} type="button" className={f.letters === k ? 'on' : ''} onClick={() => set('letters')(k)} aria-pressed={f.letters === k}>
+                {LETTER_STYLES[k].slice(0, 4).map((l) => (
+                  <i key={l}>{l}</i>
+                ))}
+              </button>
+            ))}
+          </div>
+        </div>
         <Toggle k="askGroup" label={t('qz.set.askGroup')} hint={t('qz.set.askGroupHint')} />
         <div className="qz-field">
           <span className="qz-label">{t('qz.set.reveal')}</span>
@@ -767,10 +743,11 @@ function Settings({ quiz, onSaved, onDelete, notify }) {
 
 /* ───────── the page ───────── */
 
-export default function QuizDetail({ id, onBack, notify }) {
+export default function QuizDetail({ id, onBack, notify, start: startWith }) {
   const [d, setD] = useState(null)
   const [err, setErr] = useState('')
-  const [tab, setTab] = useState(null)
+  const [tab, setTab] = useState(startWith ? 'questions' : null)
+  const [start, setStart] = useState(startWith ?? null)
   const [busy, setBusy] = useState(false)
   const timer = useRef(null)
 
@@ -847,8 +824,13 @@ export default function QuizDetail({ id, onBack, notify }) {
               <Exam size={15} weight="duotone" /> {t('qz.nQuestions', { n: quiz.questions.length })}
             </span>
             <span>
-              <ChartBar size={15} weight="duotone" /> {t('qz.optionsN', { n: quiz.options })}
+              <ChartBar size={15} weight="duotone" /> {optionsText(quiz)}
             </span>
+            {quiz.pick > 0 && quiz.pick < quiz.questions.length && (
+              <span>
+                <Shuffle size={15} weight="duotone" /> {t('qz.bank.each', { n: quiz.pick })}
+              </span>
+            )}
             <span>
               <Timer size={15} weight="duotone" /> {timeText(quiz.timeLimit)}
             </span>
@@ -876,7 +858,7 @@ export default function QuizDetail({ id, onBack, notify }) {
       </nav>
 
       {tab === 'results' && <Results quiz={quiz} attempts={attempts} stats={stats} onReload={load} notify={notify} />}
-      {tab === 'questions' && <Questions quiz={quiz} locked={locked} notify={notify} onSaved={(q) => setD((x) => ({ ...x, quiz: q }))} />}
+      {tab === 'questions' && <Questions quiz={quiz} locked={locked} notify={notify} start={start} onStarted={() => setStart(null)} onSaved={(q) => setD((x) => ({ ...x, quiz: q }))} />}
       {tab === 'settings' && <Settings key={quiz.updatedAt} quiz={quiz} notify={notify} onDelete={remove} onSaved={(q) => setD((x) => ({ ...x, quiz: q }))} />}
     </div>
   )

@@ -21,7 +21,7 @@ import { createAi } from '../ai/service.js'
 import { DECK_LANGS } from '../ai/deck.js'
 import { createQuizService } from './service.js'
 import {
-  QUIZ_CODE_RE, QUIZ_COUNT, QUIZ_FREE_MAX, QUIZ_LEVELS, QUIZ_OPTIONS, QUIZ_REVEAL, QUIZ_SOURCE_MAX, QUIZ_TIME_MAX, QUIZ_TOPIC_MAX, quizPrice,
+  LETTER_STYLES, OPTION_MAX, QUESTION_MAX, QUIZ_CODE_RE, QUIZ_COUNT, QUIZ_FREE_MAX, QUIZ_LEVELS, QUIZ_MANUAL_MAX, QUIZ_OPT_MAX, QUIZ_OPT_MIN, QUIZ_OPTIONS, QUIZ_REVEAL, QUIZ_SOURCE_MAX, QUIZ_TIME_MAX, QUIZ_TOPIC_MAX, quizPrice,
 } from '../../../../shared/quiz.js'
 
 const { quizzes } = schema
@@ -29,6 +29,8 @@ const REF = { type: 'string', minLength: 6, maxLength: 80, pattern: '^[A-Za-z0-9
 const ID = { type: 'string', minLength: 4, maxLength: 40, pattern: '^[A-Za-z0-9_-]+$' }
 const CODE = { type: 'string', pattern: QUIZ_CODE_RE.source }
 const NAME = { type: 'string', minLength: 1, maxLength: 60 }
+/** A full question bank (500 questions, long Cyrillic text) fits in one save. */
+const BANK_BYTES = 8 * 1048576
 const line = (s, max) => String(s ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max)
 
 const QUESTION = {
@@ -37,9 +39,9 @@ const QUESTION = {
   additionalProperties: false,
   properties: {
     id: { type: 'string', maxLength: 16 },
-    q: { type: 'string', minLength: 1, maxLength: 1200 },
-    o: { type: 'array', minItems: 3, maxItems: 5, items: { type: 'string', maxLength: 400 } },
-    a: { type: 'integer', minimum: 0, maximum: 4 },
+    q: { type: 'string', minLength: 1, maxLength: QUESTION_MAX },
+    o: { type: 'array', minItems: QUIZ_OPT_MIN, maxItems: QUIZ_OPT_MAX, items: { type: 'string', maxLength: OPTION_MAX } },
+    a: { type: 'integer', minimum: 0, maximum: QUIZ_OPT_MAX - 1 },
     e: { type: 'string', maxLength: 600 },
     d: { type: 'string', enum: ['easy', 'medium', 'hard'] },
   },
@@ -54,9 +56,11 @@ const SETTINGS = {
   askGroup: { type: 'boolean' },
   reveal: { type: 'string', enum: QUIZ_REVEAL },
   endsAt: { type: ['string', 'null'], format: 'date-time' },
+  letters: { type: 'string', enum: Object.keys(LETTER_STYLES) },
+  pick: { type: 'integer', minimum: 0, maximum: QUIZ_MANUAL_MAX },
 }
 /** Answers a student sends: { question id: option index }. */
-const ANSWERS = { type: 'object', maxProperties: QUIZ_COUNT.max, additionalProperties: { type: 'integer', minimum: 0, maximum: 4 } }
+const ANSWERS = { type: 'object', maxProperties: QUIZ_MANUAL_MAX, additionalProperties: { type: 'integer', minimum: 0, maximum: QUIZ_OPT_MAX - 1 } }
 
 /** @param {import('fastify').FastifyInstance} app */
 export default async function quizRoutes(app) {
@@ -207,6 +211,7 @@ export default async function quizRoutes(app) {
     t.post(
       '/',
       {
+        bodyLimit: BANK_BYTES,
         schema: {
           tags: ['quiz'],
           summary: 'Qöldan test',
@@ -215,9 +220,9 @@ export default async function quizRoutes(app) {
             required: ['options'],
             additionalProperties: false,
             properties: {
-              options: { type: 'integer', enum: QUIZ_OPTIONS },
+              options: { type: 'integer', minimum: QUIZ_OPT_MIN, maximum: QUIZ_OPT_MAX },
               lang: { type: 'string', enum: DECK_LANGS },
-              questions: { type: 'array', maxItems: QUIZ_COUNT.max, items: QUESTION },
+              questions: { type: 'array', maxItems: QUIZ_MANUAL_MAX, items: QUESTION },
               ...SETTINGS,
             },
           },
@@ -238,6 +243,8 @@ export default async function quizRoutes(app) {
           askGroup: b.askGroup ?? true,
           reveal: b.reveal ?? 'score',
           endsAt: b.endsAt ? new Date(b.endsAt) : null,
+          letters: b.letters ?? 'latin',
+          pick: b.pick ?? 0,
           source: 'manual',
           status: 'draft',
         })
@@ -251,13 +258,14 @@ export default async function quizRoutes(app) {
     t.patch(
       '/:id',
       {
+        bodyLimit: BANK_BYTES,
         schema: {
           tags: ['quiz'],
           params: { type: 'object', properties: { id: ID } },
           body: {
             type: 'object',
             additionalProperties: false,
-            properties: { ...SETTINGS, status: { type: 'string', enum: ['draft', 'open', 'closed'] }, questions: { type: 'array', maxItems: QUIZ_COUNT.max, items: QUESTION } },
+            properties: { ...SETTINGS, status: { type: 'string', enum: ['draft', 'open', 'closed'] }, questions: { type: 'array', maxItems: QUIZ_MANUAL_MAX, items: QUESTION } },
           },
         },
       },

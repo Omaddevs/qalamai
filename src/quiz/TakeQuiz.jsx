@@ -12,7 +12,7 @@ import { formatNumber, t } from '../i18n/index.js'
 import { go } from '../nav.js'
 import { pathOf } from '../landing/pages.js'
 import { applySeo, NOINDEX } from '../seo.js'
-import { LETTERS, scoreOf } from '../../shared/quiz.js'
+import { LETTERS, LETTER_STYLES, letterOf, scoreOf } from '../../shared/quiz.js'
 import { finishQuiz, quizCover, rememberReturn, saveAnswers, startQuiz } from './api.js'
 import { Grade, clock, timeText } from './parts.jsx'
 import './take.css'
@@ -121,7 +121,7 @@ function Cover({ cover, me, onBegin, onPreview }) {
           </div>
           <div>
             <SquaresFour size={20} weight="duotone" />
-            <b>{LETTERS.slice(0, cover.options).join('')}</b>
+            <b>{`${letterOf(cover.letters, 0)}–${letterOf(cover.letters, (cover.options || 4) - 1)}`}</b>
             <small>{t('tq.fact.options')}</small>
           </div>
           <div>
@@ -239,7 +239,8 @@ function Run({ cover, run, preview, onDone }) {
       clearTimeout(timer.current)
       try {
         if (preview) {
-          const correct = preview.questions.filter((x) => answers[x.id] === x.a).length
+          const key = new Map(preview.questions.map((p) => [p.id, p.a]))
+          const correct = questions.filter((x) => answers[x.id] === key.get(x.id)).length
           onDone({
             preview: true,
             reveal: 'full',
@@ -330,12 +331,13 @@ function Run({ cover, run, preview, onDone }) {
     setGrid(false)
   }
 
-  // keys: A–E or 1–5 pick, ← → move
+  // keys: the option's letter (A–F, or the test's own letters) or 1–6 pick, ← → move
   useEffect(() => {
     const on = (e) => {
       if (confirm || e.target.closest?.('input,textarea') || e.metaKey || e.ctrlKey || e.altKey) return
       const k = e.key.toUpperCase()
-      const idx = LETTERS.indexOf(k) >= 0 ? LETTERS.indexOf(k) : /^[1-5]$/.test(e.key) ? Number(e.key) - 1 : -1
+      const own = (LETTER_STYLES[cover.letters] ?? LETTERS).map((l) => l.toUpperCase()).indexOf(k)
+      const idx = own >= 0 ? own : LETTERS.indexOf(k) >= 0 ? LETTERS.indexOf(k) : /^[1-6]$/.test(e.key) ? Number(e.key) - 1 : -1
       if (idx >= 0 && idx < q.o.length) pick(q.o[idx].k)
       else if (e.key === 'ArrowRight') goTo(i + 1)
       else if (e.key === 'ArrowLeft') goTo(i - 1)
@@ -391,7 +393,7 @@ function Run({ cover, run, preview, onDone }) {
                 const on = answers[q.id] === o.k
                 return (
                   <button key={o.k} type="button" role="radio" aria-checked={on} className={`tq-option ${on ? 'on' : ''}`} onClick={() => pick(o.k)} style={{ '--d': `${idx * 45}ms` }}>
-                    <span className="tq-letter">{LETTERS[idx]}</span>
+                    <span className="tq-letter">{letterOf(cover.letters, idx)}</span>
                     <span className="tq-otext">{o.x}</span>
                     <span className="tq-check">
                       <Check size={14} weight="bold" />
@@ -418,7 +420,7 @@ function Run({ cover, run, preview, onDone }) {
               </button>
             )}
           </div>
-          <p className="tq-keys">{t('tq.keys')}</p>
+          <p className="tq-keys">{t('tq.keys', { l: `${letterOf(cover.letters, 0)}–${letterOf(cover.letters, Math.max(1, (cover.options || 4) - 1))}` })}</p>
         </main>
 
         <aside className={`tq-side ${grid ? 'open' : ''}`} onClick={() => setGrid(false)}>
@@ -570,7 +572,7 @@ function Result({ cover, result, auto, onRestartPreview }) {
                 <div className="tq-rv-opts">
                   {x.o.map((o, idx) => (
                     <span key={o.k} className={`${o.k === x.a ? 'right' : ''} ${o.k === x.picked && !ok ? 'wrong' : ''}`}>
-                      <i>{LETTERS[idx]}</i>
+                      <i>{letterOf(cover.letters, idx)}</i>
                       {o.x}
                     </span>
                   ))}
@@ -616,10 +618,14 @@ export default function TakeQuiz({ code }) {
 
   const startPreview = () => {
     const p = s.cover.preview
-    const list = p.shuffle ? [...p.questions].sort(() => Math.random() - 0.5) : p.questions
+    // like a student's run: a bank gives a random part, the order shuffled when the test shuffles
+    const mix = (arr) => [...arr].sort(() => Math.random() - 0.5)
+    const part = p.pick && p.pick < p.questions.length ? new Set(mix(p.questions).slice(0, p.pick).map((q) => q.id)) : null
+    const chosen = part ? p.questions.filter((q) => part.has(q.id)) : p.questions
+    const list = p.shuffle ? mix(chosen) : chosen
     const run = {
       id: 'preview',
-      questions: list.map((q) => ({ id: q.id, q: q.q, o: q.o.map((x, k) => ({ k, x })) })),
+      questions: list.map((q) => ({ id: q.id, q: q.q, o: (p.shuffle ? mix(q.o.map((x, k) => ({ k, x }))) : q.o.map((x, k) => ({ k, x }))) })),
       answers: {},
       deadlineAt: s.cover.timeLimit ? new Date(Date.now() + s.cover.timeLimit * 60_000).toISOString() : null,
       now: new Date().toISOString(),

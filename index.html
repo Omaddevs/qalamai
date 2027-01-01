@@ -71,13 +71,30 @@
       }
     </script>
     <!-- %PAGE_LD% -->
+    <script>
+      // On a slow connection the fonts (~155 KB) fought the app's own code for the line and held the page
+      // back by seconds: there they wait until the page has opened (the watchdog below lets them go).
+      var __qalamFonts = []
+      function __qalamFont(link) {
+        link.onload = null
+        var c = navigator.connection
+        var slow = (c && (c.saveData || /2g|3g/.test(c.effectiveType || ''))) || (window.performance && performance.now() > 2500)
+        if (slow && __qalamFonts) __qalamFonts.push(link)
+        else link.media = 'all'
+      }
+      function __qalamFontsGo() {
+        var list = __qalamFonts || []
+        __qalamFonts = null
+        for (var i = 0; i < list.length; i++) list[i].media = 'all'
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <!-- No font blocks the first paint: where Google Fonts is slow or blocked, the page used to stay white
          until the request gave up. The interface fonts swap in when they arrive. -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="__qalamFont(this)" />
     <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" /></noscript>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Unbounded:wght@600;800&family=Caveat:wght@600;700&family=Syne:wght@800&family=Bebas+Neue&family=Righteous&family=DM+Serif+Display&family=Pacifico&family=Noto+Serif:wght@400;700&family=Fraunces:ital,wght@0,500;0,600;1,500&family=Heebo:wght@400;500;700;800&family=Archivo+Black&family=Bricolage+Grotesque:wght@600;800&family=Manrope:wght@400;600;800&family=Inclusive+Sans&family=Patrick+Hand&family=Gochi+Hand&family=Chewy&family=Baloo+2:wght@600;700;800&family=Anton&family=League+Gothic&family=Antonio:wght@600;700&family=DM+Sans:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IM+Fell+English:ital@0;1&family=Fredoka:wght@500;600;700&family=Oswald:wght@500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Unbounded:wght@600;800&family=Caveat:wght@600;700&family=Syne:wght@800&family=Bebas+Neue&family=Righteous&family=DM+Serif+Display&family=Pacifico&family=Noto+Serif:wght@400;700&family=Fraunces:ital,wght@0,500;0,600;1,500&family=Heebo:wght@400;500;700;800&family=Archivo+Black&family=Bricolage+Grotesque:wght@600;800&family=Manrope:wght@400;600;800&family=Inclusive+Sans&family=Patrick+Hand&family=Gochi+Hand&family=Chewy&family=Baloo+2:wght@600;700;800&family=Anton&family=League+Gothic&family=Antonio:wght@600;700&family=DM+Sans:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IM+Fell+English:ital@0;1&family=Fredoka:wght@500;600;700&family=Oswald:wght@500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="__qalamFont(this)" />
     <noscript><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Unbounded:wght@600;800&family=Caveat:wght@600;700&family=Syne:wght@800&family=Bebas+Neue&family=Righteous&family=DM+Serif+Display&family=Pacifico&family=Noto+Serif:wght@400;700&family=Fraunces:ital,wght@0,500;0,600;1,500&family=Heebo:wght@400;500;700;800&family=Archivo+Black&family=Bricolage+Grotesque:wght@600;800&family=Manrope:wght@400;600;800&family=Inclusive+Sans&family=Patrick+Hand&family=Gochi+Hand&family=Chewy&family=Baloo+2:wght@600;700;800&family=Anton&family=League+Gothic&family=Antonio:wght@600;700&family=DM+Sans:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IM+Fell+English:ital@0;1&family=Fredoka:wght@500;600;700&family=Oswald:wght@500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet" /></noscript>
   </head>
   <body>
@@ -121,7 +138,8 @@
       (function () {
         var card = null
         var note = null
-        var t0 = Date.now()
+        var waited = 0 // ms the visitor has really been waiting: a tab in the background or a sleeping laptop does not count
+        var last = Date.now()
         var stage = function () { return window.__qalamBooted ? 'chunk' : window.__qalamStage || 'script' }
         var ready = function () { return !!window.__qalamBooted && !document.querySelector('#root .boot-splash') }
         function report(m, st) {
@@ -178,20 +196,23 @@
           document.body.appendChild(card)
         }
         var timer = setInterval(function () {
+          var now = Date.now()
+          if (!document.hidden) waited += Math.min(now - last, 2000)
+          last = now
           if (ready()) {
             clearInterval(timer)
+            __qalamFontsGo()
             if (card) { card.parentNode && card.parentNode.removeChild(card); card = null }
             if (note) { note.parentNode && note.parentNode.removeChild(note); note = null }
             return
           }
-          var dt = Date.now() - t0
-          if (!note && !card && dt >= 15000) { report('boot slow', stage()); slow() }
-          if (!card && dt >= 45000) {
+          if (!note && !card && waited >= 15000) { report('boot slow', stage()); slow() }
+          if (!card && waited >= 45000) {
             report('boot timeout', stage())
             if (note) { note.parentNode && note.parentNode.removeChild(note); note = null }
             show()
           }
-          if (Date.now() - t0 > 180000) clearInterval(timer)
+          if (waited > 180000) { clearInterval(timer); __qalamFontsGo() }
         }, 1000)
       })()
     </script>

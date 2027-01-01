@@ -721,9 +721,12 @@ export async function trackRoutes(app) {
  * POST /api/v1/t/err — an error in someone's browser (the screen fell to the error card, or an
  * uncaught error / promise). Written to the log (no database) and told to the bot's admins.
  */
-/** Browser errors nobody can fix: lost connections, other people's scripts, old tabs after a deploy. */
+/**
+ * Browser errors nobody can fix: lost connections, other people's scripts, old tabs after a deploy.
+ * «boot slow» is a slow line, not a fault (the page still opens): log only. «boot timeout» is told.
+ */
 const UI_NOISE =
-  /^Script error\.?$|^resource failed$|ResizeObserver loop|Failed to fetch|Load failed|NetworkError|Network request failed|AbortError|aborted|dynamically imported module|Importing a module script failed|ChunkLoadError|Loading chunk|Unable to preload CSS|does not provide an export named|cancelled|Non-Error promise rejection|webkit\.messageHandlers|Java object is gone|Java bridge method|__gCrWeb|instantSearchSDKJSBridge/i
+  /^Script error\.?$|^resource failed$|^boot slow$|ResizeObserver loop|Failed to fetch|Load failed|NetworkError|Network request failed|AbortError|aborted|dynamically imported module|Importing a module script failed|ChunkLoadError|Loading chunk|Unable to preload CSS|does not provide an export named|cancelled|Non-Error promise rejection|webkit\.messageHandlers|Java object is gone|Java bridge method|__gCrWeb|instantSearchSDKJSBridge/i
 
 /**
  * A stack whose frames are all someone else's code: scripts an in-app browser (Instagram/Facebook

@@ -33,33 +33,39 @@ function useCopy() {
   return [done, copy]
 }
 
-function QrBox({ link, title }) {
-  const [svg, setSvg] = useState('')
+function QrBox({ link, title, notify }) {
+  const [qr, setQr] = useState(null) // { svg, width, height }
   useEffect(() => {
     let live = true
-    import('../qr/render.js').then(({ DESIGNS, renderQr }) => {
-      if (live) setSvg(renderQr(link, { ...DESIGNS[0], frame: 'none', logo: 'qalam' }))
-    })
+    import('../qr/render.js')
+      .then(({ DESIGNS, renderQr }) => {
+        if (live) setQr(renderQr(link, { ...DESIGNS[0], frame: 'none', logo: 'qalam' }))
+      })
+      .catch((e) => live && notify?.(e.message))
     return () => {
       live = false
     }
   }, [link])
   async function download() {
-    const { rasterize } = await import('../qr/render.js')
-    const blob = await rasterize(svg, { px: 1400 })
-    saveBlob(blob, `${(title || 'test').replace(/[\\/:*?"<>|]+/g, ' ').trim()}-QR.png`)
+    try {
+      const { rasterize } = await import('../qr/render.js')
+      const blob = await rasterize(qr.svg, { px: 1400, width: qr.width, height: qr.height })
+      await saveBlob(blob, `${safeName(title)}-QR.png`)
+    } catch (e) {
+      notify?.(e.message)
+    }
   }
   return (
     <div className="qz-qr">
-      <div className="qz-qr-img" dangerouslySetInnerHTML={{ __html: svg }} />
-      <button type="button" className="qz-btn ghost sm" onClick={download} disabled={!svg}>
+      <div className="qz-qr-img" dangerouslySetInnerHTML={{ __html: qr?.svg ?? '' }} />
+      <button type="button" className="qz-btn ghost sm" onClick={download} disabled={!qr}>
         <DownloadSimple size={14} weight="bold" /> PNG
       </button>
     </div>
   )
 }
 
-function SharePanel({ quiz, onStatus, busy }) {
+function SharePanel({ quiz, onStatus, busy, notify }) {
   const link = quizLink(quiz.code)
   const [copied, copy] = useCopy()
   const [codeCopied, copyCode] = useCopy()
@@ -124,7 +130,7 @@ function SharePanel({ quiz, onStatus, busy }) {
           )}
         </div>
       </div>
-      {qr && <QrBox link={link} title={quiz.title} />}
+      {qr && <QrBox link={link} title={quiz.title} notify={notify} />}
     </div>
   )
 }
@@ -846,7 +852,7 @@ export default function QuizDetail({ id, onBack, notify, start: startWith }) {
         </div>
       </header>
 
-      <SharePanel quiz={quiz} onStatus={setStatus} busy={busy} />
+      <SharePanel quiz={quiz} onStatus={setStatus} busy={busy} notify={notify} />
 
       <nav className="qz-tabs" role="tablist">
         {TABS.map(([key, Icon, label, n]) => (

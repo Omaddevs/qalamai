@@ -246,10 +246,12 @@ function load() {
     originality: {
       concurrency: env.ORIGINALITY_CONCURRENCY,
       search: (() => {
-        const want = env.ORIGINALITY_SEARCH ?? (env.SERPER_API_KEY ? 'serper' : env.BRAVE_SEARCH_API_KEY ? 'brave' : null)
-        if (want === 'serper' && env.SERPER_API_KEY) return { provider: 'serper', key: env.SERPER_API_KEY }
-        if (want === 'brave' && env.BRAVE_SEARCH_API_KEY) return { provider: 'brave', key: env.BRAVE_SEARCH_API_KEY }
-        return null
+        // both keys set: the chosen one answers, the other steps in when its account runs dry
+        const keys = { serper: env.SERPER_API_KEY, brave: env.BRAVE_SEARCH_API_KEY }
+        const want = env.ORIGINALITY_SEARCH ?? (keys.serper ? 'serper' : keys.brave ? 'brave' : null)
+        if (!want || !keys[want]) return null
+        const other = want === 'serper' ? 'brave' : 'serper'
+        return { provider: want, key: keys[want], ...(keys[other] ? { fallback: { provider: other, key: keys[other] } } : {}) }
       })(),
     },
     ffmpeg: env.FFMPEG_PATH,

@@ -201,6 +201,33 @@ describe('Originality API', () => {
     await assert.rejects(bad.search('salom dunyo'), (e) => e instanceof SearchError && e.code === 'SEARCH_FAILED')
   })
 
+  test('both keys: an empty Serper account moves the search to Brave, and only both dry fail', async () => {
+    const { createSearch, SearchError } = await import('../src/modules/originality/search.js')
+    let t = 1_000
+    const calls = []
+    let braveDry = false
+    const fetchImpl = async (u) => {
+      const host = new URL(String(u)).hostname
+      calls.push(host)
+      if (host.includes('serper')) return new Response(JSON.stringify({ message: 'Not enough credits', statusCode: 400 }), { status: 400 })
+      if (braveDry) return new Response('{}', { status: 402 })
+      return Response.json({ web: { results: [{ url: 'https://example.uz/a', title: 'A', description: 'salom' }] } })
+    }
+    const s = createSearch({ provider: 'serper', key: 'k', fallback: { provider: 'brave', key: 'b' } }, { fetchImpl, now: () => t })
+    assert.equal(s.name, 'serper')
+    assert.equal((await s.search('salom dunyo'))[0].url, 'https://example.uz/a')
+    assert.equal(s.name, 'brave')
+    calls.length = 0
+    await s.search('ikkinçi')
+    assert.deepEqual(calls, ['api.search.brave.com']) // the dry account is skipped while paused
+    t += 11 * 60_000
+    calls.length = 0
+    await s.search('uçinçi')
+    assert.deepEqual(calls, ['google.serper.dev', 'api.search.brave.com']) // tried again after the pause
+    braveDry = true
+    await assert.rejects(s.search('törtinçi'), (e) => e instanceof SearchError && e.code === 'SEARCH_QUOTA')
+  })
+
   test('not enough coins: nothing is left behind', async () => {
     fakes()
     const { c, user } = await member()

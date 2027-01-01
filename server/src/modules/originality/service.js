@@ -105,7 +105,7 @@ export function createOriginalityService({ db, coins, config, log, aiMeter = nul
   const settings = createSettings(db)
   const deps = {
     ai: config.ai ? createOriginalityAi(config.ai, { meter: aiMeter }) : null,
-    search: createSearch(config.originality?.search ?? null),
+    search: createSearch(config.originality?.search ?? null, { log }),
     fetchPage: fetchPageText,
   }
   const concurrency = config.originality?.concurrency ?? 2

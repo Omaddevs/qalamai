@@ -30,9 +30,42 @@ const SKIP_HOSTS = /(^|\.)qalamai\.uz$/i
 
 /* ───────── search providers ───────── */
 
-/** Provider from config: { name, search(q, { lang, signal }) → [{ url, title, snippet }] } or null. */
-export function createSearch(cfg, { fetchImpl = fetch } = {}) {
+/** How long a provider whose account is empty (or key refused) is skipped when a fallback exists. */
+const PROVIDER_PAUSE_MS = 10 * 60_000
+
+/**
+ * Provider from config: { name, search(q, { lang, signal }) → [{ url, title, snippet }] } or null.
+ * With cfg.fallback (the other key), an empty account or refused key on the main provider moves the
+ * search to the fallback, and the main one is skipped for a while; only when both fail does the
+ * caller see SEARCH_QUOTA / SEARCH_KEY. `name` is the provider answering now.
+ */
+export function createSearch(cfg, { fetchImpl = fetch, log = null, now = Date.now } = {}) {
   if (!cfg) return null
+  const main = createOne(cfg, fetchImpl)
+  if (!cfg.fallback) return main
+  const spare = createOne(cfg.fallback, fetchImpl)
+  let mainPausedUntil = 0
+  const deadAccount = (err) => err instanceof SearchError && (err.code === 'SEARCH_QUOTA' || err.code === 'SEARCH_KEY')
+  return {
+    get name() {
+      return now() < mainPausedUntil ? spare.name : main.name
+    },
+    async search(q, opts = {}) {
+      if (now() >= mainPausedUntil) {
+        try {
+          return await main.search(q, opts)
+        } catch (err) {
+          if (!deadAccount(err)) throw err
+          if (mainPausedUntil === 0 || now() >= mainPausedUntil) log?.warn?.({ code: err.code, from: main.name, to: spare.name }, 'originality search: switching to fallback')
+          mainPausedUntil = now() + PROVIDER_PAUSE_MS
+        }
+      }
+      return spare.search(q, opts)
+    },
+  }
+}
+
+function createOne(cfg, fetchImpl) {
   const timeout = (signal) => (signal ? AbortSignal.any([signal, AbortSignal.timeout(SEARCH_TIMEOUT_MS)]) : AbortSignal.timeout(SEARCH_TIMEOUT_MS))
   const fail = async (res) => {
     if (res.status === 401 || res.status === 403) throw new SearchError('SEARCH_KEY', 'Qidiruv API kaliti notöğri')

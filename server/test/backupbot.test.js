@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
 import { startServer } from './helpers.js'
-import { sendBackup } from '../src/modules/backupbot/service.js'
+import { alertOwners, sendBackup, splitFile } from '../src/modules/backupbot/service.js'
 
 let srv
 let calls
@@ -71,7 +71,7 @@ test('a channel the owner adds is remembered; a group a stranger adds is left', 
 test('sendBackup reaches every chat and reports the ones that failed; removal forgets a chat', async () => {
   await added(OWNER, { id: -100999, type: 'supergroup', title: 'Eski guruh' }, 'member')
   const { app } = srv
-  const res = await sendBackup({ db: app.ctx.db, api: app.ctx.backupBotApi, bytes: Buffer.from('dump'), filename: 'q.sql.gz.enc', caption: 'test' })
+  const res = await sendBackup({ db: app.ctx.db, api: app.ctx.backupBotApi, bytes: Buffer.from('dump'), filename: 'q.sql.gz.enc', caption: 'test', retryMs: 1 })
   assert.equal(res.sent, 1)
   assert.equal(res.failed[0].chat.id, '-100999')
   assert.equal(lastTo(-100123, 'sendDocument').filename, 'q.sql.gz.enc')
@@ -114,4 +114,40 @@ test('a stranger who adds the bot to a group is told why before it leaves', asyn
   await added(STRANGER, { id: -100888, type: 'group', title: 'Yana begona' }, 'member')
   assert.match(lastTo(-100888).text, /faqat egasi qöşa oladi/)
   assert.ok(calls.some((c) => c.method === 'leaveChat' && c.chat_id === -100888))
+})
+
+test('a file over the limit goes out in numbered parts that join back into the same bytes', async () => {
+  const bytes = Buffer.from(Array.from({ length: 25 }, (_, i) => i))
+  const parts = splitFile(bytes, 'q.enc', 10)
+  assert.deepEqual(parts.map((p) => p.name), ['q.enc.part01-of-03', 'q.enc.part02-of-03', 'q.enc.part03-of-03'])
+  assert.ok(Buffer.concat(parts.map((p) => p.bytes)).equals(bytes))
+  assert.deepEqual(splitFile(bytes, 'q.enc', 25).map((p) => p.name), ['q.enc'])
+
+  const { db, backupBotApi } = srv.app.ctx
+  const from = calls.length
+  let dropped = false // the first upload breaks once: the part is sent again
+  const api = {
+    ...backupBotApi,
+    sendDocument: async (...args) => {
+      if (!dropped) {
+        dropped = true
+        throw new Error('socket hang up')
+      }
+      return backupBotApi.sendDocument(...args)
+    },
+  }
+  const res = await sendBackup({ db, api, bytes, filename: 'q.enc', caption: 'zaxira', partBytes: 10, retryMs: 1 })
+  assert.deepEqual(res, { sent: 1, parts: 3, failed: [] })
+  const docs = calls.slice(from).filter((c) => c.method === 'sendDocument')
+  assert.deepEqual(docs.map((d) => [d.size, d.caption]), [[10, 'zaxira · qism 1/3'], [10, 'zaxira · qism 2/3'], [5, 'zaxira · qism 3/3']])
+})
+
+test('a failure alert reaches owners named in the config, else the backup chat', async () => {
+  const { db, backupBotApi: api } = srv.app.ctx
+  await alertOwners({ db, api, text: 'xato-1', ownerIds: ['9009'] })
+  assert.equal(lastTo(9009).text, 'xato-1')
+  assert.notEqual(lastTo(-100777).text, 'xato-1')
+  const deaf = { sendMessage: (id, text) => (Number(id) > 0 ? Promise.reject(new Error('blocked')) : api.sendMessage(id, text)) }
+  assert.equal(await alertOwners({ db, api: deaf, text: 'xato-2' }), 1)
+  assert.equal(lastTo(-100777).text, 'xato-2')
 })

@@ -1,4 +1,4 @@
-// The backup bot (BACKUP_BOT_TOKEN): sends the nightly encrypted database dumps and obeys only its owner.
+// The backup bot (BACKUP_BOT_TOKEN): sends the encrypted backups (every 3 hours) and obeys only its owner.
 //   · owner: a Telegram id in BACKUP_BOT_OWNER_IDS, or whoever sends the admin panel password in a private chat;
 //   · the owner adds the bot to a group or channel (buttons in /start) → that chat receives the backups;
 //     anyone else who adds it gets the bot leaving at once;
@@ -39,37 +39,61 @@ export function backupState(db) {
   }
 }
 
+// The Bot API refuses uploads over 50 MB; a bigger file goes out in numbered parts.
+const PART_BYTES = 45 * 1024 * 1024
+const RETRY_MS = 5_000
+
+/** [{ name, bytes }]: the file itself, or `name.part01-of-03`… (`cat name.part*` joins them in order). */
+export function splitFile(bytes, filename, partBytes = PART_BYTES) {
+  const total = Math.ceil(bytes.length / partBytes)
+  if (total <= 1) return [{ name: filename, bytes }]
+  const two = (n) => String(n).padStart(2, '0')
+  return Array.from({ length: total }, (_, i) => ({
+    name: `${filename}.part${two(i + 1)}-of-${two(total)}`,
+    bytes: bytes.subarray(i * partBytes, (i + 1) * partBytes),
+  }))
+}
+
 /**
- * Sends one file to every saved chat. Returns { sent, failed: [{ chat, error }] }.
+ * Sends one file (in parts when it is big) to every saved chat; each part gets a second try.
+ * Returns { sent, parts, failed: [{ chat, error }] }: a chat counts as sent only with all its parts.
  * Throws NO_CHATS when nothing is set up yet.
  */
-export async function sendBackup({ db, api, bytes, filename, caption }) {
+export async function sendBackup({ db, api, bytes, filename, caption, partBytes = PART_BYTES, retryMs = RETRY_MS }) {
   const { chats } = await backupState(db).get()
   if (!chats.length) {
     const err = new Error('no backup chats')
     err.code = 'NO_CHATS'
     throw err
   }
+  const parts = splitFile(bytes, filename, partBytes)
   let sent = 0
   const failed = []
   for (const chat of chats) {
     try {
-      await api.sendDocument(chat.id, bytes, filename, { caption })
+      for (const [i, part] of parts.entries()) {
+        const text = parts.length > 1 ? `${caption} · qism ${i + 1}/${parts.length}` : caption
+        const send = () => api.sendDocument(chat.id, part.bytes, part.name, { caption: text, disable_notification: true })
+        await send().catch(async () => {
+          await new Promise((done) => setTimeout(done, retryMs))
+          return send()
+        })
+      }
       sent++
     } catch (err) {
       failed.push({ chat, error: err.message })
     }
   }
-  return { sent, failed }
+  return { sent, parts: parts.length, failed }
 }
 
-/** Posts a plain text (a failure alert) to every owner in private. */
-export async function alertOwners({ db, api, text }) {
-  const { owners } = await backupState(db).get()
+/** Posts a failure alert to every owner in private; when none can be reached, to the backup chats. */
+export async function alertOwners({ db, api, text, ownerIds = [] }) {
+  const { owners, chats } = await backupState(db).get()
   let sent = 0
-  for (const id of owners) {
-    await api.sendMessage(id, text).then(() => sent++, () => {})
-  }
+  const post = (id) => api.sendMessage(id, text).then(() => sent++, () => {})
+  for (const id of new Set([...ownerIds, ...owners])) await post(id)
+  if (!sent) for (const chat of chats) await post(chat.id)
   return sent
 }
 
@@ -115,7 +139,7 @@ export function createBackupBot({ db, api, config, log }) {
       [
         '🗄 <b>QalamAI zaxira boti</b>',
         '',
-        'Har kuni 03:15 da shifrlangan baza nusxasi shu bot qöşilgan barça guruh va kanallarga keladi.',
+        'Har 3 soatda şifrlangan baza nusxasi, kuniga bir marta esa fayllar nusxasi ham şu bot qöşilgan barça guruh va kanallarga keladi.',
         '',
         'Guruh yoki kanal qöşiş uçun pastdagi tugmani bosing (yoki botni özingiz admin qilib qöşing) — u avtomatik eslab qolinadi.',
         'Bot guruhda allaqaçon bölsa, şu guruhning özida /ulash deb yozing.',
@@ -191,7 +215,7 @@ export function createBackupBot({ db, api, config, log }) {
       return
     }
     const entry = await addChat(chat)
-    await api.sendMessage(chat.id, '✅ QalamAI zaxiralari endi shu yerga keladi (har kuni, shifrlangan).').catch(() => {})
+    await api.sendMessage(chat.id, '✅ QalamAI zaxiralari endi shu yerga keladi (har 3 soatda, şifrlangan).').catch(() => {})
     const warn = chat.type === 'channel' || status === 'administrator' ? '' : '\n\nℹ️ Guruhda botni admin qilsangiz, xabar yuboriş huquqi yöqolmaydi.'
     await notifyOwners(`➕ <b>${esc(entry.title)}</b> (${entry.type}) qöşildi. Zaxiralar shu yerga ham keladi.${warn}`)
   }
@@ -211,7 +235,7 @@ export function createBackupBot({ db, api, config, log }) {
     }
     const known = (await state.get()).chats.some((c) => String(c.id) === String(msg.chat.id))
     const entry = await addChat(msg.chat)
-    await api.sendMessage(msg.chat.id, known ? '✅ Bu guruh allaqaçon ulangan: zaxiralar shu yerga keladi.' : '✅ QalamAI zaxiralari endi shu yerga keladi (har kuni, shifrlangan).').catch(() => {})
+    await api.sendMessage(msg.chat.id, known ? '✅ Bu guruh allaqaçon ulangan: zaxiralar shu yerga keladi.' : '✅ QalamAI zaxiralari endi shu yerga keladi (har 3 soatda, şifrlangan).').catch(() => {})
     if (!known) await notifyOwners(`➕ <b>${esc(entry.title)}</b> (${entry.type}) /ulash orqali qöşildi. Zaxiralar shu yerga ham keladi.`)
   }
 

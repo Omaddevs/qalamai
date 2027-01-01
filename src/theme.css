@@ -157,7 +157,7 @@ html[data-theme='dark'] :is(.theme-paper, .fe-page, .dxe-page, .pe-page, .hw-doc
   stroke: #6b6e75;
 }
 
-/* ───── Theme + snow switch (top bar) ───── */
+/* ───── Theme switch (top bar) ───── */
 .theme-tg {
   position: relative;
   display: inline-grid;
@@ -197,22 +197,6 @@ html[data-theme='dark'] :is(.theme-paper, .fe-page, .dxe-page, .pe-page, .hw-doc
   opacity: 0;
   transform: rotate(-90deg) scale(0.4);
 }
-.theme-tg.snow[data-on='true'] {
-  color: #5aa9ff;
-}
-.theme-tg.snow[data-on='false'] {
-  color: var(--dk-t3, #a1a6ae);
-}
-.theme-tg.snow[data-on='false']::after {
-  content: '';
-  position: absolute;
-  width: 20px;
-  height: 2px;
-  border-radius: 2px;
-  background: currentColor;
-  transform: rotate(-45deg);
-}
-
 /* phone header: round buttons like the others */
 .mx-head-acts .theme-tg {
   width: 40px;
@@ -227,7 +211,7 @@ html[data-theme='dark'] :is(.theme-paper, .fe-page, .dxe-page, .pe-page, .hw-doc
   }
 }
 
-/* ───── Home hero at night: deep graphite, faint aurora, the snow does the rest ───── */
+/* ───── Home hero at night: deep graphite, faint aurora ───── */
 html[data-theme='dark'] .hx {
   border-color: #23252a;
   background: radial-gradient(120% 90% at 50% -10%, #1b1d22 0%, #121316 55%, #0e0f11 100%);

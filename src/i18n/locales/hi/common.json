@@ -33,9 +33,18 @@
   "kind.bio": "Link in Bio",
   "kind.resume": "रिज़्यूमे",
   "ago.now": "अभी-अभी",
-  "ago.min": { "one": "{n} मिनट पहले", "other": "{n} मिनट पहले" },
-  "ago.hour": { "one": "{n} घंटा पहले", "other": "{n} घंटे पहले" },
-  "ago.day": { "one": "{n} दिन पहले", "other": "{n} दिन पहले" },
+  "ago.min": {
+    "one": "{n} मिनट पहले",
+    "other": "{n} मिनट पहले"
+  },
+  "ago.hour": {
+    "one": "{n} घंटा पहले",
+    "other": "{n} घंटे पहले"
+  },
+  "ago.day": {
+    "one": "{n} दिन पहले",
+    "other": "{n} दिन पहले"
+  },
   "doc.untitled": "बिना नाम का डॉक्यूमेंट",
   "design.untitled": "बिना नाम का डिज़ाइन",
   "design.copyName": "{name} (कॉपी)",
@@ -62,8 +71,14 @@
   "err.fetchFile": "फ़ाइल नहीं मिल सकी",
   "err.jobFailed": "काम पूरा नहीं हो सका",
   "time.expired": "समय-सीमा खत्म",
-  "time.delHours": { "one": "{n} घंटे में हट जाएगा", "other": "{n} घंटे में हट जाएगा" },
-  "time.delMinutes": { "one": "{n} मिनट में हट जाएगा", "other": "{n} मिनट में हट जाएगा" },
+  "time.delHours": {
+    "one": "{n} घंटे में हट जाएगा",
+    "other": "{n} घंटे में हट जाएगा"
+  },
+  "time.delMinutes": {
+    "one": "{n} मिनट में हट जाएगा",
+    "other": "{n} मिनट में हट जाएगा"
+  },
   "size.b": "{n} B",
   "size.kb": "{n} KB",
   "size.mb": "{n} MB",
@@ -84,9 +99,5 @@
   "kind.qrLogo": "QR कोड लोगो",
   "kind.handwriting": "हस्तलेख → Word",
   "theme.toDark": "डार्क मोड",
-  "theme.toLight": "लाइट मोड",
-  "snow.on": "बर्फ़ चालू करें",
-  "snow.off": "बर्फ़ बंद करें",
-  "snow.hint": "बर्फ़ को खींचकर लुढ़काएँ — स्नोमैन बनाएँ ☃",
-  "snow.done": "स्नोमैन तैयार! ☃"
+  "theme.toLight": "लाइट मोड"
 }

@@ -118,17 +118,6 @@ p {
   position: relative;
 }
 
-/* New Year: red sparks over the «i» */
-.wm-spark {
-  position: absolute;
-  top: -0.3em;
-  right: -0.3em;
-  width: 0.36em;
-  height: 0.36em;
-  fill: none;
-  pointer-events: none;
-}
-
 .icon-btn {
   position: relative;
   width: 32px;

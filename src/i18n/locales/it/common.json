@@ -33,9 +33,21 @@
   "kind.bio": "Link in bio",
   "kind.resume": "Curriculum",
   "ago.now": "proprio ora",
-  "ago.min": { "one": "{n} minuto fa", "many": "{n} di minuti fa", "other": "{n} minuti fa" },
-  "ago.hour": { "one": "{n} ora fa", "many": "{n} di ore fa", "other": "{n} ore fa" },
-  "ago.day": { "one": "{n} giorno fa", "many": "{n} di giorni fa", "other": "{n} giorni fa" },
+  "ago.min": {
+    "one": "{n} minuto fa",
+    "many": "{n} di minuti fa",
+    "other": "{n} minuti fa"
+  },
+  "ago.hour": {
+    "one": "{n} ora fa",
+    "many": "{n} di ore fa",
+    "other": "{n} ore fa"
+  },
+  "ago.day": {
+    "one": "{n} giorno fa",
+    "many": "{n} di giorni fa",
+    "other": "{n} giorni fa"
+  },
   "doc.untitled": "Documento senza titolo",
   "design.untitled": "Design senza titolo",
   "design.copyName": "{name} (copia)",
@@ -62,8 +74,16 @@
   "err.fetchFile": "Impossibile ottenere il file",
   "err.jobFailed": "L’operazione non è riuscita",
   "time.expired": "scaduto",
-  "time.delHours": { "one": "eliminato tra {n} ora", "many": "eliminato tra {n} di ore", "other": "eliminato tra {n} ore" },
-  "time.delMinutes": { "one": "eliminato tra {n} minuto", "many": "eliminato tra {n} di minuti", "other": "eliminato tra {n} minuti" },
+  "time.delHours": {
+    "one": "eliminato tra {n} ora",
+    "many": "eliminato tra {n} di ore",
+    "other": "eliminato tra {n} ore"
+  },
+  "time.delMinutes": {
+    "one": "eliminato tra {n} minuto",
+    "many": "eliminato tra {n} di minuti",
+    "other": "eliminato tra {n} minuti"
+  },
   "size.b": "{n} B",
   "size.kb": "{n} KB",
   "size.mb": "{n} MB",
@@ -84,9 +104,5 @@
   "kind.qrLogo": "Logo del codice QR",
   "kind.handwriting": "Manoscritto → Word",
   "theme.toDark": "Modalità scura",
-  "theme.toLight": "Modalità chiara",
-  "snow.on": "Attiva la neve",
-  "snow.off": "Disattiva la neve",
-  "snow.hint": "Trascina la neve per farla rotolare — fai un pupazzo ☃",
-  "snow.done": "Pupazzo di neve pronto! ☃"
+  "theme.toLight": "Modalità chiara"
 }

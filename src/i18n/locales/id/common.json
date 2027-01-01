@@ -33,9 +33,15 @@
   "kind.bio": "Link di Bio",
   "kind.resume": "CV",
   "ago.now": "baru saja",
-  "ago.min": { "other": "{n} menit lalu" },
-  "ago.hour": { "other": "{n} jam lalu" },
-  "ago.day": { "other": "{n} hari lalu" },
+  "ago.min": {
+    "other": "{n} menit lalu"
+  },
+  "ago.hour": {
+    "other": "{n} jam lalu"
+  },
+  "ago.day": {
+    "other": "{n} hari lalu"
+  },
   "doc.untitled": "Dokumen tanpa judul",
   "design.untitled": "Desain tanpa judul",
   "design.copyName": "{name} (salinan)",
@@ -62,8 +68,12 @@
   "err.fetchFile": "Gagal mengambil file",
   "err.jobFailed": "Tindakan gagal",
   "time.expired": "kedaluwarsa",
-  "time.delHours": { "other": "dihapus dalam {n} jam" },
-  "time.delMinutes": { "other": "dihapus dalam {n} menit" },
+  "time.delHours": {
+    "other": "dihapus dalam {n} jam"
+  },
+  "time.delMinutes": {
+    "other": "dihapus dalam {n} menit"
+  },
   "size.b": "{n} B",
   "size.kb": "{n} KB",
   "size.mb": "{n} MB",
@@ -84,9 +94,5 @@
   "kind.qrLogo": "Logo kode QR",
   "kind.handwriting": "Tulisan tangan → Word",
   "theme.toDark": "Mode gelap",
-  "theme.toLight": "Mode terang",
-  "snow.on": "Nyalakan salju",
-  "snow.off": "Matikan salju",
-  "snow.hint": "Seret salju untuk menggulungnya — buat manusia salju ☃",
-  "snow.done": "Manusia salju jadi! ☃"
+  "theme.toLight": "Mode terang"
 }

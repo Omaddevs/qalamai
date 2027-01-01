@@ -33,9 +33,15 @@
   "kind.bio": "Link in Bio",
   "kind.resume": "简历",
   "ago.now": "刚刚",
-  "ago.min": { "other": "{n} 分钟前" },
-  "ago.hour": { "other": "{n} 小时前" },
-  "ago.day": { "other": "{n} 天前" },
+  "ago.min": {
+    "other": "{n} 分钟前"
+  },
+  "ago.hour": {
+    "other": "{n} 小时前"
+  },
+  "ago.day": {
+    "other": "{n} 天前"
+  },
   "doc.untitled": "未命名文档",
   "design.untitled": "未命名设计",
   "design.copyName": "{name}（副本）",
@@ -62,8 +68,12 @@
   "err.fetchFile": "无法获取文件",
   "err.jobFailed": "操作失败",
   "time.expired": "已过期",
-  "time.delHours": { "other": "{n} 小时后删除" },
-  "time.delMinutes": { "other": "{n} 分钟后删除" },
+  "time.delHours": {
+    "other": "{n} 小时后删除"
+  },
+  "time.delMinutes": {
+    "other": "{n} 分钟后删除"
+  },
   "size.b": "{n} B",
   "size.kb": "{n} KB",
   "size.mb": "{n} MB",
@@ -84,9 +94,5 @@
   "kind.qrLogo": "二维码标志",
   "kind.handwriting": "手写 → Word",
   "theme.toDark": "深色模式",
-  "theme.toLight": "浅色模式",
-  "snow.on": "开启雪花",
-  "snow.off": "关闭雪花",
-  "snow.hint": "拖动雪团滚雪球——堆个雪人 ☃",
-  "snow.done": "雪人堆好了！☃"
+  "theme.toLight": "浅色模式"
 }

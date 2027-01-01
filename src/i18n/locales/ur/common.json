@@ -33,9 +33,18 @@
   "kind.bio": "بائیو لنک",
   "kind.resume": "ریزیومے",
   "ago.now": "ابھی ابھی",
-  "ago.min": { "one": "{n} منٹ پہلے", "other": "{n} منٹ پہلے" },
-  "ago.hour": { "one": "{n} گھنٹہ پہلے", "other": "{n} گھنٹے پہلے" },
-  "ago.day": { "one": "{n} دن پہلے", "other": "{n} دن پہلے" },
+  "ago.min": {
+    "one": "{n} منٹ پہلے",
+    "other": "{n} منٹ پہلے"
+  },
+  "ago.hour": {
+    "one": "{n} گھنٹہ پہلے",
+    "other": "{n} گھنٹے پہلے"
+  },
+  "ago.day": {
+    "one": "{n} دن پہلے",
+    "other": "{n} دن پہلے"
+  },
   "doc.untitled": "بے نام دستاویز",
   "design.untitled": "بے نام ڈیزائن",
   "design.copyName": "{name} (نقل)",
@@ -62,8 +71,14 @@
   "err.fetchFile": "فائل حاصل نہیں ہو سکی",
   "err.jobFailed": "کارروائی ناکام ہو گئی",
   "time.expired": "مدت ختم",
-  "time.delHours": { "one": "{n} گھنٹے میں حذف ہو جائے گی", "other": "{n} گھنٹوں میں حذف ہو جائے گی" },
-  "time.delMinutes": { "one": "{n} منٹ میں حذف ہو جائے گی", "other": "{n} منٹ میں حذف ہو جائے گی" },
+  "time.delHours": {
+    "one": "{n} گھنٹے میں حذف ہو جائے گی",
+    "other": "{n} گھنٹوں میں حذف ہو جائے گی"
+  },
+  "time.delMinutes": {
+    "one": "{n} منٹ میں حذف ہو جائے گی",
+    "other": "{n} منٹ میں حذف ہو جائے گی"
+  },
   "size.b": "{n} B",
   "size.kb": "{n} KB",
   "size.mb": "{n} MB",
@@ -84,9 +99,5 @@
   "kind.qrLogo": "QR کوڈ لوگو",
   "kind.handwriting": "ہاتھ کی لکھائی → Word",
   "theme.toDark": "ڈارک موڈ",
-  "theme.toLight": "لائٹ موڈ",
-  "snow.on": "برف چالو کریں",
-  "snow.off": "برف بند کریں",
-  "snow.hint": "برف کو گھسیٹ کر لڑھکائیں — برفانی پتلا بنائیں ☃",
-  "snow.done": "برفانی پتلا تیار! ☃"
+  "theme.toLight": "لائٹ موڈ"
 }

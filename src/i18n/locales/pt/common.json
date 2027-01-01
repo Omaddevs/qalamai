@@ -33,9 +33,21 @@
   "kind.bio": "Link na bio",
   "kind.resume": "Currículo",
   "ago.now": "agora mesmo",
-  "ago.min": { "one": "há {n} minuto", "many": "há {n} de minutos", "other": "há {n} minutos" },
-  "ago.hour": { "one": "há {n} hora", "many": "há {n} de horas", "other": "há {n} horas" },
-  "ago.day": { "one": "há {n} dia", "many": "há {n} de dias", "other": "há {n} dias" },
+  "ago.min": {
+    "one": "há {n} minuto",
+    "many": "há {n} de minutos",
+    "other": "há {n} minutos"
+  },
+  "ago.hour": {
+    "one": "há {n} hora",
+    "many": "há {n} de horas",
+    "other": "há {n} horas"
+  },
+  "ago.day": {
+    "one": "há {n} dia",
+    "many": "há {n} de dias",
+    "other": "há {n} dias"
+  },
   "doc.untitled": "Documento sem título",
   "design.untitled": "Design sem título",
   "design.copyName": "{name} (cópia)",
@@ -62,8 +74,16 @@
   "err.fetchFile": "Não foi possível obter o arquivo",
   "err.jobFailed": "A ação falhou",
   "time.expired": "expirado",
-  "time.delHours": { "one": "será excluído em {n} hora", "many": "será excluído em {n} de horas", "other": "será excluído em {n} horas" },
-  "time.delMinutes": { "one": "será excluído em {n} minuto", "many": "será excluído em {n} de minutos", "other": "será excluído em {n} minutos" },
+  "time.delHours": {
+    "one": "será excluído em {n} hora",
+    "many": "será excluído em {n} de horas",
+    "other": "será excluído em {n} horas"
+  },
+  "time.delMinutes": {
+    "one": "será excluído em {n} minuto",
+    "many": "será excluído em {n} de minutos",
+    "other": "será excluído em {n} minutos"
+  },
   "size.b": "{n} B",
   "size.kb": "{n} KB",
   "size.mb": "{n} MB",
@@ -84,9 +104,5 @@
   "kind.qrLogo": "Logo do QR code",
   "kind.handwriting": "Manuscrito → Word",
   "theme.toDark": "Modo escuro",
-  "theme.toLight": "Modo claro",
-  "snow.on": "Ativar neve",
-  "snow.off": "Desativar neve",
-  "snow.hint": "Arraste a neve para rolar — faça um boneco ☃",
-  "snow.done": "Boneco de neve pronto! ☃"
+  "theme.toLight": "Modo claro"
 }

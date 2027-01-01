@@ -109,9 +109,5 @@
   "kind.qrLogo": "Логотип QR-коду",
   "kind.handwriting": "Рукопис → Word",
   "theme.toDark": "Темна тема",
-  "theme.toLight": "Світла тема",
-  "snow.on": "Увімкнути сніг",
-  "snow.off": "Вимкнути сніг",
-  "snow.hint": "Покатайте сніг — зліпіть сніговика ☃",
-  "snow.done": "Сніговик готовий! ☃"
+  "theme.toLight": "Світла тема"
 }

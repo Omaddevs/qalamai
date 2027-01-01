@@ -24,7 +24,7 @@
 .hx:has(.popover) {
   z-index: var(--z-dropdown);
 }
-/* and above the hero's own snow and winter floor (z 1–5), so they never cover it */
+/* and above the hero's own layers (z 1–5), so they never cover it */
 .hx:has(.popover) .hx-content {
   z-index: 6;
 }

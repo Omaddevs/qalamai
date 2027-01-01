@@ -1,5 +1,5 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { SnowToggle, ThemeToggle } from '../components/ThemeToggle.jsx'
+import { ThemeToggle } from '../components/ThemeToggle.jsx'
 import { lazy } from '../lib/lazy.js'
 import ProBadge from '../components/ProBadge.jsx'
 // Icons: Phosphor (rounded duotone set) — https://phosphoricons.com
@@ -16,8 +16,6 @@ import { TemplateCard } from '../editor/panels.jsx'
 import { TEMPLATES, getTemplate } from '../editor/templates.js'
 import { docStyleOf, isDocType, setTypeTemplate } from '../docStyles.js'
 import Hero from './Hero.jsx'
-import RailSnow from './RailSnow.jsx'
-import PhoneSnow from './PhoneSnow.jsx'
 import MobileHome, { TabBar, useIsPhone } from './MobileHome.jsx'
 import DesignCard from './DesignCard.jsx'
 import { initials, loadProfile } from '../profile.js'
@@ -38,7 +36,6 @@ import LangSwitch from '../landing/LangSwitch.jsx'
 import { trackView } from '../track.js'
 import { onUnread, watchUnread } from '../notifications.js'
 import { fridaySeen, promosChanged, useFridayGift } from '../promos.js'
-import { inSnowSeason } from '../theme.js'
 import { linkedPromo, useMyPromo } from '../promoCodes.js'
 
 // Tabs other than the start screen load their code when first opened.
@@ -447,7 +444,6 @@ export default function HomePage({
       {/* ───── Rail ───── */}
       <div className="hm-side">
       <nav className="hm-rail" ref={railRef}>
-        <RailSnow rail={railRef} />
         <div className="hm-brand">
           {railOpen ? (
             <>
@@ -582,7 +578,6 @@ export default function HomePage({
           {isPhone && tab !== 'home' && <h1 className="hm-top-title">{RAIL.find((r) => r.id === tab)?.label ?? (tab === 'notifications' ? t('hm.notifs') : tab === 'profile' ? t('hm.profile') : '')}</h1>}
           <div className="hm-top-right">
             {me && <SyncBadge />}
-            {!isPhone && <SnowToggle />}
             <ThemeToggle />
             <LangSwitch />
             <CoinChip onClick={onOpenPricing} />
@@ -745,7 +740,6 @@ export default function HomePage({
         )}
       </main>
 
-      {isPhone && tab === 'home' && !creating && <PhoneSnow />}
       {/* a full-screen sheet (Yaratiş) covers the tab bar */}
       {isPhone && !creating && (
         <TabBar

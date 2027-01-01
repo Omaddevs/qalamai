@@ -94,9 +94,5 @@
   "kind.qrLogo": "Logo mã QR",
   "kind.handwriting": "Chữ viết tay → Word",
   "theme.toDark": "Chế độ tối",
-  "theme.toLight": "Chế độ sáng",
-  "snow.on": "Bật tuyết",
-  "snow.off": "Tắt tuyết",
-  "snow.hint": "Kéo tuyết để lăn — đắp người tuyết ☃",
-  "snow.done": "Người tuyết xong rồi! ☃"
+  "theme.toLight": "Chế độ sáng"
 }

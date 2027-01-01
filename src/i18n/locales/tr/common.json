@@ -33,9 +33,18 @@
   "kind.bio": "Bio linki",
   "kind.resume": "Özgeçmiş",
   "ago.now": "az önce",
-  "ago.min": { "one": "{n} dakika önce", "other": "{n} dakika önce" },
-  "ago.hour": { "one": "{n} saat önce", "other": "{n} saat önce" },
-  "ago.day": { "one": "{n} gün önce", "other": "{n} gün önce" },
+  "ago.min": {
+    "one": "{n} dakika önce",
+    "other": "{n} dakika önce"
+  },
+  "ago.hour": {
+    "one": "{n} saat önce",
+    "other": "{n} saat önce"
+  },
+  "ago.day": {
+    "one": "{n} gün önce",
+    "other": "{n} gün önce"
+  },
   "doc.untitled": "Adsız belge",
   "design.untitled": "Adsız tasarım",
   "design.copyName": "{name} (kopya)",
@@ -62,8 +71,14 @@
   "err.fetchFile": "Dosya alınamadı",
   "err.jobFailed": "İşlem başarısız oldu",
   "time.expired": "süresi doldu",
-  "time.delHours": { "one": "{n} saat içinde silinecek", "other": "{n} saat içinde silinecek" },
-  "time.delMinutes": { "one": "{n} dakika içinde silinecek", "other": "{n} dakika içinde silinecek" },
+  "time.delHours": {
+    "one": "{n} saat içinde silinecek",
+    "other": "{n} saat içinde silinecek"
+  },
+  "time.delMinutes": {
+    "one": "{n} dakika içinde silinecek",
+    "other": "{n} dakika içinde silinecek"
+  },
   "size.b": "{n} B",
   "size.kb": "{n} KB",
   "size.mb": "{n} MB",
@@ -84,9 +99,5 @@
   "kind.qrLogo": "QR kod logosu",
   "kind.handwriting": "El yazısı → Word",
   "theme.toDark": "Karanlık mod",
-  "theme.toLight": "Aydınlık mod",
-  "snow.on": "Karı aç",
-  "snow.off": "Karı kapat",
-  "snow.hint": "Karı sürükleyip yuvarla — kardan adam yap ☃",
-  "snow.done": "Kardan adam hazır! ☃"
+  "theme.toLight": "Aydınlık mod"
 }

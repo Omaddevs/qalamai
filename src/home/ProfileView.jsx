@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   UserCircle, MapPin, CheckCircle, IdentificationCard, FileText, PresentationChart, Scroll, Envelope, Sparkle,
-  GearSix, ShieldCheck, Camera, TelegramLogo, Phone, User, LockSimple, Check, SignOut, Crown, Key, Eye, EyeSlash, WarningCircle, Snowflake,
+  GearSix, ShieldCheck, Camera, TelegramLogo, Phone, User, LockSimple, Check, SignOut, Crown, Key, Eye, EyeSlash, WarningCircle,
 } from '@phosphor-icons/react'
 import { apiUrl, changePassword, currentUser, onUser, setTgAutofill, tgAutofill } from '../api.js'
 import { signOut } from '../account.js'
@@ -10,7 +10,6 @@ import { initials, loadProfile, profileProgress, saveProfile } from '../profile.
 import { onSynced } from '../changes.js'
 import { t, tr } from '../i18n/index.js'
 import AvatarPicker from './AvatarPicker.jsx'
-import { inSnowSeason } from '../theme.js'
 import './titul.css'
 import './profile.css'
 

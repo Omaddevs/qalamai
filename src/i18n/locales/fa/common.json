@@ -33,9 +33,18 @@
   "kind.bio": "لینک بایو",
   "kind.resume": "رزومه",
   "ago.now": "همین حالا",
-  "ago.min": { "one": "{n} دقیقه پیش", "other": "{n} دقیقه پیش" },
-  "ago.hour": { "one": "{n} ساعت پیش", "other": "{n} ساعت پیش" },
-  "ago.day": { "one": "{n} روز پیش", "other": "{n} روز پیش" },
+  "ago.min": {
+    "one": "{n} دقیقه پیش",
+    "other": "{n} دقیقه پیش"
+  },
+  "ago.hour": {
+    "one": "{n} ساعت پیش",
+    "other": "{n} ساعت پیش"
+  },
+  "ago.day": {
+    "one": "{n} روز پیش",
+    "other": "{n} روز پیش"
+  },
   "doc.untitled": "سند بی‌نام",
   "design.untitled": "طرح بی‌نام",
   "design.copyName": "{name} (کپی)",
@@ -62,8 +71,14 @@
   "err.fetchFile": "دریافت فایل ممکن نشد",
   "err.jobFailed": "عملیات ناموفق بود",
   "time.expired": "منقضی شده",
-  "time.delHours": { "one": "{n} ساعت دیگر حذف می‌شود", "other": "{n} ساعت دیگر حذف می‌شود" },
-  "time.delMinutes": { "one": "{n} دقیقه دیگر حذف می‌شود", "other": "{n} دقیقه دیگر حذف می‌شود" },
+  "time.delHours": {
+    "one": "{n} ساعت دیگر حذف می‌شود",
+    "other": "{n} ساعت دیگر حذف می‌شود"
+  },
+  "time.delMinutes": {
+    "one": "{n} دقیقه دیگر حذف می‌شود",
+    "other": "{n} دقیقه دیگر حذف می‌شود"
+  },
   "size.b": "{n} B",
   "size.kb": "{n} KB",
   "size.mb": "{n} MB",
@@ -84,9 +99,5 @@
   "kind.qrLogo": "لوگوی کد QR",
   "kind.handwriting": "دست‌نوشته → Word",
   "theme.toDark": "حالت تاریک",
-  "theme.toLight": "حالت روشن",
-  "snow.on": "روشن کردن برف",
-  "snow.off": "خاموش کردن برف",
-  "snow.hint": "برف را بکشید تا بغلتد — آدم‌برفی بسازید ☃",
-  "snow.done": "آدم‌برفی آماده است! ☃"
+  "theme.toLight": "حالت روشن"
 }

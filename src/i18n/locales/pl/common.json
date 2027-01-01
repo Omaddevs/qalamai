@@ -33,9 +33,24 @@
   "kind.bio": "Link in Bio",
   "kind.resume": "CV",
   "ago.now": "przed chwilą",
-  "ago.min": { "one": "{n} minutę temu", "few": "{n} minuty temu", "many": "{n} minut temu", "other": "{n} minuty temu" },
-  "ago.hour": { "one": "{n} godzinę temu", "few": "{n} godziny temu", "many": "{n} godzin temu", "other": "{n} godziny temu" },
-  "ago.day": { "one": "{n} dzień temu", "few": "{n} dni temu", "many": "{n} dni temu", "other": "{n} dnia temu" },
+  "ago.min": {
+    "one": "{n} minutę temu",
+    "few": "{n} minuty temu",
+    "many": "{n} minut temu",
+    "other": "{n} minuty temu"
+  },
+  "ago.hour": {
+    "one": "{n} godzinę temu",
+    "few": "{n} godziny temu",
+    "many": "{n} godzin temu",
+    "other": "{n} godziny temu"
+  },
+  "ago.day": {
+    "one": "{n} dzień temu",
+    "few": "{n} dni temu",
+    "many": "{n} dni temu",
+    "other": "{n} dnia temu"
+  },
   "doc.untitled": "Dokument bez nazwy",
   "design.untitled": "Projekt bez nazwy",
   "design.copyName": "{name} (kopia)",
@@ -62,8 +77,18 @@
   "err.fetchFile": "Nie udało się pobrać pliku",
   "err.jobFailed": "Nie udało się wykonać działania",
   "time.expired": "wygasło",
-  "time.delHours": { "one": "usunięcie za {n} godzinę", "few": "usunięcie za {n} godziny", "many": "usunięcie za {n} godzin", "other": "usunięcie za {n} godziny" },
-  "time.delMinutes": { "one": "usunięcie za {n} minutę", "few": "usunięcie za {n} minuty", "many": "usunięcie za {n} minut", "other": "usunięcie za {n} minuty" },
+  "time.delHours": {
+    "one": "usunięcie za {n} godzinę",
+    "few": "usunięcie za {n} godziny",
+    "many": "usunięcie za {n} godzin",
+    "other": "usunięcie za {n} godziny"
+  },
+  "time.delMinutes": {
+    "one": "usunięcie za {n} minutę",
+    "few": "usunięcie za {n} minuty",
+    "many": "usunięcie za {n} minut",
+    "other": "usunięcie za {n} minuty"
+  },
   "size.b": "{n} B",
   "size.kb": "{n} KB",
   "size.mb": "{n} MB",
@@ -84,9 +109,5 @@
   "kind.qrLogo": "Logo kodu QR",
   "kind.handwriting": "Pismo odręczne → Word",
   "theme.toDark": "Tryb ciemny",
-  "theme.toLight": "Tryb jasny",
-  "snow.on": "Włącz śnieg",
-  "snow.off": "Wyłącz śnieg",
-  "snow.hint": "Przeciągnij śnieg, by go toczyć — ulep bałwana ☃",
-  "snow.done": "Bałwan gotowy! ☃"
+  "theme.toLight": "Tryb jasny"
 }

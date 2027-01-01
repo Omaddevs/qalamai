@@ -33,9 +33,18 @@
   "kind.bio": "Link in Bio",
   "kind.resume": "Lebenslauf",
   "ago.now": "gerade eben",
-  "ago.min": { "one": "vor {n} Minute", "other": "vor {n} Minuten" },
-  "ago.hour": { "one": "vor {n} Stunde", "other": "vor {n} Stunden" },
-  "ago.day": { "one": "vor {n} Tag", "other": "vor {n} Tagen" },
+  "ago.min": {
+    "one": "vor {n} Minute",
+    "other": "vor {n} Minuten"
+  },
+  "ago.hour": {
+    "one": "vor {n} Stunde",
+    "other": "vor {n} Stunden"
+  },
+  "ago.day": {
+    "one": "vor {n} Tag",
+    "other": "vor {n} Tagen"
+  },
   "doc.untitled": "Unbenanntes Dokument",
   "design.untitled": "Unbenanntes Design",
   "design.copyName": "{name} (Kopie)",
@@ -62,8 +71,14 @@
   "err.fetchFile": "Die Datei konnte nicht abgerufen werden",
   "err.jobFailed": "Die Aktion ist fehlgeschlagen",
   "time.expired": "abgelaufen",
-  "time.delHours": { "one": "wird in {n} Stunde gelöscht", "other": "wird in {n} Stunden gelöscht" },
-  "time.delMinutes": { "one": "wird in {n} Minute gelöscht", "other": "wird in {n} Minuten gelöscht" },
+  "time.delHours": {
+    "one": "wird in {n} Stunde gelöscht",
+    "other": "wird in {n} Stunden gelöscht"
+  },
+  "time.delMinutes": {
+    "one": "wird in {n} Minute gelöscht",
+    "other": "wird in {n} Minuten gelöscht"
+  },
   "size.b": "{n} B",
   "size.kb": "{n} KB",
   "size.mb": "{n} MB",
@@ -84,9 +99,5 @@
   "kind.qrLogo": "QR-Code-Logo",
   "kind.handwriting": "Handschrift → Word",
   "theme.toDark": "Dunkler Modus",
-  "theme.toLight": "Heller Modus",
-  "snow.on": "Schnee einschalten",
-  "snow.off": "Schnee ausschalten",
-  "snow.hint": "Schnee ziehen und rollen — bau einen Schneemann ☃",
-  "snow.done": "Schneemann fertig! ☃"
+  "theme.toLight": "Heller Modus"
 }

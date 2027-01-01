@@ -33,9 +33,15 @@
   "kind.bio": "Link in Bio",
   "kind.resume": "이력서",
   "ago.now": "방금 전",
-  "ago.min": { "other": "{n}분 전" },
-  "ago.hour": { "other": "{n}시간 전" },
-  "ago.day": { "other": "{n}일 전" },
+  "ago.min": {
+    "other": "{n}분 전"
+  },
+  "ago.hour": {
+    "other": "{n}시간 전"
+  },
+  "ago.day": {
+    "other": "{n}일 전"
+  },
   "doc.untitled": "제목 없는 문서",
   "design.untitled": "제목 없는 디자인",
   "design.copyName": "{name} (사본)",
@@ -62,8 +68,12 @@
   "err.fetchFile": "파일을 가져오지 못했어요",
   "err.jobFailed": "작업을 완료하지 못했어요",
   "time.expired": "만료됨",
-  "time.delHours": { "other": "{n}시간 후 삭제" },
-  "time.delMinutes": { "other": "{n}분 후 삭제" },
+  "time.delHours": {
+    "other": "{n}시간 후 삭제"
+  },
+  "time.delMinutes": {
+    "other": "{n}분 후 삭제"
+  },
   "size.b": "{n} B",
   "size.kb": "{n} KB",
   "size.mb": "{n} MB",
@@ -84,9 +94,5 @@
   "kind.qrLogo": "QR 코드 로고",
   "kind.handwriting": "손글씨 → Word",
   "theme.toDark": "다크 모드",
-  "theme.toLight": "라이트 모드",
-  "snow.on": "눈 켜기",
-  "snow.off": "눈 끄기",
-  "snow.hint": "눈을 끌어 굴려 보세요 — 눈사람을 만들어요 ☃",
-  "snow.done": "눈사람 완성! ☃"
+  "theme.toLight": "라이트 모드"
 }

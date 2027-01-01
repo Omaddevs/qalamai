@@ -33,9 +33,18 @@
   "kind.bio": "Link in Bio",
   "kind.resume": "জীবনবৃত্তান্ত",
   "ago.now": "এইমাত্র",
-  "ago.min": { "one": "{n} মিনিট আগে", "other": "{n} মিনিট আগে" },
-  "ago.hour": { "one": "{n} ঘণ্টা আগে", "other": "{n} ঘণ্টা আগে" },
-  "ago.day": { "one": "{n} দিন আগে", "other": "{n} দিন আগে" },
+  "ago.min": {
+    "one": "{n} মিনিট আগে",
+    "other": "{n} মিনিট আগে"
+  },
+  "ago.hour": {
+    "one": "{n} ঘণ্টা আগে",
+    "other": "{n} ঘণ্টা আগে"
+  },
+  "ago.day": {
+    "one": "{n} দিন আগে",
+    "other": "{n} দিন আগে"
+  },
   "doc.untitled": "শিরোনামহীন ডকুমেন্ট",
   "design.untitled": "শিরোনামহীন ডিজাইন",
   "design.copyName": "{name} (কপি)",
@@ -62,8 +71,14 @@
   "err.fetchFile": "ফাইলটি পাওয়া যায়নি",
   "err.jobFailed": "কাজটি ব্যর্থ হয়েছে",
   "time.expired": "মেয়াদ শেষ",
-  "time.delHours": { "one": "{n} ঘণ্টা পর মুছে যাবে", "other": "{n} ঘণ্টা পর মুছে যাবে" },
-  "time.delMinutes": { "one": "{n} মিনিট পর মুছে যাবে", "other": "{n} মিনিট পর মুছে যাবে" },
+  "time.delHours": {
+    "one": "{n} ঘণ্টা পর মুছে যাবে",
+    "other": "{n} ঘণ্টা পর মুছে যাবে"
+  },
+  "time.delMinutes": {
+    "one": "{n} মিনিট পর মুছে যাবে",
+    "other": "{n} মিনিট পর মুছে যাবে"
+  },
   "size.b": "{n} B",
   "size.kb": "{n} KB",
   "size.mb": "{n} MB",
@@ -84,9 +99,5 @@
   "kind.qrLogo": "QR কোডের লোগো",
   "kind.handwriting": "হাতের লেখা → Word",
   "theme.toDark": "ডার্ক মোড",
-  "theme.toLight": "লাইট মোড",
-  "snow.on": "তুষার চালু করুন",
-  "snow.off": "তুষার বন্ধ করুন",
-  "snow.hint": "তুষার টেনে গড়িয়ে দিন — স্নোম্যান বানান ☃",
-  "snow.done": "স্নোম্যান তৈরি! ☃"
+  "theme.toLight": "লাইট মোড"
 }

@@ -33,9 +33,15 @@
   "kind.bio": "リンクまとめ",
   "kind.resume": "履歴書",
   "ago.now": "たった今",
-  "ago.min": { "other": "{n} 分前" },
-  "ago.hour": { "other": "{n} 時間前" },
-  "ago.day": { "other": "{n} 日前" },
+  "ago.min": {
+    "other": "{n} 分前"
+  },
+  "ago.hour": {
+    "other": "{n} 時間前"
+  },
+  "ago.day": {
+    "other": "{n} 日前"
+  },
   "doc.untitled": "無題のドキュメント",
   "design.untitled": "無題のデザイン",
   "design.copyName": "{name}（コピー）",
@@ -62,8 +68,12 @@
   "err.fetchFile": "ファイルを取得できませんでした",
   "err.jobFailed": "処理に失敗しました",
   "time.expired": "期限切れ",
-  "time.delHours": { "other": "{n} 時間後に削除" },
-  "time.delMinutes": { "other": "{n} 分後に削除" },
+  "time.delHours": {
+    "other": "{n} 時間後に削除"
+  },
+  "time.delMinutes": {
+    "other": "{n} 分後に削除"
+  },
   "size.b": "{n} B",
   "size.kb": "{n} KB",
   "size.mb": "{n} MB",
@@ -84,9 +94,5 @@
   "kind.qrLogo": "QRコードのロゴ",
   "kind.handwriting": "手書き → Word",
   "theme.toDark": "ダークモード",
-  "theme.toLight": "ライトモード",
-  "snow.on": "雪をオン",
-  "snow.off": "雪をオフ",
-  "snow.hint": "雪をドラッグして転がそう — 雪だるまを作ろう ☃",
-  "snow.done": "雪だるまの完成！☃"
+  "theme.toLight": "ライトモード"
 }

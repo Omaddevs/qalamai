@@ -7,6 +7,7 @@ import { pickImage } from './images.js'
 import { FILL_SYSTEM, LENGTH_KINDS, MEASURE_ROUNDS, SHORT, WORDS_PER_PAGE, cardsPrompt, cleanCard, cleanPiece, docBudget, docPrompt, morePrompt, pieceWords, splitTasks } from './fill.js'
 import { cleanNarration, narratePrompt, narrateSystem } from './narrate.js'
 import { HW_SYSTEM, cleanBlock, hwContent, unsureCount } from './handwriting.js'
+import { QUIZ_SYSTEM, cleanEnd, cleanQuestion, quizPrompt } from './quiz.js'
 import { cleanDesign, encodeDesign } from '../../../../shared/aiDesign.js'
 
 // models that can hand a declined request to another model inside the same call
@@ -531,5 +532,56 @@ export function createAi(cfg, { log, web = null, meter = null } = {}) {
     return { blocks, unsure, title: end?.title ?? '', lang: end?.lang ?? '' }
   }
 
-  return { deck: tag('deck', deck), brief: tag('brief', brief), doc: tag('doc', doc), cards: tag('cards', cards), narrate: tag('narrate', narrate), handwriting: tag('handwriting', handwriting), model: cfg.model }
+  /**
+   * «Test yaratiş»: writes `count` questions. Emits { type: 'question', index, question } per
+   * question as it is written; a second round asks for what the first one left out. Resolves with
+   * { questions, title, subject }. The model is cfg.quizModel (the strongest by default): a wrong key
+   * in a real exam is worse than a slower test.
+   */
+  async function quiz({ topic, subject, source, sourceName, count, options, level, lang }, { emit, signal }) {
+    const local = localize(lang)
+    const questions = []
+    const seen = new Set()
+    let end = null
+    const model = cfg.quizModel || cfg.model
+    for (let round = 0; round < 3 && questions.length < count; round++) {
+      const want = count - questions.length
+      const reader = jsonLineReader((json) => {
+        if (json.end) return void (end ??= cleanEnd(local(json)))
+        if (questions.length >= count) return
+        const question = cleanQuestion(local(json), options)
+        if (!question) return log?.warn({ line: JSON.stringify(json).slice(0, 200) }, 'ai quiz: question dropped')
+        const key = question.q.toLowerCase()
+        if (seen.has(key)) return
+        seen.add(key)
+        questions.push(question)
+        emit({ type: 'question', index: questions.length - 1, question })
+      })
+      const params = {
+        model,
+        // ~170 tokens a question + room for checking the key
+        max_tokens: Math.min(64_000, 4000 + want * 450),
+        system: QUIZ_SYSTEM,
+        output_config: { effort: cfg.quizEffort || cfg.effort },
+        messages: [{ role: 'user', content: quizPrompt({ topic, subject, source, sourceName, count: want, options, level, lang, avoid: round ? questions.map((x) => x.q.slice(0, 160)) : [] }) }],
+      }
+      const stream = FALLBACK_MODELS.test(model)
+        ? client.beta.messages.stream({ ...params, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' }, { signal })
+        : client.messages.stream(params, { signal })
+      for await (const event of stream) {
+        if (event.type === 'content_block_delta' && event.delta?.type === 'text_delta') reader.push(event.delta.text)
+      }
+      reader.end()
+      const final = await stream.finalMessage()
+      log?.info({ model: final.model, round, want, got: questions.length, stop: final.stop_reason, usage: final.usage }, 'ai quiz round')
+      if (final.stop_reason === 'refusal') throw new AiError('AI_REFUSED', 'Bu mavzuda test tuzib bölmadi.')
+    }
+    // a test with most of its questions is still a test; far fewer means the material was too thin
+    if (questions.length < Math.max(3, Math.ceil(count * 0.8))) {
+      throw new AiError('AI_EMPTY', 'Bu material böyiça yetarliça savol tuzib bölmadi — mavzuni aniqroq yozing yoki kattaroq fayl tanlang.')
+    }
+    return { questions, title: end?.title ?? '', subject: end?.subject ?? '' }
+  }
+
+  return { deck: tag('deck', deck), brief: tag('brief', brief), doc: tag('doc', doc), cards: tag('cards', cards), narrate: tag('narrate', narrate), handwriting: tag('handwriting', handwriting), quiz: tag('quiz', quiz), model: cfg.model }
 }

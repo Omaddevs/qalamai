@@ -47,6 +47,13 @@ export const COIN_COSTS = {
   'taklifnoma-sayt': { label: 'Taklifnoma sayti', cost: 155, note: '1 manzil' }, // i18n-ignore (shown via kind.*)
   // QR kod generator: the QalamAI mark in the middle is free; removing it or putting your own logo costs this once per link
   'qr-logo': { label: 'QR kod logosi', cost: 10, note: '1 havola' },
+  // «Test yaratiş» (Opus 5.5, effort medium): a question with its options, key and a one-line
+  // explanation ≈ 170 tokens out, the check of the key (thinking) ≈ +100 → ~2.7k out + ~1.5k in for 10
+  // questions ≈ $0,06 ≈ 770 söm → ×2,5 ≈ 20 coin per 10 questions. The account's first test (up to
+  // QUIZ_FREE_MAX questions) is free (shared/quiz.js).
+  test: { label: 'Test', cost: 20, per: '10 savol' }, // i18n-ignore (shown via qz.*)
+  // a test from a file: the file's text goes in too (~15k tokens on average, at most ~30k) ≈ $0,06 → +20
+  'test-fayl': { label: 'Test fayldan', cost: 20, note: '1 fayl' }, // i18n-ignore (shown via qz.*)
 }
 
 /** Bosh sahifadagi yaratiş turlari (src/home/create.jsx CREATE.label) → amal. */

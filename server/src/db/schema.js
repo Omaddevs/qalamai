@@ -828,3 +828,80 @@ export const igRuns = pgTable(
     index('ig_runs_remind_idx').on(t.stage, t.sentAt),
   ],
 )
+
+/**
+ * «Test yaratiş»: a teacher's test. Students open qalamai.uz/t/<code>, sign in, give their name and
+ * answer; the key (questions[].a) never leaves the server for a student.
+ */
+export const quizzes = pgTable(
+  'quizzes',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    /** The public address: qalamai.uz/t/<code>. */
+    code: text('code').notNull(),
+    title: text('title').notNull().default(''),
+    subject: text('subject').notNull().default(''),
+    institution: text('institution').notNull().default(''),
+    topic: text('topic').notNull().default(''),
+    lang: text('lang').notNull().default('uz'),
+    level: text('level').notNull().default('mixed'),
+    /** Answer options per question: 3 (A–C), 4 (A–D) or 5 (A–E). */
+    options: integer('options').notNull().default(4),
+    /** [{ id, q, o: [text], a: index of the right option, e: why, d: easy|medium|hard }] */
+    questions: jsonb('questions').notNull().default([]),
+    /** Minutes a student has once started; 0 = no limit. */
+    timeLimit: integer('time_limit').notNull().default(0),
+    maxScore: integer('max_score').notNull().default(100),
+    shuffle: boolean('shuffle').notNull().default(true),
+    askGroup: boolean('ask_group').notNull().default(true),
+    /** What a student sees at the end: none | score | full (right answers and explanations). */
+    reveal: text('reveal').notNull().default('score'),
+    /** generating | draft | open | closed */
+    status: text('status').notNull().default('draft'),
+    /** No new starts after this moment (null = until the teacher closes it). */
+    endsAt: ts('ends_at'),
+    /** ai | file | manual */
+    source: text('source').notNull().default('ai'),
+    /** The account's one free AI test (a unique index keeps it to one). */
+    free: boolean('free').notNull().default(false),
+    /** The coin spend ref of a paid AI test (refunded when writing fails). */
+    spendRef: text('spend_ref'),
+    createdAt: createdAt(),
+    updatedAt: ts('updated_at').notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('quizzes_code_uq').on(t.code),
+    index('quizzes_user_idx').on(t.userId, t.createdAt),
+    uniqueIndex('quizzes_free_uq').on(t.userId).where(sql`${t.free} = true`),
+  ],
+)
+
+/** One student's run through a test (one per student; the teacher may reset it). */
+export const quizAttempts = pgTable(
+  'quiz_attempts',
+  {
+    id: text('id').primaryKey(),
+    quizId: text('quiz_id').notNull().references(() => quizzes.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    firstName: text('first_name').notNull(),
+    lastName: text('last_name').notNull(),
+    groupName: text('group_name').notNull().default(''),
+    /** The order this student sees: [{ q: question id, o: [option indexes in shown order] }] */
+    layout: jsonb('layout').notNull().default([]),
+    /** { [question id]: chosen option index (the stored index, not the shown letter) } */
+    answers: jsonb('answers').notNull().default({}),
+    /** Times the student left the test's tab or window. */
+    leaves: integer('leaves').notNull().default(0),
+    startedAt: ts('started_at').notNull().defaultNow(),
+    /** started + the time limit; null = no limit. */
+    deadlineAt: ts('deadline_at'),
+    finishedAt: ts('finished_at'),
+    correct: integer('correct'),
+    total: integer('total'),
+  },
+  (t) => [
+    uniqueIndex('quiz_attempts_uq').on(t.quizId, t.userId),
+    index('quiz_attempts_quiz_idx').on(t.quizId, t.startedAt),
+  ],
+)

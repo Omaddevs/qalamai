@@ -125,6 +125,9 @@ const schema = z.object({
   /** «Qöl yozuvi → Word»: reading handwriting needs the strongest vision model, whatever AI_MODEL is. */
   AI_OCR_MODEL: z.string().default('claude-opus-5-5'),
   AI_OCR_EFFORT: z.enum(['low', 'medium', 'high', 'xhigh', 'max']).default('medium'),
+  /** «Test yaratiş»: the answer key must be right, so the strongest model by default, whatever AI_MODEL is. */
+  AI_QUIZ_MODEL: z.string().default('claude-opus-5-5'),
+  AI_QUIZ_EFFORT: z.enum(['low', 'medium', 'high', 'xhigh', 'max']).default('medium'),
   /** Originality suite — plagiarism web search. serper.dev (Google results, ~$1 / 1 000 searches) or Brave Search API. */
   SERPER_API_KEY: z.string().optional(),
   BRAVE_SEARCH_API_KEY: z.string().optional(),
@@ -242,7 +245,7 @@ function load() {
         ? { accountId: env.R2_ACCOUNT_ID, accessKeyId: env.R2_ACCESS_KEY_ID, secretAccessKey: env.R2_SECRET_ACCESS_KEY, bucket: env.R2_BUCKET, publicUrl: env.R2_PUBLIC_URL.replace(/\/+$/, ''), privateBucket: env.R2_PRIVATE_BUCKET || null, ...(env.R2_ENDPOINT ? { endpoint: env.R2_ENDPOINT } : {}) }
         : null,
     unsplash: env.UNSPLASH_ACCESS_KEY ? { key: env.UNSPLASH_ACCESS_KEY, apiUrl: env.UNSPLASH_API_URL.replace(/\/$/, '') } : null,
-    ai: env.ANTHROPIC_API_KEY ? { key: env.ANTHROPIC_API_KEY, adminKey: env.ANTHROPIC_ADMIN_KEY ?? null, model: env.AI_MODEL, effort: env.AI_EFFORT, judgeModel: env.AI_JUDGE_MODEL, ocrModel: env.AI_OCR_MODEL, ocrEffort: env.AI_OCR_EFFORT } : null,
+    ai: env.ANTHROPIC_API_KEY ? { key: env.ANTHROPIC_API_KEY, adminKey: env.ANTHROPIC_ADMIN_KEY ?? null, model: env.AI_MODEL, effort: env.AI_EFFORT, judgeModel: env.AI_JUDGE_MODEL, ocrModel: env.AI_OCR_MODEL, ocrEffort: env.AI_OCR_EFFORT, quizModel: env.AI_QUIZ_MODEL, quizEffort: env.AI_QUIZ_EFFORT } : null,
     originality: {
       concurrency: env.ORIGINALITY_CONCURRENCY,
       search: (() => {

@@ -54,6 +54,7 @@ import promoRoutes from './modules/promos/routes.js'
 import { createPromoCodeService } from './modules/promocodes/service.js'
 import promoCodeRoutes from './modules/promocodes/routes.js'
 import originalityRoutes from './modules/originality/routes.js'
+import quizRoutes from './modules/quiz/routes.js'
 import { createOriginalityService } from './modules/originality/service.js'
 import { adminRoutes, createAnalytics, trackRoutes, uiErrorRoutes, verificationRoutes } from './modules/admin/routes.js'
 import { COIN_COSTS, COIN_PACKS, SIGNUP_BONUS } from '../../shared/coins.js'
@@ -332,6 +333,7 @@ export async function buildApp(config) {
       await api.register(aiPicRoutes, { prefix: '/ai/pic' })
       await api.register(aiRoutes, { prefix: '/ai' })
       await api.register(originalityRoutes, { prefix: '/originality' })
+      await api.register(quizRoutes, { prefix: '/quizzes' })
       await api.register(voiceRoutes, { prefix: '/voice' })
       await api.register(siteRoutes, { prefix: '/site' })
       await api.register(inviteApiRoutes, { prefix: '/invites' })

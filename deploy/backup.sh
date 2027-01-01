@@ -9,7 +9,8 @@
 #   · Cloudflare R2, private bucket (R2_PRIVATE_BUCKET in server.env), when it is set: backups/db/…
 #     and backups/files/…; old copies are removed by the bucket's lifecycle rule (Cloudflare dashboard).
 # Anything that fails is reported to the bot's owner.
-# backup-extra.sh (server only, not in git): given an empty folder, puts other things to keep into it.
+# backup-extra.sh (server only, not in git): given an empty folder, makes subfolders in it; each one is sent as
+# its own archive. `backup.sh extra` sends only these.
 # Join parts: cat qalamai-….enc.part* > qalamai-….enc
 # Decrypt:    openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in qalamai-….sql.gz.enc -out qalamai.sql.gz
 # Restore:    zcat qalamai.sql.gz | docker compose exec -T db psql -U qalam -d qalam
@@ -55,19 +56,36 @@ LOCKED=1
 rm -rf /root/backups/qalamai/.work
 mkdir -p "$WORK"
 
+# ── What this server's own backup-extra.sh collects: one archive per subfolder ──
+extras() {
+  [ -f backup-extra.sh ] || return 0
+  mkdir "$WORK/extra"
+  OUT=$(bash backup-extra.sh "$WORK/extra" 2>&1) || problem "backup-extra.sh: $OUT"
+  for SUB in "$WORK"/extra/*/; do
+    [ -d "$SUB" ] || continue
+    NAME=$(basename "$SUB")
+    tar czf "$WORK/$NAME-$STAMP.tar.gz" -C "$SUB" .
+    ship "$WORK/$NAME-$STAMP.tar.gz" "$NAME-$STAMP.tar.gz" extra "📦 $NAME"
+  done
+}
+
 # ── The database ──
-FILE="$DIR/qalamai-$STAMP.sql.gz"
-docker compose exec -T db pg_dump -U qalam -d qalam --clean --if-exists </dev/null | gzip >"$WORK/db.sql.gz"
-# A dump cut short (postgres down, disk full) must never replace a good one.
-if ! gzip -t "$WORK/db.sql.gz" || ! zcat "$WORK/db.sql.gz" | tail -n 5 | grep -q "PostgreSQL database dump complete"; then
-  problem "baza nusxasi çala çiqdi"
-  exit 1
-fi
-mv "$WORK/db.sql.gz" "$FILE"
-log "ok $FILE $(du -h "$FILE" | cut -f1)"
-find /root/backups/qalamai -maxdepth 1 -name 'qalamai-*.sql.gz' -mtime +14 -delete
-# dated dumps only (qalamai-2…): hand-made copies with other names stay the full 14 days
-find /root/backups/qalamai -maxdepth 1 -name 'qalamai-2*.sql.gz' ! -name 'qalamai-*-03??.sql.gz' -mtime +3 -delete
+database() {
+  FILE="$DIR/qalamai-$STAMP.sql.gz"
+  docker compose exec -T db pg_dump -U qalam -d qalam --clean --if-exists </dev/null | gzip >"$WORK/db.sql.gz"
+  # A dump cut short (postgres down, disk full) must never replace a good one.
+  if ! gzip -t "$WORK/db.sql.gz" || ! zcat "$WORK/db.sql.gz" | tail -n 5 | grep -q "PostgreSQL database dump complete"; then
+    problem "baza nusxasi çala çiqdi"
+    exit 1
+  fi
+  mv "$WORK/db.sql.gz" "$FILE"
+  log "ok $FILE $(du -h "$FILE" | cut -f1)"
+  find /root/backups/qalamai -maxdepth 1 -name 'qalamai-*.sql.gz' -mtime +14 -delete
+  # dated dumps only (qalamai-2…): hand-made copies with other names stay the full 14 days
+  find /root/backups/qalamai -maxdepth 1 -name 'qalamai-2*.sql.gz' ! -name 'qalamai-*-03??.sql.gz' -mtime +3 -delete
+}
+
+[ "$MODE" = extra ] || database
 
 PASSPHRASE=$({ grep -E '^BACKUP_PASSPHRASE=' .env || true; } | tail -n 1 | cut -d= -f2- | sed -e "s/^['\"]//" -e "s/['\"]\$//")
 if [ -z "$PASSPHRASE" ]; then
@@ -98,6 +116,10 @@ ship() {
   esac
 }
 
+if [ "$MODE" = extra ]; then
+  extras
+  exit 0
+fi
 ship "$FILE" "qalamai-$STAMP.sql.gz" db "🗄 QalamAI bazasi"
 [ "$MODE" = full ] || exit 0
 
@@ -111,13 +133,4 @@ else
   problem "fayllar nusxasi çala çiqdi"
 fi
 
-# ── …and what this server's own backup-extra.sh collects ──
-if [ -f backup-extra.sh ]; then
-  mkdir "$WORK/extra"
-  OUT=$(bash backup-extra.sh "$WORK/extra" 2>&1) || problem "backup-extra.sh: $OUT"
-  if [ -n "$(ls -A "$WORK/extra")" ]; then
-    EXTRA="boshqa-loyihalar-$STAMP.tar.gz"
-    tar czf "$WORK/$EXTRA" -C "$WORK/extra" .
-    ship "$WORK/$EXTRA" "$EXTRA" extra "📦 Boşqa loyihalar"
-  fi
-fi
+extras

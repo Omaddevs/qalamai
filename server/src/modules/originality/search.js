@@ -116,6 +116,12 @@ function createOne(cfg, fetchImpl) {
       const json = await res.json()
       return clean((json?.organic ?? []).map((r) => ({ url: r.link, title: r.title, snippet: r.snippet })))
     },
+    /** Searches left on the account (asking is free); null when it can't be told. */
+    async credit() {
+      const res = await fetchImpl('https://google.serper.dev/account', { headers: { 'x-api-key': cfg.key }, signal: AbortSignal.timeout(4_000) })
+      const left = res.ok ? (await res.json())?.balance : null
+      return typeof left === 'number' ? left : null
+    },
   }
 }
 

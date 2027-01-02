@@ -120,7 +120,36 @@ export function createOriginalityService({ db, coins, config, log, aiMeter = nul
   // charging coins, searching for a minute and failing (Serper at -7 credits, 2026-12-14…16)
   const QUOTA_PAUSE_MS = 10 * 60_000
   let quotaUntil = 0
-  const ready = (kind) => (kind === 'plagiarism' ? Boolean(deps.search) && Date.now() >= quotaUntil : Boolean(deps.ai))
+  // …and the account is looked at before anyone starts (only a provider without a fallback tells its
+  // credit): too little for one check → the tool shows «not working for now» and no run starts; once it
+  // is topped up the tool opens by itself within a couple of minutes
+  const MIN_CREDIT = 25 // one check asks up to about this many questions
+  let dry = false
+  let hadCredit = false // seen with credit since the start: a restart with an empty account is not news
+  let creditAt = 0
+  let asking = null
+  function checkCredit() {
+    if (!deps.search?.credit || Date.now() - creditAt < (dry ? 2 : 10) * 60_000) return asking
+    creditAt = Date.now()
+    asking = deps.search
+      .credit()
+      .then((left) => {
+        if (left == null) return
+        const was = dry
+        dry = left < MIN_CREDIT
+        if (!dry) quotaUntil = 0
+        if (dry && !was && hadCredit) log?.error({ left }, 'Plagiat tekşiruvi yopildi: qidiruv API (serper.dev) krediti tugayapti') // the bot's admins hear it once
+        else if (dry !== was) log?.warn({ left }, dry ? 'originality search: no credit, plagiarism check closed' : 'originality search: credit is back')
+        hadCredit = !dry
+      })
+      .catch(() => {}) // can't tell: leave it as it was
+      .finally(() => {
+        asking = null
+      })
+    return asking
+  }
+  const searchPaused = () => dry || Date.now() < quotaUntil
+  const ready = (kind) => (kind === 'plagiarism' ? Boolean(deps.search) && !searchPaused() : Boolean(deps.ai))
 
   async function freeUsed(userId, kind) {
     const [row] = await db
@@ -132,6 +161,7 @@ export function createOriginalityService({ db, coins, config, log, aiMeter = nul
 
   /** What the account sees: which tools work, their prices, free runs left today. */
   async function status(user) {
+    await checkCredit()
     const s = await settings.get()
     const premium = Boolean(user.coinsPurchasedAt)
     const tools = {}
@@ -158,7 +188,8 @@ export function createOriginalityService({ db, coins, config, log, aiMeter = nul
     const s = await settings.get()
     const t = s[kind]
     if (!t?.enabled) throw new AppError(403, 'TOOL_OFF', 'Bu vosita hozirça öçirilgan')
-    if (kind === 'plagiarism' && deps.search && Date.now() < quotaUntil) throw new AppError(503, 'SEARCH_QUOTA', 'Qidiruv xizmatining limiti tugadi. Birozdan keyin qayta urinib köring.')
+    if (kind === 'plagiarism') await checkCredit()
+    if (kind === 'plagiarism' && deps.search && searchPaused()) throw new AppError(503, 'SEARCH_QUOTA', 'Qidiruv xizmatining limiti tugadi. Birozdan keyin qayta urinib köring.')
     if (!ready(kind)) throw new AppError(503, kind === 'plagiarism' ? 'SEARCH_OFF' : 'AI_OFF', kind === 'plagiarism' ? 'Plagiat tekşiruvi hozirça ulanmagan (qidiruv API kaliti yöq)' : 'AI hozirça ulanmagan')
     const body = String(text ?? '').replace(/\u0000/g, '').trim()
     const words = countWords(body)
@@ -318,7 +349,10 @@ export function createOriginalityService({ db, coins, config, log, aiMeter = nul
         failed++
         lastErr = err
         // a wrong key or an empty account fails every query: stop at once
-        if (err instanceof SearchError && err.code === 'SEARCH_QUOTA') quotaUntil = Date.now() + QUOTA_PAUSE_MS
+        if (err instanceof SearchError && err.code === 'SEARCH_QUOTA') {
+          quotaUntil = Date.now() + QUOTA_PAUSE_MS
+          creditAt = 0
+        }
         if (err instanceof SearchError && (err.code === 'SEARCH_KEY' || err.code === 'SEARCH_QUOTA')) throw err
       }
       done++
@@ -500,6 +534,8 @@ export function createOriginalityService({ db, coins, config, log, aiMeter = nul
     /** Lifts the pause after an empty search account (tests; after topping the account up it lifts itself). */
     clearQuota: () => {
       quotaUntil = 0
+      dry = false
+      creditAt = 0
     },
     create,
     get,

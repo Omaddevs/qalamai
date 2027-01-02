@@ -193,6 +193,37 @@ describe('Originality API', () => {
     svc().clearQuota()
   })
 
+  test('an empty search account closes the tool before anyone starts; a top-up opens it again', async () => {
+    const calls = fakes()
+    let left = -7
+    svc().deps.search.credit = async () => left
+    svc().clearQuota()
+    const { c } = await member()
+    const before = await balance(c)
+    const tool = async () => (await c.req('GET', '/api/v1/originality/status')).body.tools
+    assert.equal((await tool()).plagiarism.ready, false)
+    assert.equal((await tool()).ai.ready, true, 'the other tools stay open')
+    const r = await c.req('POST', '/api/v1/originality/reports', { json: { kind: 'plagiarism', text: TEXT } })
+    assert.equal(r.status, 503)
+    assert.equal(r.body.error.code, 'SEARCH_QUOTA')
+    assert.equal(calls.search, 0)
+    assert.equal(await balance(c), before)
+
+    left = 2500
+    assert.equal((await tool()).plagiarism.ready, false, 'not asked again at once')
+    const now = Date.now
+    Date.now = () => now() + 3 * 60_000
+    try {
+      assert.equal((await tool()).plagiarism.ready, true)
+    } finally {
+      Date.now = now
+    }
+    svc().deps.search.credit = async () => { throw new Error('offline') }
+    svc().clearQuota()
+    assert.equal((await tool()).plagiarism.ready, true, 'an answer that never came closes nothing')
+    svc().clearQuota()
+  })
+
   test('Serper «Not enough credits» (HTTP 400) counts as the quota, not a broken search', async () => {
     const { createSearch, SearchError } = await import('../src/modules/originality/search.js')
     const s = createSearch({ provider: 'serper', key: 'k' }, { fetchImpl: async () => new Response(JSON.stringify({ message: 'Not enough credits', statusCode: 400 }), { status: 400 }) })

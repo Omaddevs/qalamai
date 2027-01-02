@@ -94,12 +94,19 @@ const PENDING_KEY = 'qalam.pendingDeck'
 
 // While a page's code downloads: the same splash index.html shows before the app starts (styled there),
 // so a slow network never looks like a blank page — and index.html's watchdog knows the page isn't up yet.
-const PageLoading = () => (
-  <div className="boot-splash" role="status" aria-busy="true" aria-label="QalamAI">
-    <img src="/favicon.svg" alt="" width="64" height="64" />
-    <i />
-  </div>
-)
+// The opening animation (src/boot/loader.js) covers it when the wait is longer than a blink.
+const PageLoading = () => {
+  useEffect(() => {
+    const t = setTimeout(() => window.__qalamLoader?.show?.(), 350)
+    return () => clearTimeout(t)
+  }, [])
+  return (
+    <div className="boot-splash" role="status" aria-busy="true" aria-label="QalamAI">
+      <img src="/favicon.svg" alt="" width="64" height="64" />
+      <i />
+    </div>
+  )
+}
 
 // Routes. The app lives behind "#/": "#/" → home, "#/d/<id>" → editor for that design,
 // "#/auth" / "#/auth/login" → sign-up / sign-in (still used by in-app links).

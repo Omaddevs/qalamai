@@ -170,6 +170,7 @@ export default async function quizRoutes(app) {
               { topic, subject: settings.subject, source: file ? source.slice(0, QUIZ_SOURCE_MAX) : '', sourceName: line(b.sourceName, 200), count: b.count, options: b.options, level: base.level, lang: b.lang },
               { emit: send, signal: abort.signal },
             )
+            send({ type: 'phase', phase: 'save' })
             const questions = res.questions.map((x, i) => ({ id: `q${i + 1}${Math.random().toString(36).slice(2, 6)}`, ...x }))
             const [saved] = await db
               .update(quizzes)

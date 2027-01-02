@@ -533,7 +533,8 @@ export function createAi(cfg, { log, web = null, meter = null } = {}) {
   }
 
   /**
-   * «Test yaratiş»: writes `count` questions. Emits { type: 'question', index, question } per
+   * «Test yaratiş»: writes `count` questions. Emits { type: 'phase', phase } — 'write' when the first words
+   * come, 'more' when a round starts for missing questions — and { type: 'question', index, question } per
    * question as it is written; a second round asks for what the first one left out. Resolves with
    * { questions, title, subject }. The model is cfg.quizModel (the strongest by default): a wrong key
    * in a real exam is worse than a slower test.
@@ -546,6 +547,8 @@ export function createAi(cfg, { log, web = null, meter = null } = {}) {
     const model = cfg.quizModel || cfg.model
     for (let round = 0; round < 3 && questions.length < count; round++) {
       const want = count - questions.length
+      if (round) emit({ type: 'phase', phase: 'more' })
+      let writing = round > 0
       const reader = jsonLineReader((json) => {
         if (json.end) return void (end ??= cleanEnd(local(json)))
         if (questions.length >= count) return
@@ -569,7 +572,10 @@ export function createAi(cfg, { log, web = null, meter = null } = {}) {
         ? client.beta.messages.stream({ ...params, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' }, { signal })
         : client.messages.stream(params, { signal })
       for await (const event of stream) {
-        if (event.type === 'content_block_delta' && event.delta?.type === 'text_delta') reader.push(event.delta.text)
+        if (event.type !== 'content_block_delta' || event.delta?.type !== 'text_delta') continue
+        if (!writing) emit({ type: 'phase', phase: 'write' })
+        writing = true
+        reader.push(event.delta.text)
       }
       reader.end()
       const final = await stream.finalMessage()

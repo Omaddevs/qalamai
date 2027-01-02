@@ -201,6 +201,8 @@ export async function buyPack(pack) {
 }
 
 export const getWallet = () => api.get('/coins')
+/** Ask the server for the balance again (after a stopped job gave its coins back). */
+export const syncCoins = () => getWallet().then((r) => updateUser({ coins: r.balance }))
 
 /* ───────── card payments (HUMO / UZCARD / VISA, checked by the team) ───────── */
 
